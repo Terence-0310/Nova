@@ -1,0 +1,111 @@
+---
+title: ERD Payment & Shipping
+---
+erDiagram
+    payments {
+        bigint id PK,UK
+        varchar payment_code UK
+        bigint order_id FK,UK
+        varchar method FK,UK
+        bigint amount
+        varchar status
+        uuid idempotency_key UK
+        varchar provider_reference UK
+        bigint refunded_amount
+        varchar failure_code
+        varchar failure_message
+        timestamptz initiated_at
+        timestamptz succeeded_at
+        timestamptz failed_at
+        timestamptz expires_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    payment_events {
+        bigint id PK
+        varchar method UK
+        varchar provider_event_id UK
+        bigint payment_id FK
+        varchar event_type
+        jsonb payload
+        boolean signature_valid
+        varchar processing_status
+        varchar processing_error
+        timestamptz received_at
+        timestamptz processed_at
+    }
+    refunds {
+        bigint id PK
+        varchar refund_code UK
+        bigint payment_id FK
+        bigint order_id FK
+        bigint return_request_id FK
+        bigint amount
+        varchar status
+        varchar reason
+        uuid idempotency_key UK
+        varchar provider_reference
+        bigint requested_by FK
+        timestamptz requested_at
+        timestamptz processed_at
+        varchar failure_message
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    shipping_providers {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar tracking_url_template
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    shipments {
+        bigint id PK
+        varchar shipment_code UK
+        bigint order_id FK
+        bigint provider_id FK,UK
+        varchar tracking_number UK
+        varchar status
+        bigint carrier_fee
+        bigint cod_amount
+        timestamptz picked_up_at
+        timestamptz delivered_at
+        timestamptz failed_at
+        timestamptz returned_at
+        varchar failure_reason
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    shipment_events {
+        bigint id PK
+        bigint shipment_id FK,UK
+        varchar status
+        varchar description
+        varchar location
+        varchar source
+        varchar external_event_id UK
+        timestamptz occurred_at
+        timestamptz recorded_at
+    }
+    orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    return_requests {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    orders ||--o{ payments : "order_id,method"
+    payments |o--o{ payment_events : "payment_id"
+    payments ||--o{ refunds : "payment_id,order_id"
+    users |o--o{ refunds : "requested_by"
+    return_requests |o--o{ refunds : "return_request_id"
+    orders ||--o{ shipments : "order_id"
+    shipping_providers ||--o{ shipments : "provider_id"
+    shipments ||--o{ shipment_events : "shipment_id"

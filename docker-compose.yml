@@ -1,0 +1,85 @@
+# Nova — Database infrastructure (Phase 01).
+# Only the database layer lives here. Backend/Flutter are NOT part of Phase 01.
+# Secrets come from .env (never committed). See .env.example.
+name: nova
+
+services:
+  postgres:
+    build:
+      context: ./database/docker
+      args:
+        POSTGRES_IMAGE: postgres:18.7-trixie
+    image: nova-postgres:18.7-pgtap1.3.4
+    container_name: nova-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD in .env}
+      POSTGRES_DB: postgres
+      # builtin C.UTF-8 provider: stable Unicode case mapping, no ICU/glibc collation drift on upgrades.
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=builtin --builtin-locale=C.UTF-8 --auth-host=scram-sha-256"
+      TZ: UTC
+    command:
+      - postgres
+      - -c
+      - timezone=UTC
+      - -c
+      - log_timezone=UTC
+      - -c
+      - log_lock_waits=on
+      - -c
+      - deadlock_timeout=1s
+      - -c
+      - log_min_duration_statement=1000
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+    ports:
+      # Bound to localhost only. Never expose the database port to the Internet.
+      - "127.0.0.1:${NOVA_DB_PORT:-55432}:5432"
+    volumes:
+      - nova_pgdata:/var/lib/postgresql
+      - ./database:/nova/database:ro
+      - ./database/backup:/backups
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres -h 127.0.0.1 -p 5432"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    networks:
+      - nova-db
+
+  flyway:
+    image: flyway/flyway:13.12.2-alpine
+    profiles: ["tools"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${NOVA_DB_NAME:-nova_dev}
+      FLYWAY_USER: nova_migrator
+      FLYWAY_PASSWORD: ${NOVA_MIGRATOR_PASSWORD:?Set NOVA_MIGRATOR_PASSWORD in .env}
+      FLYWAY_SCHEMAS: nova
+      FLYWAY_DEFAULT_SCHEMA: nova
+      # Objects are owned by nova_owner (NOLOGIN): database/migrations/afterConnect.sql
+      # runs "SET ROLE nova_owner" on every Flyway connection (replaces deprecated initSql).
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_CLEAN_DISABLED: "true"
+      FLYWAY_VALIDATE_MIGRATION_NAMING: "true"
+      FLYWAY_VALIDATE_ON_MIGRATE: "true"
+      FLYWAY_OUT_OF_ORDER: "false"
+      FLYWAY_CONNECT_RETRIES: "10"
+      FLYWAY_TABLE: flyway_schema_history
+    volumes:
+      - ./database/migrations:/flyway/sql:ro
+    networks:
+      - nova-db
+
+volumes:
+  nova_pgdata:
+    name: nova_pgdata
+
+networks:
+  nova-db:
+    name: nova-db

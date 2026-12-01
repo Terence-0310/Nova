@@ -1,0 +1,134 @@
+---
+title: ERD Warranty & Customer Care
+---
+erDiagram
+    support_tickets {
+        bigint id PK
+        varchar ticket_code UK
+        bigint customer_id FK
+        bigint order_id FK
+        bigint order_item_id FK
+        varchar category
+        varchar subject
+        varchar status
+        varchar priority
+        bigint assigned_to FK
+        timestamptz due_at
+        timestamptz first_response_at
+        timestamptz resolved_at
+        timestamptz closed_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    support_ticket_messages {
+        bigint id PK
+        bigint ticket_id FK
+        bigint author_id FK
+        varchar message_type
+        text body
+        timestamptz created_at
+    }
+    warranty_records {
+        bigint id PK
+        varchar warranty_code UK
+        bigint order_item_id FK,UK
+        integer quantity
+        varchar provider
+        date starts_on
+        date ends_on
+        varchar status
+        varchar void_reason
+        timestamptz created_at
+    }
+    warranty_claims {
+        bigint id PK
+        varchar claim_code UK
+        bigint warranty_record_id FK
+        bigint ticket_id FK,UK
+        integer quantity
+        text issue_description
+        varchar status
+        varchar resolution
+        text resolution_note
+        timestamptz submitted_at
+        timestamptz decided_at
+        timestamptz completed_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    return_requests {
+        bigint id PK,UK
+        varchar return_code UK
+        bigint order_id FK,UK
+        bigint ticket_id FK,UK
+        varchar reason_code
+        text customer_note
+        varchar status
+        varchar resolution
+        text staff_note
+        timestamptz requested_at
+        timestamptz decided_at
+        timestamptz received_at
+        timestamptz completed_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    return_request_items {
+        bigint id PK
+        bigint return_request_id FK,UK
+        bigint order_id FK
+        bigint order_item_id FK,UK
+        integer quantity
+        varchar item_condition
+        varchar restock_decision
+    }
+    product_reviews {
+        bigint id PK
+        bigint order_item_id FK,UK
+        bigint user_id FK
+        bigint product_id FK
+        bigint variant_id FK
+        smallint rating
+        varchar title
+        text content
+        varchar status
+        bigint moderated_by FK
+        timestamptz moderated_at
+        varchar moderation_note
+        boolean is_sample
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    order_items {
+        bigint id PK "(xem ERD khác)"
+    }
+    orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    product_variants {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    users |o--o{ support_tickets : "assigned_to"
+    users ||--o{ support_tickets : "customer_id"
+    orders |o--o{ support_tickets : "order_id"
+    order_items |o--o{ support_tickets : "order_id,order_item_id"
+    users |o--o{ support_ticket_messages : "author_id"
+    support_tickets ||--o{ support_ticket_messages : "ticket_id"
+    order_items ||--o| warranty_records : "order_item_id"
+    warranty_records ||--o{ warranty_claims : "warranty_record_id"
+    support_tickets ||--o| warranty_claims : "ticket_id"
+    orders ||--o{ return_requests : "order_id"
+    support_tickets ||--o| return_requests : "ticket_id"
+    order_items ||--o{ return_request_items : "order_id,order_item_id"
+    return_requests ||--o{ return_request_items : "return_request_id,order_id"
+    users |o--o{ product_reviews : "moderated_by"
+    order_items ||--o{ product_reviews : "order_item_id,variant_id"
+    users ||--o{ product_reviews : "user_id"
+    product_variants ||--o{ product_reviews : "product_id,variant_id"

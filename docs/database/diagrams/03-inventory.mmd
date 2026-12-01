@@ -1,0 +1,105 @@
+---
+title: ERD Inventory
+---
+erDiagram
+    warehouses {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar province
+        varchar ward
+        varchar address_line
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    inventory_balances {
+        bigint warehouse_id PK,FK
+        bigint variant_id PK,FK
+        integer on_hand
+        integer reserved
+        integer available
+        timestamptz updated_at
+    }
+    purchase_receipts {
+        bigint id PK
+        varchar receipt_code UK
+        bigint warehouse_id FK
+        varchar supplier_name
+        varchar supplier_invoice_no
+        varchar status
+        timestamptz received_at
+        timestamptz posted_at
+        bigint posted_by FK
+        text note
+        bigint created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    purchase_receipt_items {
+        bigint id PK
+        bigint receipt_id FK,UK
+        bigint variant_id FK,UK
+        integer quantity
+        bigint unit_cost
+    }
+    inventory_movements {
+        bigint id PK
+        bigint warehouse_id FK
+        bigint variant_id FK
+        varchar movement_type
+        integer quantity_delta
+        integer on_hand_after
+        bigint unit_cost
+        bigint purchase_receipt_id FK
+        bigint reservation_id FK
+        bigint return_request_item_id FK
+        bigint shipment_id FK
+        text reason
+        timestamptz occurred_at
+        timestamptz recorded_at
+        bigint created_by FK
+    }
+    inventory_reservations {
+        bigint id PK
+        bigint order_item_id FK,UK
+        bigint variant_id FK
+        bigint warehouse_id FK
+        integer quantity
+        varchar status
+        timestamptz reserved_at
+        timestamptz released_at
+        timestamptz consumed_at
+        varchar release_reason
+    }
+    order_items {
+        bigint id PK "(xem ERD khác)"
+    }
+    product_variants {
+        bigint id PK "(xem ERD khác)"
+    }
+    return_request_items {
+        bigint id PK "(xem ERD khác)"
+    }
+    shipments {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    product_variants ||--o{ inventory_balances : "variant_id"
+    warehouses ||--o{ inventory_balances : "warehouse_id"
+    users |o--o{ purchase_receipts : "created_by"
+    users |o--o{ purchase_receipts : "posted_by"
+    warehouses ||--o{ purchase_receipts : "warehouse_id"
+    purchase_receipts ||--o{ purchase_receipt_items : "receipt_id"
+    product_variants ||--o{ purchase_receipt_items : "variant_id"
+    users |o--o{ inventory_movements : "created_by"
+    purchase_receipts |o--o{ inventory_movements : "purchase_receipt_id"
+    inventory_reservations |o--o{ inventory_movements : "reservation_id"
+    return_request_items |o--o{ inventory_movements : "return_request_item_id"
+    shipments |o--o{ inventory_movements : "shipment_id"
+    product_variants ||--o{ inventory_movements : "variant_id"
+    warehouses ||--o{ inventory_movements : "warehouse_id"
+    order_items ||--o{ inventory_reservations : "order_item_id,variant_id"
+    warehouses ||--o{ inventory_reservations : "warehouse_id"

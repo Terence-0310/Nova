@@ -1,0 +1,144 @@
+---
+title: ERD Cart & Order
+---
+erDiagram
+    carts {
+        bigint id PK
+        bigint user_id FK,UK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    cart_items {
+        bigint id PK
+        bigint cart_id FK,UK
+        bigint variant_id FK,UK
+        integer quantity
+        bigint source_bundle_id FK
+        timestamptz added_at
+        timestamptz updated_at
+    }
+    wishlist_items {
+        bigint user_id PK,FK
+        bigint product_id PK,FK
+        timestamptz created_at
+    }
+    orders {
+        bigint id PK,UK
+        varchar order_code UK
+        bigint user_id FK,UK
+        varchar status
+        varchar payment_status
+        varchar payment_method UK
+        character currency
+        bigint subtotal_amount
+        bigint merchandise_discount_amount
+        bigint shipping_fee_amount
+        bigint shipping_discount_amount
+        bigint total_amount
+        varchar recipient_name
+        varchar recipient_phone
+        varchar shipping_province
+        varchar shipping_ward
+        varchar shipping_address_line
+        varchar customer_note
+        uuid checkout_idempotency_key UK
+        bytea checkout_request_hash
+        timestamptz placed_at
+        timestamptz status_changed_at
+        timestamptz confirmed_at
+        timestamptz packing_at
+        timestamptz shipped_at
+        timestamptz delivered_at
+        timestamptz completed_at
+        timestamptz cancelled_at
+        bigint cancelled_by FK
+        varchar cancel_reason_code
+        varchar cancel_note
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    order_items {
+        bigint id PK,UK
+        bigint order_id FK,UK
+        bigint variant_id FK,UK
+        bigint product_id FK
+        varchar sku
+        varchar product_name
+        varchar variant_name
+        jsonb option_values
+        varchar image_url
+        bigint unit_price
+        bigint unit_cost
+        integer quantity
+        bigint line_subtotal
+        bigint discount_amount
+        bigint line_total
+        bigint warranty_policy_id FK
+        varchar warranty_provider
+        smallint warranty_months
+        text warranty_terms
+        bigint source_bundle_id FK
+        integer return_claimed_quantity
+        timestamptz created_at
+    }
+    order_status_transitions {
+        varchar from_status PK
+        varchar to_status PK
+        varchar actor_scope
+        varchar description
+    }
+    order_status_history {
+        bigint id PK
+        bigint order_id FK
+        varchar from_status
+        varchar to_status
+        timestamptz changed_at
+        bigint changed_by FK
+        varchar note
+        timestamptz recorded_at
+    }
+    order_discounts {
+        bigint id PK
+        bigint order_id FK,UK
+        bigint voucher_id FK,UK
+        varchar target UK
+        varchar voucher_code
+        bigint amount
+        timestamptz voucher_released_at
+        timestamptz created_at
+    }
+    bundles {
+        bigint id PK "(xem ERD khác)"
+    }
+    product_variants {
+        bigint id PK "(xem ERD khác)"
+    }
+    products {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    vouchers {
+        bigint id PK "(xem ERD khác)"
+    }
+    warranty_policies {
+        bigint id PK "(xem ERD khác)"
+    }
+    users ||--o| carts : "user_id"
+    carts ||--o{ cart_items : "cart_id"
+    bundles |o--o{ cart_items : "source_bundle_id"
+    product_variants ||--o{ cart_items : "variant_id"
+    products ||--o{ wishlist_items : "product_id"
+    users ||--o{ wishlist_items : "user_id"
+    users |o--o{ orders : "cancelled_by"
+    users ||--o{ orders : "user_id"
+    orders ||--o{ order_items : "order_id"
+    bundles |o--o{ order_items : "source_bundle_id"
+    product_variants ||--o{ order_items : "variant_id,product_id"
+    warranty_policies |o--o{ order_items : "warranty_policy_id"
+    users |o--o{ order_status_history : "changed_by"
+    orders ||--o{ order_status_history : "order_id"
+    orders ||--o{ order_discounts : "order_id"
+    vouchers ||--o{ order_discounts : "voucher_id"
