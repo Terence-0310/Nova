@@ -59,7 +59,7 @@ Ký hiệu: **gạch chân đậm** = khóa chính; `→ bảng` = khóa ngoại
 - **addresses**(<ins>**id**</ins>, user_id → users, label?, recipient_name, recipient_phone, province, ward, address_line, is_default, deleted_at?)
 - **refresh_tokens**(<ins>**id**</ins>, user_id → users, token_hash, family_id, device_label?, issued_at, expires_at, last_used_at?, revoked_at?, revoke_reason?)
   - AK(token_hash)
-- **account_tokens**(<ins>**id**</ins>, user_id → users, purpose, token_hash, expires_at, consumed_at?)
+- **account_tokens**(<ins>**id**</ins>, user_id → users, purpose, token_hash, expires_at, consumed_at?, failed_attempts)
   - AK(token_hash)
 - **sellers**(<ins>**id**</ins>, seller_code, owner_user_id → users?, legal_name, business_type, tax_code?, contact_email, contact_phone?, status, is_platform_operated, approved_at?, approved_by → users?, suspended_at?, status_reason?)
   - AK(seller_code)

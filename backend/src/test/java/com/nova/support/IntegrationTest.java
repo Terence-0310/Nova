@@ -41,6 +41,12 @@ public abstract class IntegrationTest {
         MutableClock testClock() {
             return new MutableClock();
         }
+
+        @Bean
+        @Primary
+        CapturingEmailGateway capturingEmailGateway() {
+            return new CapturingEmailGateway();
+        }
     }
 
     /** Tokens returned by register/login/refresh. */
@@ -53,13 +59,18 @@ public abstract class IntegrationTest {
     @Autowired
     protected MutableClock clock;
 
+    /** Every email the application sent (nothing reaches a real SMTP server in tests). */
+    @Autowired
+    protected CapturingEmailGateway mailbox;
+
     /** Connected as nova_app: only what the application itself is allowed to do. */
     @Autowired
     protected JdbcTemplate jdbc;
 
     @BeforeEach
-    void resetClock() {
+    void resetTestDoubles() {
         clock.reset();
+        mailbox.setDown(false);
     }
 
     protected static String uniqueEmail() {

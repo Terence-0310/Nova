@@ -1,11 +1,11 @@
 # Load demo data into nova_dev (development only).
 #   .\scripts\seed-db.ps1          -> ADDS the v3 marketplace demo to the current (upgraded) nova_dev.
 #                                     Refuses if it is already there; never deletes or overwrites rows.
-#   .\scripts\seed-db.ps1 -Reset [-Database nova_upgrade_check]  -> DESTROYS the target (default nova_dev) and replays its real history reproducibly:
+#   .\scripts\seed-db.ps1 -Reset [-Database nova_upgrade_check|nova_api_test]  -> DESTROYS the target (default nova_dev) and replays its real history reproducibly:
 #                                     migrate to V018 -> v2 single-vendor demo (seeds/legacy-v2)
 #                                     -> migrate to latest (V027 backfills the legacy store) -> v3 marketplace demo.
 # Every seed step runs in ONE transaction.
-param([switch]$Reset, [ValidateSet('nova_dev', 'nova_upgrade_check')][string]$Database = 'nova_dev')
+param([switch]$Reset, [ValidateSet('nova_dev', 'nova_upgrade_check', 'nova_api_test')][string]$Database = 'nova_dev')
 . "$PSScriptRoot\_common.ps1"
 Import-NovaEnv
 Assert-NovaContainer

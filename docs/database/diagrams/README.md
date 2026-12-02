@@ -135,6 +135,7 @@ erDiagram
         timestamptz created_at
         timestamptz expires_at
         timestamptz consumed_at
+        smallint failed_attempts
     }
     sellers {
         bigint id PK

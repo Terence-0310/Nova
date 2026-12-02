@@ -6,7 +6,7 @@
 \set ON_ERROR_STOP on
 DO $$
 BEGIN
-    IF current_database() NOT IN ('nova_dev', 'nova_upgrade_check') THEN   -- upgrade_check = reproducibility check
+    IF current_database() NOT IN ('nova_dev', 'nova_upgrade_check', 'nova_api_test') THEN   -- upgrade_check = reproducibility check, api_test = Postman suite
         RAISE EXCEPTION 'Demo seeds may only run on nova_dev (current: %)', current_database();
     END IF;
     IF EXISTS (SELECT 1 FROM nova.users) THEN

@@ -76,6 +76,22 @@ services:
     networks:
       - nova-db
 
+  # Development mail catcher (backend Phase 02.3): the API sends real SMTP to it, nothing leaves the machine.
+  #   docker compose --profile mail up -d mailpit      inbox UI: http://localhost:8026
+  # Ports 1026/8026 (not the usual 1025/8025) so it can run next to other projects' Mailpit.
+  mailpit:
+    image: axllent/mailpit:v1.21
+    container_name: nova-mailpit
+    profiles: ["mail"]
+    restart: unless-stopped
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+      MP_MAX_MESSAGES: "2000"
+    ports:
+      - "127.0.0.1:1026:1025"
+      - "127.0.0.1:8026:8025"
+
 volumes:
   nova_pgdata:
     name: nova_pgdata

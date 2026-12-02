@@ -36,6 +36,7 @@ public class AuthService {
     private final RefreshTokenCodec codec;
     private final SessionIssuer sessions;
     private final LoginAttemptRecorder loginAttempts;
+    private final EmailVerificationService emailVerification;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
     /** Compared against when the email is unknown, so response time does not reveal which emails exist. */
@@ -43,13 +44,14 @@ public class AuthService {
 
     AuthService(UserRepository users, RoleRepository roles, RefreshTokenRepository refreshTokens,
                 RefreshTokenCodec codec, SessionIssuer sessions, LoginAttemptRecorder loginAttempts,
-                PasswordEncoder passwordEncoder, Clock clock) {
+                EmailVerificationService emailVerification, PasswordEncoder passwordEncoder, Clock clock) {
         this.users = users;
         this.roles = roles;
         this.refreshTokens = refreshTokens;
         this.codec = codec;
         this.sessions = sessions;
         this.loginAttempts = loginAttempts;
+        this.emailVerification = emailVerification;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
         this.dummyHash = passwordEncoder.encode("nova-timing-equalizer");
@@ -72,6 +74,8 @@ public class AuthService {
         // users_phone_uk raise 23505, which DatabaseErrorTranslator maps to the same codes.
         User user = users.save(User.registerCustomer(email, passwordEncoder.encode(command.password()),
                 command.fullName().strip(), phone, customer));
+        // The first verification code goes out with the account; the email is sent only after commit.
+        emailVerification.issueForNewAccount(user);
         return sessions.start(user, blankToNull(command.deviceLabel()), clock.instant());
     }
 

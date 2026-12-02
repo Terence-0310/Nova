@@ -23,6 +23,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
+    /**
+     * Serializes changes that belong to one user (address book, verification codes) by locking the
+     * user's row. FOR NO KEY UPDATE does not block FK checks of rows referencing the user.
+     */
+    @Query(value = "SELECT id FROM nova.users WHERE id = :userId FOR NO KEY UPDATE", nativeQuery = true)
+    Long lockRow(@Param("userId") long userId);
+
     /** Mirrors the partial unique index users_phone_uk (phone unique among non-deleted users). */
     boolean existsByPhoneAndDeletedAtIsNull(String phone);
 

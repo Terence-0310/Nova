@@ -1,15 +1,16 @@
 # Nova Backend — Phase 02
 
-Spring Boot 4.1 (Java 21) modular monolith trên database v3.0 (Flyway V001–V032).
+Spring Boot 4.1 (Java 21) modular monolith trên database v3.0 (Flyway V001–V033).
 Làm từng phần, phần nào xong phần đó có test tự động + Postman.
 
 | Bước | Phạm vi | Trạng thái |
 |---|---|---|
 | **02.1** | Nền tảng (cấu hình, lỗi chuẩn, bảo mật JWT, actor context) + **Identity/Auth** | Xong |
 | **02.2** | **Sổ địa chỉ giao hàng** của khách | Xong |
-| 02.3+ | Xác thực email, catalog công khai, giỏ hàng, checkout… | Chưa làm |
+| **02.3** | **Xác thực email** bằng mã 6 số (SMTP thật qua Mailpit ở dev), migration V033 | Xong |
+| 02.4+ | Catalog công khai, giỏ hàng, checkout… | Chưa làm |
 
-Hiện tại: **80 test JUnit** · Postman **53 request / 154 assertion** — tất cả PASS.
+Hiện tại: **101 test JUnit** · Postman **64 request / 184 assertion** — tất cả PASS.
 
 ## 1. Chạy
 
@@ -21,7 +22,11 @@ cd backend
 mvn spring-boot:run                 # http://localhost:8080, database nova_dev, role nova_app
 ```
 
-Biến tùy chọn: `NOVA_API_DB` (mặc định `nova_dev`), `NOVA_API_PORT` (8080), `NOVA_CORS_ORIGINS`.
+Biến tùy chọn: `NOVA_API_DB` (mặc định `nova_dev`), `NOVA_API_PORT` (8080), `NOVA_CORS_ORIGINS`, `NOVA_MAIL_*`.
+
+**Email (02.3).** Mặc định gửi SMTP tới **Mailpit** cục bộ: `docker compose --profile mail up -d mailpit`, xem thư tại
+http://localhost:8026. Gửi thật qua Gmail: bỏ comment khối Gmail trong `.env` (host `smtp.gmail.com:465`,
+`NOVA_MAIL_SSL=true`, `NOVA_MAIL_AUTH=true`, app password). Không có SMTP nào: `NOVA_MAIL_TRANSPORT=log` (mail ghi ra log).
 Ứng dụng **không** chạy migration (`spring.flyway.enabled=false`); schema chỉ đổi qua `scripts/migrate-db.ps1`.
 `ddl-auto=validate`: entity lệch schema thật thì app từ chối khởi động.
 
@@ -44,20 +49,27 @@ Mỗi test tự đăng ký user với email ngẫu nhiên nên độc lập, kh�
 | `AccessTokenTest` (9) | /me, thiếu/sai chữ ký/hết hạn/sai issuer/user không tồn tại/tài khoản bị khóa → 401 |
 | `ActorContextTest` (3) | `nova.actor_user_id` có trong transaction của user, không rò sang transaction kế tiếp |
 | `DatabaseErrorTranslatorTest` (23) | ánh xạ SQLSTATE + constraint → mã lỗi API (handoff §15) |
+| `EmailVerificationTest` (17) | mã gửi khi đăng ký, chỉ lưu HMAC, escape HTML tên, SMTP lỗi không làm hỏng đăng ký, xác nhận → ACTIVE, sai 5 lần hủy mã, hết hạn 15 phút, mã mới vô hiệu mã cũ, cooldown 60 s + `Retry-After`, tối đa 5 mã/giờ, **đồng thời** (gửi lại song song, đoán song song) |
+| `MailTemplatesTest` (4) | điền template, escape HTML, thiếu giá trị là lỗi, che email trong log |
 | `AddressBookTest` (19) | tạo/sửa/xóa mềm, luôn đúng một default, thăng cấp khi xóa default, giới hạn 10, cô lập giữa user, validate, **đồng thời** (đổi default song song, tạo song song sát giới hạn) |
 
-Hai test đồng thời đã được kiểm chứng ngược: tạm bỏ khóa dòng user thì cả hai FAIL, có khóa thì PASS.
+Các test đồng thời (địa chỉ và xác thực email) đã được kiểm chứng ngược: tạm bỏ khóa dòng user thì chúng FAIL,
+có khóa thì PASS. Email trong test đi vào `CapturingEmailGateway` (không có SMTP), gửi đồng bộ để kết quả xác định.
 
 ### Postman
 
-`postman/Nova-API.postman_collection.json` + `postman/Nova-local.postman_environment.json`
-(import cả hai vào Postman, chọn environment **Nova local**, Run collection). Chạy bằng dòng lệnh:
+`postman/Nova-API.postman_collection.json` + `postman/Nova-local.postman_environment.json`. Chạy trọn gói:
 
 ```powershell
-npx newman run backend/postman/Nova-API.postman_collection.json -e backend/postman/Nova-local.postman_environment.json
+.\scripts\test-api.ps1        # seed lại nova_api_test, bật Mailpit, chạy app cổng 18080, chạy newman, tắt app
 ```
 
-53 request / 154 assertion, chạy theo thứ tự thư mục 00→07, chạy lại nhiều lần được (email sinh theo thời gian).
+Chạy tay trong Postman: import cả hai file, chọn environment **Nova local**, app chạy trên một database **đã seed**
+(khuyến nghị `NOVA_API_DB=nova_api_test` sau `seed-db.ps1 -Reset -Database nova_api_test`) và Mailpit đang bật.
+**Không chạy collection vào `nova_dev`**: mỗi lần chạy đăng ký user mới, làm lệch dữ liệu demo (TC-DAT-003).
+
+64 request / 184 assertion, thư mục 00→08. Thư mục 08 đọc mã OTP thật từ Mailpit qua API của nó
+(`/api/v1/search`, `/api/v1/message/{id}`), nên kiểm tra trọn đường SMTP → hộp thư → xác nhận.
 Collection được sinh từ `postman/build_collection.py` — sửa file Python rồi chạy lại, không sửa JSON bằng tay.
 
 ## 3. API
@@ -70,6 +82,8 @@ Collection được sinh từ `postman/build_collection.py` — sửa file Pytho
 | POST | `/api/v1/auth/logout` | — | 204 (idempotent) | 400 |
 | GET | `/api/v1/users/me` | Bearer | 200 hồ sơ | 401 `UNAUTHORIZED` |
 | GET | `/actuator/health` | — | 200 `UP` | |
+| POST | `/api/v1/users/me/email-verification` | Bearer | 202 `{sentTo, expiresAt, resendAvailableAt}` | 409 `EMAIL_ALREADY_VERIFIED`, 429 `RATE_LIMITED` + `Retry-After` |
+| POST | `/api/v1/users/me/email-verification/confirm` | Bearer | 200 hồ sơ (`emailVerified: true`, `ACTIVE`) | 400, 409, 422 `VERIFICATION_CODE_INVALID` (+`remainingAttempts`) / `VERIFICATION_CODE_EXPIRED` |
 | GET | `/api/v1/users/me/addresses` | Bearer | 200 danh sách (default trước, rồi mới nhất) | 401 |
 | POST | `/api/v1/users/me/addresses` | Bearer | 201 + `Location` | 400, 422 `ADDRESS_LIMIT_REACHED` |
 | GET | `/api/v1/users/me/addresses/{id}` | Bearer | 200 | 404 `NOT_FOUND` (không tồn tại / đã xóa / của người khác) |
@@ -109,9 +123,11 @@ com.nova
   common/error        ErrorCode, BusinessException, GlobalExceptionHandler, DatabaseErrorTranslator
   common/security     SecurityConfig (JWT HS256, stateless), AccessTokenIssuer, AuthenticatedUser (principal)
   common/persistence  ActorContextAspect: SET LOCAL nova.actor_user_id trong mọi transaction của user
-  identity/domain     User, Role, RefreshToken + repository
-  identity/application AuthService (register/login/refresh/logout), AccountService (/me, nạp principal)
+  common/mail         EmailGateway (SMTP | log), MailDispatcher (gửi nền, nuốt lỗi + log), MailTemplates (escape HTML)
+  identity/domain     User, Role, RefreshToken, Address, AccountToken + repository
+  identity/application AuthService, AccountService, AddressBookService, EmailVerificationService
   identity/web        controller + DTO request/response (tách khỏi entity)
+resources/templates/mail   template HTML email (màu Nova)
 ```
 
 Quy tắc phụ thuộc: `web → application → domain`; `common` không phụ thuộc module nghiệp vụ
@@ -157,3 +173,25 @@ Quy tắc phụ thuộc: `web → application → domain`; `common` không phụ
    khác không dùng được. Nếu sau này cần giấu số lượng bản ghi, thêm `public_id` bằng migration mới (V033+).
 7. **Tỉnh/phường là văn bản tự do** (theo cấu trúc 2 cấp từ 01/07/2025), chưa kiểm tra theo danh mục hành chính —
    sẽ làm khi có bảng danh mục chính thức.
+
+## 7. Quyết định thiết kế (bước 02.3 — xác thực email)
+
+1. **Mã OTP 6 số nhập trong app**, không dùng link như TERENCE: app Flutter không phải web, link cần deep link.
+   Đăng ký tự gửi mã đầu tiên; `POST /email-verification` để gửi lại.
+2. **Chỉ lưu HMAC-SHA256** của mã, khóa bí mật suy ra từ `NOVA_JWT_SECRET` với nhãn riêng (hai mục đích không dùng chung
+   khóa), gắn với user + mục đích. SHA-256 thường của 6 chữ số bị dò ngược trong mili giây nếu lộ DB.
+3. **Chống dò:** sai 5 lần thì mã chết (cột mới `account_tokens.failed_attempts`, **migration V033**, chỉ thêm cột).
+   Lần sai được commit dù request lỗi (`noRollbackFor`). Chỉ mã **mới nhất** có hiệu lực; hết hạn sau **15 phút**.
+4. **Giới hạn gửi:** cách nhau ≥ 60 s và tối đa 5 mã/giờ → 429 `RATE_LIMITED`, có `retryAfterSeconds` + header `Retry-After`.
+   Mọi thao tác khóa dòng user nên request song song không vượt được giới hạn.
+5. **Mail gửi sau commit, chạy nền:** `@TransactionalEventListener(AFTER_COMMIT)` → `MailDispatcher` (pool 2 luồng).
+   Rollback thì không gửi; SMTP lỗi chỉ ghi log, không làm hỏng đăng ký (user bấm gửi lại). Log che địa chỉ (`a***@…`),
+   không bao giờ ghi mã.
+6. **Xác nhận thành công:** `email_verified_at = now`; `PENDING_VERIFICATION` → `ACTIVE`. Trạng thái khác (LOCKED…) giữ nguyên.
+   Tài khoản chưa xác thực vẫn đăng nhập được; chức năng cần email đã xác thực (checkout) sẽ kiểm tra ở bước sau.
+7. **Tận dụng từ TERENCE:** Mailpit cho dev (cổng 1026/8026 để chạy song song với Mailpit của TERENCE), cấu hình SMTP
+   465 = TLS ngầm định / 587 = STARTTLS, chế độ "không có SMTP thì ghi log", bố cục email dạng bảng (đổi sang màu Nova),
+   và tài khoản Gmail SMTP (đặt sẵn dạng comment trong `.env`, mặc định tắt). Khác TERENCE: mọi giá trị chèn vào email
+   đều được escape HTML.
+8. **Đồng hồ ứng dụng chính xác tới micro giây** (`Clock.tick` 1 µs), khớp `timestamptz`. Trước đây thời điểm lưu vào DB bị
+   làm tròn lên nên cooldown 60 s vẫn "đang chạy" ở đúng giây 60 — test biên đã bắt được lỗi này.

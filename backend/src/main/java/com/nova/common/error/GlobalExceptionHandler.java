@@ -41,6 +41,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    /** Error property that is also sent as the standard Retry-After header (429 responses). */
+    public static final String RETRY_AFTER_SECONDS = "retryAfterSeconds";
+
     private final DatabaseErrorTranslator databaseErrors;
 
     public GlobalExceptionHandler(DatabaseErrorTranslator databaseErrors) {
@@ -54,6 +57,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex, HttpServletRequest request) {
         ProblemDetail body = problem(ex.errorCode(), ex.getMessage(), request);
         ex.properties().forEach(body::setProperty);
+        if (ex.properties().get(RETRY_AFTER_SECONDS) instanceof Number seconds) {
+            return ResponseEntity.status(body.getStatus())
+                    .header(HttpHeaders.RETRY_AFTER, String.valueOf(seconds.longValue()))
+                    .body(body);
+        }
         return respond(body);
     }
 

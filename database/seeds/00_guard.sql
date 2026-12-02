@@ -6,7 +6,7 @@
 \set ON_ERROR_STOP on
 DO $$
 BEGIN
-    IF current_database() NOT IN ('nova_dev', 'nova_upgrade_check') THEN   -- upgrade_check = rehearsal copy
+    IF current_database() NOT IN ('nova_dev', 'nova_upgrade_check', 'nova_api_test') THEN   -- upgrade_check = rehearsal copy, api_test = Postman suite
         RAISE EXCEPTION 'Demo seeds may only run on nova_dev (current: %)', current_database();
     END IF;
     IF to_regclass('nova.seller_ledger_entries') IS NULL THEN

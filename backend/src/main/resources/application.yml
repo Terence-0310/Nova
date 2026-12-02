@@ -36,6 +36,23 @@ spring:
   jackson:
     default-property-inclusion: non_null
 
+  # Outgoing mail. Default = the local Mailpit (docker compose --profile mail up -d mailpit).
+  # Real SMTP (e.g. Gmail: host smtp.gmail.com, port 465, NOVA_MAIL_SSL=true, NOVA_MAIL_AUTH=true,
+  # username + app password) is configured only through .env — never committed.
+  mail:
+    host: ${NOVA_MAIL_HOST:127.0.0.1}
+    port: ${NOVA_MAIL_PORT:1026}
+    username: ${NOVA_MAIL_USERNAME:}
+    password: ${NOVA_MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail.smtp.auth: ${NOVA_MAIL_AUTH:false}
+      mail.smtp.ssl.enable: ${NOVA_MAIL_SSL:false}        # port 465 = implicit TLS
+      mail.smtp.starttls.enable: ${NOVA_MAIL_STARTTLS:false}  # port 587 = STARTTLS
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
 server:
   port: ${NOVA_API_PORT:8080}
   error:
@@ -64,6 +81,18 @@ nova:
       lock-duration: 15m
     cors:
       allowed-origins: ${NOVA_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+    email-verification:
+      code-ttl: 15m
+      resend-cooldown: 60s
+      max-codes-per-hour: 5
+      max-attempts: 5
+  mail:
+    # smtp = send through spring.mail.*; log = write the message to the log instead (no SMTP server needed)
+    transport: ${NOVA_MAIL_TRANSPORT:smtp}
+    from-address: ${NOVA_MAIL_FROM:no-reply@nova.local}
+    from-name: Nova
+    # true = send on a background thread after the transaction commits, so SMTP latency never slows the API
+    async: true
 
 logging:
   level:

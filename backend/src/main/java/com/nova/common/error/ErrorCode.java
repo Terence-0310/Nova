@@ -41,11 +41,17 @@ public enum ErrorCode {
     IMMUTABLE(HttpStatus.CONFLICT, "Dữ liệu này không được phép thay đổi"),
     PERIOD_OVERLAP(HttpStatus.CONFLICT, "Khoảng thời gian bị chồng lấn"),
     CONCURRENT_MODIFICATION(HttpStatus.CONFLICT, "Dữ liệu vừa được thay đổi bởi thao tác khác, vui lòng thử lại"),
+    EMAIL_ALREADY_VERIFIED(HttpStatus.CONFLICT, "Email đã được xác thực"),
 
     // 422 — well-formed but breaks a business rule
     REFUND_EXCEEDS_COLLECTED(HttpStatus.UNPROCESSABLE_CONTENT, "Số tiền hoàn vượt quá số đã thu"),
     ADDRESS_LIMIT_REACHED(HttpStatus.UNPROCESSABLE_CONTENT, "Sổ địa chỉ đã đủ số lượng tối đa"),
+    VERIFICATION_CODE_INVALID(HttpStatus.UNPROCESSABLE_CONTENT, "Mã xác thực không đúng"),
+    VERIFICATION_CODE_EXPIRED(HttpStatus.UNPROCESSABLE_CONTENT, "Mã xác thực đã hết hạn hoặc không còn hiệu lực, vui lòng yêu cầu mã mới"),
     BUSINESS_RULE_VIOLATION(HttpStatus.UNPROCESSABLE_CONTENT, "Yêu cầu vi phạm quy tắc nghiệp vụ"),
+
+    // 429 — slow down
+    RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Bạn thao tác quá nhanh, vui lòng thử lại sau"),
 
     // 5xx
     RETRY_LATER(HttpStatus.SERVICE_UNAVAILABLE, "Hệ thống đang bận, vui lòng thử lại"),

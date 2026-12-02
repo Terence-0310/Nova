@@ -46,11 +46,4 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
              WHERE a.userId = :userId AND a.isDefault = true AND a.deletedAt IS NULL AND a.id <> :keepId
             """)
     int clearDefault(@Param("userId") long userId, @Param("keepId") long keepId);
-
-    /**
-     * Serializes all address-book changes of one user (default switch, size limit) by locking the
-     * owner's users row. FOR NO KEY UPDATE does not block the FK checks of other tables.
-     */
-    @Query(value = "SELECT id FROM nova.users WHERE id = :userId FOR NO KEY UPDATE", nativeQuery = true)
-    Long lockOwner(@Param("userId") long userId);
 }

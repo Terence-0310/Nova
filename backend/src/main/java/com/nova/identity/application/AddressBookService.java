@@ -11,6 +11,7 @@ import com.nova.common.error.BusinessException;
 import com.nova.common.error.ErrorCode;
 import com.nova.identity.domain.Address;
 import com.nova.identity.domain.AddressRepository;
+import com.nova.identity.domain.UserRepository;
 
 /**
  * A customer's own address book. The owner always comes from the authenticated caller, never from
@@ -34,10 +35,12 @@ public class AddressBookService {
     private static final long NO_ADDRESS = -1L;
 
     private final AddressRepository addresses;
+    private final UserRepository users;
     private final Clock clock;
 
-    AddressBookService(AddressRepository addresses, Clock clock) {
+    AddressBookService(AddressRepository addresses, UserRepository users, Clock clock) {
         this.addresses = addresses;
+        this.users = users;
         this.clock = clock;
     }
 
@@ -53,7 +56,7 @@ public class AddressBookService {
 
     @Transactional
     public AddressView add(long ownerId, Address.Details details, boolean requestDefault) {
-        addresses.lockOwner(ownerId);
+        users.lockRow(ownerId);
         long active = addresses.countActive(ownerId);
         if (active >= MAX_ACTIVE_ADDRESSES) {
             throw new BusinessException(ErrorCode.ADDRESS_LIMIT_REACHED,
@@ -69,7 +72,7 @@ public class AddressBookService {
 
     @Transactional
     public AddressView update(long ownerId, long addressId, Address.Details details) {
-        addresses.lockOwner(ownerId);
+        users.lockRow(ownerId);
         Address address = find(ownerId, addressId);
         address.update(details);
         return AddressView.of(addresses.saveAndFlush(address));
@@ -78,7 +81,7 @@ public class AddressBookService {
     /** Idempotent: making the current default the default again changes nothing. */
     @Transactional
     public AddressView makeDefault(long ownerId, long addressId) {
-        addresses.lockOwner(ownerId);
+        users.lockRow(ownerId);
         Address address = find(ownerId, addressId);
         if (!address.isDefault()) {
             addresses.clearDefault(ownerId, addressId);
@@ -90,7 +93,7 @@ public class AddressBookService {
 
     @Transactional
     public void delete(long ownerId, long addressId) {
-        addresses.lockOwner(ownerId);
+        users.lockRow(ownerId);
         Address address = find(ownerId, addressId);
         boolean wasDefault = address.isDefault();
         address.delete(clock.instant());

@@ -2,7 +2,7 @@
 
 **Nova v3.0 — sàn thương mại điện tử đa nhà bán có tuyển chọn (Curated Multi-Vendor Marketplace)** cho phụ kiện công nghệ và góc học tập/làm việc. Nhiều nhà bán đã được Nova duyệt cùng bán trên một catalog chuẩn; Nova kiểm duyệt listing, thu hộ, thu hoa hồng, đối soát và chi trả cho nhà bán (chi trả hiện là mô phỏng). Điểm khác biệt: **Nova Fit** (tương thích thiết bị có nguồn), **Nova Picks** (combo theo nhu cầu), **Nova Care** (hậu mãi theo từng shop).
 
-Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V032, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — 02.1 nền tảng + Identity/Auth, 02.2 sổ địa chỉ giao hàng; xem [backend/README.md](backend/README.md). App Flutter thuộc phase sau — chưa được xây dựng.
+Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V033, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — 02.1 nền tảng + Identity/Auth, 02.2 sổ địa chỉ giao hàng, 02.3 xác thực email; xem [backend/README.md](backend/README.md). App Flutter thuộc phase sau — chưa được xây dựng.
 
 ## 1. Yêu cầu
 
@@ -30,9 +30,11 @@ Nếu PowerShell chặn script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSi
 | `.\scripts\start-db.ps1` / `stop-db.ps1` | Bật/tắt container (dữ liệu trong volume `nova_pgdata`) |
 | `.\scripts\migrate-db.ps1 [-Command info\|validate] [-Database nova_test]` | Flyway (không bao giờ `clean`) |
 | `.\scripts\seed-db.ps1` | Thêm demo marketplace vào nova_dev đã nâng cấp (từ chối nếu đã có) |
-| `.\scripts\seed-db.ps1 -Reset [-Database nova_upgrade_check]` | **Xóa** database đích và tái lập toàn bộ lịch sử (mặc định nova_dev) |
+| `.\scripts\seed-db.ps1 -Reset [-Database nova_upgrade_check\|nova_api_test]` | **Xóa** database đích và tái lập toàn bộ lịch sử (mặc định nova_dev) |
 | `.\scripts\test-db.ps1` | 198 assertion pgTAP (7 file, gồm 30 assertion đa phiên thật) + kiểm tra migration/dữ liệu |
 | `.\scripts\test-backend.ps1 [-SkipDbReset]` | Tạo lại `nova_api_test`, migrate, chạy test Spring Boot (`mvn verify`) — không đụng nova_dev |
+| `.\scripts\test-api.ps1 [-SkipBuild] [-SkipSeed]` | Seed lại `nova_api_test`, bật Mailpit, chạy backend cổng 18080 + Postman collection (newman) — không đụng nova_dev |
+| `docker compose --profile mail up -d mailpit` | Hộp thư giả lập cho dev: SMTP `127.0.0.1:1026`, xem thư tại http://localhost:8026 |
 | `.\scripts\upgrade-check.ps1 -File <dump v2>` | Diễn tập nâng cấp v2 → v3 trên bản sao `nova_upgrade_check` |
 | `.\scripts\backup-db.ps1` / `restore-db.ps1 -File <dump> -Verify` | Sao lưu ra `database/backup/` (git-ignored) / khôi phục vào `nova_restore_check` và kiểm tra |
 | `.\scripts\perf-db.ps1` | Dựng `nova_perf` (60 shop, 200.000 đơn cha, 400.403 đơn con) và đo EXPLAIN ANALYZE |
@@ -51,9 +53,9 @@ Kết nối bằng DBeaver/psql: host `127.0.0.1`, port `55432`, database `nova_
 
 ```
 Nova/
-  docker-compose.yml       PostgreSQL 18.7 (+pgTAP) và Flyway 13.12.2 (profile tools)
+  docker-compose.yml       PostgreSQL 18.7 (+pgTAP), Flyway 13.12.2 (profile tools), Mailpit (profile mail)
   database/
-    migrations/            V001..V018 (baseline v2, đóng băng) + V019..V032 (marketplace) + afterConnect.sql
+    migrations/            V001..V018 (baseline v2, đóng băng) + V019..V032 (marketplace) + V033+ (backend) + afterConnect.sql
     seeds/                 00..03 demo marketplace; legacy-v2/ lịch sử single vendor; performance/ dataset hiệu năng
     tests/                 pgTAP 01..06 + 99_concurrency, fixtures/, support/; legacy-v2/ (bộ test v2, lưu trữ)
     queries/               business_queries.sql (Q01–Q15 marketplace), consistency_checks.sql
@@ -82,6 +84,6 @@ Nova/
 
 ## 7. Quy tắc làm việc
 
-- Thay đổi schema **chỉ** bằng migration mới `V0NN__*.sql` (tiếp theo: V033). Không sửa migration đã chạy; không `flyway clean`.
+- Thay đổi schema **chỉ** bằng migration mới `V0NN__*.sql` (tiếp theo: V034). Không sửa migration đã chạy; không `flyway clean`.
 - Không commit `.env`, file backup, kết quả test (`database/tests/results/`).
 - Chạy `test-db.ps1` trước khi đẩy thay đổi database; migration chạm dữ liệu cũ phải qua `upgrade-check.ps1`.

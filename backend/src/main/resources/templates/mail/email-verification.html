@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác thực email Nova</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F5FAF8;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Mã xác thực Nova của bạn: {{code}}</div>
+  <table width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color:#F5FAF8;padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width:540px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #E2F3F1;box-shadow:0 10px 25px rgba(36,77,91,0.08);">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:#244D5B;padding:32px 30px;text-align:center;">
+              <h1 style="margin:0;color:#ffffff;font-size:30px;font-weight:800;letter-spacing:-0.5px;">Nova</h1>
+              <p style="margin:6px 0 0;color:#E2F3F1;font-size:13px;letter-spacing:0.3px;">Mua đúng món. Sống đúng gu.</p>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:36px 30px 8px;">
+              <h2 style="margin:0 0 14px;font-size:21px;color:#244D5B;font-weight:800;">Chào {{name}},</h2>
+              <p style="margin:0 0 26px;color:#475569;font-size:15px;line-height:1.6;">
+                Cảm ơn bạn đã đăng ký Nova. Nhập mã dưới đây vào ứng dụng để xác thực địa chỉ email của bạn.
+              </p>
+
+              <!-- Code -->
+              <table width="100%" border="0" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td align="center" style="padding-bottom:26px;">
+                    <div style="display:inline-block;background:#E2F3F1;border:1px solid #659DBD;border-radius:16px;padding:18px 34px;">
+                      <span style="font-family:'Courier New',monospace;font-size:34px;font-weight:800;letter-spacing:10px;color:#244D5B;">{{code}}</span>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <hr style="border:none;border-top:1px solid #E2F3F1;margin:0 0 20px;" />
+              <p style="margin:0 0 8px;color:#64748b;font-size:13px;line-height:1.5;text-align:center;">
+                Mã có hiệu lực trong <strong>{{minutes}} phút</strong> và chỉ dùng được một lần.
+              </p>
+              <p style="margin:0 0 28px;color:#64748b;font-size:13px;line-height:1.5;text-align:center;">
+                Nova không bao giờ hỏi mã này qua điện thoại hay tin nhắn. Nếu bạn không đăng ký tài khoản, hãy bỏ qua email này.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#F5FAF8;padding:18px 30px;text-align:center;border-top:1px solid #E2F3F1;">
+              <p style="margin:0;color:#659DBD;font-size:12px;font-weight:600;">&copy; {{year}} Nova</p>
+              <p style="margin:4px 0 0;color:#94a3b8;font-size:11px;">Email được gửi tự động, vui lòng không trả lời.</p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

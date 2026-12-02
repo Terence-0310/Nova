@@ -130,6 +130,21 @@ public class User {
         lastLoginAt = now;
     }
 
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    /**
+     * The owner proved control of the address. A PENDING_VERIFICATION account becomes ACTIVE;
+     * other statuses (e.g. LOCKED by an administrator) are not touched.
+     */
+    public void verifyEmail(Instant now) {
+        emailVerifiedAt = now;
+        if (status == UserStatus.PENDING_VERIFICATION) {
+            status = UserStatus.ACTIVE;
+        }
+    }
+
     public Set<String> roleCodes() {
         Set<String> codes = new HashSet<>();
         roles.forEach(role -> codes.add(role.getCode()));

@@ -1,6 +1,6 @@
 # Báo cáo hiệu năng truy vấn — Nova v3.0 Marketplace
 
-> Số liệu đo thật bằng `EXPLAIN (ANALYZE, BUFFERS)` (mỗi truy vấn chạy 5 lần, lấy trung vị, cache đã ấm). Sinh bởi `database/scripts/generate_perf_report.py` lúc 02.12.2026 11:23. Chạy lại: `scripts/perf-db.ps1`.
+> Số liệu đo thật bằng `EXPLAIN (ANALYZE, BUFFERS)` (mỗi truy vấn chạy 5 lần, lấy trung vị, cache đã ấm). Sinh bởi `database/scripts/generate_perf_report.py` lúc 02.12.2026 22:51. Chạy lại: `scripts/perf-db.ps1`.
 
 ## 1. Môi trường và giới hạn
 

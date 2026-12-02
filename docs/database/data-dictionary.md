@@ -1,7 +1,7 @@
 # Data Dictionary — Nova v3.0 Marketplace (schema `nova`)
 
 > **Sinh tự động** từ catalog PostgreSQL bởi `database/scripts/generate_docs.py`. Không chỉnh tay: sửa `COMMENT ON` trong migration rồi chạy lại `scripts/generate-docs.ps1`.
-> Nguồn: database `nova_dev`. 73 bảng, 801 cột. Giá trị ví dụ lấy từ dữ liệu demo (người thật không tồn tại; dữ liệu nhạy cảm đã che).
+> Nguồn: database `nova_dev`. 73 bảng, 802 cột. Giá trị ví dụ lấy từ dữ liệu demo (người thật không tồn tại; dữ liệu nhạy cảm đã che).
 
 Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); thời điểm là `timestamptz` (lưu UTC, hiển thị Asia/Ho_Chi_Minh); PK = khóa chính, FK = khóa ngoại, UK = duy nhất, CK = có CHECK liên quan, IX = nằm trong index.
 
@@ -31,7 +31,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `code` | character varying(32) | NO |  | UK CK IX | Stable code used by the backend (Spring Security authority ROLE_<code>). | CUSTOMER |
 | `name` | character varying(100) | NO |  |  | Tên hiển thị. | Khách hàng |
 | `description` | text | YES |  |  | Mô tả cho người dùng/nhân viên. | Người mua: giỏ, đơn, địa chỉ, thiết bị, ticket của chính mìn… |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:13.405099+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:12.696165+00:00 |
 
 **Ràng buộc:**
 
@@ -48,7 +48,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `code` | character varying(64) | NO |  | UK CK IX | Format <resource>.<action>, e.g. inventory.adjust. | catalog.manage |
 | `description` | text | NO |  |  | Mô tả cho người dùng/nhân viên. | Tạo/sửa danh mục, thương hiệu, sản phẩm, SKU, giá |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:13.405099+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:12.696165+00:00 |
 
 **Ràng buộc:**
 
@@ -82,7 +82,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | Cột | Kiểu | Null | Mặc định | Khóa | Ý nghĩa nghiệp vụ | Ví dụ |
 |---|---|---|---|---|---|---|
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
-| `public_id` | uuid | NO | uuidv7() | UK IX | UUIDv7 identifier safe to expose in APIs/JWT subject; the bigint id stays internal. | 01a23332-7411-7d70-98d1-4422bf08bebf |
+| `public_id` | uuid | NO | uuidv7() | UK IX | UUIDv7 identifier safe to expose in APIs/JWT subject; the bigint id stays internal. | 01a23768-eea7-72df-b7c1-20624a86d05a |
 | `email` | character varying(254) | NO |  | UK CK IX | Login identifier, stored lower-case (normalised by backend). | admin@nova.example.com |
 | `phone` | character varying(15) | YES |  | UK CK IX | Vietnamese/international phone, digits with optional leading +. | 0900000001 |
 | `password_hash` | character varying(255) | NO |  | CK | BCrypt or Argon2id hash. Plaintext passwords are never stored (CHECK on hash prefix). | $2a$10$… (bcrypt, đã che) |
@@ -95,7 +95,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `last_login_at` | timestamp with time zone | YES |  |  |  |  |
 | `marketing_opt_in` | boolean | NO | false |  |  | false |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-01T01:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `deleted_at` | timestamp with time zone | YES |  | CK | Set when the account is deleted; PII is then anonymised by the backend. |  |
 | `version` | bigint | NO | 0 |  | Optimistic-locking version (JPA @Version). | 0 |
 
@@ -127,7 +127,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 |---|---|---|---|---|---|---|
 | `user_id` | bigint | NO |  | PK FK→users UK IX | Tham chiếu users. | 1 |
 | `role_id` | bigint | NO |  | PK FK→roles UK IX | Tham chiếu roles. | 3 |
-| `granted_at` | timestamp with time zone | NO | now() |  |  | 2026-12-01T20:01:14.237993+00:00 |
+| `granted_at` | timestamp with time zone | NO | now() |  |  | 2026-12-02T15:39:13.424714+00:00 |
 | `granted_by` | bigint | YES |  | FK→users | Tham chiếu users. |  |
 
 **Ràng buộc:**
@@ -157,7 +157,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `address_line` | character varying(255) | NO |  |  |  | 45 Đường Số 6 (địa chỉ minh họa) |
 | `is_default` | boolean | NO | false | CK | At most one active default address per user (partial unique index). | true |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-20T12:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `deleted_at` | timestamp with time zone | YES |  | CK | Thời điểm xóa mềm (NULL = đang dùng). | 2026-10-01T03:00:00+00:00 |
 
 **Ràng buộc:**
@@ -216,14 +216,16 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `user_id` | bigint | NO |  | IX FK→users | Tham chiếu users. |  |
 | `purpose` | character varying(24) | NO |  | CK IX |  |  |
 | `token_hash` | bytea | NO |  | UK CK IX | SHA-256 of the token/OTP sent by email. Never store the usable value. | \x… (SHA-256 32 byte, đã che) |
-| `created_at` | timestamp with time zone | NO | now() | CK | Thời điểm tạo bản ghi (UTC, timestamptz). |  |
+| `created_at` | timestamp with time zone | NO | now() | CK IX | Thời điểm tạo bản ghi (UTC, timestamptz). |  |
 | `expires_at` | timestamp with time zone | NO |  | CK |  |  |
 | `consumed_at` | timestamp with time zone | YES |  | CK |  |  |
+| `failed_attempts` | smallint | NO | 0 | CK | Wrong codes entered against this token. The backend stops accepting the token at its limit (5); a new token must be requested. |  |
 
 **Ràng buộc:**
 
 - `account_tokens_consumed_ck` (CHECK): `CHECK (((consumed_at IS NULL) OR (consumed_at >= created_at)))`
 - `account_tokens_expiry_ck` (CHECK): `CHECK (((expires_at > created_at) AND (expires_at <= (created_at + '7 days'::interval))))`
+- `account_tokens_failed_attempts_ck` (CHECK): `CHECK (((failed_attempts >= 0) AND (failed_attempts <= 10)))`
 - `account_tokens_hash_len_ck` (CHECK): `CHECK ((octet_length(token_hash) = 32))`
 - `account_tokens_purpose_ck` (CHECK): `CHECK (((purpose)::text = ANY ((ARRAY['EMAIL_VERIFICATION'::character varying, 'PASSWORD_RESET'::character varying])::text[])))`
 - `account_tokens_user_fk` (FOREIGN KEY): `FOREIGN KEY (user_id) REFERENCES nova.users(id)`
@@ -232,6 +234,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 
 **Index bổ sung:**
 
+- `account_tokens_user_purpose_created_idx`: `INDEX account_tokens_user_purpose_created_idx USING btree (user_id, purpose, created_at DESC)`
 - `account_tokens_user_purpose_idx`: `INDEX account_tokens_user_purpose_idx USING btree (user_id, purpose) WHERE (consumed_at IS NULL)`
 
 ### sellers
@@ -242,7 +245,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 |---|---|---|---|---|---|---|
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `seller_code` | character varying(32) | NO | ('SEL-'::text \|\| lpad((nextval('nova.seller_code_seq'::regclass))::text, 5, '0'::text)) | UK IX |  | SEL-00001 |
-| `owner_user_id` | bigint | YES |  | CK FK→users IX | User account that owns the seller. NULL only for the platform-operated seller (no personal account is invented). | 36 |
+| `owner_user_id` | bigint | YES |  | CK FK→users IX | User account that owns the seller. NULL only for the platform-operated seller (no personal account is invented). | 29 |
 | `legal_name` | character varying(200) | NO |  |  |  | Nova (cửa hàng do nền tảng vận hành) |
 | `business_type` | character varying(24) | NO |  | CK |  | PLATFORM |
 | `tax_code` | character varying(20) | YES |  | CK | Vietnamese tax code (10 or 13 digits). Private; demo data uses fictitious values. |  |
@@ -255,7 +258,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `suspended_at` | timestamp with time zone | YES |  |  |  |  |
 | `status_reason` | character varying(500) | YES |  |  | Reason of the latest rejection/suspension. |  |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-01T01:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:30:02.950675+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:16.474114+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -287,10 +290,10 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 
 | Cột | Kiểu | Null | Mặc định | Khóa | Ý nghĩa nghiệp vụ | Ví dụ |
 |---|---|---|---|---|---|---|
-| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 6 |
-| `seller_id` | bigint | NO |  | IX FK→sellers | Tham chiếu sellers. | 7 |
+| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
+| `seller_id` | bigint | NO |  | IX FK→sellers | Tham chiếu sellers. | 2 |
 | `document_type` | character varying(24) | NO |  | CK |  | BUSINESS_LICENSE |
-| `document_reference` | character varying(120) | NO |  | CK | Opaque pointer to restricted document storage (vault://...). Demo data uses demo:// and contains no real documents. | demo://verification/7/business_license |
+| `document_reference` | character varying(120) | NO |  | CK | Opaque pointer to restricted document storage (vault://...). Demo data uses demo:// and contains no real documents. | demo://verification/2/business_license |
 | `status` | character varying(16) | NO | 'PENDING'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | APPROVED |
 | `submitted_at` | timestamp with time zone | NO | now() | IX |  | 2026-10-20T03:00:00+00:00 |
 | `reviewed_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 1 |
@@ -336,7 +339,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `approved_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 1 |
 | `status_reason` | character varying(500) | YES |  |  |  | Hủy đơn nhiều lần (minh họa) |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-01T01:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:30:02.950675+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:16.474114+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -365,9 +368,9 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 
 | Cột | Kiểu | Null | Mặc định | Khóa | Ý nghĩa nghiệp vụ | Ví dụ |
 |---|---|---|---|---|---|---|
-| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 8 |
-| `store_id` | bigint | NO |  | UK FK→stores IX | Tham chiếu stores. | 7 |
-| `user_id` | bigint | NO |  | UK FK→users IX | Tham chiếu users. | 40 |
+| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
+| `store_id` | bigint | NO |  | UK FK→stores IX | Tham chiếu stores. | 2 |
+| `user_id` | bigint | NO |  | UK FK→users IX | Tham chiếu users. | 33 |
 | `role` | character varying(8) | NO |  | CK |  | OWNER |
 | `status` | character varying(12) | NO | 'INVITED'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `can_manage_listings` | boolean | NO | false | CK |  | true |
@@ -377,8 +380,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `can_manage_members` | boolean | NO | false | CK |  | true |
 | `invited_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 1 |
 | `joined_at` | timestamp with time zone | YES |  | CK |  | 2026-11-26T03:00:00+00:00 |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:37:01.820752+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:37:01.820752+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:17.427982+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:17.427982+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -416,8 +419,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `description` | text | YES |  |  | Mô tả cho người dùng/nhân viên. | Cáp, sạc, hub và phụ kiện cho thiết bị |
 | `sort_order` | integer | NO | 0 |  | Thứ tự hiển thị (nhỏ trước). | 1 |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -447,8 +450,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `country` | character varying(60) | YES |  |  |  | Việt Nam |
 | `website_url` | character varying(255) | YES |  |  |  | https://www.apple.com |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -476,8 +479,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `duration_months` | smallint | NO |  | CK | 0 = no warranty (only the legal return window applies). | 6 |
 | `terms` | text | NO |  |  |  | Đổi sản phẩm mới cùng loại nếu lỗi do nhà sản xuất trong 6 t… |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `store_id` | bigint | YES |  | UK FK→stores IX | Store that published this policy; NULL = Nova standard or manufacturer policy usable by any store. |  |
 
 **Ràng buộc:**
@@ -514,7 +517,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `status` | character varying(16) | NO | 'DRAFT'::character varying | CK IX | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `published_at` | timestamp with time zone | YES |  | CK IX |  | 2026-08-24T20:00:00+00:00 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-22T20:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -558,7 +561,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `weight_grams` | integer | YES |  | CK |  | 345 |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-22T20:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -596,7 +599,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `alt_text` | character varying(200) | NO |  |  |  | Hub USB-C ra 4 cổng USB-A 3.0 |
 | `sort_order` | integer | NO | 0 | IX | Thứ tự hiển thị (nhỏ trước). | 0 |
 | `is_primary` | boolean | NO | false |  | Thumbnail shown in listings; at most one per product. | true |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -631,7 +634,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `submitted_at` | timestamp with time zone | YES |  | IX |  | 2026-08-24T20:00:00+00:00 |
 | `approved_at` | timestamp with time zone | YES |  | CK |  | 2026-08-24T20:00:00+00:00 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-22T20:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:30:02.950675+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:16.474114+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -674,7 +677,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `cost_price_vnd` | bigint | YES |  | CK | Store cost (private to the store, optional). Never shown to customers or other stores. | 140000 |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-22T20:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:30:02.950675+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:16.474114+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -705,17 +708,17 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 
 | Cột | Kiểu | Null | Mặc định | Khóa | Ý nghĩa nghiệp vụ | Ví dụ |
 |---|---|---|---|---|---|---|
-| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 75 |
-| `listing_id` | bigint | NO |  | IX FK→product_listings | Tham chiếu product_listings. | 63 |
-| `store_id` | bigint | NO |  | IX FK→stores | Tham chiếu stores. | 9 |
+| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
+| `listing_id` | bigint | NO |  | IX FK→product_listings | Tham chiếu product_listings. | 38 |
+| `store_id` | bigint | NO |  | IX FK→stores | Tham chiếu stores. | 4 |
 | `action` | character varying(16) | NO |  | CK |  | CREATE |
 | `from_moderation` | character varying(16) | YES |  |  |  | DRAFT |
 | `to_moderation` | character varying(16) | NO |  |  |  | DRAFT |
 | `from_listing_status` | character varying(16) | YES |  |  |  | ACTIVE |
 | `to_listing_status` | character varying(16) | NO |  |  |  | ACTIVE |
 | `reason` | character varying(500) | YES |  | CK | Lý do (bắt buộc với thao tác thủ công). | Ảnh sản phẩm không đúng mẫu trong catalog chuẩn |
-| `actor_id` | bigint | YES |  | IX FK→users | Tham chiếu users. | 37 |
-| `occurred_at` | timestamp with time zone | NO | now() | IX |  | 2026-12-01T20:37:01.820752+00:00 |
+| `actor_id` | bigint | YES |  | IX FK→users | Tham chiếu users. | 30 |
+| `occurred_at` | timestamp with time zone | NO | now() | IX |  | 2026-12-02T15:39:17.427982+00:00 |
 
 **Ràng buộc:**
 
@@ -745,7 +748,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `code` | character varying(32) | NO |  | UK CK IX | Mã nghiệp vụ duy nhất, ổn định. | PHONE |
 | `name` | character varying(80) | NO |  |  | Tên hiển thị. | Điện thoại |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:13.405099+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:12.696165+00:00 |
 
 **Ràng buộc:**
 
@@ -767,8 +770,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `release_year` | smallint | YES |  | CK |  | 2024 |
 | `specifications` | jsonb | NO | '{}'::jsonb | CK | Flexible device facts (screen size, OS, max charging W...). Informational only. | {"cong_sac": "USB-C", "sac_khong_day": "Không"} |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -798,7 +801,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `name` | character varying(120) | NO |  |  | Tên hiển thị. | USB-A |
 | `kind` | character varying(16) | NO |  | CK |  | PORT |
 | `description` | text | YES |  |  | Mô tả cho người dùng/nhân viên. | Cổng USB Type-A |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:13.405099+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:12.696165+00:00 |
 
 **Ràng buộc:**
 
@@ -863,8 +866,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `source_note` | text | YES |  | CK |  | Dữ liệu minh họa cho môi trường phát triển — cần nhân viên x… |
 | `verified_by` | bigint | NO |  | IX FK→users | Tham chiếu users. | 2 |
 | `verified_at` | timestamp with time zone | NO |  |  | When the verdict was last checked; stale verdicts can be re-reviewed. | 2026-09-01T06:00:00+00:00 |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -926,7 +929,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `address_line` | character varying(255) | NO |  |  |  | Kho minh họa, Đường số 1 |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-01T01:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `store_id` | bigint | NO |  | UK FK→stores IX | Owning store. Backfilled to the legacy store for v2 data; NOT NULL after V028. | 1 |
 
 **Ràng buộc:**
@@ -953,7 +956,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `on_hand` | integer | NO | 0 | CK | Physical units (Σ inventory_movements.quantity_delta of this inventory). | 16 |
 | `reserved` | integer | NO | 0 | CK | Units held by ACTIVE reservations (checkout until hand-over to carrier). | 2 |
 | `available` | integer | YES | (on_hand - reserved) |  |  | 14 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:37:01.820752+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:17.427982+00:00 |
 
 **Ràng buộc:**
 
@@ -983,7 +986,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `on_hand` | integer | NO | 0 | CK | Physical units in the warehouse (sum of movement deltas). | 16 |
 | `reserved` | integer | NO | 0 | CK | Units held for orders not yet handed to the carrier (sum of ACTIVE reservations). | 0 |
 | `available` | integer | YES | (on_hand - reserved) |  | Sellable units = on_hand - reserved. Generated column (read-only). | 16 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -1016,7 +1019,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `note` | text | YES |  |  | Ghi chú. | Nhập hàng mở bán |
 | `created_by` | bigint | YES |  | FK→users | Tham chiếu users. | 2 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-10T02:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `store_id` | bigint | NO |  | IX FK→warehouses | Store receiving the goods (same as the warehouse's store). | 1 |
 
 **Ràng buộc:**
@@ -1086,7 +1089,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `shipment_id` | bigint | YES |  | UK FK→shipments CK IX | DELIVERY_RETURN only: parcel that came back after a failed delivery (FK added in V010). | 56 |
 | `reason` | text | YES |  | CK | Lý do (bắt buộc với thao tác thủ công). | Kiểm kê định kỳ: thiếu 1 cái so với sổ |
 | `occurred_at` | timestamp with time zone | NO | now() | IX | Business time of the movement (may be earlier than recorded_at for back-dated paperwork). | 2026-08-12T07:00:00+00:00 |
-| `recorded_at` | timestamp with time zone | NO | now() |  |  | 2026-12-01T20:01:14.237993+00:00 |
+| `recorded_at` | timestamp with time zone | NO | now() |  |  | 2026-12-02T15:39:13.424714+00:00 |
 | `created_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 2 |
 | `store_id` | bigint | NO |  | IX FK→inventories | Tham chiếu inventories. | 1 |
 | `inventory_id` | bigint | NO |  | IX FK→inventories/inventories | v3: the store inventory row this movement changes. variant_id/warehouse_id are kept for v2 history and filled by trigger. | 1 |
@@ -1179,7 +1182,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `user_id` | bigint | NO |  | UK FK→users IX | Tham chiếu users. | 5 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-11-25T03:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -1201,7 +1204,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `quantity` | integer | NO |  | CK | Số lượng (đơn vị sản phẩm). | 1 |
 | `source_bundle_id` | bigint | YES |  | IX FK→bundles | Nova Picks attribution: the combo this line was added from (FK added in V011). Analytics only; never affects price. | 4 |
 | `added_at` | timestamp with time zone | NO | now() |  |  | 2026-11-25T03:05:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `listing_variant_id` | bigint | NO |  | UK FK→listing_variants IX | v3: the store SKU in the cart (cart is grouped by its store at display/checkout). Never a bare product/master variant. | 37 |
 
 **Ràng buộc:**
@@ -1266,7 +1269,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `shipping_ward` | character varying(80) | YES |  |  |  | Phường An Khánh |
 | `shipping_address_line` | character varying(255) | YES |  |  |  | 94 Đường Số 13 (địa chỉ minh họa) |
 | `customer_note` | character varying(500) | YES |  |  |  |  |
-| `checkout_idempotency_key` | uuid | NO |  | UK IX | UUID generated by the app per checkout attempt; retried requests reuse it → same order, never a duplicate. | 471742af-65ed-4ff4-ac19-57fec587c3a6 |
+| `checkout_idempotency_key` | uuid | NO |  | UK IX | UUID generated by the app per checkout attempt; retried requests reuse it → same order, never a duplicate. | a3b8b73c-a124-416f-8e19-d564e5a7b939 |
 | `checkout_request_hash` | bytea | YES |  | CK | SHA-256 of the canonical checkout payload. Required for v3 checkouts: same key + same hash → same order; same key + different hash → conflict (BR-04). | \x… (SHA-256, đã che) |
 | `placed_at` | timestamp with time zone | NO | now() | CK IX |  | 2026-09-01T05:00:00+00:00 |
 | `status_changed_at` | timestamp with time zone | NO | now() | CK | Business time of the latest status change (defaults to now(); back-office may record the real event time). | 2026-09-07T06:00:00+00:00 |
@@ -1280,7 +1283,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `cancel_reason_code` | character varying(32) | YES |  | CK |  | CUSTOMER_REQUEST |
 | `cancel_note` | character varying(500) | YES |  |  |  | Khách đặt nhầm màu |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-01T05:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 2 |
 
 **Ràng buộc:**
@@ -1343,7 +1346,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `cancel_reason_code` | character varying(32) | YES |  | CK |  | CUSTOMER_REQUEST |
 | `cancel_note` | character varying(500) | YES |  |  |  | Khách đặt nhầm màu |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-01T05:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -1497,7 +1500,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `changed_at` | timestamp with time zone | NO |  | IX |  | 2026-09-01T05:00:00+00:00 |
 | `changed_by` | bigint | YES |  | IX FK→users | Acting user from SET LOCAL nova.actor_user_id; NULL = system job. | 12 |
 | `note` | character varying(500) | YES |  |  | Ghi chú. |  |
-| `recorded_at` | timestamp with time zone | NO | now() |  |  | 2026-12-01T20:01:14.237993+00:00 |
+| `recorded_at` | timestamp with time zone | NO | now() |  |  | 2026-12-02T15:39:13.424714+00:00 |
 | `seller_order_id` | bigint | NO |  | IX FK→seller_orders | Tham chiếu seller_orders. | 1 |
 
 **Ràng buộc:**
@@ -1538,7 +1541,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `status` | character varying(16) | NO | 'DRAFT'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `created_by` | bigint | YES |  | FK→users | Tham chiếu users. | 1 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-08-14T03:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -1610,7 +1613,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `method` | character varying(24) | NO |  | UK FK→orders CK IX | Tham chiếu orders. | COD |
 | `amount` | bigint | NO |  | CK | Amount to collect (VND) = orders.total_amount at the time of the attempt. | 620000 |
 | `status` | character varying(16) | NO | 'INITIATED'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | SUCCEEDED |
-| `idempotency_key` | uuid | NO |  | UK IX | Key sent to the provider / used by the backend so a retried "pay" request never creates a second attempt. | 67a60713-2606-4c77-baea-7182e16d2d42 |
+| `idempotency_key` | uuid | NO |  | UK IX | Key sent to the provider / used by the backend so a retried "pay" request never creates a second attempt. | a3f42e30-28f7-4e89-bf23-96d2dde3c51f |
 | `provider_reference` | character varying(100) | YES |  | UK CK IX | Transaction id from the bank/gateway; UNIQUE per method so one external transaction is recorded once (BR-PAY-001). | BANKREF00000005 |
 | `refunded_amount` | bigint | NO | 0 | CK | Σ refunds not FAILED/CANCELLED (trigger-maintained). CHECK ≤ amount (BR-PAY-003). | 0 |
 | `failure_code` | character varying(60) | YES |  |  |  | INSUFFICIENT_FUNDS |
@@ -1620,7 +1623,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `failed_at` | timestamp with time zone | YES |  |  |  | 2026-12-01T02:20:00+00:00 |
 | `expires_at` | timestamp with time zone | YES |  |  |  | 2026-12-02T02:00:00+00:00 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-01T05:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -1663,7 +1666,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `collected_at` | timestamp with time zone | YES |  | CK IX |  | 2026-09-04T06:00:00+00:00 |
 | `refunded_amount` | bigint | NO | 0 | CK | Σ refunds not FAILED/CANCELLED against this allocation (trigger counter, CHECK ≤ amount). | 0 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-01T05:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -1734,14 +1737,14 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `amount` | bigint | NO |  | CK |  | 1247000 |
 | `status` | character varying(16) | NO | 'PENDING'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | SUCCEEDED |
 | `reason` | character varying(500) | NO |  |  | Lý do (bắt buộc với thao tác thủ công). | Hoàn tiền do hủy đơn đã thanh toán |
-| `idempotency_key` | uuid | NO |  | UK IX | Operation key of the refund (unique): replaying the same refund request never refunds twice. | b2c7f47c-72f8-42c8-942a-327e695b87fd |
+| `idempotency_key` | uuid | NO |  | UK IX | Operation key of the refund (unique): replaying the same refund request never refunds twice. | ff3105cf-ea6d-4166-b21a-b58e123f0cca |
 | `provider_reference` | character varying(100) | YES |  | UK IX |  | RFREF00000001 |
 | `requested_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 4 |
 | `requested_at` | timestamp with time zone | NO | now() |  |  | 2026-10-30T05:00:00+00:00 |
 | `processed_at` | timestamp with time zone | YES |  | CK IX |  | 2026-10-31T05:00:00+00:00 |
 | `failure_message` | character varying(500) | YES |  |  |  |  |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-10-30T05:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 | `payment_allocation_id` | bigint | NO |  | IX FK→payment_allocations | v3: allocation (seller order share) being refunded. Required for v3 refunds. | 78 |
 | `seller_order_id` | bigint | NO |  | IX FK→payment_allocations | Tham chiếu payment_allocations. | 77 |
@@ -1782,18 +1785,18 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 
 | Cột | Kiểu | Null | Mặc định | Khóa | Ý nghĩa nghiệp vụ | Ví dụ |
 |---|---|---|---|---|---|---|
-| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 4 |
+| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `rule_code` | character varying(40) | NO |  | UK IX |  | COMM-DEFAULT-2026 |
 | `scope` | character varying(16) | NO |  | CK IX |  | PLATFORM_DEFAULT |
-| `store_id` | bigint | YES |  | CK FK→stores IX | Tham chiếu stores. | 9 |
+| `store_id` | bigint | YES |  | CK FK→stores IX | Tham chiếu stores. | 4 |
 | `rate_bps` | integer | NO |  | CK | Rate in basis points: 600 = 6%. Range 0–10000. | 600 |
 | `effective_from` | timestamp with time zone | NO |  | CK |  | 2026-10-31T17:00:00+00:00 |
 | `effective_to` | timestamp with time zone | YES |  | CK |  | 2026-12-31T17:00:00+00:00 |
 | `status` | character varying(12) | NO | 'DRAFT'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `note` | character varying(300) | YES |  |  | Ghi chú. | Mức minh họa 6% trên giá hàng sau giảm giá do shop tài trợ; … |
 | `created_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 1 |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:37:01.820752+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:37:01.820752+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:17.427982+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:17.427982+00:00 |
 
 **Ràng buộc:**
 
@@ -1820,10 +1823,10 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 
 | Cột | Kiểu | Null | Mặc định | Khóa | Ý nghĩa nghiệp vụ | Ví dụ |
 |---|---|---|---|---|---|---|
-| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 3 |
-| `seller_order_id` | bigint | NO |  | UK FK→seller_orders IX | Tham chiếu seller_orders. | 83 |
-| `store_id` | bigint | NO |  | UK FK→seller_orders IX | Tham chiếu seller_orders. | 8 |
-| `rule_id` | bigint | NO |  | IX FK→commission_rules | Tham chiếu commission_rules. | 4 |
+| `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
+| `seller_order_id` | bigint | NO |  | UK FK→seller_orders IX | Tham chiếu seller_orders. | 81 |
+| `store_id` | bigint | NO |  | UK FK→seller_orders IX | Tham chiếu seller_orders. | 3 |
+| `rule_id` | bigint | NO |  | IX FK→commission_rules | Tham chiếu commission_rules. | 1 |
 | `rate_bps_snapshot` | integer | NO |  | CK |  | 600 |
 | `base_amount` | bigint | NO |  | CK | Commissionable base = merchandise subtotal - store-funded discount. Shipping fee is NOT included. | 500000 |
 | `fee_amount` | bigint | NO |  | CK |  | 30000 |
@@ -1861,18 +1864,18 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | Cột | Kiểu | Null | Mặc định | Khóa | Ý nghĩa nghiệp vụ | Ví dụ |
 |---|---|---|---|---|---|---|
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
-| `store_id` | bigint | NO |  | UK FK→commission_records/seller_orders/stores IX | Tham chiếu commission_records, seller_orders, stores. | 9 |
-| `seller_order_id` | bigint | YES |  | CK FK→seller_orders IX | Tham chiếu seller_orders. | 84 |
+| `store_id` | bigint | NO |  | UK FK→commission_records/seller_orders/stores IX | Tham chiếu commission_records, seller_orders, stores. | 4 |
+| `seller_order_id` | bigint | YES |  | CK FK→seller_orders IX | Tham chiếu seller_orders. | 82 |
 | `entry_type` | character varying(24) | NO |  | CK IX |  | SALE_CREDIT |
 | `signed_amount` | bigint | NO |  | CK IX | > 0 increases what Nova owes the store (sale, commission reversal); < 0 decreases it (commission, refund). | 320000 |
-| `event_key` | character varying(120) | NO |  | UK IX | Business event identity, e.g. SO:<id>:SALE, SO:<id>:COMMISSION, RF:<id>:DEBIT, RF:<id>:COMMISSION. UNIQUE → never posted twice. | SO:84:SALE |
-| `commission_record_id` | bigint | YES |  | CK FK→commission_records IX | Tham chiếu commission_records. | 4 |
+| `event_key` | character varying(120) | NO |  | UK IX | Business event identity, e.g. SO:<id>:SALE, SO:<id>:COMMISSION, RF:<id>:DEBIT, RF:<id>:COMMISSION. UNIQUE → never posted twice. | SO:82:SALE |
+| `commission_record_id` | bigint | YES |  | CK FK→commission_records IX | Tham chiếu commission_records. | 2 |
 | `refund_id` | bigint | YES |  | CK FK→refunds IX | Tham chiếu refunds. | 6 |
-| `description` | character varying(300) | NO |  |  | Mô tả cho người dùng/nhân viên. | Tiền bán đơn ORD-261202-000082-B |
+| `description` | character varying(300) | NO |  |  | Mô tả cho người dùng/nhân viên. | Tiền bán đơn ORD-261202-000081-B |
 | `occurred_at` | timestamp with time zone | NO | now() | CK IX |  | 2026-11-05T03:00:00+00:00 |
 | `available_at` | timestamp with time zone | NO |  | CK IX | When the entry may enter a settlement (occurred_at + store payout_hold_days). | 2026-11-12T03:00:00+00:00 |
 | `created_by` | bigint | YES |  | CK FK→users IX | Tham chiếu users. |  |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:37:01.820752+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:17.427982+00:00 |
 
 **Ràng buộc:**
 
@@ -1910,7 +1913,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 |---|---|---|---|---|---|---|
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `settlement_code` | character varying(32) | NO | nova.make_document_code('STL'::text, nextval('nova.settlement_code_seq'::regclass)) | UK IX |  | STL-261202-000001 |
-| `store_id` | bigint | NO |  | UK FK→stores IX | Tham chiếu stores. | 9 |
+| `store_id` | bigint | NO |  | UK FK→stores IX | Tham chiếu stores. | 4 |
 | `period_start` | date | NO |  | CK |  | 2026-11-01 |
 | `period_end` | date | NO |  | CK |  | 2026-11-15 |
 | `status` | character varying(12) | NO | 'DRAFT'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | PAID |
@@ -1918,11 +1921,11 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `approved_amount` | bigint | YES |  | CK |  | 613400 |
 | `paid_amount` | bigint | NO | 0 | CK | Σ payouts not FAILED/CANCELLED (trigger counter, CHECK ≤ approved_amount). | 613400 |
 | `approved_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 1 |
-| `approved_at` | timestamp with time zone | YES |  | CK |  | 2026-12-01T20:37:01.820752+00:00 |
-| `paid_at` | timestamp with time zone | YES |  | CK |  | 2026-12-01T20:37:01.820752+00:00 |
+| `approved_at` | timestamp with time zone | YES |  | CK |  | 2026-12-02T15:39:17.427982+00:00 |
+| `paid_at` | timestamp with time zone | YES |  | CK |  | 2026-12-02T15:39:17.427982+00:00 |
 | `created_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 1 |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:37:01.820752+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:37:01.820752+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:17.427982+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:17.427982+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -1955,7 +1958,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 |---|---|---|---|---|---|---|
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `settlement_id` | bigint | NO |  | IX FK→settlements | Tham chiếu settlements. | 1 |
-| `store_id` | bigint | NO |  | IX FK→seller_ledger_entries/settlements | Tham chiếu seller_ledger_entries, settlements. | 9 |
+| `store_id` | bigint | NO |  | IX FK→seller_ledger_entries/settlements | Tham chiếu seller_ledger_entries, settlements. | 4 |
 | `ledger_entry_id` | bigint | NO |  | UK FK→seller_ledger_entries IX | Tham chiếu seller_ledger_entries. | 1 |
 | `amount` | bigint | NO |  | CK IX |  | 320000 |
 
@@ -1984,17 +1987,17 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `id` | bigint | NO | IDENTITY | PK UK IX | Khóa chính nội bộ (bigint identity). Không đưa ra API công khai. | 1 |
 | `payout_code` | character varying(32) | NO | nova.make_document_code('PO'::text, nextval('nova.payout_code_seq'::regclass)) | UK IX |  | PO-261202-000001 |
 | `settlement_id` | bigint | NO |  | IX FK→settlements | Tham chiếu settlements. | 1 |
-| `store_id` | bigint | NO |  | IX FK→settlements | Tham chiếu settlements. | 9 |
+| `store_id` | bigint | NO |  | IX FK→settlements | Tham chiếu settlements. | 4 |
 | `amount` | bigint | NO |  | CK |  | 613400 |
 | `status` | character varying(12) | NO | 'PENDING'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | SUCCEEDED |
-| `idempotency_key` | uuid | NO |  | UK IX |  | 420dfc05-b7f1-48ba-a506-d06ede17fa7a |
+| `idempotency_key` | uuid | NO |  | UK IX |  | 4739fb42-a82b-4b02-a4be-c2bfbe4d0b07 |
 | `external_ref` | character varying(100) | YES |  | UK CK IX | Simulated transfer reference (SIM-...). Unique → the same transfer cannot be recorded twice. | SIM-PAYOUT-1 |
 | `requested_by` | bigint | YES |  | IX FK→users | Tham chiếu users. | 1 |
-| `requested_at` | timestamp with time zone | NO | now() |  |  | 2026-12-01T20:37:01.820752+00:00 |
-| `processed_at` | timestamp with time zone | YES |  | CK |  | 2026-12-01T20:37:01.820752+00:00 |
+| `requested_at` | timestamp with time zone | NO | now() |  |  | 2026-12-02T15:39:17.427982+00:00 |
+| `processed_at` | timestamp with time zone | YES |  | CK |  | 2026-12-02T15:39:17.427982+00:00 |
 | `failure_message` | character varying(300) | YES |  |  |  |  |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:37:01.820752+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:37:01.820752+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:17.427982+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:17.427982+00:00 |
 
 **Ràng buộc:**
 
@@ -2039,7 +2042,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `resolved_at` | timestamp with time zone | YES |  |  |  | 2026-12-01T16:00:00+00:00 |
 | `closed_at` | timestamp with time zone | YES |  | CK |  | 2026-12-01T04:00:00+00:00 |
 | `created_at` | timestamp with time zone | NO | now() | IX | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-11-28T16:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 | `seller_order_id` | bigint | YES |  | CK FK→order_items/seller_orders/seller_orders IX | Tham chiếu order_items, seller_orders, seller_orders. | 39 |
 | `store_id` | bigint | YES |  | CK FK→seller_orders IX | Store responsible for the case (from the seller order). | 1 |
@@ -2157,7 +2160,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `decided_at` | timestamp with time zone | YES |  |  |  | 2026-09-28T18:00:00+00:00 |
 | `completed_at` | timestamp with time zone | YES |  |  |  | 2026-10-01T18:00:00+00:00 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-24T06:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -2200,7 +2203,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `received_at` | timestamp with time zone | YES |  |  |  | 2026-11-30T16:00:00+00:00 |
 | `completed_at` | timestamp with time zone | YES |  |  |  | 2026-12-01T16:00:00+00:00 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-11-28T16:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 | `seller_order_id` | bigint | NO |  | UK FK→seller_orders/seller_orders IX | Tham chiếu seller_orders, seller_orders. | 39 |
 | `store_id` | bigint | NO |  | IX FK→seller_orders | Tham chiếu seller_orders. | 1 |
@@ -2286,7 +2289,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `moderation_note` | character varying(300) | YES |  |  |  | Nội dung chứa thông tin liên hệ cá nhân |
 | `is_sample` | boolean | NO | false |  | TRUE for demo/seed data. Sample reviews must never be presented as real customer opinions. | true |
 | `created_at` | timestamp with time zone | NO | now() | IX | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-08T06:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**
@@ -2325,8 +2328,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `name` | character varying(120) | NO |  |  | Tên hiển thị. | Giao Hàng Nhanh |
 | `tracking_url_template` | character varying(300) | YES |  | CK | Public tracking link with {tracking_number} placeholder. | https://donhang.ghn.vn/?order_code={tracking_number} |
 | `status` | character varying(16) | NO | 'ACTIVE'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -2358,7 +2361,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `returned_at` | timestamp with time zone | YES |  |  |  | 2026-11-09T06:00:00+00:00 |
 | `failure_reason` | character varying(300) | YES |  |  |  | Khách không nhận hàng |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-01T12:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 | `seller_order_id` | bigint | NO |  | UK FK→seller_orders IX | Tham chiếu seller_orders. | 1 |
 | `store_id` | bigint | NO |  | IX FK→seller_orders | Tham chiếu seller_orders. | 1 |
@@ -2400,7 +2403,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `source` | character varying(16) | NO |  | CK |  | STATUS_CHANGE |
 | `external_event_id` | character varying(100) | YES |  | UK IX |  |  |
 | `occurred_at` | timestamp with time zone | NO |  | IX |  | 2026-09-01T12:00:00+00:00 |
-| `recorded_at` | timestamp with time zone | NO | now() |  |  | 2026-12-01T20:01:14.237993+00:00 |
+| `recorded_at` | timestamp with time zone | NO | now() |  |  | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -2450,8 +2453,8 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `budget_max_amount` | bigint | YES |  | CK | Budget label used for filtering (VND), e.g. 300000. | 300000 |
 | `status` | character varying(16) | NO | 'DRAFT'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `sort_order` | integer | NO | 0 |  | Thứ tự hiển thị (nhỏ trước). | 2 |
-| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-01T20:01:14.237993+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-12-02T15:39:13.424714+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 
 **Ràng buộc:**
 
@@ -2505,7 +2508,7 @@ Quy ước chung: tiền là `bigint` VND (đồng, không có phần lẻ); th�
 | `status` | character varying(16) | NO | 'DRAFT'::character varying | CK | Trạng thái vòng đời; giá trị hợp lệ xem CHECK của bảng. | ACTIVE |
 | `created_by` | bigint | YES |  | FK→users | Tham chiếu users. | 1 |
 | `created_at` | timestamp with time zone | NO | now() |  | Thời điểm tạo bản ghi (UTC, timestamptz). | 2026-09-01T02:00:00+00:00 |
-| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-01T20:01:14.237993+00:00 |
+| `updated_at` | timestamp with time zone | NO | now() |  | Thời điểm cập nhật gần nhất (trigger trg_set_updated_at). | 2026-12-02T15:39:13.424714+00:00 |
 | `version` | bigint | NO | 0 |  | Phiên bản optimistic locking (JPA @Version). | 0 |
 
 **Ràng buộc:**

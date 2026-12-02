@@ -55,11 +55,15 @@ utils = (pm) => ({
 """
 
 
-def request(name, method, path, body=None, tests="", prerequest="", auth=None, description=""):
+def request(name, method, path, body=None, tests="", prerequest="", auth=None, description="", base="{{baseUrl}}"):
+    raw_path, _, query = path.partition("?")
+    url = {"raw": base + path, "host": [base], "path": [p for p in raw_path.split("/") if p]}
+    if query:
+        url["query"] = [{"key": k, "value": v} for k, _, v in (pair.partition("=") for pair in query.split("&"))]
     req = {
         "method": method,
         "header": list(JSON_HEADER) if body is not None else [],
-        "url": {"raw": "{{baseUrl}}" + path, "host": ["{{baseUrl}}"], "path": [p for p in path.split("/") if p]},
+        "url": url,
         "description": description,
     }
     if body is not None:
@@ -409,12 +413,101 @@ pm.test('one address left and it is the default', () => {
             tests="utils(pm).expectError(404, 'NOT_FOUND');"),
 ])
 
+VERIFY = "/api/v1/users/me/email-verification"
+
+email_verification = folder("08 Email verification",
+    "Xác thực email bằng mã 6 số (bước 02.3). Mail đi qua SMTP thật tới Mailpit; Postman đọc mã qua API của Mailpit.", [
+    request("Register - verification user (201)", "POST", "/api/v1/auth/register",
+            body='{\n  "email": "{{verifyEmail}}",\n  "password": "Postman123",\n  "fullName": "Postman Verify"\n}',
+            prerequest="pm.collectionVariables.set('verifyEmail', `postman.verify.${Date.now()}@example.com`);",
+            tests="""
+pm.test('status 201, not verified yet', () => {
+    pm.response.to.have.status(201);
+    pm.expect(pm.response.json().user.status).to.eql('PENDING_VERIFICATION');
+    pm.expect(pm.response.json().user.emailVerified).to.be.false;
+});
+utils(pm).saveSession('verify');
+pm.collectionVariables.set('mailPolls', 0);
+"""),
+    request("Mailpit - find the verification email (200)", "GET", "/api/v1/search?query=to:{{verifyEmail}}",
+            base="{{mailpitUrl}}",
+            prerequest="setTimeout(() => {}, 300);   // mail is sent asynchronously after commit",
+            tests="""
+const found = pm.response.json().messages || [];
+const polls = Number(pm.collectionVariables.get('mailPolls')) + 1;
+pm.collectionVariables.set('mailPolls', polls);
+if (found.length === 0 && polls < 15) {
+    pm.execution.setNextRequest('Mailpit - find the verification email (200)');   // poll until delivered
+} else {
+    pm.test('exactly one email, Nova subject', () => {
+        pm.expect(found).to.have.lengthOf(1);
+        pm.expect(found[0].Subject).to.eql('Mã xác thực email Nova');
+    });
+    pm.collectionVariables.set('mailId', found[0].ID);
+}
+"""),
+    request("Mailpit - read the code (200)", "GET", "/api/v1/message/{{mailId}}", base="{{mailpitUrl}}",
+            tests="""
+const mail = pm.response.json();
+const code = (mail.Text.match(/[0-9]{6}/) || [])[0];   // the text body holds exactly one 6-digit number
+pm.test('6-digit code in text and HTML, sent by Nova', () => {
+    pm.expect(code).to.match(/^[0-9]{6}$/);
+    pm.expect(mail.HTML).to.include(code);
+    pm.expect(mail.From.Name).to.eql('Nova');
+});
+pm.collectionVariables.set('verifyCode', code);
+pm.collectionVariables.set('wrongCode', code === '000000' ? '111111' : '000000');
+"""),
+    request("Confirm - wrong code (422)", "POST", VERIFY + "/confirm", body='{\n  "code": "{{wrongCode}}"\n}',
+            auth="{{verifyAccessToken}}",
+            tests="""
+utils(pm).expectError(422, 'VERIFICATION_CODE_INVALID');
+pm.test('4 attempts left', () => pm.expect(pm.response.json().remainingAttempts).to.eql(4));
+"""),
+    request("Resend - too soon (429)", "POST", VERIFY, auth="{{verifyAccessToken}}",
+            tests="""
+utils(pm).expectError(429, 'RATE_LIMITED');
+pm.test('Retry-After header matches the body', () => {
+    const seconds = pm.response.json().retryAfterSeconds;
+    pm.expect(seconds).to.be.within(1, 60);
+    pm.expect(pm.response.headers.get('Retry-After')).to.eql(String(seconds));
+});
+"""),
+    request("Confirm - not 6 digits (400)", "POST", VERIFY + "/confirm", body='{\n  "code": "12ab"\n}',
+            auth="{{verifyAccessToken}}",
+            tests="utils(pm).expectError(400, 'VALIDATION_FAILED');"),
+    request("Confirm - no token (401)", "POST", VERIFY + "/confirm", body='{\n  "code": "{{verifyCode}}"\n}',
+            tests="utils(pm).expectError(401, 'UNAUTHORIZED');"),
+    request("Confirm - right code (200)", "POST", VERIFY + "/confirm", body='{\n  "code": "{{verifyCode}}"\n}',
+            auth="{{verifyAccessToken}}",
+            tests="""
+pm.test('status 200: verified and ACTIVE', () => {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json().emailVerified).to.be.true;
+    pm.expect(pm.response.json().status).to.eql('ACTIVE');
+});
+"""),
+    request("Confirm - again (409)", "POST", VERIFY + "/confirm", body='{\n  "code": "{{verifyCode}}"\n}',
+            auth="{{verifyAccessToken}}",
+            tests="utils(pm).expectError(409, 'EMAIL_ALREADY_VERIFIED');"),
+    request("Me - shows verified (200)", "GET", "/api/v1/users/me", auth="{{verifyAccessToken}}",
+            tests="""
+pm.test('emailVerified true', () => {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json().emailVerified).to.be.true;
+});
+"""),
+    request("Resend - demo customer already verified (409)", "POST", VERIFY, auth="{{customerAccessToken}}",
+            tests="utils(pm).expectError(409, 'EMAIL_ALREADY_VERIFIED');"),
+])
+
 collection = {
     "info": {
         "name": "Nova API",
-        "description": "Nova v3.0 Marketplace — Phase 02 backend. Bước 02.1: Identity & Auth · Bước 02.2: Sổ địa chỉ.\n\n"
-                       "Chạy: `npx newman run backend/postman/Nova-API.postman_collection.json "
-                       "-e backend/postman/Nova-local.postman_environment.json` (app chạy trên nova_dev đã seed).\n\n"
+        "description": "Nova v3.0 Marketplace — Phase 02 backend. Bước 02.1: Identity & Auth · Bước 02.2: Sổ địa chỉ · Bước 02.3: Xác thực email.\n\n"
+                       "Chạy toàn bộ (database nova_api_test seed mới + Mailpit + app + newman): scripts/test-api.ps1. "
+                       "Chạy tay: app trên database đã seed + Mailpit đang chạy, Run collection với environment Nova local. "
+                       "Không chạy collection vào nova_dev: nó tạo user mới mỗi lần chạy.\n\n"
                        "Mọi lỗi trả về `application/problem+json` có `code` ổn định — client rẽ nhánh theo `code`.",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     },
@@ -425,8 +518,9 @@ collection = {
         "newEmail", "newEmailUpper", "newPassword", "newUserId", "newAccessToken", "newRefreshToken",
         "rotatedRefreshToken", "customerAccessToken", "customerRefreshToken", "adminAccessToken",
         "adminRefreshToken", "wrongPasswordDetail", "lockEmail", "lockAttempt",
-        "addrAccessToken", "addrRefreshToken", "homeAddressId", "officeAddressId"]],
-    "item": [health, register, login, me, refresh, logout, lockout, addresses],
+        "addrAccessToken", "addrRefreshToken", "homeAddressId", "officeAddressId",
+        "verifyEmail", "verifyAccessToken", "verifyRefreshToken", "mailPolls", "mailId", "verifyCode", "wrongCode"]],
+    "item": [health, register, login, me, refresh, logout, lockout, addresses, email_verification],
 }
 
 environment = {
@@ -438,6 +532,7 @@ environment = {
         {"key": "adminEmail", "value": "admin@nova.example.com", "enabled": True},
         {"key": "pendingEmail", "value": "new.user@example.com", "enabled": True},
         {"key": "lockedEmail", "value": "locked.user@example.com", "enabled": True},
+        {"key": "mailpitUrl", "value": "http://127.0.0.1:8026", "enabled": True},
     ],
 }
 

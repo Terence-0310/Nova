@@ -1,6 +1,6 @@
 # Schema diff v2 (single vendor) → v3 (multi-vendor marketplace)
 
-> **Sinh tự động** bởi `database/scripts/generate_schema_diff.py` lúc 02.12.2026 11:23, so sánh catalog thật của `nova_test` (Flyway V018, chỉ dùng làm mốc so sánh) với `nova_dev` (V032).
+> **Sinh tự động** bởi `database/scripts/generate_schema_diff.py` lúc 02.12.2026 22:51, so sánh catalog thật của `nova_test` (Flyway V018, chỉ dùng làm mốc so sánh) với `nova_dev` (V033).
 > Bảng KEEP/MODIFY/ADD/DEPRECATE/REMOVE có giải thích nghiệp vụ nằm ở `marketplace-migration-report.md`.
 
 ## 1. Tổng quan
@@ -8,11 +8,11 @@
 | Chỉ số | v2 | v3 | Thay đổi |
 |---|---|---|---|
 | Bảng | 56 | 73 | +17 |
-| Cột | 555 | 801 | +246 |
+| Cột | 555 | 802 | +247 |
 | Foreign key | 93 | 158 | +65 |
-| CHECK | 179 | 253 | +74 |
+| CHECK | 179 | 254 | +75 |
 | UNIQUE constraint | 57 | 93 | +36 |
-| Index | 211 | 342 | +131 |
+| Index | 211 | 343 | +132 |
 | Trigger | 77 | 128 | +51 |
 
 ## 2. Bảng mới (17)
@@ -43,9 +43,15 @@ Không có. v3 không xóa bảng nào (Expand → Backfill → Validate → Con
 
 ## 4. Bảng thay đổi
 
-23 bảng có thay đổi; 33 bảng giữ nguyên hoàn toàn.
+24 bảng có thay đổi; 32 bảng giữ nguyên hoàn toàn.
 
 Chỉ liệt kê bảng có khác biệt. `+` thêm, `−` bỏ, `~` đổi (kiểu hoặc NULL/NOT NULL).
+
+### account_tokens
+
+- `+` cột `failed_attempts` smallint NOT NULL
+- `+` CHECK `account_tokens_failed_attempts_ck`: `CHECK (((failed_attempts >= 0) AND (failed_attempts <= 10)))`
+- `+` index `account_tokens_user_purpose_created_idx`
 
 ### audit_logs
 

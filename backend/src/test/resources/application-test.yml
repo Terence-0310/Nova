@@ -4,6 +4,10 @@ spring:
   datasource:
     url: jdbc:postgresql://127.0.0.1:${NOVA_DB_PORT:55432}/nova_api_test?currentSchema=nova&ApplicationName=nova-backend-test
 
+nova:
+  mail:
+    async: false     # send on the request thread after commit: deterministic assertions
+
 logging:
   level:
     com.nova: DEBUG

@@ -2,7 +2,7 @@
 
 ## 1. Danh sách migration
 
-V001–V018 là **baseline v2 (single vendor) đã đóng băng** (commit `a4783ce`); checksum không đổi. Chuyển đổi marketplace được thêm bằng **migration mới V019–V032**, theo trình tự **Expand → Backfill → Validate → Contract**.
+V001–V018 là **baseline v2 (single vendor) đã đóng băng** (commit `a4783ce`); checksum không đổi. Chuyển đổi marketplace được thêm bằng **migration mới V019–V032**, theo trình tự **Expand → Backfill → Validate → Contract**. Từ V033 trở đi là migration phục vụ backend Phase 02.
 
 | Version | File | Giai đoạn | Nội dung |
 |---|---|---|---|
@@ -21,6 +21,7 @@ V001–V018 là **baseline v2 (single vendor) đã đóng băng** (commit `a4783
 | V030 | `V030__marketplace_permissions.sql` | — | GRANT cho bảng mới (cột cụ thể), thu hồi quyền ghi trạng thái dẫn xuất/địa chỉ đơn cha/voucher |
 | V031 | `V031__marketplace_fixes.sql` | sửa lỗi | `post_seller_order_revenue` (biến record), trigger tác giả tin nhắn ticket bỏ qua tin STATUS_CHANGE/SYSTEM. Sửa bằng migration mới vì V026 đã chạy trên `nova_dev` |
 | V032 | `V032__marketplace_report_indexes.sql` | hiệu năng | Index ledger theo thời gian và covering index theo shop (đo trước/sau trong `performance-report.md`) |
+| V033 | `V033__account_token_attempts.sql` | backend 02.3 | `account_tokens.failed_attempts` (0–10, CHECK) chống dò mã OTP 6 số; index `(user_id, purpose, created_at DESC)` cho giới hạn tần suất; GRANT UPDATE cột mới cho `nova_app`. Chỉ thêm, không ghi lại bảng |
 | — | `afterConnect.sql` | callback | `SET ROLE nova_owner` |
 
 **Contract phá hủy chưa thực hiện** (xóa `inventory_balances`, cột giá/địa chỉ deprecated): xem điều kiện chặn trong `marketplace-migration-report.md` §6.
@@ -33,7 +34,7 @@ Backend Phase 02: `spring.jpa.hibernate.ddl-auto=validate`; Flyway vẫn là cơ
 
 ## 3. Quy trình thêm thay đổi schema
 
-1. File mới `V0NN__mo_ta_ngan.sql` (số tiếp theo: V033).
+1. File mới `V0NN__mo_ta_ngan.sql` (số tiếp theo: V034).
 2. Bảng mới: PK `<bảng>_pk`, tên ràng buộc theo quy ước, `COMMENT ON`, index cho FK, **GRANT tường minh cho `nova_app`**; bảng thuộc shop phải có `store_id` + FK kép tới cha cùng shop và trigger gọi `nova.assert_store_access`.
 3. Thay đổi phá dữ liệu → Expand (cột NULL) → Backfill có kiểm tra trong migration → Validate (test + consistency) → Contract ở migration sau, chỉ khi backend đã ngừng dùng cấu trúc cũ.
 4. `.\scripts\test-db.ps1` (cài sạch + pgTAP + concurrency + consistency), `.\scripts\upgrade-check.ps1 -File <dump>` nếu migration chạm dữ liệu cũ.
