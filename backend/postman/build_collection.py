@@ -293,10 +293,126 @@ pm.test('lockedUntil is about 15 minutes ahead', () => {
 """),
 ])
 
+ADDRESS_HOME = ('{\n  "label": "  Nhà  ",\n  "recipientName": "Postman Tester",\n  "recipientPhone": " 0901234567 ",\n'
+                '  "province": "Thành phố Hồ Chí Minh",\n  "ward": "Phường Bến Thành",\n  "addressLine": "12 Lê Lợi"\n}')
+ADDRESS_OFFICE = ('{\n  "label": "Công ty",\n  "recipientName": "Postman Tester",\n  "recipientPhone": "+84987654321",\n'
+                  '  "province": "Thành phố Hà Nội",\n  "ward": "Phường Hoàn Kiếm",\n  "addressLine": "1 Tràng Tiền",\n'
+                  '  "isDefault": true\n}')
+ADDRESS_HOME_EDITED = ('{\n  "label": "Nhà mới",\n  "recipientName": "Người Nhận Mới",\n  "recipientPhone": "0912345678",\n'
+                       '  "province": "Thành phố Đà Nẵng",\n  "ward": "Phường Hải Châu",\n  "addressLine": "99 Bạch Đằng"\n}')
+BOOK = "/api/v1/users/me/addresses"
+
+addresses = folder("07 Addresses", "Sổ địa chỉ của chính người gọi (bước 02.2). Dùng user Postman tạo mới mỗi lần chạy.", [
+    request("Login - address owner (200)", "POST", "/api/v1/auth/login",
+            body='{\n  "email": "{{newEmail}}",\n  "password": "{{newPassword}}"\n}',
+            tests="""
+pm.test('status 200', () => pm.response.to.have.status(200));
+utils(pm).saveSession('addr');
+"""),
+    request("List - empty book (200)", "GET", BOOK, auth="{{addrAccessToken}}",
+            tests="""
+pm.test('status 200 and empty list', () => {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json()).to.eql([]);
+});
+"""),
+    request("Add - first address becomes default (201)", "POST", BOOK, body=ADDRESS_HOME, auth="{{addrAccessToken}}",
+            tests="""
+pm.test('status 201 with Location', () => {
+    pm.response.to.have.status(201);
+    pm.expect(pm.response.headers.get('Location')).to.eql('/api/v1/users/me/addresses/' + pm.response.json().id);
+});
+pm.test('default, fields trimmed', () => {
+    const a = pm.response.json();
+    pm.expect(a.isDefault).to.be.true;
+    pm.expect(a.label).to.eql('Nhà');
+    pm.expect(a.recipientPhone).to.eql('0901234567');
+});
+pm.collectionVariables.set('homeAddressId', pm.response.json().id);
+"""),
+    request("Add - second with isDefault=true takes over (201)", "POST", BOOK, body=ADDRESS_OFFICE, auth="{{addrAccessToken}}",
+            tests="""
+pm.test('status 201 and default', () => {
+    pm.response.to.have.status(201);
+    pm.expect(pm.response.json().isDefault).to.be.true;
+});
+pm.collectionVariables.set('officeAddressId', pm.response.json().id);
+"""),
+    request("List - exactly one default, listed first (200)", "GET", BOOK, auth="{{addrAccessToken}}",
+            tests="""
+pm.test('two addresses, office is the only default and comes first', () => {
+    const list = pm.response.json();
+    pm.expect(list).to.have.lengthOf(2);
+    pm.expect(list.filter(a => a.isDefault)).to.have.lengthOf(1);
+    pm.expect(list[0].id).to.eql(Number(pm.collectionVariables.get('officeAddressId')));
+});
+"""),
+    request("Update - home address (200)", "PUT", BOOK + "/{{homeAddressId}}", body=ADDRESS_HOME_EDITED,
+            auth="{{addrAccessToken}}",
+            tests="""
+pm.test('status 200', () => pm.response.to.have.status(200));
+pm.test('content replaced, default flag untouched', () => {
+    const a = pm.response.json();
+    pm.expect(a.label).to.eql('Nhà mới');
+    pm.expect(a.province).to.eql('Thành phố Đà Nẵng');
+    pm.expect(a.isDefault).to.be.false;
+});
+"""),
+    request("Set default - home (200)", "POST", BOOK + "/{{homeAddressId}}/default", auth="{{addrAccessToken}}",
+            tests="""
+pm.test('status 200 and default', () => {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json().isDefault).to.be.true;
+});
+"""),
+    request("Set default - home again, idempotent (200)", "POST", BOOK + "/{{homeAddressId}}/default",
+            auth="{{addrAccessToken}}",
+            tests="pm.test('status 200', () => pm.response.to.have.status(200));"),
+    request("Get - office no longer default (200)", "GET", BOOK + "/{{officeAddressId}}", auth="{{addrAccessToken}}",
+            tests="""
+pm.test('status 200 and not default', () => {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json().isDefault).to.be.false;
+});
+"""),
+    request("Isolation - another user cannot read it (404)", "GET", BOOK + "/{{homeAddressId}}",
+            auth="{{customerAccessToken}}",
+            tests="utils(pm).expectError(404, 'NOT_FOUND');"),
+    request("Isolation - another user cannot delete it (404)", "DELETE", BOOK + "/{{homeAddressId}}",
+            auth="{{customerAccessToken}}",
+            tests="utils(pm).expectError(404, 'NOT_FOUND');"),
+    request("Add - invalid fields (400)", "POST", BOOK,
+            body='{\n  "recipientName": " ",\n  "recipientPhone": "09-123",\n  "province": "",\n  "addressLine": ""\n}',
+            auth="{{addrAccessToken}}",
+            tests="""
+utils(pm).expectError(400, 'VALIDATION_FAILED');
+pm.test('every invalid field is reported', () =>
+    pm.expect(pm.response.json().errors.map(e => e.field).sort())
+        .to.eql(['addressLine', 'province', 'recipientName', 'recipientPhone', 'ward']));
+"""),
+    request("Get - non-numeric id (400)", "GET", BOOK + "/abc", auth="{{addrAccessToken}}",
+            tests="utils(pm).expectError(400, 'MALFORMED_REQUEST');"),
+    request("List - no token (401)", "GET", BOOK,
+            tests="utils(pm).expectError(401, 'UNAUTHORIZED');"),
+    request("Delete - default home (204)", "DELETE", BOOK + "/{{homeAddressId}}", auth="{{addrAccessToken}}",
+            tests="pm.test('status 204', () => pm.response.to.have.status(204));"),
+    request("List - remaining address promoted to default (200)", "GET", BOOK, auth="{{addrAccessToken}}",
+            tests="""
+pm.test('one address left and it is the default', () => {
+    const list = pm.response.json();
+    pm.expect(list).to.have.lengthOf(1);
+    pm.expect(list[0].id).to.eql(Number(pm.collectionVariables.get('officeAddressId')));
+    pm.expect(list[0].isDefault).to.be.true;
+});
+"""),
+    request("Delete - already deleted (404)", "DELETE", BOOK + "/{{homeAddressId}}", auth="{{addrAccessToken}}",
+            tests="utils(pm).expectError(404, 'NOT_FOUND');"),
+])
+
 collection = {
     "info": {
         "name": "Nova API",
-        "description": "Nova v3.0 Marketplace — Phase 02 backend. Bước 1: Identity & Auth.\n\n"
+        "description": "Nova v3.0 Marketplace — Phase 02 backend. Bước 02.1: Identity & Auth · Bước 02.2: Sổ địa chỉ.\n\n"
                        "Chạy: `npx newman run backend/postman/Nova-API.postman_collection.json "
                        "-e backend/postman/Nova-local.postman_environment.json` (app chạy trên nova_dev đã seed).\n\n"
                        "Mọi lỗi trả về `application/problem+json` có `code` ổn định — client rẽ nhánh theo `code`.",
@@ -308,8 +424,9 @@ collection = {
     "variable": [{"key": k, "value": ""} for k in [
         "newEmail", "newEmailUpper", "newPassword", "newUserId", "newAccessToken", "newRefreshToken",
         "rotatedRefreshToken", "customerAccessToken", "customerRefreshToken", "adminAccessToken",
-        "adminRefreshToken", "wrongPasswordDetail", "lockEmail", "lockAttempt"]],
-    "item": [health, register, login, me, refresh, logout, lockout],
+        "adminRefreshToken", "wrongPasswordDetail", "lockEmail", "lockAttempt",
+        "addrAccessToken", "addrRefreshToken", "homeAddressId", "officeAddressId"]],
+    "item": [health, register, login, me, refresh, logout, lockout, addresses],
 }
 
 environment = {

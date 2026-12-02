@@ -44,6 +44,7 @@ public enum ErrorCode {
 
     // 422 — well-formed but breaks a business rule
     REFUND_EXCEEDS_COLLECTED(HttpStatus.UNPROCESSABLE_CONTENT, "Số tiền hoàn vượt quá số đã thu"),
+    ADDRESS_LIMIT_REACHED(HttpStatus.UNPROCESSABLE_CONTENT, "Sổ địa chỉ đã đủ số lượng tối đa"),
     BUSINESS_RULE_VIOLATION(HttpStatus.UNPROCESSABLE_CONTENT, "Yêu cầu vi phạm quy tắc nghiệp vụ"),
 
     // 5xx

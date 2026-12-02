@@ -5,8 +5,11 @@ Làm từng phần, phần nào xong phần đó có test tự động + Postman
 
 | Bước | Phạm vi | Trạng thái |
 |---|---|---|
-| **02.1** | Nền tảng (cấu hình, lỗi chuẩn, bảo mật JWT, actor context) + **Identity/Auth** | Xong: 61 test JUnit, 111 assertion Postman |
-| 02.2+ | Địa chỉ, xác thực email, catalog công khai, giỏ hàng, checkout… | Chưa làm |
+| **02.1** | Nền tảng (cấu hình, lỗi chuẩn, bảo mật JWT, actor context) + **Identity/Auth** | Xong |
+| **02.2** | **Sổ địa chỉ giao hàng** của khách | Xong |
+| 02.3+ | Xác thực email, catalog công khai, giỏ hàng, checkout… | Chưa làm |
+
+Hiện tại: **80 test JUnit** · Postman **53 request / 154 assertion** — tất cả PASS.
 
 ## 1. Chạy
 
@@ -41,6 +44,9 @@ Mỗi test tự đăng ký user với email ngẫu nhiên nên độc lập, kh�
 | `AccessTokenTest` (9) | /me, thiếu/sai chữ ký/hết hạn/sai issuer/user không tồn tại/tài khoản bị khóa → 401 |
 | `ActorContextTest` (3) | `nova.actor_user_id` có trong transaction của user, không rò sang transaction kế tiếp |
 | `DatabaseErrorTranslatorTest` (23) | ánh xạ SQLSTATE + constraint → mã lỗi API (handoff §15) |
+| `AddressBookTest` (19) | tạo/sửa/xóa mềm, luôn đúng một default, thăng cấp khi xóa default, giới hạn 10, cô lập giữa user, validate, **đồng thời** (đổi default song song, tạo song song sát giới hạn) |
+
+Hai test đồng thời đã được kiểm chứng ngược: tạm bỏ khóa dòng user thì cả hai FAIL, có khóa thì PASS.
 
 ### Postman
 
@@ -51,10 +57,10 @@ Mỗi test tự đăng ký user với email ngẫu nhiên nên độc lập, kh�
 npx newman run backend/postman/Nova-API.postman_collection.json -e backend/postman/Nova-local.postman_environment.json
 ```
 
-36 request / 111 assertion, chạy theo thứ tự thư mục 00→06, chạy lại nhiều lần được (email sinh theo thời gian).
+53 request / 154 assertion, chạy theo thứ tự thư mục 00→07, chạy lại nhiều lần được (email sinh theo thời gian).
 Collection được sinh từ `postman/build_collection.py` — sửa file Python rồi chạy lại, không sửa JSON bằng tay.
 
-## 3. API (bước 02.1)
+## 3. API
 
 | Method | Path | Auth | Thành công | Lỗi chính |
 |---|---|---|---|---|
@@ -64,9 +70,17 @@ Collection được sinh từ `postman/build_collection.py` — sửa file Pytho
 | POST | `/api/v1/auth/logout` | — | 204 (idempotent) | 400 |
 | GET | `/api/v1/users/me` | Bearer | 200 hồ sơ | 401 `UNAUTHORIZED` |
 | GET | `/actuator/health` | — | 200 `UP` | |
+| GET | `/api/v1/users/me/addresses` | Bearer | 200 danh sách (default trước, rồi mới nhất) | 401 |
+| POST | `/api/v1/users/me/addresses` | Bearer | 201 + `Location` | 400, 422 `ADDRESS_LIMIT_REACHED` |
+| GET | `/api/v1/users/me/addresses/{id}` | Bearer | 200 | 404 `NOT_FOUND` (không tồn tại / đã xóa / của người khác) |
+| PUT | `/api/v1/users/me/addresses/{id}` | Bearer | 200 (thay toàn bộ nội dung, giữ cờ default) | 400, 404 |
+| POST | `/api/v1/users/me/addresses/{id}/default` | Bearer | 200 (idempotent) | 404 |
+| DELETE | `/api/v1/users/me/addresses/{id}` | Bearer | 204 (xóa mềm) | 404 |
 
 Body đăng ký: `{ "email", "password", "fullName", "phone"?, "deviceLabel"? }`. Đăng nhập: `{ "email", "password", "deviceLabel"? }`.
-Refresh/Logout: `{ "refreshToken" }`. Phản hồi token:
+Refresh/Logout: `{ "refreshToken" }`.
+Địa chỉ: `{ "label"?, "recipientName", "recipientPhone", "province", "ward", "addressLine", "isDefault"? }`
+(`isDefault` chỉ dùng khi tạo; đổi default qua `POST …/{id}/default`). Phản hồi token:
 
 ```json
 { "tokenType": "Bearer", "accessToken": "<JWT 15 phút>", "accessTokenExpiresAt": "…Z",
@@ -125,3 +139,21 @@ Quy tắc phụ thuộc: `web → application → domain`; `common` không phụ
    nên `main` và surefire ép `UTC`.
 7. **Mật khẩu:** 8–64 ký tự, ≤ 72 byte UTF-8 (giới hạn BCrypt — không cắt ngầm), có chữ và số, BCrypt cost 10
    (cùng cost với dữ liệu seed).
+
+## 6. Quyết định thiết kế (bước 02.2 — sổ địa chỉ)
+
+1. **Chỉ sổ địa chỉ của chính người gọi** (`/users/me/addresses`); không có `userId` trong request. Mọi truy vấn
+   lọc `user_id = người gọi`, nên id của người khác trả **404** (không phải 403 — không xác nhận id đó tồn tại).
+2. **Luôn đúng một default khi sổ không rỗng:** địa chỉ đầu tiên tự thành default; xóa default thì địa chỉ được
+   tạo gần nhất còn lại được thăng cấp; sổ rỗng thì không có default. PUT không đổi cờ default.
+3. **Xóa mềm** (`deleted_at`): `nova_app` không có quyền DELETE; đơn hàng dùng snapshot riêng nên xóa/sửa
+   địa chỉ không ảnh hưởng đơn cũ. Xóa lần hai → 404.
+4. **Tối đa 10 địa chỉ đang dùng** mỗi tài khoản (quy tắc backend, handoff §18 — database không giới hạn) → 422.
+5. **Chống race:** mọi thao tác ghi khóa dòng `users` của chủ sổ (`SELECT … FOR NO KEY UPDATE`) trước khi đọc/ghi,
+   nên các request song song của cùng user được tuần tự hóa. Đổi default chạy *một* câu UPDATE bỏ default cũ trước
+   khi đặt default mới, nên unique index `addresses_one_default_per_user_uk` không bao giờ thấy hai default.
+   Index đó và CHECK `addresses_default_not_deleted_ck` vẫn là lưới an toàn cuối.
+6. **Id địa chỉ là `bigint`** trên URL: bảng không có `public_id`, và việc luôn lọc theo chủ sổ khiến id của người
+   khác không dùng được. Nếu sau này cần giấu số lượng bản ghi, thêm `public_id` bằng migration mới (V033+).
+7. **Tỉnh/phường là văn bản tự do** (theo cấu trúc 2 cấp từ 01/07/2025), chưa kiểm tra theo danh mục hành chính —
+   sẽ làm khi có bảng danh mục chính thức.

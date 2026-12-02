@@ -2,7 +2,7 @@
 
 **Nova v3.0 — sàn thương mại điện tử đa nhà bán có tuyển chọn (Curated Multi-Vendor Marketplace)** cho phụ kiện công nghệ và góc học tập/làm việc. Nhiều nhà bán đã được Nova duyệt cùng bán trên một catalog chuẩn; Nova kiểm duyệt listing, thu hộ, thu hoa hồng, đối soát và chi trả cho nhà bán (chi trả hiện là mô phỏng). Điểm khác biệt: **Nova Fit** (tương thích thiết bị có nguồn), **Nova Picks** (combo theo nhu cầu), **Nova Care** (hậu mãi theo từng shop).
 
-Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V032, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — bước 02.1: nền tảng + Identity/Auth, xem [backend/README.md](backend/README.md). App Flutter thuộc phase sau — chưa được xây dựng.
+Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V032, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — 02.1 nền tảng + Identity/Auth, 02.2 sổ địa chỉ giao hàng; xem [backend/README.md](backend/README.md). App Flutter thuộc phase sau — chưa được xây dựng.
 
 ## 1. Yêu cầu
 
