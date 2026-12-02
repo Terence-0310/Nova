@@ -1,52 +1,56 @@
-# Chiến lược index
+# Indexing Strategy — Nova v3.0 Marketplace
 
-Nguyên tắc: **index theo access pattern đã biết, kiểm chứng bằng EXPLAIN ANALYZE, không index mọi cột.** Số liệu thực tế: [performance-report.md](performance-report.md).
+Nguyên tắc: index theo **access pattern đã biết**, đo bằng `EXPLAIN ANALYZE` (kết quả: `performance-report.md`), không thêm index "phòng khi". Không partitioning/sharding/Redis/Elasticsearch khi chưa có bằng chứng cần.
 
-## 1. Các nhóm index
+## 1. Quy tắc chung
 
-| Nhóm | Mục đích | Ví dụ |
-|---|---|---|
-| PK / UNIQUE | Toàn vẹn + tra cứu theo khóa | `product_variants_sku_uk`, `orders_code_uk`, `orders_idempotency_uk` |
-| Partial UNIQUE | Quy tắc "tối đa một … khi …" | `payments_one_succeeded_per_order_uk`, `addresses_one_default_per_user_uk`, `shipments_one_active_per_order_uk` |
-| Index khóa ngoại | JOIN cha–con, tránh khóa/quét toàn bảng con khi kiểm tra FK | `order_items_variant_idx`, `inventory_movements_variant_time_idx` |
-| Index truy vấn (V016) | Q01–Q16 | xem bảng 2 |
-| GIN trigram | Tìm "chứa chuỗi" không dấu | `products_name_search_trgm_idx`, `device_models_search_idx` |
-| BRIN | Bảng chỉ thêm, tăng theo thời gian | `audit_logs_created_brin` |
-
-## 2. Index phục vụ truy vấn nghiệp vụ
-
-| Truy vấn | Index | Thiết kế | Kết quả đo (nova_perf) |
-|---|---|---|---|
-| Q01 danh sách mới nhất | `products_active_published_idx (published_at DESC, id DESC) WHERE status='ACTIVE'` | Partial index + thứ tự khớp ORDER BY → không sort, dừng sau 20 dòng | < 1 ms |
-| Q02 tìm theo tên | `products_name_search_trgm_idx` GIN `f_search_key(name) gin_trgm_ops` | Cùng hàm chuẩn hóa ở index và truy vấn | Từ hiếm ≈ 0,3 ms |
-| Q03 lọc danh mục/hãng/giá | `products_active_category_idx (category_id, published_at DESC) WHERE ACTIVE` + `product_variants_product_idx` | Danh mục là điều kiện chọn lọc nhất nên đứng đầu | ≈ 1 ms |
-| Q04 tương thích thiết bị | `variant_compatibilities_device_status_idx (device_model_id, status)` | Cột bằng nhau trước, IN sau | ≈ 1–2 ms |
-| Q07 đơn của khách | `orders_user_placed_idx (user_id, placed_at DESC)` | Không sort | ≈ 0,1 ms |
-| Q08 hàng đợi nhân viên | `orders_open_queue_idx (status, placed_at) WHERE status IN (3 trạng thái mở)` | Partial: chỉ vài % số đơn | ≈ 0,1 ms |
-| Q09/Q11 doanh thu theo ngày giao | `orders_delivered_at_idx WHERE delivered_at IS NOT NULL` | | ≈ 0,1–0,5 s (báo cáo) |
-| Đơn hôm nay / 7 ngày | `orders_placed_at_idx` | Báo cáo 12 tháng cố ý dùng seq scan | Bitmap Index Scan |
-| Q15 bảo hành còn hạn | `orders_user_placed_idx` → `order_items_order_variant_uk` → `warranty_records_order_item_uk` | | ≈ 0,2 ms |
-| Q16 voucher dùng được | `vouchers_active_period_idx (ends_at) WHERE status='ACTIVE'` | | ≈ 0,1 ms |
-
-Thứ tự cột composite: **cột so sánh bằng trước, cột phạm vi/sắp xếp sau** (`(user_id, placed_at)`, `(status, placed_at)`, `(device_model_id, status)`).
-
-## 3. Index đã cân nhắc và KHÔNG tạo
-
-| Ứng viên | Lý do không tạo |
+| Quy tắc | Kiểm chứng |
 |---|---|
-| `product_variants (price, product_id) WHERE ACTIVE` | **Đã thử và bỏ**: planner không dùng cho Q03 (lọc giá luôn đi cùng danh mục) |
-| GIN trên `products.specifications` | Chưa có truy vấn lọc theo JSONB |
-| Index trên mọi cột `status` riêng lẻ | Độ chọn lọc thấp. Dùng partial index đúng truy vấn thay thế |
-| Full-text search `tsvector` | Tên sản phẩm ngắn; trigram + unaccent đủ cho "chứa chuỗi" tiếng Việt không dấu. Cân nhắc khi tìm trong mô tả dài |
-| Index FK cho 5 cột "người tạo" (`bundles.created_by`, `purchase_receipts.created_by/posted_by`, `user_roles.granted_by`, `vouchers.created_by`) | Người dùng không bao giờ bị xóa cứng nên kiểm tra FK phía cha không chạy, và không truy vấn nào lọc theo các cột này. Là ngoại lệ có ghi nhận trong TC-SCH-006 |
-| Redis, Elasticsearch, partitioning, sharding | Không cần ở quy mô hiện tại (đặc tả cấm thêm khi chưa cần) |
+| Mọi FK có index hỗ trợ (cột đầu index trùng cột FK), trừ 5 FK audit-column được ghi nhận | TC-SCH-006 |
+| FK kép cần UNIQUE `(id, store_id)` / `(id, order_id)` ở bảng cha — vừa là đích FK vừa là index | TC-SCH-013 |
+| Cột chỉ có giá trị ở ít dòng (`approved_by`, `cancelled_by`, `refund_id`…) dùng **partial index** `WHERE col IS NOT NULL` | data-dictionary |
+| Hàng đợi công việc dùng partial index theo trạng thái mở | `seller_orders_store_queue_idx`, `product_listings_review_queue_idx`, `sellers_status_idx` |
+| Báo cáo dùng **covering index** (`INCLUDE`) khi đo được lợi ích | V032 |
 
-## 4. FK phức hợp
+## 2. Index theo access pattern marketplace
 
-Với FK kép (ví dụ `inventory_reservations (order_item_id, variant_id)`), index hỗ trợ bắt đầu bằng cột chọn lọc nhất (thường là cột đã UNIQUE như `order_item_id`). TC-SCH-006 kiểm tra mọi FK có index bắt đầu bằng một trong các cột FK.
+| Access pattern | Index | Truy vấn |
+|---|---|---|
+| Catalog công khai mới nhất | `products_active_published_idx`; offer: `listing_variants_listing_idx`, `product_listings_product_all_idx` | Q01 |
+| Tìm kiếm không dấu | GIN trigram `products_name_search_trgm_idx` trên `f_search_key(name)` | Q02 |
+| So sánh offer nhiều shop của một biến thể chuẩn | `listing_variants_public_offer_idx (product_variant_id, price_vnd, store_id) WHERE status='ACTIVE'`, `listing_variants_product_variant_all_idx` | Q03 |
+| Nova Fit theo thiết bị | `variant_compatibilities_device_status_idx` | Q04 |
+| Listing chờ duyệt | `product_listings_review_queue_idx (submitted_at) WHERE PENDING_REVIEW` | Seller moderation |
+| Quản lý listing/SKU của shop | `product_listings_store_product_uk`, `listing_variants_store_sku_uk` | Q05 |
+| Tồn theo SKU | `inventories_listing_variant_idx`, `inventories_warehouse_variant_uk` | Q06, checkout |
+| Đơn của khách | `orders_user_placed_idx`, `seller_orders_order_store_uk` | Q07 |
+| Hàng đợi đơn của shop | `seller_orders_store_queue_idx (store_id, status, placed_at) WHERE status mở` | Q08 |
+| Lịch sử đơn của shop | `seller_orders_store_placed_idx (store_id, placed_at DESC)` | Seller Center |
+| Doanh thu / công nợ shop | `seller_ledger_entries_store_cover_idx (store_id, available_at) INCLUDE (signed_amount, entry_type, occurred_at)` | Q09, Q12 |
+| GMV theo ngày | `seller_orders_delivered_idx` | Q10, Q14 |
+| Hoa hồng Nova theo thời gian | `seller_ledger_entries_occurred_idx (occurred_at) INCLUDE (entry_type, signed_amount)` | Q11 |
+| Đối soát kỳ | `settlement_items_settlement_amount_idx (settlement_id) INCLUDE (amount)`, `payouts_settlement_idx` | Q13 |
+| Tiền thu theo shop | `payment_allocations_store_collected_idx WHERE COLLECTED` | báo cáo |
+| Idempotency | `orders` (user, key), `seller_ledger_entries_event_key_uk`, `inventory_movements` operation key, `refunds_idempotency_uk` | checkout, ledger |
 
-## 5. Theo dõi
+## 3. Index đã bỏ / thay thế (có bằng chứng)
 
-- `pg_stat_user_indexes.idx_scan = 0` sau một thời gian chạy thật → ứng viên xóa.
-- `pg_stat_statements` đã được nạp (`shared_preload_libraries`). Bật extension ở production để tìm truy vấn chậm.
-- `log_min_duration_statement = 1000 ms` trên dev.
+| Index | Quyết định |
+|---|---|
+| `listing_variants_product_variant_idx` | Bỏ ở V029, thay bằng `listing_variants_public_offer_idx` (bao trùm, partial) |
+| `seller_ledger_entries_store_idx` | Bỏ ở V032, thay bằng covering index; Q09 7,2 ms trên 640.906 bút toán |
+| `product_variants_active_price_idx` (v2) | Đã bỏ từ v2 vì không truy vấn nào dùng |
+
+## 4. Kết quả đo chính (nova_perf, trung vị 5 lần)
+
+| Truy vấn | Trước | Sau |
+|---|---|---|
+| Q01 catalog công khai | 127,306 ms | 1,996 ms |
+| Q11 hoa hồng theo tháng | 365,314 ms | 41,419 ms |
+| Q12 công nợ phải trả | 743,839 ms | 72,724 ms |
+
+Số liệu trên máy phát triển, không phải cam kết production.
+
+## 5. Theo dõi khi vận hành
+
+`pg_stat_user_indexes.idx_scan = 0` sau một chu kỳ nghiệp vụ → xem xét bỏ; `pg_stat_statements` cho truy vấn chậm; bảng tổng hợp ngày cho báo cáo khi số bút toán tăng thêm một bậc (future-expansion.md).

@@ -1,5 +1,5 @@
 ---
-title: ERD Warranty & Customer Care
+title: ERD Nova Care
 ---
 erDiagram
     support_tickets {
@@ -20,6 +20,8 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
+        bigint seller_order_id FK
+        bigint store_id FK
     }
     support_ticket_messages {
         bigint id PK
@@ -75,6 +77,8 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
+        bigint seller_order_id FK,UK
+        bigint store_id FK
     }
     return_request_items {
         bigint id PK
@@ -84,6 +88,7 @@ erDiagram
         integer quantity
         varchar item_condition
         varchar restock_decision
+        bigint seller_order_id FK
     }
     product_reviews {
         bigint id PK
@@ -112,22 +117,32 @@ erDiagram
     product_variants {
         bigint id PK "(xem ERD khác)"
     }
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
     users |o--o{ support_tickets : "assigned_to"
     users ||--o{ support_tickets : "customer_id"
+    order_items |o--o{ support_tickets : "order_item_id,seller_order_id"
     orders |o--o{ support_tickets : "order_id"
     order_items |o--o{ support_tickets : "order_id,order_item_id"
+    seller_orders |o--o{ support_tickets : "seller_order_id,store_id"
+    seller_orders |o--o{ support_tickets : "order_id,seller_order_id"
     users |o--o{ support_ticket_messages : "author_id"
     support_tickets ||--o{ support_ticket_messages : "ticket_id"
     order_items ||--o| warranty_records : "order_item_id"
     warranty_records ||--o{ warranty_claims : "warranty_record_id"
     support_tickets ||--o| warranty_claims : "ticket_id"
     orders ||--o{ return_requests : "order_id"
+    seller_orders ||--o{ return_requests : "seller_order_id,store_id"
+    seller_orders ||--o{ return_requests : "order_id,seller_order_id"
     support_tickets ||--o| return_requests : "ticket_id"
+    order_items ||--o{ return_request_items : "order_item_id,seller_order_id"
     order_items ||--o{ return_request_items : "order_id,order_item_id"
     return_requests ||--o{ return_request_items : "return_request_id,order_id"
+    return_requests ||--o{ return_request_items : "return_request_id,seller_order_id"
     users |o--o{ product_reviews : "moderated_by"
     order_items ||--o{ product_reviews : "order_item_id,variant_id"
     users ||--o{ product_reviews : "user_id"

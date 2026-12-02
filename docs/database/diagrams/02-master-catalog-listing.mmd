@@ -1,5 +1,5 @@
 ---
-title: ERD Product & Compatibility
+title: ERD Master Catalog & Listing
 ---
 erDiagram
     categories {
@@ -24,7 +24,7 @@ erDiagram
         timestamptz updated_at
     }
     warranty_policies {
-        bigint id PK
+        bigint id PK,UK
         varchar code UK
         varchar name
         varchar provider
@@ -33,6 +33,7 @@ erDiagram
         varchar status
         timestamptz created_at
         timestamptz updated_at
+        bigint store_id FK,UK
     }
     products {
         bigint id PK
@@ -76,82 +77,71 @@ erDiagram
         boolean is_primary
         timestamptz created_at
     }
-    device_types {
-        bigint id PK
-        varchar code UK
-        varchar name
-        timestamptz created_at
-    }
-    device_models {
-        bigint id PK
-        bigint brand_id FK,UK
-        bigint device_type_id FK
-        varchar name UK
-        varchar model_code
-        smallint release_year
-        jsonb specifications
-        varchar status
-        timestamptz created_at
-        timestamptz updated_at
-    }
-    compatibility_standards {
-        bigint id PK
-        varchar code UK
-        varchar name
-        varchar kind
-        text description
-        timestamptz created_at
-    }
-    device_model_standards {
-        bigint device_model_id PK,FK
-        bigint standard_id PK,FK
-        varchar detail
-    }
-    variant_standards {
-        bigint variant_id PK,FK
-        bigint standard_id PK,FK
-        varchar detail
-    }
-    variant_compatibilities {
-        bigint id PK
-        bigint variant_id FK,UK
-        bigint device_model_id FK,UK
-        varchar status
-        text conditions
-        varchar source_type
-        varchar source_url
-        text source_note
-        bigint verified_by FK
-        timestamptz verified_at
+    product_listings {
+        bigint id PK,UK
+        varchar listing_code UK
+        bigint store_id FK,UK
+        bigint product_id FK,UK
+        varchar title_override
+        text store_description
+        bigint warranty_policy_id FK
+        smallint handling_days
+        varchar moderation_status
+        varchar listing_status
+        varchar moderation_note
+        timestamptz submitted_at
+        timestamptz approved_at
         timestamptz created_at
         timestamptz updated_at
         bigint version
     }
-    customer_devices {
-        bigint id PK
-        bigint user_id FK,UK
-        bigint device_model_id FK,UK
-        varchar nickname
+    listing_variants {
+        bigint id PK,UK
+        bigint store_id FK,UK
+        bigint listing_id FK,UK
+        bigint product_id FK
+        bigint product_variant_id FK,UK
+        varchar seller_sku UK
+        bigint price_vnd
+        bigint compare_at_price_vnd
+        bigint cost_price_vnd
+        varchar status
         timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    product_moderations {
+        bigint id PK
+        bigint listing_id FK
+        bigint store_id FK
+        varchar action
+        varchar from_moderation
+        varchar to_moderation
+        varchar from_listing_status
+        varchar to_listing_status
+        varchar reason
+        bigint actor_id FK
+        timestamptz occurred_at
+    }
+    stores {
+        bigint id PK "(xem ERD khác)"
     }
     users {
         bigint id PK "(xem ERD khác)"
     }
     categories |o--o{ categories : "parent_id"
+    stores |o--o{ warranty_policies : "store_id"
     brands ||--o{ products : "brand_id"
     categories ||--o{ products : "category_id"
     warranty_policies |o--o{ products : "warranty_policy_id"
     products ||--o{ product_variants : "product_id"
     products ||--o{ product_images : "product_id"
     product_variants |o--o{ product_images : "product_id,variant_id"
-    brands ||--o{ device_models : "brand_id"
-    device_types ||--o{ device_models : "device_type_id"
-    device_models ||--o{ device_model_standards : "device_model_id"
-    compatibility_standards ||--o{ device_model_standards : "standard_id"
-    compatibility_standards ||--o{ variant_standards : "standard_id"
-    product_variants ||--o{ variant_standards : "variant_id"
-    device_models ||--o{ variant_compatibilities : "device_model_id"
-    product_variants ||--o{ variant_compatibilities : "variant_id"
-    users ||--o{ variant_compatibilities : "verified_by"
-    device_models ||--o{ customer_devices : "device_model_id"
-    users ||--o{ customer_devices : "user_id"
+    products ||--o{ product_listings : "product_id"
+    stores ||--o{ product_listings : "store_id"
+    warranty_policies |o--o{ product_listings : "warranty_policy_id"
+    product_listings ||--o{ listing_variants : "store_id,listing_id,product_id"
+    product_variants ||--o{ listing_variants : "product_id,product_variant_id"
+    users |o--o{ product_moderations : "actor_id"
+    product_listings ||--o{ product_moderations : "listing_id"
+    stores ||--o{ product_moderations : "store_id"

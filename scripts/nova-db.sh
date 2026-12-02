@@ -8,7 +8,12 @@ cd "$(dirname "$0")/.."
 set -a; . ./.env; set +a
 C=nova-postgres
 psql_c() { local db=$1; shift; docker exec -i "$C" psql -X -q -v ON_ERROR_STOP=1 -U postgres -d "$db" "$@"; }
-flyway() { NOVA_DB_NAME=$1 docker compose --profile tools run --rm flyway "${2:-migrate}"; }
+flyway() { local db=$1 cmd=${2:-migrate}; shift 2 || shift $#; NOVA_DB_NAME=$db docker compose --profile tools run --rm flyway "$cmd" "$@"; }
+seed_folder() {  # $1 = folder under database/, $2 = simulator file; one transaction as nova_migrator/nova_owner
+  local args=(--single-transaction -f "$2")
+  for f in database/$1/[0-9]*.sql; do args+=(-f "/nova/$f"); done
+  docker exec -i -e PGOPTIONS="-c role=nova_owner" "$C" psql -X -q -v ON_ERROR_STOP=1 -U nova_migrator -d nova_dev "${args[@]}"
+}
 wait_healthy() { for _ in $(seq 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' $C 2>/dev/null)" = healthy ] && return 0; sleep 2; done; echo "not healthy"; exit 1; }
 
 case "${1:-}" in
@@ -22,11 +27,13 @@ case "${1:-}" in
   migrate) flyway "${2:-nova_dev}" "${3:-migrate}" ;;
   seed)
     if [ "${2:-}" = "--reset" ]; then
-      psql_c postgres -v dbname=nova_dev -f /nova/database/scripts/recreate-database.sql; flyway nova_dev migrate
+      # v3 reproducible reset: recreate -> V018 -> v2 single-vendor history -> latest (V027 backfill) -> marketplace demo
+      psql_c postgres -v dbname=nova_dev -f /nova/database/scripts/recreate-database.sql
+      flyway nova_dev migrate -target=18
+      seed_folder seeds/legacy-v2 /nova/database/seeds/legacy-v2/_nova_sim_v2.sql
     fi
-    args=(--single-transaction -f /nova/database/tests/support/nova_sim.sql)
-    for f in database/seeds/*.sql; do args+=(-f "/nova/$f"); done
-    docker exec -i -e PGOPTIONS="-c role=nova_owner" "$C" psql -X -q -v ON_ERROR_STOP=1 -U nova_migrator -d nova_dev "${args[@]}"
+    flyway nova_dev migrate
+    seed_folder seeds /nova/database/tests/support/nova_sim.sql
     psql_c nova_dev -f /nova/database/queries/consistency_checks.sql ;;
   test)
     psql_c postgres -v dbname=nova_test -f /nova/database/scripts/recreate-database.sql

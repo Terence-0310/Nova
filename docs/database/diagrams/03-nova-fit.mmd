@@ -1,0 +1,82 @@
+---
+title: ERD Nova Fit
+---
+erDiagram
+    device_types {
+        bigint id PK
+        varchar code UK
+        varchar name
+        timestamptz created_at
+    }
+    device_models {
+        bigint id PK
+        bigint brand_id FK,UK
+        bigint device_type_id FK
+        varchar name UK
+        varchar model_code
+        smallint release_year
+        jsonb specifications
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    compatibility_standards {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar kind
+        text description
+        timestamptz created_at
+    }
+    device_model_standards {
+        bigint device_model_id PK,FK
+        bigint standard_id PK,FK
+        varchar detail
+    }
+    variant_standards {
+        bigint variant_id PK,FK
+        bigint standard_id PK,FK
+        varchar detail
+    }
+    variant_compatibilities {
+        bigint id PK
+        bigint variant_id FK,UK
+        bigint device_model_id FK,UK
+        varchar status
+        text conditions
+        varchar source_type
+        varchar source_url
+        text source_note
+        bigint verified_by FK
+        timestamptz verified_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    customer_devices {
+        bigint id PK
+        bigint user_id FK,UK
+        bigint device_model_id FK,UK
+        varchar nickname
+        timestamptz created_at
+    }
+    brands {
+        bigint id PK "(xem ERD khác)"
+    }
+    product_variants {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    brands ||--o{ device_models : "brand_id"
+    device_types ||--o{ device_models : "device_type_id"
+    device_models ||--o{ device_model_standards : "device_model_id"
+    compatibility_standards ||--o{ device_model_standards : "standard_id"
+    compatibility_standards ||--o{ variant_standards : "standard_id"
+    product_variants ||--o{ variant_standards : "variant_id"
+    device_models ||--o{ variant_compatibilities : "device_model_id"
+    product_variants ||--o{ variant_compatibilities : "variant_id"
+    users ||--o{ variant_compatibilities : "verified_by"
+    device_models ||--o{ customer_devices : "device_model_id"
+    users ||--o{ customer_devices : "user_id"

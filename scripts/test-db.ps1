@@ -27,7 +27,7 @@ $out = Invoke-NovaFlyway -Database nova_test -Command migrate
 Add-Result 'TC-MIG-003' ($out -match 'Successfully applied (\d+) migrations') ("fresh install: " + ($Matches[0]) + " in $([int]$sw.Elapsed.TotalSeconds)s")
 
 Write-Step "Installing pgTAP, dblink, simulator, helpers and fixture into nova_test"
-Invoke-NovaPsql -Database nova_test -PsqlArgs @('-f', '/nova/database/tests/support/nova_sim.sql',
+Invoke-NovaPsql -Database nova_test -PsqlArgs @('--single-transaction', '-f', '/nova/database/tests/support/nova_sim.sql',
     '-f', '/nova/database/tests/support/test_helpers.sql', '-f', '/nova/database/tests/fixtures/base_fixture.sql')
 
 Write-Step "Running pgTAP suite (pg_prove)"
@@ -72,16 +72,24 @@ if ($devState -match '^\d+$' -and [int]$devState -gt 0) {
     $v = docker exec $Container psql -X -At -U postgres -d nova_dev -f /nova/database/queries/consistency_checks.sql
     Add-Result 'TC-DAT-002' ([string]::IsNullOrWhiteSpace(($v | Out-String))) "nova_dev demo data: $(@($v | Where-Object { $_ }).Count) violation(s)"
     $counts = (docker exec $Container psql -X -At -F ',' -U postgres -d nova_dev -c @"
-SELECT (SELECT count(*) FROM nova.categories), (SELECT count(*) FROM nova.brands), (SELECT count(*) FROM nova.products),
-       (SELECT count(*) FROM nova.product_variants), (SELECT count(*) FROM nova.device_models),
-       (SELECT count(*) FROM nova.users u JOIN nova.user_roles ur ON ur.user_id = u.id JOIN nova.roles r ON r.id = ur.role_id AND r.code = 'CUSTOMER'),
-       (SELECT count(*) FROM nova.orders), (SELECT count(DISTINCT status) FROM nova.orders)
+SELECT (SELECT count(*) FROM nova.sellers WHERE NOT is_platform_operated), (SELECT count(*) FROM nova.stores WHERE seller_id IN (SELECT id FROM nova.sellers WHERE NOT is_platform_operated)),
+       (SELECT count(*) FROM nova.categories), (SELECT count(*) FROM nova.products), (SELECT count(*) FROM nova.listing_variants),
+       (SELECT count(*) FROM (SELECT product_variant_id FROM nova.listing_variants GROUP BY 1 HAVING count(DISTINCT store_id) > 1) x),
+       (SELECT count(*) FROM (SELECT seller_sku FROM nova.listing_variants GROUP BY 1 HAVING count(DISTINCT store_id) > 1) x),
+       (SELECT count(*) FROM nova.users u JOIN nova.user_roles ur ON ur.user_id = u.id JOIN nova.roles r ON r.id = ur.role_id AND r.code = 'CUSTOMER' WHERE u.email NOT LIKE '%@shop.example.com'),
+       (SELECT count(*) FROM (SELECT order_id FROM nova.seller_orders GROUP BY 1 HAVING count(*) > 1) x),
+       (SELECT count(*) FROM nova.orders o WHERE EXISTS (SELECT 1 FROM nova.seller_orders s WHERE s.order_id = o.id AND s.status = 'CANCELLED')
+                                         AND EXISTS (SELECT 1 FROM nova.seller_orders s WHERE s.order_id = o.id AND s.status <> 'CANCELLED')),
+       (SELECT count(*) FROM nova.commission_records), (SELECT count(*) FROM nova.seller_ledger_entries), (SELECT count(*) FROM nova.settlements),
+       (SELECT count(*) FROM nova.payouts WHERE status = 'SUCCEEDED'), (SELECT count(*) FROM nova.return_requests WHERE store_id IN (SELECT id FROM nova.stores WHERE slug <> 'nova-legacy-store')),
+       (SELECT count(*) FROM nova.support_tickets WHERE store_id IN (SELECT id FROM nova.stores WHERE slug <> 'nova-legacy-store'))
 "@).Trim()
     $c = $counts -split ','
-    $ok = [int]$c[0] -ge 6 -and [int]$c[0] -le 10 -and [int]$c[1] -ge 8 -and [int]$c[1] -le 12 -and [int]$c[2] -ge 30 -and [int]$c[2] -le 50 -and
-          [int]$c[3] -ge 60 -and [int]$c[3] -le 100 -and [int]$c[4] -ge 20 -and [int]$c[4] -le 40 -and [int]$c[5] -ge 20 -and [int]$c[5] -le 30 -and
-          [int]$c[6] -ge 50 -and [int]$c[6] -le 100 -and [int]$c[7] -eq 7
-    Add-Result 'TC-DAT-003' $ok "categories=$($c[0]) brands=$($c[1]) products=$($c[2]) skus=$($c[3]) devices=$($c[4]) customers=$($c[5]) orders=$($c[6]) order_statuses=$($c[7])"
+    $ok = [int]$c[0] -ge 3 -and [int]$c[0] -le 5 -and [int]$c[1] -ge 3 -and [int]$c[2] -ge 6 -and [int]$c[2] -le 10 -and
+          [int]$c[3] -ge 30 -and [int]$c[3] -le 50 -and [int]$c[4] -ge 60 -and [int]$c[4] -le 100 -and [int]$c[5] -ge 1 -and [int]$c[6] -ge 1 -and
+          [int]$c[7] -ge 20 -and [int]$c[7] -le 30 -and [int]$c[8] -ge 1 -and [int]$c[9] -ge 1 -and [int]$c[10] -ge 1 -and [int]$c[11] -ge 1 -and
+          [int]$c[12] -ge 1 -and [int]$c[13] -ge 1 -and [int]$c[14] -ge 1 -and [int]$c[15] -ge 1
+    Add-Result 'TC-DAT-003' $ok "sellers=$($c[0]) stores=$($c[1]) categories=$($c[2]) products=$($c[3]) listing_variants=$($c[4]) shared_variants=$($c[5]) shared_seller_skus=$($c[6]) customers=$($c[7]) multi_store_orders=$($c[8]) partially_cancelled=$($c[9]) commissions=$($c[10]) ledger=$($c[11]) settlements=$($c[12]) payouts=$($c[13]) returns=$($c[14]) tickets=$($c[15])"
 } else {
     "TC-DAT-002`tNOT RUN`tnova_dev has no demo data (run scripts/seed-db.ps1)" | Add-Content -Encoding utf8 $tsv
     "TC-DAT-003`tNOT RUN`tnova_dev has no demo data" | Add-Content -Encoding utf8 $tsv

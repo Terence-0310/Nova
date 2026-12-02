@@ -1,63 +1,58 @@
-# Mô hình bảo mật database
+# Security Model — Nova v3.0 Marketplace (tầng database)
 
-## 1. Vai trò database (khác vai trò nghiệp vụ)
+> Phạm vi: những gì PostgreSQL bảo đảm. Xác thực người dùng, phiên đăng nhập, phân quyền API (Spring Security) thuộc Phase 02 và **chưa được kiểm thử** vì backend chưa tồn tại. Cô lập giữa các shop: `store-isolation.md`.
 
-| Role | Đăng nhập | Dùng bởi | Quyền |
+## 1. Role database
+
+| Role | Đăng nhập | Dùng cho | Quyền |
 |---|---|---|---|
-| `postgres` (superuser) | Có, **chỉ qua socket trong container** hoặc 127.0.0.1 | Setup, test runner, backup/restore | Toàn quyền. **Ứng dụng không bao giờ dùng.** |
-| `nova_owner` | **Không** (NOLOGIN) | Sở hữu schema `nova` và mọi đối tượng | DDL. Chỉ được "mượn" qua `SET ROLE`. |
-| `nova_migrator` | Có | Flyway | `NOINHERIT`, được `SET ROLE nova_owner` (callback `afterConnect.sql`). Bản thân không có quyền nào. |
-| `nova_app` | Có | Spring Boot runtime | `USAGE` schema; `SELECT` các bảng nghiệp vụ; `INSERT/UPDATE/DELETE` theo **danh sách trắng từng bảng/cột** (V017); `EXECUTE` hàm của nova_owner; `USAGE` sequence. Không DDL, không TRUNCATE, không đọc lịch sử Flyway. Giới hạn 50 kết nối, `statement_timeout 15s`, `lock_timeout 5s`, `idle_in_transaction_session_timeout 60s`. |
-| `nova_readonly` | Có | Báo cáo/BI | `SELECT` mọi bảng **trừ** `users.password_hash`, `refresh_tokens`, `account_tokens`. Phiên mặc định read-only, `statement_timeout 60s`. |
+| `postgres` | có (chỉ trong container) | Quản trị cluster, bootstrap | superuser — **không dùng cho ứng dụng** |
+| `nova_owner` | **không** (NOLOGIN) | Sở hữu mọi đối tượng trong `nova` | DDL |
+| `nova_migrator` | có | Flyway; `SET ROLE nova_owner` qua callback | thành viên `nova_owner` |
+| `nova_app` | có | Backend (Phase 02) | DML tối thiểu theo bảng/cột; không DDL, không superuser, không BYPASSRLS (TC-SEC-001…004) |
+| `nova_readonly` | có | Báo cáo/BI | SELECT có giới hạn cột; không thấy dữ liệu tài chính/riêng tư của nhà bán |
 
-Vai trò nghiệp vụ CUSTOMER/STAFF/ADMIN nằm trong bảng `roles`/`user_roles` và do backend (Spring Security) kiểm soát. Database **không** tạo login riêng cho từng người dùng cuối.
+Mật khẩu role nằm trong `.env` (không commit; `.env.example` chỉ có placeholder). PUBLIC không có quyền trên database Nova (TC-SEC-003). PostgreSQL chỉ lắng nghe `127.0.0.1:55432`.
 
-## 2. Least privilege — các điểm quan trọng (đã kiểm thử)
+## 2. Nguyên tắc cấp quyền cho `nova_app`
 
-| Không được phép với `nova_app` | Cơ chế | Test |
+| Loại dữ liệu | Quyền app | Ai thay đổi |
 |---|---|---|
-| Sửa trực tiếp `inventory_balances` | Không cấp UPDATE. Chỉ trigger SECURITY DEFINER sửa | TC-SEC-005 |
-| Sửa `orders.payment_status`, các khoản tiền, mốc thời gian | Cấp UPDATE theo cột, không gồm các cột này | TC-SEC-006, 007 |
-| Xóa đơn, sửa/xóa sổ kho, lịch sử, audit | Không cấp DELETE/UPDATE + trigger chặn | TC-SEC-008, 011, 014 |
-| Tự ghi lịch sử trạng thái giả | Không cấp INSERT. Trigger SECURITY DEFINER ghi | TC-SEC-009 |
-| Đặt lại bộ đếm voucher | Không cấp UPDATE `used_count` | TC-SEC-010 |
-| DDL | Không có CREATE trên schema | TC-SEC-004 |
+| Tồn kho (`inventories`) | SELECT | Trigger SECURITY DEFINER từ `inventory_movements` / `inventory_reservations` (TC-SEC-005) |
+| Sổ công nợ (`seller_ledger_entries`) | SELECT | Trigger + hàm `post_*` (TC-SEC-006) |
+| Hoa hồng (`commission_records`) | SELECT | Trigger lúc tạo đơn con (TC-SEC-007) |
+| Tiền đơn con, trạng thái đơn cha | INSERT (đơn con) / không UPDATE tiền; không UPDATE `orders.status` | Trigger dẫn xuất (TC-SEC-008, 009) |
+| Bộ đếm hoàn tiền/chi trả | không UPDATE | Trigger (TC-SEC-010, 011) |
+| Đơn con | không DELETE | — (TC-SEC-012) |
+| Voucher legacy (`order_discounts`) | không INSERT | Đóng với checkout marketplace (TC-SEC-013) |
+| Checkout đầy đủ nhiều shop | đủ quyền | TC-SEC-014 chạy toàn bộ checkout bằng `nova_app` |
 
-Hàm `SECURITY DEFINER` đều đặt `SET search_path = nova, pg_temp` để tránh tấn công chiếm search_path.
+UPDATE được cấp **theo cột** (ví dụ `orders`: chỉ `version`, `updated_at`; trạng thái đơn con, giá listing… theo cột cần thiết). Danh sách đầy đủ: V017 + V030.
 
-## 3. Bí mật và cấu hình
+## 3. `nova_readonly` (báo cáo)
 
-- Không hardcode mật khẩu. `.env` (bị `.gitignore`) sinh ngẫu nhiên cho từng máy. `.env.example` chỉ có giá trị mẫu.
-- Mật khẩu role được đọc từ biến môi trường bằng `\getenv` trong `bootstrap-cluster.sql` (forward qua `docker exec -e NAME`), **không** xuất hiện trên dòng lệnh hay trong file.
-- Docker port bind **127.0.0.1:55432**, không mở ra mạng. `pg_hba`: host dùng `scram-sha-256`. Socket trong container dùng trust (chỉ ai có quyền Docker trên máy mới truy cập được).
-- Backup nằm ở `database/backup/` (git-ignored) và có checksum SHA-256. Bản schema-only có thể chia sẻ vì không chứa dữ liệu.
+Đọc được: catalog, offer công khai, đơn (không địa chỉ chi tiết), thống kê. **Không** đọc được: `seller_ledger_entries`, `settlements`, `payouts` (TC-SEC-015, 016), `seller_verifications` (TC-SEC-017), `listing_variants.cost_price_vnd` (TC-SEC-018), `sellers.tax_code / contact_*` (TC-SEC-019), `store_members`, hash mật khẩu/token. Đọc được giá/seller SKU công khai (TC-SEC-020).
 
 ## 4. Dữ liệu nhạy cảm
 
-| Dữ liệu | Xử lý |
+| Dữ liệu | Cách xử lý |
 |---|---|
-| Mật khẩu | BCrypt/Argon2id hash (CHECK chặn chuỗi không phải hash) |
-| Refresh token, mã xác minh/đặt lại | SHA-256 (32 byte). Token phải đủ ngẫu nhiên (≥ 128 bit). OTP 6 số **không** đủ entropy để chỉ băm SHA-256: backend phải dùng HMAC với khóa bí mật hoặc giới hạn số lần thử. |
-| Thẻ, CVV, OTP thanh toán | Không có cột. CHECK chặn khóa nhạy cảm trong `payment_events.payload` |
-| Audit log | CHECK chặn khóa password/token/otp/cvv/card_number/secret. Backend che giá trị trước khi ghi |
-| PII khi xóa tài khoản | Ẩn danh (physical-model.md §7) |
+| Mật khẩu, refresh token, mã một lần | Chỉ hash (bcrypt/argon2id; SHA-256 32 byte), CHECK định dạng (TC-IAM-003, 004) |
+| Thẻ, CVV, OTP, tài khoản ngân hàng | **Không có cột nào**; payload webhook đi qua CHECK từ chối khóa nhạy cảm |
+| Giấy tờ xác minh nhà bán | Chỉ tham chiếu `vault://…` (CHECK), không file/số giấy tờ (TC-ONB-005) |
+| Nhật ký kiểm toán | CHECK từ chối bí mật, append-only (TC-AUD-001, 002) |
+| Chi trả nhà bán | Mô phỏng, `external_ref` `SIM-…`; không lưu thông tin tài khoản nhận |
 
-## 5. Môi trường
+## 5. Actor và SECURITY DEFINER
 
-| | Development | Test | Production (định hướng) |
-|---|---|---|---|
-| Database | `nova_dev` (Docker, volume `nova_pgdata`) | `nova_test` (tạo lại mỗi lần chạy test) | Managed PostgreSQL 18 hoặc VM riêng |
-| Dữ liệu | Demo giả lập | Fixture tối thiểu | Thật |
-| Extension test (pgTAP, dblink) | Không | Có (schema `tap`) | **Không** |
-| Schema `nova_sim` (giả lập backend) | Có (do seed tạo) | Có | **Không** |
-| Kết nối | localhost | localhost | Mạng riêng/VPC, **TLS bắt buộc** (`sslmode=verify-full`) |
-| Bí mật | `.env` | `.env` | Secret manager (Vault/AWS Secrets Manager/Azure Key Vault), xoay vòng mật khẩu |
-| Superuser | Có cho dev | Có cho test | Chỉ DBA, không trên ứng dụng |
+- Backend đặt `SET LOCAL nova.actor_user_id` trong mỗi transaction do người dùng khởi tạo; trigger dùng `nova.current_actor_id()` cho lịch sử, kiểm tra quyền shop (`assert_store_access`) và quyền nền tảng (`assert_platform_actor`).
+- **Không có actor = tác vụ hệ thống** (webhook, job). Backend phải bảo đảm request của người dùng luôn có actor — đây là ranh giới tin cậy của `nova_app` (rủi ro còn lại, xem completion report).
+- 30 hàm SECURITY DEFINER đều đặt `search_path = nova, pg_temp` để chống chiếm quyền qua search_path; owner là `nova_owner` (NOLOGIN).
 
-## 6. Row Level Security (RLS) — đánh giá
+## 6. Row Level Security
 
-**Không bật ở Phase 01.** Lý do:
-- Spring Boot dùng **một** role kết nối (`nova_app`) qua connection pool. RLS theo người dùng cuối đòi hỏi `SET LOCAL nova.actor_user_id` + policy trên mọi bảng, và mọi truy vấn của backend phải chạy trong transaction có biến này. Rất dễ sai và khó debug với JPA.
-- Quyền sở hữu (khách A không xem đơn B) đã được kiểm tra ở backend theo blueprint (403/404).
+Đã đánh giá, **chưa bật** (ADR-006, `store-isolation.md` §4). Ghi chéo shop bị chặn bởi FK kép + trigger; đọc chéo shop do backend lọc.
 
-**Khi nào bật:** khi có nhiều ứng dụng/dịch vụ truy cập trực tiếp database, hoặc khi cần tầng phòng thủ thứ hai cho dữ liệu khách. Hướng triển khai: policy `USING (user_id = current_setting('nova.actor_user_id')::bigint OR <staff>)` cho `orders`, `addresses`, `support_tickets`…, kèm test pgTAP. Hạ tầng `nova.current_actor_id()` đã có sẵn.
+## 7. Kiểm chứng
+
+TC-SEC-001…020 (20/20 PASS), TC-ISO-001…011, TC-ONB-001…005, TC-BAK-006 (quyền còn nguyên sau khôi phục). Quét secret trong mã nguồn: xem completion report §18.

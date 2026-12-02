@@ -1,28 +1,7 @@
 ---
-title: ERD Promotion & Bundle
+title: ERD Nova Picks, Notifications & Audit (bổ sung)
 ---
 erDiagram
-    vouchers {
-        bigint id PK
-        varchar code UK
-        varchar name
-        text description
-        varchar target
-        varchar discount_type
-        bigint discount_value
-        bigint max_discount_amount
-        bigint min_order_amount
-        timestamptz starts_at
-        timestamptz ends_at
-        integer usage_limit_total
-        integer usage_limit_per_user
-        integer used_count
-        varchar status
-        bigint created_by FK
-        timestamptz created_at
-        timestamptz updated_at
-        bigint version
-    }
     usage_scenarios {
         bigint id PK
         varchar code UK
@@ -70,16 +49,42 @@ erDiagram
         integer sort_order
         varchar note
     }
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        varchar type
+        varchar title
+        varchar body
+        varchar reference_type
+        varchar reference_code
+        timestamptz read_at
+        timestamptz created_at
+    }
+    audit_logs {
+        bigint id PK
+        bigint actor_user_id FK
+        varchar action
+        varchar entity_type
+        bigint entity_id
+        jsonb changes
+        inet ip_address
+        varchar user_agent
+        varchar request_id
+        timestamptz created_at
+        bigint store_id FK
+    }
     product_variants {
         bigint id PK "(xem ERD khác)"
     }
     products {
         bigint id PK "(xem ERD khác)"
     }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
-    users |o--o{ vouchers : "created_by"
     usage_scenarios |o--o{ collections : "usage_scenario_id"
     collections ||--o{ collection_items : "collection_id"
     products ||--o{ collection_items : "product_id"
@@ -87,3 +92,6 @@ erDiagram
     usage_scenarios ||--o{ bundles : "usage_scenario_id"
     bundles ||--o{ bundle_items : "bundle_id"
     product_variants ||--o{ bundle_items : "variant_id"
+    users ||--o{ notifications : "user_id"
+    users |o--o{ audit_logs : "actor_user_id"
+    stores |o--o{ audit_logs : "store_id"

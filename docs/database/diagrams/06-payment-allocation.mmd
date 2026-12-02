@@ -1,5 +1,5 @@
 ---
-title: ERD Payment & Shipping
+title: ERD Payment Allocation
 ---
 erDiagram
     payments {
@@ -21,6 +21,19 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
+    }
+    payment_allocations {
+        bigint id PK,UK
+        bigint payment_id FK,UK
+        bigint order_id FK
+        bigint seller_order_id FK,UK
+        bigint store_id FK
+        bigint amount
+        varchar status
+        timestamptz collected_at
+        bigint refunded_amount
+        timestamptz created_at
+        timestamptz updated_at
     }
     payment_events {
         bigint id PK
@@ -53,44 +66,9 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
-    }
-    shipping_providers {
-        bigint id PK
-        varchar code UK
-        varchar name
-        varchar tracking_url_template
-        varchar status
-        timestamptz created_at
-        timestamptz updated_at
-    }
-    shipments {
-        bigint id PK
-        varchar shipment_code UK
-        bigint order_id FK
-        bigint provider_id FK,UK
-        varchar tracking_number UK
-        varchar status
-        bigint carrier_fee
-        bigint cod_amount
-        timestamptz picked_up_at
-        timestamptz delivered_at
-        timestamptz failed_at
-        timestamptz returned_at
-        varchar failure_reason
-        timestamptz created_at
-        timestamptz updated_at
-        bigint version
-    }
-    shipment_events {
-        bigint id PK
-        bigint shipment_id FK,UK
-        varchar status
-        varchar description
-        varchar location
-        varchar source
-        varchar external_event_id UK
-        timestamptz occurred_at
-        timestamptz recorded_at
+        bigint payment_allocation_id FK
+        bigint seller_order_id FK
+        bigint merchandise_amount
     }
     orders {
         bigint id PK "(xem ERD khác)"
@@ -98,14 +76,18 @@ erDiagram
     return_requests {
         bigint id PK "(xem ERD khác)"
     }
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
     orders ||--o{ payments : "order_id,method"
+    payments ||--o{ payment_allocations : "payment_id,order_id"
+    seller_orders ||--o{ payment_allocations : "order_id,seller_order_id"
+    seller_orders ||--o{ payment_allocations : "seller_order_id,store_id"
     payments |o--o{ payment_events : "payment_id"
+    payment_allocations ||--o{ refunds : "payment_allocation_id,seller_order_id"
     payments ||--o{ refunds : "payment_id,order_id"
     users |o--o{ refunds : "requested_by"
     return_requests |o--o{ refunds : "return_request_id"
-    orders ||--o{ shipments : "order_id"
-    shipping_providers ||--o{ shipments : "provider_id"
-    shipments ||--o{ shipment_events : "shipment_id"

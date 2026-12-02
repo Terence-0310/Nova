@@ -32,18 +32,20 @@ def pick_variables(database):
     SELECT json_build_object(
       'user_id',     (SELECT user_id FROM nova.orders GROUP BY user_id ORDER BY count(*) DESC, user_id LIMIT 1),
       'device_id',   (SELECT device_model_id FROM nova.variant_compatibilities GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1),
-      'category_id', (SELECT category_id FROM nova.products WHERE status = 'ACTIVE' GROUP BY category_id, brand_id ORDER BY count(*) DESC, 1 LIMIT 1),
-      'brand_id',    (SELECT brand_id FROM nova.products WHERE status = 'ACTIVE' GROUP BY category_id, brand_id ORDER BY count(*) DESC, category_id LIMIT 1),
+      'store_id',    (SELECT store_id FROM nova.seller_orders GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1),
+      'variant_id',  (SELECT product_variant_id FROM nova.listing_variants GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1),
       'rows_orders', (SELECT count(*) FROM nova.orders),
+      'rows_seller_orders', (SELECT count(*) FROM nova.seller_orders),
       'rows_items',  (SELECT count(*) FROM nova.order_items),
       'rows_products', (SELECT count(*) FROM nova.products),
-      'rows_variants', (SELECT count(*) FROM nova.product_variants),
+      'rows_listing_variants', (SELECT count(*) FROM nova.listing_variants),
+      'rows_ledger', (SELECT count(*) FROM nova.seller_ledger_entries),
       'rows_compat', (SELECT count(*) FROM nova.variant_compatibilities),
       'rows_users',  (SELECT count(*) FROM nova.users));
     """
     meta = json.loads(psql(database, q).strip())
-    variables = {k: meta[k] for k in ("user_id", "device_id", "category_id", "brand_id")}
-    variables.update({"min_price": 100000, "max_price": 600000, "search": "'ban phim'", "budget": 1000000, "days": 30})
+    variables = {k: meta[k] for k in ("user_id", "device_id", "store_id", "variant_id")}
+    variables.update({"search": "'ban phim'", "days": 90})
     sizes = {k[5:]: v for k, v in meta.items() if k.startswith("rows_")}
     return variables, sizes
 

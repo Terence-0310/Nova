@@ -1,164 +1,59 @@
-# Yêu cầu nghiệp vụ dữ liệu — Nova (Phase 01)
+# Business Requirements — Nova v3.0 Curated Multi-Vendor Marketplace
 
-Nova là cửa hàng B2C **một người bán** chuyên phụ kiện công nghệ và đồ dùng góc học tập/làm việc cho người trẻ 18–28 tuổi, khởi đầu tại TP.HCM. Ba giá trị khác biệt đều cần dữ liệu đáng tin cậy:
+> Nguồn: Blueprint v3.0 (tài liệu yêu cầu gốc, không bị ghi đè). Bản v2 single vendor: `archive/v2/business-requirements.md`.
+> Truy vết yêu cầu → quy tắc → bảng → ràng buộc → test → backend: `requirements-traceability.md`.
 
-- **Nova Fit**: mua đúng món, có dữ liệu tương thích đã kiểm chứng.
-- **Nova Picks**: mua vừa đủ, có combo theo nhu cầu và ngân sách.
-- **Nova Care**: yên tâm sau mua, có bảo hành theo đơn, đổi trả và hỗ trợ có lịch sử.
+## 1. Định vị
 
-Phạm vi: chỉ **nền móng dữ liệu**. Backend, mobile và admin thuộc các phase sau.
+Nova là **sàn thương mại điện tử có tuyển chọn** (curated marketplace) cho phụ kiện công nghệ và góc làm việc: nhiều nhà bán được Nova duyệt cùng bán trên một catalog chuẩn. Giá trị khác biệt của Nova nằm ở **Nova Fit** (kiểm tra tương thích có nguồn), **Nova Picks** (combo theo nhu cầu) và **Nova Care** (hậu mãi theo đơn), không nằm ở số lượng nhà bán.
 
-Phân loại: **CORE** = có bảng/migration ngay. **EXTENSION** = đã thiết kế định hướng, chỉ thêm khi nghiệp vụ cần. **FUTURE** = chỉ ghi nhận (future-expansion.md).
+Nova **không** phải là nhà bán của các đơn marketplace: Nova thu hộ, thu hoa hồng, đối soát và chi trả cho nhà bán. Dữ liệu từ giai đoạn Nova tự bán (v2) được giữ dưới shop "Nova Legacy Store" do nền tảng vận hành.
 
-## A. Identity & Access Management
+## 2. Các bên liên quan
 
-| Yêu cầu | Thiết kế | Loại |
+| Vai trò | Nhu cầu chính |
+|---|---|
+| Khách hàng | Tìm sản phẩm phù hợp thiết bị, so sánh offer giữa các shop, một giỏ – một lần thanh toán cho nhiều shop, theo dõi từng kiện, đổi trả/bảo hành |
+| Nhà bán (owner) | Đăng ký, được duyệt, đăng listing, quản lý giá/tồn/đơn, xem công nợ và kỳ đối soát |
+| Nhân viên shop | Làm đúng phần việc được giao (đơn, kho, listing, tài chính, thành viên) |
+| Nhân sự Nova (PLATFORM_STAFF/ADMIN) | Duyệt nhà bán/shop/listing, quản lý catalog chuẩn và Nova Fit, cấu hình hoa hồng, đối soát, chi trả, xử lý khiếu nại |
+| Kế toán / quản lý | Báo cáo GMV, doanh thu hoa hồng, công nợ phải trả, đối soát (GMV ≠ doanh thu Nova) |
+
+## 3. Yêu cầu nghiệp vụ
+
+| ID | Yêu cầu | Quy tắc |
 |---|---|---|
-| Tài khoản khách/nhân viên/quản trị | `users` (một bảng, vai trò quyết định quyền) | CORE |
-| Vai trò CUSTOMER/STAFF/ADMIN, quyền chi tiết | `roles`, `permissions`, `role_permissions`, `user_roles` | CORE |
-| Hồ sơ khách (tên, SĐT, ngày sinh, đồng ý marketing) | Cột trong `users` (1–1 nên không tách bảng) | CORE |
-| Địa chỉ giao hàng (nhiều, 1 mặc định) | `addresses` (xóa mềm, partial unique mặc định) | CORE |
-| Trạng thái tài khoản, khóa tạm do đăng nhập sai | `users.status`, `failed_login_attempts`, `locked_until` | CORE |
-| Phiên đăng nhập (refresh token, xoay vòng) | `refresh_tokens` (chỉ hash SHA-256, `family_id`) | CORE |
-| Xác minh email, khôi phục mật khẩu | `account_tokens` (hash, 1 lần dùng, hết hạn ≤ 7 ngày) | CORE |
-| Guest | Không có bản ghi | — |
-| Đăng nhập mạng xã hội, 2FA | — | FUTURE |
+| BRQ-01 | Nhà bán đăng ký, nộp hồ sơ xác minh (chỉ lưu tham chiếu kho bảo mật); Nova duyệt nhà bán rồi mới mở shop | BR-01.5 |
+| BRQ-02 | Mỗi shop chỉ quản lý tài nguyên của mình; nhân viên shop có quyền theo cờ | BR-01.1…01.4 |
+| BRQ-03 | Catalog chuẩn dùng chung; mỗi shop bán bằng listing và SKU riêng, giá riêng, tồn riêng | BR-02.1…02.3 |
+| BRQ-04 | Listing phải được Nova kiểm duyệt trước khi công khai; có thể từ chối/đình chỉ với lý do | BR-02.4 |
+| BRQ-05 | Một giỏ chứa hàng nhiều shop; một checkout tạo một đơn cha và một đơn con mỗi shop; MVP: một SKU lỗi → hủy cả checkout | BR-03 |
+| BRQ-06 | Bấm lại/mạng chập chờn không tạo đơn trùng; cùng key khác nội dung bị từ chối | BR-04 |
+| BRQ-07 | Không bán quá tồn của từng shop, tồn không âm, giữ hàng không giải phóng hai lần | BR-05 |
+| BRQ-08 | Mỗi shop xác nhận, đóng gói, giao, hủy đơn con của mình độc lập; khách thấy trạng thái tổng hợp | BR-06 |
+| BRQ-09 | Đơn lịch sử không đổi khi giá/tên/shop thay đổi | BR-07 |
+| BRQ-10 | Một payment phân bổ cho từng đơn con; COD thu theo từng lần giao; không ghi nhận thanh toán trùng | BR-08.1, 08.2, 08.4 |
+| BRQ-11 | Hoàn tiền theo đơn con, không vượt số đã thu | BR-08.3, BR-09.3 |
+| BRQ-12 | Nova thu hoa hồng theo tỷ lệ (bps) trên giá hàng, ghi sổ công nợ nhà bán | BR-09.1, 09.2 |
+| BRQ-13 | Đối soát định kỳ theo shop, thời gian giữ tiền, chi trả (mô phỏng) | BR-09.4, 09.5 |
+| BRQ-14 | Nova Care: ticket, đổi trả, bảo hành theo đơn con của từng shop | BR-10 |
+| BRQ-15 | Nova Fit: kết luận tương thích có nguồn, gắn với biến thể chuẩn, dùng chung cho mọi offer | BR-FIT-01, 02 |
+| BRQ-16 | Nova Picks: combo theo kịch bản sử dụng, "giá từ" tính từ offer công khai hiện tại | BR-PCK-01 |
+| BRQ-17 | Tài khoản an toàn, đánh giá từ người mua thật, nhật ký kiểm toán | BR-IAM-01, BR-REV-01, BR-SYS-09 |
+| BRQ-18 | Vận hành an toàn: least privilege, migration có kiểm soát, nâng cấp bảo toàn dữ liệu, backup đã kiểm chứng | BR-SYS-01, 04, 05, 07 |
 
-## B. Product Catalog
+## 4. Phạm vi MVP và ngoài phạm vi
 
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Danh mục phân cấp | `categories.parent_id` (adjacency list) + trigger chống vòng lặp | CORE |
-| Thương hiệu | `brands` (dùng chung cho phụ kiện và thiết bị khách) | CORE |
-| Sản phẩm vs biến thể (SKU) | `products` (thứ khách xem) 1–N `product_variants` (đơn vị bán/giá/tồn) | CORE |
-| Giá bán, giá gạch, giá vốn | `product_variants.price`, `compare_at_price`, `cost_price` (bigint VND) | CORE |
-| Thông số linh hoạt theo loại hàng | `products.specifications` JSONB (object) | CORE |
-| Thuộc tính biến thể (màu, switch) | `product_variants.option_values` JSONB nhỏ | CORE |
-| Mã vạch để quét kho | `product_variants.barcode` (tùy chọn, unique) | CORE |
-| Hình ảnh | `product_images` (URL, ảnh chính duy nhất) | CORE |
-| Chính sách bảo hành | `warranty_policies` + snapshot vào dòng đơn | CORE |
-| Trạng thái kinh doanh | `products.status` DRAFT/ACTIVE/INACTIVE/ARCHIVED; `product_variants.status` | CORE |
-| Bảng tùy chọn biến thể chuẩn hóa (option/option_value) | — | EXTENSION (khi cần lọc theo màu trên toàn catalog) |
-| Lịch sử giá | — | FUTURE (đơn hàng đã có snapshot giá) |
+| Trong MVP (database v3.0) | Ngoài phạm vi / P1+ |
+|---|---|
+| 1 shop / nhà bán (cấu trúc cho phép nhiều) | Nhiều shop / nhà bán trong UI |
+| Checkout nguyên tử nhiều shop | Checkout từng phần (bỏ qua SKU lỗi) |
+| Phí giao cố định theo shop do backend tính | Tính phí theo đơn vị vận chuyển thật |
+| Hoa hồng theo shop/mặc định nền tảng | Hoa hồng theo danh mục, phí cố định, phí thanh toán |
+| Chi trả mô phỏng | Chi trả thật qua ngân hàng/trung gian thanh toán |
+| Voucher v2 giữ cho lịch sử, đóng với checkout mới | Voucher marketplace (shop hoặc nền tảng chịu) |
+| Phân quyền shop ở database (lưới an toàn) | API authorization (Spring Security) — Phase 02 |
 
-## C. Nova Fit
+## 5. Yêu cầu phi chức năng (database)
 
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Loại/hãng/model thiết bị của khách | `device_types`, `brands`, `device_models` (+ specs JSONB) | CORE |
-| Chuẩn tương thích (USB-C, HDMI, Bluetooth, PD, Qi, OS, kích thước) | `compatibility_standards` + `device_model_standards`, `variant_standards` | CORE |
-| Kết luận tương thích SKU × thiết bị | `variant_compatibilities`: VERIFIED / CONDITIONAL / NOT + điều kiện + nguồn + người xác minh + thời điểm | CORE |
-| UNKNOWN | Không có dòng; backend trả UNKNOWN | CORE |
-| Thiết bị đã lưu của khách | `customer_devices` | CORE |
-| Gợi ý bằng AI/ML | — | Không làm (đặc tả) |
-
-**Nguyên tắc:** chung chuẩn cổng **không** đồng nghĩa với tương thích. Các bảng `*_standards` chỉ giúp nhân viên tìm ứng viên để kiểm tra. Khách chỉ thấy kết luận đã có nguồn.
-
-## D. Inventory
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Kho | `warehouses` (MVP 1 kho; mọi dòng tồn có `warehouse_id`) | CORE |
-| Tồn hiện tại: on_hand, reserved, available | `inventory_balances` (available là cột sinh) | CORE |
-| Lịch sử mọi biến động | `inventory_movements` (sổ kho chỉ thêm, `on_hand_after`) | CORE |
-| Giữ hàng cho đơn | `inventory_reservations` (ACTIVE → RELEASED/CONSUMED, một lần) | CORE |
-| Điều chỉnh tồn (kiểm kê, hàng lỗi) | movement ADJUSTMENT_IN/OUT, WRITE_OFF (bắt buộc lý do) | CORE |
-| Nhập hàng | `purchase_receipts`, `purchase_receipt_items` (DRAFT → POSTED) | CORE (nhẹ) |
-| Hàng hoàn do giao thất bại | movement DELIVERY_RETURN gắn `shipment_id` | CORE |
-| Chuyển kho, nhà cung cấp, công nợ, lô/hạn dùng | — | FUTURE |
-
-**Bất biến:** `available = on_hand − reserved`. `on_hand ≥ 0` và `reserved ≤ on_hand`. Mọi thay đổi on_hand đều có một dòng sổ kho.
-
-## E. Shopping Cart & Wishlist
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Giỏ hàng server cho khách đã đăng nhập | `carts` (1 giỏ/khách), `cart_items` (1 dòng/SKU, số lượng 1–99, thời điểm thêm) | CORE |
-| Không giữ hàng, không tin giá từ app | Không có cột giá; checkout đọc lại giá/tồn | CORE |
-| Wishlist | `wishlist_items` (mức sản phẩm) | CORE |
-| Gắn nguồn combo (đo tỷ lệ mua combo) | `cart_items.source_bundle_id`, `order_items.source_bundle_id` | CORE |
-
-## F. Orders & Checkout
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Đơn hàng với mã công khai duy nhất | `orders.order_code` (ORD-YYMMDD-NNNNNN) | CORE |
-| Snapshot dòng đơn (tên, SKU, biến thể, đơn giá, giá vốn, giảm giá, bảo hành, ảnh) | `order_items` (bất biến) | CORE |
-| Snapshot địa chỉ | Cột `recipient_*`, `shipping_*` trong `orders` | CORE |
-| Giảm giá đơn | `order_discounts` (cũng là bản ghi sử dụng voucher) | CORE |
-| Thông tin hủy | `cancelled_at`, `cancelled_by`, `cancel_reason_code`, `cancel_note` | CORE |
-| Chống tạo trùng | UNIQUE `(user_id, checkout_idempotency_key)` + `checkout_request_hash` | CORE |
-| Vòng đời và chuyển trạng thái hợp lệ | `order_status_transitions` (ma trận) + trigger | CORE |
-| Lịch sử trạng thái | `order_status_history` (trigger ghi, chỉ thêm) | CORE |
-| Trạng thái thanh toán/vận chuyển/trả hàng tách riêng | `orders.payment_status` (dẫn xuất), `shipments.status`, `return_requests.status` | CORE |
-
-Vòng đời đơn hàng (xem transaction-design.md):
-
-```
-PENDING_CONFIRMATION → CONFIRMED → PACKING → SHIPPING → DELIVERED → COMPLETED
-        │                  │          │          │
-        └──────────────────┴──────────┴──────────┴──→ CANCELLED (từ SHIPPING: chỉ khi giao thất bại)
-```
-
-## G. Payment & Refund
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| COD, chuyển khoản, cổng thanh toán sandbox | `payments.method` | CORE |
-| Nhiều lần thử thanh toán | Mỗi dòng `payments` là một attempt (tối đa 1 attempt mở, 1 attempt thành công) | CORE |
-| Mã giao dịch bên ngoài, idempotency | `provider_reference` UNIQUE theo phương thức; `idempotency_key` UNIQUE | CORE |
-| Webhook/sự kiện | `payment_events` (inbox chống trùng) | CORE |
-| Hoàn tiền | `refunds` (tổng ≤ đã trả) | CORE |
-| Trạng thái thanh toán đơn | UNPAID / PENDING / PAID / FAILED / PARTIALLY_REFUNDED / REFUNDED (dẫn xuất) | CORE |
-| Thẻ, CVV, OTP | **Không lưu** | — |
-| Ví nội bộ, trả góp | — | Không làm / FUTURE |
-
-## H. Shipping
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Đơn vị vận chuyển | `shipping_providers` (kể cả NOVA_SELF) | CORE |
-| Vận đơn, mã vận đơn, phí, trạng thái | `shipments` (phí hãng thu của Nova, tiền COD cần thu) | CORE |
-| Lịch sử vận chuyển | `shipment_events` (tự ghi khi đổi trạng thái + sự kiện hãng, chống trùng) | CORE |
-| Nhiều kiện/nhiều lần giao | Bỏ partial unique + thêm `shipment_items` | EXTENSION |
-| Tối ưu tuyến, GPS | — | Không làm |
-
-## I. Promotion & Voucher
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Giảm cố định / theo % | `vouchers.discount_type`, `discount_value`, trần `max_discount_amount` | CORE |
-| Thời hạn, đơn tối thiểu, đối tượng (hàng/phí giao) | `starts_at`, `ends_at`, `min_order_amount`, `target` | CORE |
-| Giới hạn tổng lượt và lượt mỗi khách (an toàn khi đồng thời) | `usage_limit_total` + bộ đếm `used_count` (CHECK), `usage_limit_per_user` | CORE |
-| Lượt sử dụng | `order_discounts` | CORE |
-| Khuyến mãi tự động, giới hạn theo danh mục/sản phẩm | — | EXTENSION |
-| Flash sale, xếp chồng nhiều chương trình | — | Không làm |
-
-## J. Nova Picks
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Bộ sưu tập theo nhu cầu/ngân sách | `collections`, `collection_items`, `usage_scenarios` | CORE |
-| Combo SKU cụ thể, bỏ được món tùy chọn | `bundles`, `bundle_items.is_optional` | CORE |
-| Giá combo theo SKU hiện tại | View `v_bundle_pricing` (không lưu giá) | CORE |
-| Cá nhân hóa/AI | — | Không làm |
-
-## K. Nova Care
-
-| Yêu cầu | Thiết kế | Loại |
-|---|---|---|
-| Chính sách bảo hành theo thời điểm mua | Snapshot trên `order_items` | CORE |
-| Quyền bảo hành theo dòng đơn | `warranty_records` (tự tạo khi giao) | CORE |
-| Yêu cầu bảo hành | `warranty_claims` | CORE |
-| Đổi trả (không vượt số đã mua) | `return_requests`, `return_request_items` + bộ đếm `return_claimed_quantity` | CORE |
-| Ticket hỗ trợ + hội thoại + lịch sử xử lý | `support_tickets`, `support_ticket_messages` (STATUS_CHANGE tự động) | CORE |
-
-Bảo hành, đổi trả và hoàn tiền là **ba khái niệm riêng**. Một đổi trả có thể dẫn tới hoàn tiền (`refunds.return_request_id`). Một yêu cầu bảo hành có thể kết thúc bằng sửa chữa/đổi mới mà không có dòng tiền nào.
-
-## L. Reviews
-
-`product_reviews`: chỉ người mua của dòng đơn đã giao, mỗi dòng một đánh giá, điểm 1–5, kiểm duyệt (PENDING/APPROVED/REJECTED/HIDDEN), `is_sample` cho dữ liệu demo. Ảnh đánh giá là EXTENSION.
-
-## M. Notifications & Administration
-
-`notifications` (đã đọc = `read_at`) và `audit_logs` (chỉ thêm, chặn khóa bí mật). Không tạo bảng "system settings" chung vì chưa có cấu hình nào cần lưu trong database. Các giá trị như thời hạn đổi trả để ở cấu hình backend.
+Tiền là số nguyên VND (`bigint`); thời gian `timestamptz` (UTC, hiển thị Asia/Ho_Chi_Minh); mọi bất biến tiền/tồn được database bảo đảm kể cả khi đồng thời; schema chỉ thay đổi qua Flyway; ứng dụng chạy bằng role không phải superuser; backup chỉ hợp lệ khi đã khôi phục thử; không lưu dữ liệu thẻ/CVV/OTP, không lưu file giấy tờ nhà bán.

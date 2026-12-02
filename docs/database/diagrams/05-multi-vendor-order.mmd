@@ -1,5 +1,5 @@
 ---
-title: ERD Cart & Order
+title: ERD Multi-Vendor Order
 ---
 erDiagram
     carts {
@@ -11,11 +11,12 @@ erDiagram
     cart_items {
         bigint id PK
         bigint cart_id FK,UK
-        bigint variant_id FK,UK
+        bigint variant_id FK
         integer quantity
         bigint source_bundle_id FK
         timestamptz added_at
         timestamptz updated_at
+        bigint listing_variant_id FK,UK
     }
     wishlist_items {
         bigint user_id PK,FK
@@ -58,6 +59,41 @@ erDiagram
         timestamptz updated_at
         bigint version
     }
+    seller_orders {
+        bigint id PK,UK
+        varchar seller_order_code UK
+        bigint order_id FK,UK
+        bigint store_id FK,UK
+        varchar store_name
+        varchar status
+        bigint subtotal_amount
+        bigint discount_amount
+        bigint shipping_fee_amount
+        bigint total_amount
+        timestamptz placed_at
+        timestamptz status_changed_at
+        timestamptz confirmed_at
+        timestamptz packing_at
+        timestamptz shipped_at
+        timestamptz delivered_at
+        timestamptz completed_at
+        timestamptz cancelled_at
+        bigint cancelled_by FK
+        varchar cancel_reason_code
+        varchar cancel_note
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    order_address_snapshots {
+        bigint order_id PK,FK
+        varchar recipient_name
+        varchar recipient_phone
+        varchar province
+        varchar ward
+        varchar address_line
+        timestamptz created_at
+    }
     order_items {
         bigint id PK,UK
         bigint order_id FK,UK
@@ -81,6 +117,11 @@ erDiagram
         bigint source_bundle_id FK
         integer return_claimed_quantity
         timestamptz created_at
+        bigint seller_order_id FK,UK
+        bigint store_id FK,UK
+        bigint listing_variant_id FK,UK
+        varchar seller_sku
+        varchar store_name
     }
     order_status_transitions {
         varchar from_status PK
@@ -97,6 +138,28 @@ erDiagram
         bigint changed_by FK
         varchar note
         timestamptz recorded_at
+        bigint seller_order_id FK
+    }
+    vouchers {
+        bigint id PK
+        varchar code UK
+        varchar name
+        text description
+        varchar target
+        varchar discount_type
+        bigint discount_value
+        bigint max_discount_amount
+        bigint min_order_amount
+        timestamptz starts_at
+        timestamptz ends_at
+        integer usage_limit_total
+        integer usage_limit_per_user
+        integer used_count
+        varchar status
+        bigint created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
     }
     order_discounts {
         bigint id PK
@@ -111,16 +174,19 @@ erDiagram
     bundles {
         bigint id PK "(xem ERD khác)"
     }
+    listing_variants {
+        bigint id PK "(xem ERD khác)"
+    }
     product_variants {
         bigint id PK "(xem ERD khác)"
     }
     products {
         bigint id PK "(xem ERD khác)"
     }
-    users {
+    stores {
         bigint id PK "(xem ERD khác)"
     }
-    vouchers {
+    users {
         bigint id PK "(xem ERD khác)"
     }
     warranty_policies {
@@ -128,17 +194,27 @@ erDiagram
     }
     users ||--o| carts : "user_id"
     carts ||--o{ cart_items : "cart_id"
+    listing_variants ||--o{ cart_items : "listing_variant_id"
     bundles |o--o{ cart_items : "source_bundle_id"
     product_variants ||--o{ cart_items : "variant_id"
     products ||--o{ wishlist_items : "product_id"
     users ||--o{ wishlist_items : "user_id"
     users |o--o{ orders : "cancelled_by"
     users ||--o{ orders : "user_id"
+    users |o--o{ seller_orders : "cancelled_by"
+    orders ||--o{ seller_orders : "order_id"
+    stores ||--o{ seller_orders : "store_id"
+    orders ||--o| order_address_snapshots : "order_id"
+    listing_variants ||--o{ order_items : "store_id,listing_variant_id"
     orders ||--o{ order_items : "order_id"
+    seller_orders ||--o{ order_items : "seller_order_id,store_id"
+    seller_orders ||--o{ order_items : "order_id,seller_order_id"
     bundles |o--o{ order_items : "source_bundle_id"
     product_variants ||--o{ order_items : "variant_id,product_id"
     warranty_policies |o--o{ order_items : "warranty_policy_id"
     users |o--o{ order_status_history : "changed_by"
     orders ||--o{ order_status_history : "order_id"
+    seller_orders ||--o{ order_status_history : "seller_order_id"
+    users |o--o{ vouchers : "created_by"
     orders ||--o{ order_discounts : "order_id"
     vouchers ||--o{ order_discounts : "voucher_id"

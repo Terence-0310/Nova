@@ -1,16 +1,22 @@
 -- =============================================================================
--- Seed guard: demo data is allowed ONLY in nova_dev and only into an empty database.
--- Re-running is done with scripts/seed-db.ps1 -Reset (recreate DB → migrate → seed),
--- which makes seeding reproducible and never duplicates rows.
+-- Marketplace demo seed guard (v3). Demo data only in nova_dev, only on top of the
+-- upgraded schema, and only once (it ADDS marketplace data next to the v2 legacy
+-- store data; it never overwrites or deletes existing rows).
 -- =============================================================================
 \set ON_ERROR_STOP on
 DO $$
 BEGIN
-    IF current_database() <> 'nova_dev' THEN
+    IF current_database() NOT IN ('nova_dev', 'nova_upgrade_check') THEN   -- upgrade_check = rehearsal copy
         RAISE EXCEPTION 'Demo seeds may only run on nova_dev (current: %)', current_database();
     END IF;
-    IF EXISTS (SELECT 1 FROM nova.users) THEN
-        RAISE EXCEPTION 'nova_dev already contains data. Use scripts/seed-db.ps1 -Reset to rebuild it.';
+    IF to_regclass('nova.seller_ledger_entries') IS NULL THEN
+        RAISE EXCEPTION 'Marketplace schema (V019+) not installed — run migrations first';
+    END IF;
+    IF EXISTS (SELECT 1 FROM nova.sellers WHERE NOT is_platform_operated) THEN
+        RAISE EXCEPTION 'Marketplace demo data already present. Use scripts/seed-db.ps1 -Reset to rebuild nova_dev.';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM nova.users WHERE email = 'admin@nova.example.com') THEN
+        RAISE EXCEPTION 'Legacy v2 demo data missing (expected admin@nova.example.com). Use scripts/seed-db.ps1 -Reset.';
     END IF;
 END $$;
-SELECT setseed(0.2026);   -- deterministic pseudo-random choices in later files (same session)
+SELECT setseed(0.3003);

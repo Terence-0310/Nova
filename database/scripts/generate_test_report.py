@@ -17,19 +17,28 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from rules_catalog import RULES, expand, test_to_rules  # noqa: E402
 
 PRECONDITIONS = {
-    "01_schema.sql": "nova_test tạo mới, áp dụng V001–V018 bằng Flyway (cài đặt sạch).",
-    "99_concurrency.sql": "Fixture + 2 kết nối dblink thật ('a','b') tới nova_test, READ COMMITTED, dữ liệu được COMMIT; dùng SKU/voucher riêng CON-*.",
+    "01_schema.sql": "nova_test tạo mới, áp dụng toàn bộ migration V001–Vn bằng Flyway (cài đặt sạch).",
+    "99_concurrency.sql": "Fixture + 2 kết nối dblink thật ('a','b') tới nova_test, READ COMMITTED, dữ liệu được COMMIT; dùng SKU riêng CON-* của shop-a/shop-b.",
 }
-DEFAULT_PRE = "Fixture base_fixture.sql (4 người dùng, 7 SKU, kho HCM-01, 6 voucher, 2 thiết bị) + nova_sim; file chạy trong BEGIN … ROLLBACK."
+DEFAULT_PRE = ("Fixture base_fixture.sql (shop-a, shop-b ACTIVE, shop-c chờ duyệt; owner/staff theo quyền; quy tắc hoa hồng mặc định 600 bps, "
+               "shop-b 400 bps; 3 khách; offer SKU-1/SKU-2/SKU-P2/CON-*) + nova_sim; file chạy trong BEGIN … ROLLBACK.")
 SCRIPT_TESTS = {
-    "TC-MIG-003": ("Database nova_test rỗng", "flyway migrate (V001–V018)", "Áp dụng toàn bộ migration thành công"),
+    "TC-MIG-003": ("Database nova_test rỗng", "flyway migrate (V001–Vn)", "Áp dụng toàn bộ migration thành công"),
     "TC-MIG-004": ("Schema đã migrate", "flyway validate", "Checksum và thứ tự khớp"),
     "TC-MIG-005": ("Schema đã ở phiên bản mới nhất", "flyway migrate lần 2", "Không áp dụng gì thêm (idempotent)"),
     "TC-MIG-006": ("Bản sao migrations, V001 bị sửa 1 dòng", "flyway validate trên bản sửa", "Báo checksum mismatch, không chạy"),
     "TC-MIG-007": ("Bản sao migrations + V900 lỗi (CREATE TABLE rồi chia cho 0)", "flyway migrate", "Thất bại; bảng tạm không tồn tại, history không có V900"),
     "TC-DAT-001": ("Sau khi chạy toàn bộ test kể cả concurrency", "consistency_checks.sql trên nova_test", "0 vi phạm"),
-    "TC-DAT-002": ("nova_dev đã seed dữ liệu demo", "consistency_checks.sql trên nova_dev", "0 vi phạm"),
-    "TC-DAT-003": ("nova_dev đã seed", "Đếm số danh mục/thương hiệu/sản phẩm/SKU/thiết bị/khách/đơn", "Nằm trong khoảng yêu cầu Phase 01.10, đủ 7 trạng thái đơn"),
+    "TC-DAT-002": ("nova_dev đã seed dữ liệu demo marketplace", "consistency_checks.sql trên nova_dev", "0 vi phạm"),
+    "TC-DAT-003": ("nova_dev đã seed", "Đếm seller/shop/sản phẩm/listing variant/đơn nhiều shop/hoa hồng/ledger/kỳ/chi trả/đổi trả/ticket",
+                   "Đạt khối lượng yêu cầu của blueprint v3 mục 27"),
+    "TC-UPG-001": ("Bản sao dump v2 (V018) khôi phục vào nova_upgrade_check", "flyway migrate tới bản mới nhất", "Áp dụng thành công, kiểm tra backfill V027 không lỗi"),
+    "TC-UPG-002": ("Ảnh chụp 18 chỉ số trước nâng cấp", "So sánh sau nâng cấp", "Đơn, dòng đơn (hash snapshot), thanh toán, hoàn tiền, tồn, lịch sử, vận đơn, bảo hành, đổi trả, user giữ nguyên"),
+    "TC-UPG-003": ("Sau nâng cấp", "Đếm đơn v2 và đơn con", "Mỗi đơn v2 có đúng một đơn con cùng trạng thái/tổng tiền"),
+    "TC-UPG-004": ("Sau nâng cấp", "Đếm hoa hồng/ledger/kỳ đối soát", "0 (không tạo số liệu tài chính lịch sử)"),
+    "TC-UPG-005": ("Sau nâng cấp", "Kiểm tra shop legacy", "1 shop do nền tảng vận hành, không tạo tài khoản/hồ sơ/thành viên giả"),
+    "TC-UPG-006": ("Sau nâng cấp", "consistency_checks.sql", "0 vi phạm"),
+    "TC-UPG-007": ("Sau nâng cấp", "flyway validate", "Hợp lệ"),
     "TC-BAK-001": ("File .dump + .sha256 do backup-db.ps1 tạo", "So sánh SHA-256", "Khớp"),
     "TC-BAK-002": ("nova_restore_check được tạo lại rỗng", "pg_restore --single-transaction --exit-on-error", "Exit 0"),
     "TC-BAK-003": ("Đã khôi phục", "So số dòng từng bảng nguồn vs đích", "Giống hệt nhau ở mọi bảng"),
@@ -37,6 +46,10 @@ SCRIPT_TESTS = {
     "TC-BAK-005": ("Đã khôi phục", "flyway validate trên bản khôi phục", "Hợp lệ"),
     "TC-BAK-006": ("Đã khôi phục", "Kiểm tra quyền nova_app trên bản khôi phục", "Quyền least-privilege còn nguyên"),
 }
+
+
+GROUP_ORDER = ["SCH", "MIG", "UPG", "ISO", "ONB", "CAT", "MOD", "CHK", "IDM", "INV", "FUL", "SNP", "PAY", "FIN", "CARE",
+               "FIT", "PCK", "IAM", "REV", "AUD", "SEC", "CON", "DAT", "BAK"]
 
 
 def md(text):
@@ -114,11 +127,13 @@ def main():
     tap, summary = parse_tap(res_dir / "pgtap-output.txt")
     scripts = parse_tsv(res_dir / "script-results.tsv")
     scripts.update(parse_tsv(res_dir / "backup-results.tsv"))
+    scripts.update(parse_tsv(res_dir / "upgrade-results.tsv"))
     sources = extract_sources(root / "database/tests")
     rule_map = test_to_rules()
 
     all_ids = sorted(set(tap) | set(scripts) | set(sources) | set(SCRIPT_TESTS) | set(rule_map),
-                     key=lambda s: (s.split("-")[1], int(s.split("-")[2])))
+                     key=lambda s: (GROUP_ORDER.index(s.split("-")[1]) if s.split("-")[1] in GROUP_ORDER else 99,
+                                    s.split("-")[1], int(s.split("-")[2])))
     rows, counts = [], {"PASS": 0, "FAIL": 0, "NOT RUN": 0}
     for tc in all_ids:
         if tc in tap:
@@ -132,7 +147,7 @@ def main():
             status, actual = scripts[tc]
             pre, inp, expected = SCRIPT_TESTS.get(tc, ("", "", ""))
             title = expected
-            execution = "scripts/restore-db.ps1 -Verify" if tc.startswith("TC-BAK") else "scripts/test-db.ps1"
+            execution = {"BAK": "scripts/restore-db.ps1 -Verify", "UPG": "scripts/upgrade-check.ps1"}.get(tc.split("-")[1], "scripts/test-db.ps1")
         else:
             status, title, pre, inp, expected, execution = "NOT RUN", "", "", "", "", ""
             actual = "Không có kết quả chạy thực tế"
@@ -149,10 +164,11 @@ def main():
         by_group[g][row[-1]] += 1
 
     out = [
-        "# Báo cáo kiểm thử database — Phase 01",
+        "# Báo cáo kiểm thử database — Nova v3.0 Marketplace",
         "",
         f"> Tệp này được **sinh tự động** bởi `database/scripts/generate_test_report.py` từ kết quả chạy thật (lần sinh: {now}).",
-        "> Không chỉnh tay. Muốn cập nhật: chạy `scripts/test-db.ps1` và `scripts/restore-db.ps1 -File <dump> -Verify`.",
+        "> Không chỉnh tay. Muốn cập nhật: chạy `scripts/test-db.ps1`, `scripts/upgrade-check.ps1 -File <dump v2>` và `scripts/restore-db.ps1 -File <dump> -Verify`.",
+        "> Phạm vi: kiểm thử ở tầng database. **API authorization (Spring Security, Phase 02) chưa tồn tại nên chưa được kiểm thử.**",
         "",
         "## 1. Tổng quan",
         "",
@@ -170,10 +186,13 @@ def main():
         "| Nhóm | PASS | FAIL | NOT RUN |",
         "|---|---|---|---|",
     ]
-    names = {"SCH": "Schema", "MIG": "Migration", "IAM": "Identity", "CAT": "Catalog", "FIT": "Nova Fit", "CRT": "Cart",
-             "INV": "Inventory", "ORD": "Orders", "PAY": "Payment", "SHP": "Shipping", "PRM": "Promotion", "PCK": "Nova Picks",
-             "CARE": "Nova Care", "REV": "Reviews", "AUD": "Audit", "SEC": "Access control", "CON": "Concurrency (đa phiên)",
-             "DAT": "Data consistency", "BAK": "Backup & restore"}
+    names = {"SCH": "Schema & index validation", "MIG": "Migration & fresh install", "UPG": "Upgrade v2 → v3 (bản sao)",
+             "ISO": "BR-01 Store isolation", "ONB": "BR-01 Seller onboarding", "CAT": "BR-02 Catalog integrity", "MOD": "BR-02 Moderation",
+             "CHK": "BR-03 Atomic checkout", "IDM": "BR-04 Idempotency", "INV": "BR-05 Inventory", "FUL": "BR-06 Independent fulfillment",
+             "SNP": "BR-07 Snapshot", "PAY": "BR-08 Payment allocation", "FIN": "BR-09 Commission, ledger, settlement",
+             "CARE": "BR-10 Nova Care", "FIT": "Nova Fit", "PCK": "Nova Picks", "IAM": "Identity", "REV": "Reviews", "AUD": "Audit",
+             "SEC": "Database privileges", "CON": "Concurrency & deadlock (đa phiên thật)", "DAT": "Data / seed consistency",
+             "BAK": "Backup & restore"}
     for g, c in by_group.items():
         out.append(f"| {names.get(g, g)} (TC-{g}) | {c['PASS']} | {c['FAIL']} | {c['NOT RUN']} |")
     if uncovered:

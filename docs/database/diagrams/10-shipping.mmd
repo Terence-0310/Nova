@@ -1,0 +1,54 @@
+---
+title: ERD Shipping (bổ sung)
+---
+erDiagram
+    shipping_providers {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar tracking_url_template
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    shipments {
+        bigint id PK
+        varchar shipment_code UK
+        bigint order_id FK
+        bigint provider_id FK,UK
+        varchar tracking_number UK
+        varchar status
+        bigint carrier_fee
+        bigint cod_amount
+        timestamptz picked_up_at
+        timestamptz delivered_at
+        timestamptz failed_at
+        timestamptz returned_at
+        varchar failure_reason
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+        bigint seller_order_id FK
+        bigint store_id FK
+    }
+    shipment_events {
+        bigint id PK
+        bigint shipment_id FK,UK
+        varchar status
+        varchar description
+        varchar location
+        varchar source
+        varchar external_event_id UK
+        timestamptz occurred_at
+        timestamptz recorded_at
+    }
+    orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    orders ||--o{ shipments : "order_id"
+    shipping_providers ||--o{ shipments : "provider_id"
+    seller_orders ||--o{ shipments : "seller_order_id,store_id"
+    shipments ||--o{ shipment_events : "shipment_id"

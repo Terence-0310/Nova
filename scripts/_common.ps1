@@ -39,17 +39,25 @@ function Invoke-NovaPsql {
     $envArgs = @()
     if ($Role) { $envArgs += @('-e', "PGOPTIONS=-c role=$Role") }
     foreach ($name in $ForwardEnv) { $envArgs += @('-e', $name) }  # value taken from this process env
-    docker exec -i @envArgs $script:Container psql -X -q -v ON_ERROR_STOP=1 -U $User -d $Database @PsqlArgs
-    if ($LASTEXITCODE -ne 0) { throw "psql failed (exit $LASTEXITCODE) on database '$Database'." }
+    # stderr (NOTICE/WARNING) is shown on the console but never treated as failure (PS 5.1 would turn it into a
+    # terminating error when the caller redirects 2>&1); success/failure is decided by psql's exit code only.
+    $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    docker exec -i @envArgs $script:Container psql -X -q -v ON_ERROR_STOP=1 -U $User -d $Database @PsqlArgs 2>&1 |
+        ForEach-Object { if ($_ -is [System.Management.Automation.ErrorRecord]) { Write-Host "$_" } else { $_ } }
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $prev
+    if ($code -ne 0) { throw "psql failed (exit $code) on database '$Database'." }
 }
 
 function Invoke-NovaFlyway {
-    param([string]$Database, [string]$Command = 'migrate')
-    if ($Database -notin @('nova_dev', 'nova_test', 'nova_perf', 'nova_restore_check')) { throw "Unknown database '$Database'." }
+    param([string]$Database, [string]$Command = 'migrate', [string]$Target = '')
+    if ($Database -notin @('nova_dev', 'nova_test', 'nova_perf', 'nova_restore_check', 'nova_upgrade_check')) { throw "Unknown database '$Database'." }
     $env:NOVA_DB_NAME = $Database
     # Docker/Flyway write progress to stderr; collect both streams as plain text (PS 5.1 safe).
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
-    $out = & docker compose --profile tools run --rm flyway $Command 2>&1 | ForEach-Object { "$_" }
+    $flywayArgs = @($Command)
+    if ($Target) { $flywayArgs += "-target=$Target" }
+    $out = & docker compose --profile tools run --rm flyway @flywayArgs 2>&1 | ForEach-Object { "$_" }
     $code = $LASTEXITCODE
     $ErrorActionPreference = $prev
     $out | Where-Object { $_ -notmatch '^\s*Container ' } | ForEach-Object { Write-Host $_ }

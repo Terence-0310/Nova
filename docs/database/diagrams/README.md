@@ -1,114 +1,62 @@
 # ERD — Nova (sinh tự động từ schema thật)
 
-Các sơ đồ được sinh bởi `database/scripts/generate_docs.py` từ catalog PostgreSQL, vì vậy luôn khớp schema. File `.mmd` có thể mở/chỉnh trong VS Code (Mermaid) hoặc https://mermaid.live. Ký hiệu: `||--o{` bắt buộc 1–N, `|o--o{` tùy chọn 0..1–N, `||--o|` 1–1. Bảng chỉ có cột `id` kèm ghi chú *(xem ERD khác)* thuộc ERD khác, được vẽ để thấy quan hệ. Cả 8 sơ đồ đã được render thử thành công bằng Mermaid CLI 11.4.2.
+Các sơ đồ được sinh bởi `database/scripts/generate_docs.py` từ catalog PostgreSQL, vì vậy luôn khớp schema. File `.mmd` có thể mở/chỉnh trong VS Code (Mermaid) hoặc https://mermaid.live. Ký hiệu: `||--o{` bắt buộc 1–N, `|o--o{` tùy chọn 0..1–N, `||--o|` 1–1. Bảng chỉ có cột `id` kèm ghi chú *(xem ERD khác)* thuộc ERD khác, được vẽ để thấy quan hệ. Bản Draw.io `nova-erd.drawio` có một trang cho mỗi ERD (mọi cột, PK/FK/UK, `?` = cho phép NULL, cạnh crow's-foot thể hiện cardinality/optionality).
 
-## 00. ERD tổng quan
+## 00. ERD Marketplace Overview
 
 ```mermaid
 ---
-title: ERD tổng quan Nova (chỉ quan hệ)
+title: ERD Marketplace Overview (aggregate chính, chỉ quan hệ)
 ---
 erDiagram
-    users ||--o{ account_tokens : "user"
-    users ||--o{ addresses : "user"
-    users |o--o{ audit_logs : "actor"
-    bundles ||--o{ bundle_items : "bundle"
-    product_variants ||--o{ bundle_items : "variant"
-    users |o--o{ bundles : "created_by"
-    usage_scenarios ||--o{ bundles : "scenario"
-    carts ||--o{ cart_items : "cart"
-    bundles |o--o{ cart_items : "source_bundle"
-    product_variants ||--o{ cart_items : "variant"
-    users ||--o| carts : "user"
-    categories |o--o{ categories : "parent"
-    collections ||--o{ collection_items : "collection"
-    products ||--o{ collection_items : "product"
-    usage_scenarios |o--o{ collections : "scenario"
-    device_models ||--o{ customer_devices : "device"
-    users ||--o{ customer_devices : "user"
-    device_models ||--o{ device_model_standards : "device"
-    compatibility_standards ||--o{ device_model_standards : "standard"
-    brands ||--o{ device_models : "brand"
-    device_types ||--o{ device_models : "type"
-    product_variants ||--o{ inventory_balances : "variant"
-    warehouses ||--o{ inventory_balances : "warehouse"
-    users |o--o{ inventory_movements : "created_by"
-    purchase_receipts |o--o{ inventory_movements : "receipt"
-    inventory_reservations |o--o{ inventory_movements : "reservation"
-    return_request_items |o--o{ inventory_movements : "return_item"
-    shipments |o--o{ inventory_movements : "shipment"
-    product_variants ||--o{ inventory_movements : "variant"
-    warehouses ||--o{ inventory_movements : "warehouse"
-    order_items ||--o{ inventory_reservations : "order_item"
-    warehouses ||--o{ inventory_reservations : "warehouse"
-    users ||--o{ notifications : "user"
-    orders ||--o{ order_discounts : "order"
-    vouchers ||--o{ order_discounts : "voucher"
-    orders ||--o{ order_items : "order"
-    bundles |o--o{ order_items : "source_bundle"
-    product_variants ||--o{ order_items : "variant_product"
-    warranty_policies |o--o{ order_items : "warranty_policy"
-    users |o--o{ order_status_history : "changed_by"
-    orders ||--o{ order_status_history : "order"
-    users |o--o{ orders : "cancelled_by"
-    users ||--o{ orders : "user"
-    payments |o--o{ payment_events : "payment"
-    orders ||--o{ payments : "order_method"
-    products ||--o{ product_images : "product"
-    product_variants |o--o{ product_images : "variant"
-    users |o--o{ product_reviews : "moderated_by"
-    order_items ||--o{ product_reviews : "order_item"
-    users ||--o{ product_reviews : "user"
-    product_variants ||--o{ product_reviews : "variant_product"
-    products ||--o{ product_variants : "product"
-    brands ||--o{ products : "brand"
-    categories ||--o{ products : "category"
-    warranty_policies |o--o{ products : "warranty_policy"
-    purchase_receipts ||--o{ purchase_receipt_items : "receipt"
-    product_variants ||--o{ purchase_receipt_items : "variant"
-    users |o--o{ purchase_receipts : "created_by"
-    users |o--o{ purchase_receipts : "posted_by"
-    warehouses ||--o{ purchase_receipts : "warehouse"
-    users ||--o{ refresh_tokens : "user"
-    payments ||--o{ refunds : "payment_order"
-    users |o--o{ refunds : "requested_by"
-    return_requests |o--o{ refunds : "return_request"
-    order_items ||--o{ return_request_items : "order_item"
-    return_requests ||--o{ return_request_items : "request"
-    orders ||--o{ return_requests : "order"
-    support_tickets ||--o| return_requests : "ticket"
-    permissions ||--o{ role_permissions : "permission"
-    roles ||--o{ role_permissions : "role"
-    shipments ||--o{ shipment_events : "shipment"
-    orders ||--o{ shipments : "order"
-    shipping_providers ||--o{ shipments : "provider"
-    users |o--o{ support_ticket_messages : "author"
-    support_tickets ||--o{ support_ticket_messages : "ticket"
-    users |o--o{ support_tickets : "assigned_to"
-    users ||--o{ support_tickets : "customer"
-    orders |o--o{ support_tickets : "order"
-    order_items |o--o{ support_tickets : "order_item"
-    users |o--o{ user_roles : "granted_by"
-    roles ||--o{ user_roles : "role"
-    users ||--o{ user_roles : "user"
-    device_models ||--o{ variant_compatibilities : "device"
-    product_variants ||--o{ variant_compatibilities : "variant"
-    users ||--o{ variant_compatibilities : "verified_by"
-    compatibility_standards ||--o{ variant_standards : "standard"
-    product_variants ||--o{ variant_standards : "variant"
-    users |o--o{ vouchers : "created_by"
-    warranty_records ||--o{ warranty_claims : "record"
-    support_tickets ||--o| warranty_claims : "ticket"
-    order_items ||--o| warranty_records : "order_item"
-    products ||--o{ wishlist_items : "product"
-    users ||--o{ wishlist_items : "user"
+    users |o--o{ sellers : "owner_user_id"
+    sellers ||--o{ stores : "seller_id"
+    stores ||--o{ store_members : "store_id"
+    users ||--o{ store_members : "user_id"
+    products ||--o{ product_variants : "product_id"
+    products ||--o{ product_listings : "product_id"
+    stores ||--o{ product_listings : "store_id"
+    product_listings ||--o{ listing_variants : "store_id,listing_id,product_id"
+    product_variants ||--o{ listing_variants : "product_id,product_variant_id"
+    product_variants ||--o{ variant_compatibilities : "variant_id"
+    listing_variants ||--o{ inventories : "store_id,listing_variant_id"
+    users ||--o{ orders : "user_id"
+    orders ||--o{ seller_orders : "order_id"
+    stores ||--o{ seller_orders : "store_id"
+    listing_variants ||--o{ order_items : "store_id,listing_variant_id"
+    orders ||--o{ order_items : "order_id"
+    seller_orders ||--o{ order_items : "seller_order_id,store_id"
+    product_variants ||--o{ order_items : "variant_id,product_id"
+    orders ||--o{ payments : "order_id,method"
+    payments ||--o{ payment_allocations : "payment_id,order_id"
+    seller_orders ||--o{ payment_allocations : "order_id,seller_order_id"
+    payment_allocations ||--o{ refunds : "payment_allocation_id,seller_order_id"
+    payments ||--o{ refunds : "payment_id,order_id"
+    return_requests |o--o{ refunds : "return_request_id"
+    orders ||--o{ shipments : "order_id"
+    seller_orders ||--o{ shipments : "seller_order_id,store_id"
+    seller_orders ||--o{ commission_records : "seller_order_id,store_id"
+    commission_records |o--o{ seller_ledger_entries : "store_id,commission_record_id"
+    refunds |o--o{ seller_ledger_entries : "refund_id"
+    seller_orders |o--o{ seller_ledger_entries : "store_id,seller_order_id"
+    stores ||--o{ seller_ledger_entries : "store_id"
+    stores ||--o{ settlements : "store_id"
+    seller_ledger_entries ||--o{ settlement_items : "store_id,ledger_entry_id"
+    settlements ||--o{ settlement_items : "settlement_id,store_id"
+    settlements ||--o{ payouts : "settlement_id,store_id"
+    orders ||--o{ return_requests : "order_id"
+    seller_orders ||--o{ return_requests : "seller_order_id,store_id"
+    support_tickets ||--o| return_requests : "ticket_id"
+    order_items |o--o{ support_tickets : "order_item_id,seller_order_id"
+    orders |o--o{ support_tickets : "order_id"
+    seller_orders |o--o{ support_tickets : "seller_order_id,store_id"
 ```
 
-## ERD Identity
+## ERD Identity & Store Membership
 
 ```mermaid
 ---
-title: ERD Identity
+title: ERD Identity & Store Membership
 ---
 erDiagram
     roles {
@@ -188,6 +136,71 @@ erDiagram
         timestamptz expires_at
         timestamptz consumed_at
     }
+    sellers {
+        bigint id PK
+        varchar seller_code UK
+        bigint owner_user_id FK
+        varchar legal_name
+        varchar business_type
+        varchar tax_code
+        varchar contact_email
+        varchar contact_phone
+        varchar status
+        boolean is_platform_operated
+        timestamptz approved_at
+        bigint approved_by FK
+        timestamptz suspended_at
+        varchar status_reason
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    seller_verifications {
+        bigint id PK
+        bigint seller_id FK
+        varchar document_type
+        varchar document_reference
+        varchar status
+        timestamptz submitted_at
+        bigint reviewed_by FK
+        timestamptz reviewed_at
+        varchar decision_reason
+    }
+    stores {
+        bigint id PK
+        varchar store_code UK
+        bigint seller_id FK
+        varchar name
+        varchar slug UK
+        text description
+        varchar logo_url
+        varchar province
+        varchar status
+        smallint payout_hold_days
+        timestamptz approved_at
+        bigint approved_by FK
+        varchar status_reason
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    store_members {
+        bigint id PK
+        bigint store_id FK,UK
+        bigint user_id FK,UK
+        varchar role
+        varchar status
+        boolean can_manage_listings
+        boolean can_manage_inventory
+        boolean can_manage_orders
+        boolean can_view_finance
+        boolean can_manage_members
+        bigint invited_by FK
+        timestamptz joined_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
     permissions ||--o{ role_permissions : "permission_id"
     roles ||--o{ role_permissions : "role_id"
     users |o--o{ user_roles : "granted_by"
@@ -196,13 +209,22 @@ erDiagram
     users ||--o{ addresses : "user_id"
     users ||--o{ refresh_tokens : "user_id"
     users ||--o{ account_tokens : "user_id"
+    users |o--o{ sellers : "approved_by"
+    users |o--o{ sellers : "owner_user_id"
+    users |o--o{ seller_verifications : "reviewed_by"
+    sellers ||--o{ seller_verifications : "seller_id"
+    users |o--o{ stores : "approved_by"
+    sellers ||--o{ stores : "seller_id"
+    users |o--o{ store_members : "invited_by"
+    stores ||--o{ store_members : "store_id"
+    users ||--o{ store_members : "user_id"
 ```
 
-## ERD Product & Compatibility
+## ERD Master Catalog & Listing
 
 ```mermaid
 ---
-title: ERD Product & Compatibility
+title: ERD Master Catalog & Listing
 ---
 erDiagram
     categories {
@@ -227,7 +249,7 @@ erDiagram
         timestamptz updated_at
     }
     warranty_policies {
-        bigint id PK
+        bigint id PK,UK
         varchar code UK
         varchar name
         varchar provider
@@ -236,6 +258,7 @@ erDiagram
         varchar status
         timestamptz created_at
         timestamptz updated_at
+        bigint store_id FK,UK
     }
     products {
         bigint id PK
@@ -279,6 +302,83 @@ erDiagram
         boolean is_primary
         timestamptz created_at
     }
+    product_listings {
+        bigint id PK,UK
+        varchar listing_code UK
+        bigint store_id FK,UK
+        bigint product_id FK,UK
+        varchar title_override
+        text store_description
+        bigint warranty_policy_id FK
+        smallint handling_days
+        varchar moderation_status
+        varchar listing_status
+        varchar moderation_note
+        timestamptz submitted_at
+        timestamptz approved_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    listing_variants {
+        bigint id PK,UK
+        bigint store_id FK,UK
+        bigint listing_id FK,UK
+        bigint product_id FK
+        bigint product_variant_id FK,UK
+        varchar seller_sku UK
+        bigint price_vnd
+        bigint compare_at_price_vnd
+        bigint cost_price_vnd
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    product_moderations {
+        bigint id PK
+        bigint listing_id FK
+        bigint store_id FK
+        varchar action
+        varchar from_moderation
+        varchar to_moderation
+        varchar from_listing_status
+        varchar to_listing_status
+        varchar reason
+        bigint actor_id FK
+        timestamptz occurred_at
+    }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    categories |o--o{ categories : "parent_id"
+    stores |o--o{ warranty_policies : "store_id"
+    brands ||--o{ products : "brand_id"
+    categories ||--o{ products : "category_id"
+    warranty_policies |o--o{ products : "warranty_policy_id"
+    products ||--o{ product_variants : "product_id"
+    products ||--o{ product_images : "product_id"
+    product_variants |o--o{ product_images : "product_id,variant_id"
+    products ||--o{ product_listings : "product_id"
+    stores ||--o{ product_listings : "store_id"
+    warranty_policies |o--o{ product_listings : "warranty_policy_id"
+    product_listings ||--o{ listing_variants : "store_id,listing_id,product_id"
+    product_variants ||--o{ listing_variants : "product_id,product_variant_id"
+    users |o--o{ product_moderations : "actor_id"
+    product_listings ||--o{ product_moderations : "listing_id"
+    stores ||--o{ product_moderations : "store_id"
+```
+
+## ERD Nova Fit
+
+```mermaid
+---
+title: ERD Nova Fit
+---
+erDiagram
     device_types {
         bigint id PK
         varchar code UK
@@ -337,16 +437,15 @@ erDiagram
         varchar nickname
         timestamptz created_at
     }
+    brands {
+        bigint id PK "(xem ERD khác)"
+    }
+    product_variants {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
-    categories |o--o{ categories : "parent_id"
-    brands ||--o{ products : "brand_id"
-    categories ||--o{ products : "category_id"
-    warranty_policies |o--o{ products : "warranty_policy_id"
-    products ||--o{ product_variants : "product_id"
-    products ||--o{ product_images : "product_id"
-    product_variants |o--o{ product_images : "product_id,variant_id"
     brands ||--o{ device_models : "brand_id"
     device_types ||--o{ device_models : "device_type_id"
     device_models ||--o{ device_model_standards : "device_model_id"
@@ -368,7 +467,7 @@ title: ERD Inventory
 ---
 erDiagram
     warehouses {
-        bigint id PK
+        bigint id PK,UK
         varchar code UK
         varchar name
         varchar province
@@ -376,6 +475,17 @@ erDiagram
         varchar address_line
         varchar status
         timestamptz created_at
+        timestamptz updated_at
+        bigint store_id FK,UK
+    }
+    inventories {
+        bigint id PK,UK
+        bigint store_id FK,UK
+        bigint warehouse_id FK,UK
+        bigint listing_variant_id FK,UK
+        integer on_hand
+        integer reserved
+        integer available
         timestamptz updated_at
     }
     inventory_balances {
@@ -400,6 +510,7 @@ erDiagram
         bigint created_by FK
         timestamptz created_at
         timestamptz updated_at
+        bigint store_id FK
     }
     purchase_receipt_items {
         bigint id PK
@@ -407,6 +518,7 @@ erDiagram
         bigint variant_id FK,UK
         integer quantity
         bigint unit_cost
+        bigint listing_variant_id FK
     }
     inventory_movements {
         bigint id PK
@@ -424,6 +536,10 @@ erDiagram
         timestamptz occurred_at
         timestamptz recorded_at
         bigint created_by FK
+        bigint store_id FK
+        bigint inventory_id FK
+        bigint listing_variant_id FK
+        varchar operation_key UK
     }
     inventory_reservations {
         bigint id PK
@@ -436,6 +552,11 @@ erDiagram
         timestamptz released_at
         timestamptz consumed_at
         varchar release_reason
+        bigint store_id FK
+        bigint inventory_id FK
+    }
+    listing_variants {
+        bigint id PK "(xem ERD khác)"
     }
     order_items {
         bigint id PK "(xem ERD khác)"
@@ -449,32 +570,44 @@ erDiagram
     shipments {
         bigint id PK "(xem ERD khác)"
     }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
+    stores ||--o{ warehouses : "store_id"
+    listing_variants ||--o{ inventories : "store_id,listing_variant_id"
+    warehouses ||--o{ inventories : "store_id,warehouse_id"
     product_variants ||--o{ inventory_balances : "variant_id"
     warehouses ||--o{ inventory_balances : "warehouse_id"
     users |o--o{ purchase_receipts : "created_by"
     users |o--o{ purchase_receipts : "posted_by"
     warehouses ||--o{ purchase_receipts : "warehouse_id"
+    warehouses ||--o{ purchase_receipts : "warehouse_id,store_id"
+    listing_variants ||--o{ purchase_receipt_items : "listing_variant_id"
     purchase_receipts ||--o{ purchase_receipt_items : "receipt_id"
     product_variants ||--o{ purchase_receipt_items : "variant_id"
     users |o--o{ inventory_movements : "created_by"
+    inventories ||--o{ inventory_movements : "store_id,inventory_id"
+    inventories ||--o{ inventory_movements : "inventory_id,listing_variant_id"
     purchase_receipts |o--o{ inventory_movements : "purchase_receipt_id"
     inventory_reservations |o--o{ inventory_movements : "reservation_id"
     return_request_items |o--o{ inventory_movements : "return_request_item_id"
     shipments |o--o{ inventory_movements : "shipment_id"
     product_variants ||--o{ inventory_movements : "variant_id"
     warehouses ||--o{ inventory_movements : "warehouse_id"
+    inventories ||--o{ inventory_reservations : "store_id,inventory_id"
     order_items ||--o{ inventory_reservations : "order_item_id,variant_id"
+    order_items ||--o{ inventory_reservations : "order_item_id,store_id"
     warehouses ||--o{ inventory_reservations : "warehouse_id"
 ```
 
-## ERD Cart & Order
+## ERD Multi-Vendor Order
 
 ```mermaid
 ---
-title: ERD Cart & Order
+title: ERD Multi-Vendor Order
 ---
 erDiagram
     carts {
@@ -486,11 +619,12 @@ erDiagram
     cart_items {
         bigint id PK
         bigint cart_id FK,UK
-        bigint variant_id FK,UK
+        bigint variant_id FK
         integer quantity
         bigint source_bundle_id FK
         timestamptz added_at
         timestamptz updated_at
+        bigint listing_variant_id FK,UK
     }
     wishlist_items {
         bigint user_id PK,FK
@@ -533,6 +667,41 @@ erDiagram
         timestamptz updated_at
         bigint version
     }
+    seller_orders {
+        bigint id PK,UK
+        varchar seller_order_code UK
+        bigint order_id FK,UK
+        bigint store_id FK,UK
+        varchar store_name
+        varchar status
+        bigint subtotal_amount
+        bigint discount_amount
+        bigint shipping_fee_amount
+        bigint total_amount
+        timestamptz placed_at
+        timestamptz status_changed_at
+        timestamptz confirmed_at
+        timestamptz packing_at
+        timestamptz shipped_at
+        timestamptz delivered_at
+        timestamptz completed_at
+        timestamptz cancelled_at
+        bigint cancelled_by FK
+        varchar cancel_reason_code
+        varchar cancel_note
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    order_address_snapshots {
+        bigint order_id PK,FK
+        varchar recipient_name
+        varchar recipient_phone
+        varchar province
+        varchar ward
+        varchar address_line
+        timestamptz created_at
+    }
     order_items {
         bigint id PK,UK
         bigint order_id FK,UK
@@ -556,6 +725,11 @@ erDiagram
         bigint source_bundle_id FK
         integer return_claimed_quantity
         timestamptz created_at
+        bigint seller_order_id FK,UK
+        bigint store_id FK,UK
+        bigint listing_variant_id FK,UK
+        varchar seller_sku
+        varchar store_name
     }
     order_status_transitions {
         varchar from_status PK
@@ -572,6 +746,28 @@ erDiagram
         bigint changed_by FK
         varchar note
         timestamptz recorded_at
+        bigint seller_order_id FK
+    }
+    vouchers {
+        bigint id PK
+        varchar code UK
+        varchar name
+        text description
+        varchar target
+        varchar discount_type
+        bigint discount_value
+        bigint max_discount_amount
+        bigint min_order_amount
+        timestamptz starts_at
+        timestamptz ends_at
+        integer usage_limit_total
+        integer usage_limit_per_user
+        integer used_count
+        varchar status
+        bigint created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
     }
     order_discounts {
         bigint id PK
@@ -586,16 +782,19 @@ erDiagram
     bundles {
         bigint id PK "(xem ERD khác)"
     }
+    listing_variants {
+        bigint id PK "(xem ERD khác)"
+    }
     product_variants {
         bigint id PK "(xem ERD khác)"
     }
     products {
         bigint id PK "(xem ERD khác)"
     }
-    users {
+    stores {
         bigint id PK "(xem ERD khác)"
     }
-    vouchers {
+    users {
         bigint id PK "(xem ERD khác)"
     }
     warranty_policies {
@@ -603,27 +802,37 @@ erDiagram
     }
     users ||--o| carts : "user_id"
     carts ||--o{ cart_items : "cart_id"
+    listing_variants ||--o{ cart_items : "listing_variant_id"
     bundles |o--o{ cart_items : "source_bundle_id"
     product_variants ||--o{ cart_items : "variant_id"
     products ||--o{ wishlist_items : "product_id"
     users ||--o{ wishlist_items : "user_id"
     users |o--o{ orders : "cancelled_by"
     users ||--o{ orders : "user_id"
+    users |o--o{ seller_orders : "cancelled_by"
+    orders ||--o{ seller_orders : "order_id"
+    stores ||--o{ seller_orders : "store_id"
+    orders ||--o| order_address_snapshots : "order_id"
+    listing_variants ||--o{ order_items : "store_id,listing_variant_id"
     orders ||--o{ order_items : "order_id"
+    seller_orders ||--o{ order_items : "seller_order_id,store_id"
+    seller_orders ||--o{ order_items : "order_id,seller_order_id"
     bundles |o--o{ order_items : "source_bundle_id"
     product_variants ||--o{ order_items : "variant_id,product_id"
     warranty_policies |o--o{ order_items : "warranty_policy_id"
     users |o--o{ order_status_history : "changed_by"
     orders ||--o{ order_status_history : "order_id"
+    seller_orders ||--o{ order_status_history : "seller_order_id"
+    users |o--o{ vouchers : "created_by"
     orders ||--o{ order_discounts : "order_id"
     vouchers ||--o{ order_discounts : "voucher_id"
 ```
 
-## ERD Payment & Shipping
+## ERD Payment Allocation
 
 ```mermaid
 ---
-title: ERD Payment & Shipping
+title: ERD Payment Allocation
 ---
 erDiagram
     payments {
@@ -645,6 +854,19 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
+    }
+    payment_allocations {
+        bigint id PK,UK
+        bigint payment_id FK,UK
+        bigint order_id FK
+        bigint seller_order_id FK,UK
+        bigint store_id FK
+        bigint amount
+        varchar status
+        timestamptz collected_at
+        bigint refunded_amount
+        timestamptz created_at
+        timestamptz updated_at
     }
     payment_events {
         bigint id PK
@@ -677,44 +899,9 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
-    }
-    shipping_providers {
-        bigint id PK
-        varchar code UK
-        varchar name
-        varchar tracking_url_template
-        varchar status
-        timestamptz created_at
-        timestamptz updated_at
-    }
-    shipments {
-        bigint id PK
-        varchar shipment_code UK
-        bigint order_id FK
-        bigint provider_id FK,UK
-        varchar tracking_number UK
-        varchar status
-        bigint carrier_fee
-        bigint cod_amount
-        timestamptz picked_up_at
-        timestamptz delivered_at
-        timestamptz failed_at
-        timestamptz returned_at
-        varchar failure_reason
-        timestamptz created_at
-        timestamptz updated_at
-        bigint version
-    }
-    shipment_events {
-        bigint id PK
-        bigint shipment_id FK,UK
-        varchar status
-        varchar description
-        varchar location
-        varchar source
-        varchar external_event_id UK
-        timestamptz occurred_at
-        timestamptz recorded_at
+        bigint payment_allocation_id FK
+        bigint seller_order_id FK
+        bigint merchandise_amount
     }
     orders {
         bigint id PK "(xem ERD khác)"
@@ -722,118 +909,166 @@ erDiagram
     return_requests {
         bigint id PK "(xem ERD khác)"
     }
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
     orders ||--o{ payments : "order_id,method"
+    payments ||--o{ payment_allocations : "payment_id,order_id"
+    seller_orders ||--o{ payment_allocations : "order_id,seller_order_id"
+    seller_orders ||--o{ payment_allocations : "seller_order_id,store_id"
     payments |o--o{ payment_events : "payment_id"
+    payment_allocations ||--o{ refunds : "payment_allocation_id,seller_order_id"
     payments ||--o{ refunds : "payment_id,order_id"
     users |o--o{ refunds : "requested_by"
     return_requests |o--o{ refunds : "return_request_id"
-    orders ||--o{ shipments : "order_id"
-    shipping_providers ||--o{ shipments : "provider_id"
-    shipments ||--o{ shipment_events : "shipment_id"
 ```
 
-## ERD Promotion & Bundle
+## ERD Commission & Ledger
 
 ```mermaid
 ---
-title: ERD Promotion & Bundle
+title: ERD Commission & Ledger
 ---
 erDiagram
-    vouchers {
+    commission_rules {
         bigint id PK
-        varchar code UK
-        varchar name
-        text description
-        varchar target
-        varchar discount_type
-        bigint discount_value
-        bigint max_discount_amount
-        bigint min_order_amount
-        timestamptz starts_at
-        timestamptz ends_at
-        integer usage_limit_total
-        integer usage_limit_per_user
-        integer used_count
+        varchar rule_code UK
+        varchar scope
+        bigint store_id FK
+        integer rate_bps
+        timestamptz effective_from
+        timestamptz effective_to
         varchar status
+        varchar note
         bigint created_by FK
         timestamptz created_at
         timestamptz updated_at
-        bigint version
     }
-    usage_scenarios {
-        bigint id PK
-        varchar code UK
-        varchar name
-        text description
-        integer sort_order
-    }
-    collections {
-        bigint id PK
-        varchar slug UK
-        varchar name
-        text description
-        bigint usage_scenario_id FK
-        bigint budget_max_amount
+    commission_records {
+        bigint id PK,UK
+        bigint seller_order_id FK,UK
+        bigint store_id FK,UK
+        bigint rule_id FK
+        integer rate_bps_snapshot
+        bigint base_amount
+        bigint fee_amount
+        bigint reversed_amount
         varchar status
-        integer sort_order
+        timestamptz recognized_at
         timestamptz created_at
-        timestamptz updated_at
     }
-    collection_items {
-        bigint collection_id PK,FK
-        bigint product_id PK,FK
-        integer sort_order
-        varchar note
-    }
-    bundles {
-        bigint id PK
-        varchar code UK
-        varchar slug UK
-        varchar name
-        text description
-        bigint usage_scenario_id FK
-        bigint budget_max_amount
-        varchar status
+    seller_ledger_entries {
+        bigint id PK,UK
+        bigint store_id FK,UK
+        bigint seller_order_id FK
+        varchar entry_type
+        bigint signed_amount
+        varchar event_key UK
+        bigint commission_record_id FK
+        bigint refund_id FK
+        varchar description
+        timestamptz occurred_at
+        timestamptz available_at
         bigint created_by FK
         timestamptz created_at
-        timestamptz updated_at
-        bigint version
     }
-    bundle_items {
-        bigint bundle_id PK,FK
-        bigint variant_id PK,FK
-        integer quantity
-        boolean is_optional
-        integer sort_order
-        varchar note
-    }
-    product_variants {
+    refunds {
         bigint id PK "(xem ERD khác)"
     }
-    products {
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    stores {
         bigint id PK "(xem ERD khác)"
     }
     users {
         bigint id PK "(xem ERD khác)"
     }
-    users |o--o{ vouchers : "created_by"
-    usage_scenarios |o--o{ collections : "usage_scenario_id"
-    collections ||--o{ collection_items : "collection_id"
-    products ||--o{ collection_items : "product_id"
-    users |o--o{ bundles : "created_by"
-    usage_scenarios ||--o{ bundles : "usage_scenario_id"
-    bundles ||--o{ bundle_items : "bundle_id"
-    product_variants ||--o{ bundle_items : "variant_id"
+    users |o--o{ commission_rules : "created_by"
+    stores |o--o{ commission_rules : "store_id"
+    commission_rules ||--o{ commission_records : "rule_id"
+    seller_orders ||--o{ commission_records : "seller_order_id,store_id"
+    commission_records |o--o{ seller_ledger_entries : "store_id,commission_record_id"
+    users |o--o{ seller_ledger_entries : "created_by"
+    refunds |o--o{ seller_ledger_entries : "refund_id"
+    seller_orders |o--o{ seller_ledger_entries : "store_id,seller_order_id"
+    stores ||--o{ seller_ledger_entries : "store_id"
 ```
 
-## ERD Warranty & Customer Care
+## ERD Settlement & Payout
 
 ```mermaid
 ---
-title: ERD Warranty & Customer Care
+title: ERD Settlement & Payout
+---
+erDiagram
+    settlements {
+        bigint id PK,UK
+        varchar settlement_code UK
+        bigint store_id FK,UK
+        date period_start
+        date period_end
+        varchar status
+        bigint total_amount
+        bigint approved_amount
+        bigint paid_amount
+        bigint approved_by FK
+        timestamptz approved_at
+        timestamptz paid_at
+        bigint created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    settlement_items {
+        bigint id PK
+        bigint settlement_id FK
+        bigint store_id FK
+        bigint ledger_entry_id FK,UK
+        bigint amount
+    }
+    payouts {
+        bigint id PK
+        varchar payout_code UK
+        bigint settlement_id FK
+        bigint store_id FK
+        bigint amount
+        varchar status
+        uuid idempotency_key UK
+        varchar external_ref UK
+        bigint requested_by FK
+        timestamptz requested_at
+        timestamptz processed_at
+        varchar failure_message
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    seller_ledger_entries {
+        bigint id PK "(xem ERD khác)"
+    }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    users |o--o{ settlements : "approved_by"
+    users |o--o{ settlements : "created_by"
+    stores ||--o{ settlements : "store_id"
+    seller_ledger_entries ||--o{ settlement_items : "store_id,ledger_entry_id"
+    settlements ||--o{ settlement_items : "settlement_id,store_id"
+    users |o--o{ payouts : "requested_by"
+    settlements ||--o{ payouts : "settlement_id,store_id"
+```
+
+## ERD Nova Care
+
+```mermaid
+---
+title: ERD Nova Care
 ---
 erDiagram
     support_tickets {
@@ -854,6 +1089,8 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
+        bigint seller_order_id FK
+        bigint store_id FK
     }
     support_ticket_messages {
         bigint id PK
@@ -909,6 +1146,8 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         bigint version
+        bigint seller_order_id FK,UK
+        bigint store_id FK
     }
     return_request_items {
         bigint id PK
@@ -918,6 +1157,7 @@ erDiagram
         integer quantity
         varchar item_condition
         varchar restock_decision
+        bigint seller_order_id FK
     }
     product_reviews {
         bigint id PK
@@ -946,24 +1186,195 @@ erDiagram
     product_variants {
         bigint id PK "(xem ERD khác)"
     }
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
     users |o--o{ support_tickets : "assigned_to"
     users ||--o{ support_tickets : "customer_id"
+    order_items |o--o{ support_tickets : "order_item_id,seller_order_id"
     orders |o--o{ support_tickets : "order_id"
     order_items |o--o{ support_tickets : "order_id,order_item_id"
+    seller_orders |o--o{ support_tickets : "seller_order_id,store_id"
+    seller_orders |o--o{ support_tickets : "order_id,seller_order_id"
     users |o--o{ support_ticket_messages : "author_id"
     support_tickets ||--o{ support_ticket_messages : "ticket_id"
     order_items ||--o| warranty_records : "order_item_id"
     warranty_records ||--o{ warranty_claims : "warranty_record_id"
     support_tickets ||--o| warranty_claims : "ticket_id"
     orders ||--o{ return_requests : "order_id"
+    seller_orders ||--o{ return_requests : "seller_order_id,store_id"
+    seller_orders ||--o{ return_requests : "order_id,seller_order_id"
     support_tickets ||--o| return_requests : "ticket_id"
+    order_items ||--o{ return_request_items : "order_item_id,seller_order_id"
     order_items ||--o{ return_request_items : "order_id,order_item_id"
     return_requests ||--o{ return_request_items : "return_request_id,order_id"
+    return_requests ||--o{ return_request_items : "return_request_id,seller_order_id"
     users |o--o{ product_reviews : "moderated_by"
     order_items ||--o{ product_reviews : "order_item_id,variant_id"
     users ||--o{ product_reviews : "user_id"
     product_variants ||--o{ product_reviews : "product_id,variant_id"
+```
+
+## ERD Shipping (bổ sung)
+
+```mermaid
+---
+title: ERD Shipping (bổ sung)
+---
+erDiagram
+    shipping_providers {
+        bigint id PK
+        varchar code UK
+        varchar name
+        varchar tracking_url_template
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    shipments {
+        bigint id PK
+        varchar shipment_code UK
+        bigint order_id FK
+        bigint provider_id FK,UK
+        varchar tracking_number UK
+        varchar status
+        bigint carrier_fee
+        bigint cod_amount
+        timestamptz picked_up_at
+        timestamptz delivered_at
+        timestamptz failed_at
+        timestamptz returned_at
+        varchar failure_reason
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+        bigint seller_order_id FK
+        bigint store_id FK
+    }
+    shipment_events {
+        bigint id PK
+        bigint shipment_id FK,UK
+        varchar status
+        varchar description
+        varchar location
+        varchar source
+        varchar external_event_id UK
+        timestamptz occurred_at
+        timestamptz recorded_at
+    }
+    orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    orders ||--o{ shipments : "order_id"
+    shipping_providers ||--o{ shipments : "provider_id"
+    seller_orders ||--o{ shipments : "seller_order_id,store_id"
+    shipments ||--o{ shipment_events : "shipment_id"
+```
+
+## ERD Nova Picks, Notifications & Audit (bổ sung)
+
+```mermaid
+---
+title: ERD Nova Picks, Notifications & Audit (bổ sung)
+---
+erDiagram
+    usage_scenarios {
+        bigint id PK
+        varchar code UK
+        varchar name
+        text description
+        integer sort_order
+    }
+    collections {
+        bigint id PK
+        varchar slug UK
+        varchar name
+        text description
+        bigint usage_scenario_id FK
+        bigint budget_max_amount
+        varchar status
+        integer sort_order
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    collection_items {
+        bigint collection_id PK,FK
+        bigint product_id PK,FK
+        integer sort_order
+        varchar note
+    }
+    bundles {
+        bigint id PK
+        varchar code UK
+        varchar slug UK
+        varchar name
+        text description
+        bigint usage_scenario_id FK
+        bigint budget_max_amount
+        varchar status
+        bigint created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    bundle_items {
+        bigint bundle_id PK,FK
+        bigint variant_id PK,FK
+        integer quantity
+        boolean is_optional
+        integer sort_order
+        varchar note
+    }
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        varchar type
+        varchar title
+        varchar body
+        varchar reference_type
+        varchar reference_code
+        timestamptz read_at
+        timestamptz created_at
+    }
+    audit_logs {
+        bigint id PK
+        bigint actor_user_id FK
+        varchar action
+        varchar entity_type
+        bigint entity_id
+        jsonb changes
+        inet ip_address
+        varchar user_agent
+        varchar request_id
+        timestamptz created_at
+        bigint store_id FK
+    }
+    product_variants {
+        bigint id PK "(xem ERD khác)"
+    }
+    products {
+        bigint id PK "(xem ERD khác)"
+    }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    usage_scenarios |o--o{ collections : "usage_scenario_id"
+    collections ||--o{ collection_items : "collection_id"
+    products ||--o{ collection_items : "product_id"
+    users |o--o{ bundles : "created_by"
+    usage_scenarios ||--o{ bundles : "usage_scenario_id"
+    bundles ||--o{ bundle_items : "bundle_id"
+    product_variants ||--o{ bundle_items : "variant_id"
+    users ||--o{ notifications : "user_id"
+    users |o--o{ audit_logs : "actor_user_id"
+    stores |o--o{ audit_logs : "store_id"
 ```

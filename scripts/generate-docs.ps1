@@ -1,5 +1,6 @@
 # Regenerate documentation that is derived from the live schema and from real test/perf results.
-#   data-dictionary.md, business-rules.md, diagrams/* (from nova_dev catalog)
+#   data-dictionary.md, logical-model.md, business-rules.md, requirements-traceability.md, diagrams/* (from nova_dev catalog)
+#   Nova_Marketplace_Blueprint_v3.0_AsBuilt.docx (from marketplace-blueprint-v3.md); schema-diff: scripts/schema-diff.ps1
 #   test-report.md (from database/tests/results), performance-report.md (from perf json)
 . "$PSScriptRoot\_common.ps1"
 Import-NovaEnv
@@ -15,4 +16,6 @@ if (Test-Path (Join-Path $NovaRoot 'database/tests/results/perf_nova_perf.json')
 } else {
     Write-Host "  (skip performance-report.md: run scripts/perf-db.ps1 first)"
 }
+python -I (Join-Path $NovaRoot 'database/scripts/export_asbuilt_docx.py') $NovaRoot
+if ($LASTEXITCODE -ne 0) { throw "export_asbuilt_docx.py failed" }
 Write-Step "Docs regenerated under docs/database/"

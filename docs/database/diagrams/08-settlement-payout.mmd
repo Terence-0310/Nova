@@ -1,0 +1,61 @@
+---
+title: ERD Settlement & Payout
+---
+erDiagram
+    settlements {
+        bigint id PK,UK
+        varchar settlement_code UK
+        bigint store_id FK,UK
+        date period_start
+        date period_end
+        varchar status
+        bigint total_amount
+        bigint approved_amount
+        bigint paid_amount
+        bigint approved_by FK
+        timestamptz approved_at
+        timestamptz paid_at
+        bigint created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    settlement_items {
+        bigint id PK
+        bigint settlement_id FK
+        bigint store_id FK
+        bigint ledger_entry_id FK,UK
+        bigint amount
+    }
+    payouts {
+        bigint id PK
+        varchar payout_code UK
+        bigint settlement_id FK
+        bigint store_id FK
+        bigint amount
+        varchar status
+        uuid idempotency_key UK
+        varchar external_ref UK
+        bigint requested_by FK
+        timestamptz requested_at
+        timestamptz processed_at
+        varchar failure_message
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    seller_ledger_entries {
+        bigint id PK "(xem ERD khác)"
+    }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    users |o--o{ settlements : "approved_by"
+    users |o--o{ settlements : "created_by"
+    stores ||--o{ settlements : "store_id"
+    seller_ledger_entries ||--o{ settlement_items : "store_id,ledger_entry_id"
+    settlements ||--o{ settlement_items : "settlement_id,store_id"
+    users |o--o{ payouts : "requested_by"
+    settlements ||--o{ payouts : "settlement_id,store_id"

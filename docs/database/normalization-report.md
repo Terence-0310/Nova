@@ -1,63 +1,56 @@
-# Báo cáo chuẩn hóa
+# Normalization Report — Nova v3.0 Marketplace
 
-## 1. 1NF — giá trị nguyên tố, không nhóm lặp
+## 1. Kết luận
 
-| Kiểm tra | Kết quả |
-|---|---|
-| Không có cột chứa danh sách phân tách bằng dấu phẩy | Đạt. Vai trò, quyền, chuẩn tương thích, món combo, thiết bị khách đều tách thành bảng liên kết. |
-| Không có nhóm cột lặp (`image1`, `image2`…) | Đạt. `product_images`, `order_items`. |
-| JSONB | `specifications`, `option_values`, `payload`, `changes`: là **thuộc tính mô tả đa dạng**, không bao giờ dùng làm khóa, điều kiện JOIN hay tính toán. Đây là ngoại lệ có chủ đích (thuộc tính bán cấu trúc), không vi phạm 1NF ở mức nghiệp vụ. Mọi dữ liệu cần lọc/ràng buộc đều có cột riêng. |
+Schema đạt **3NF**, và **BCNF** cho mọi bảng thực thể/kết hợp, ngoại trừ các **phi chuẩn hóa có chủ đích** liệt kê ở §4 (snapshot lịch sử, bộ đếm bất biến, `store_id` lặp lại để FK kép). Mỗi trường hợp có lý do nghiệp vụ và có cơ chế giữ nhất quán.
 
-## 2. 2NF — không phụ thuộc bộ phận vào khóa kép
+## 2. 1NF
 
-Các bảng có PK kép:
+Mọi cột nguyên tử; không có danh sách trong cột (danh sách dùng bảng con: `listing_variants`, `settlement_items`, `payment_allocations`, `store_members`). `jsonb` chỉ dùng cho thông số linh hoạt không lọc/JOIN (`products.specifications`, payload webhook đã lọc bí mật, `audit_logs.changes`), có CHECK là object. Mọi bảng có PK (TC-SCH-002).
 
-| Bảng | PK | Thuộc tính không khóa | Phụ thuộc |
-|---|---|---|---|
-| role_permissions, user_roles, device_model_standards, variant_standards, wishlist_items, collection_items, bundle_items | (a, b) | `granted_at/by`, `detail`, `created_at`, `sort_order`, `note`, `quantity`, `is_optional` | Toàn bộ khóa (thuộc tính của **cặp**, không của riêng a hay b) |
-| inventory_balances | (warehouse_id, variant_id) | on_hand, reserved, available | Toàn bộ khóa (tồn của SKU **tại kho đó**) |
-| order_status_transitions | (from_status, to_status) | actor_scope, description | Toàn bộ khóa |
+## 3. 2NF, 3NF, BCNF trên các bảng v3
 
-Các bảng còn lại có PK đơn (`id`), nên 2NF tự thỏa.
-
-## 3. 3NF / BCNF — không phụ thuộc bắc cầu
-
-| Bảng | Phụ thuộc hàm được xem xét | Kết luận |
+| Bảng | Khóa | Phân tích |
 |---|---|---|
-| products | id → category_id, brand_id, slug…; slug → id (candidate key) | BCNF: mọi định thức là siêu khóa |
-| product_variants | id → product_id, sku…; sku → id; (id, product_id) unique chỉ để làm đích FK kép | BCNF |
-| variant_compatibilities | id → …; (variant_id, device_model_id) → status, conditions, source… | BCNF (cả hai định thức là khóa ứng viên) |
-| vouchers | code → mọi thuộc tính; used_count phụ thuộc dữ liệu bảng khác (xem mục 4) | 3NF, có cột dẫn xuất có kiểm soát |
-| order_items | id → …; (order_id, variant_id) → … | Thuộc tính snapshot (product_name, sku, unit_price…) phụ thuộc **dòng đơn tại thời điểm mua**, không phụ thuộc `variant_id` ở thời điểm hiện tại. Không phải phụ thuộc bắc cầu theo nghĩa nghiệp vụ (xem mục 4). |
-| warranty_records | order_item_id → quantity, provider, ngày | `quantity`, `provider` lặp lại từ dòng đơn: denormalization có kiểm soát (mục 4) |
-| return_request_items | id → …; `order_id` suy ra từ return_request_id | **Cố ý** lặp `order_id` để dùng 2 FK kép (đảm bảo dòng trả thuộc đúng đơn). Nhất quán vì cả hai FK cùng ép giá trị. |
-| product_reviews | `product_id` suy ra từ `variant_id` | Lặp có kiểm soát bằng FK kép `(variant_id, product_id)`, phục vụ liệt kê đánh giá theo sản phẩm |
-| orders | `recipient_*`, `shipping_*` (snapshot) | Không phụ thuộc `addresses` (có thể khác/thay đổi sau) |
-| warehouses, addresses | `province`, `ward` lưu text | Không có bảng hành chính. Phụ thuộc "phường → tỉnh" tồn tại trong thực tế nhưng không cần ràng buộc ở MVP (EXTENSION) |
+| `sellers` | id; AK seller_code | Thuộc tính mô tả nhà bán; trạng thái duyệt phụ thuộc toàn khóa |
+| `stores` | id; AK store_code, slug | Không lặp thông tin nhà bán (chỉ `seller_id`) |
+| `store_members` | id; AK (store_id, user_id) | Cờ quyền phụ thuộc cặp (shop, user) → BCNF |
+| `product_listings` | id; AK (store_id, product_id), listing_code | Trạng thái kiểm duyệt phụ thuộc listing, không phụ thuộc riêng shop/sản phẩm |
+| `listing_variants` | id; AK (store_id, seller_sku), (listing_id, product_variant_id) | `store_id`, `product_id` có thể suy ra từ listing → lặp có chủ đích (§4.3); giá thuộc offer → đúng chỗ |
+| `inventories` | id; AK (warehouse_id, listing_variant_id) | `store_id` lặp có chủ đích; `available` là cột generated (không lưu riêng) |
+| `seller_orders` | id; AK (order_id, store_id), code | Tổng tiền là snapshot (§4.1); `store_name` snapshot |
+| `payment_allocations` | id; AK (payment_id, seller_order_id) | `amount` phụ thuộc cặp; `order_id`, `store_id` lặp cho FK kép |
+| `commission_rules` | id; AK rule_code | Khoảng hiệu lực không chồng (EXCLUDE) |
+| `commission_records` | id; AK seller_order_id | Snapshot rule/bps/base (§4.1) |
+| `seller_ledger_entries` | id; AK event_key | Sự kiện bất biến; không có phụ thuộc bắc cầu |
+| `settlements` | id; AK settlement_code | `total_amount`, `paid_amount` là tổng hợp có kiểm soát (§4.2) |
+| `settlement_items` | id; AK ledger_entry_id | `amount` lặp `signed_amount` của bút toán (§4.1, kỳ đóng băng) |
+| `payouts` | id; AK idempotency_key, external_ref | — |
 
-## 4. Denormalization có kiểm soát
+## 4. Phi chuẩn hóa có chủ đích
 
-| Dữ liệu lặp | Nguồn gốc | Vì sao lặp | Cơ chế giữ nhất quán |
-|---|---|---|---|
-| `order_items`: tên, SKU, biến thể, thuộc tính, ảnh, đơn giá, giá vốn, điều khoản bảo hành | catalog lúc checkout | Đơn lịch sử không được đổi theo catalog (BR-ORD-001) | Ghi một lần lúc checkout; trigger chặn sửa; app không có UPDATE |
-| `orders`: địa chỉ người nhận | `addresses` lúc checkout | Đơn độc lập với sổ địa chỉ (BR-ORD-007) | Chỉ sửa được trước PACKING (trigger) |
-| `orders`: subtotal, discount, total | Σ `order_items`, Σ `order_discounts` | Đọc nhanh, tái hiện hóa đơn | CHECK công thức + deferred trigger lúc COMMIT; bất biến sau checkout |
-| `order_items.line_subtotal`, `line_total` | `unit_price × quantity − discount` | Đọc nhanh, tính hoàn tiền | CHECK trong dòng |
-| `orders.payment_status` | payments + refunds | Hiển thị/lọc đơn theo trạng thái thanh toán | Chỉ hàm `refresh_order_payment_status()` (SECURITY DEFINER) được ghi; app không có quyền UPDATE cột |
-| `inventory_balances` | Σ `inventory_movements`, Σ giữ hàng ACTIVE | Kiểm tra tồn O(1), khóa dòng để chống oversell | Trigger duy nhất cập nhật; truy vấn `consistency_checks.sql` đối chiếu |
-| `inventory_movements.on_hand_after` | Số dư sau biến động | Thẻ kho, kiểm toán | Trigger ghi từ kết quả UPDATE |
-| `vouchers.used_count` | Đếm `order_discounts` chưa trả lượt | Khóa dòng + CHECK giới hạn khi đồng thời | Trigger tăng/giảm; consistency check đối chiếu |
-| `payments.refunded_amount` | Σ `refunds` PENDING/SUCCEEDED | Khóa dòng + CHECK ≤ amount | Trigger |
-| `order_items.return_claimed_quantity` | Σ dòng trả đang mở/đã xong | Khóa dòng + CHECK ≤ quantity | Trigger |
-| `support_tickets.first_response_at` | Tin nhắn STAFF_REPLY đầu tiên | KPI hỗ trợ | Trigger |
-| `warranty_records.quantity/provider` | Dòng đơn | Bảo hành là thực thể độc lập có thể bị VOID | Tạo bằng trigger từ snapshot |
-| `product_reviews.product_id`, `return_request_items.order_id` | Suy ra từ cột khác | Index liệt kê; ép "cùng cha" bằng FK kép | FK kép |
+### 4.1 Snapshot (giá trị tại thời điểm nghiệp vụ)
 
-Mọi cột dẫn xuất đều được kiểm chứng tự động: [consistency_checks.sql](../../database/queries/consistency_checks.sql) trả 0 vi phạm sau seed, sau toàn bộ test (kể cả concurrency) và sau khi khôi phục backup (TC-DAT-001/002, TC-BAK-004).
+| Snapshot | Lý do | Bảo vệ |
+|---|---|---|
+| `order_items`: giá, SKU, seller SKU, tên sản phẩm/biến thể, tên shop, bảo hành | Đơn lịch sử không đổi khi giá/tên đổi (BR-07) | DB tự điền lúc INSERT; không UPDATE được (TC-SNP-001…006) |
+| `order_address_snapshots` | Địa chỉ giao không theo sổ địa chỉ | bất biến (TC-SNP-004) |
+| `seller_orders` tổng tiền, `store_name` | Chứng từ của shop | bất biến sau tạo (TC-SNP-005) |
+| `commission_records` rule, bps, base, fee | Hoa hồng không đổi khi quy tắc đổi | CHECK công thức + không UPDATE (TC-FIN-025) |
+| `settlement_items.amount` | Kỳ đối soát là chứng từ đóng băng | items bất biến; kỳ đóng băng khi APPROVED |
 
-## 5. Không chuẩn hóa máy móc
+### 4.2 Bộ đếm (tổng hợp duy trì bằng trigger)
 
-- Không tách `customer_profiles` khỏi `users`: quan hệ 1–1, vòng đời giống nhau, ít cột.
-- Không tạo `order_addresses` riêng: snapshot 1–1 với đơn, nằm luôn trong `orders`.
-- Không tạo bảng `voucher_usages` riêng: `order_discounts` vừa là khoản giảm trên đơn vừa là lượt dùng voucher, tránh hai bảng phải đồng bộ.
-- Không tạo bảng lịch sử riêng cho đổi trả và bảo hành: luồng ticket chứa lịch sử (STATUS_CHANGE) và hội thoại.
+`inventories.on_hand/reserved`, `payments.refunded_amount`, `payment_allocations.refunded_amount`, `commission_records.reversed_amount`, `settlements.total_amount/paid_amount`, `order_items.return_claimed_quantity`. Chúng **là dữ liệu dẫn xuất**, nhưng được lưu để CHECK có thể bảo đảm bất biến dưới đồng thời (khóa một dòng thay vì đếm nhiều dòng). Nhất quán với nguồn được kiểm tra bởi `consistency_checks.sql` (TC-DAT-001/002, TC-BAK-004, TC-UPG-006).
+
+### 4.3 `store_id` lặp lại
+
+`listing_variants`, `inventories`, `order_items`, `payment_allocations`, `refunds`, `seller_ledger_entries`, `settlement_items`, `payouts`, `shipments`, `support_tickets`, `return_requests`… đều mang `store_id` dù có thể suy ra qua bảng cha. Mục đích: **FK kép** `(parent_id, store_id)` để database chặn mọi liên kết chéo shop, và truy vấn Seller Center lọc trực tiếp theo shop. Giá trị không thể lệch vì FK kép bắt buộc trùng với bảng cha.
+
+### 4.4 Trạng thái dẫn xuất của đơn cha
+
+`orders.status` được tính lại từ đơn con bởi `nova.refresh_order_status` (ứng dụng không có quyền UPDATE cột này, TC-SEC-009). Lưu để truy vấn lịch sử đơn của khách không phải tổng hợp mỗi lần.
+
+## 5. Cấu trúc deprecated (không tính vào đánh giá)
+
+`inventory_balances` (đóng băng), cột giá trên `product_variants`, cột địa chỉ trên `orders` vẫn tồn tại vì dữ liệu v2 (xem `marketplace-migration-report.md` §3.4, §6). Chúng không còn được ghi nên không tạo bất thường cập nhật.

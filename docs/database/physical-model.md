@@ -1,107 +1,52 @@
-# Thiết kế vật lý PostgreSQL
+# Physical Model — Nova v3.0 Marketplace
 
-## 1. Quy ước đặt tên
+Chi tiết từng cột/ràng buộc/index: `data-dictionary.md` (sinh từ catalog). Tài liệu này giải thích **lựa chọn vật lý**.
 
-| Đối tượng | Quy ước | Ví dụ |
+## 1. Nền tảng
+
+| Hạng mục | Giá trị |
+|---|---|
+| DBMS | PostgreSQL 18.7 (image `nova-postgres:18.7-pgtap1.3.4`, Debian trixie), locale `C.UTF-8` (builtin), timezone UTC |
+| Schema | `nova` (owner `nova_owner`), extension `pg_trgm`, `unaccent`, `btree_gist` trong schema `nova` |
+| Kết nối dev | `127.0.0.1:55432` (chỉ loopback, không public ra Internet) |
+| Database | `nova_dev` (demo), `nova_test` (tạo lại mỗi lần test), `nova_perf` (dataset hiệu năng), `nova_restore_check` (kiểm tra backup), `nova_upgrade_check` (diễn tập nâng cấp) |
+| Quy mô hiện tại | 73 bảng, 801 cột, 2 view, 158 FK (40 FK kép), 253 CHECK, 93 UNIQUE, 2 EXCLUDE, 342 index, 128 trigger (6 constraint trigger deferred), 83 hàm (30 SECURITY DEFINER) |
+
+## 2. Kiểu dữ liệu
+
+| Dữ liệu | Kiểu | Lý do |
 |---|---|---|
-| Schema | `nova` (không dùng `public`) | `nova.orders` |
-| Bảng | snake_case, số nhiều, tiếng Anh | `order_items`, `inventory_movements` |
-| Cột | snake_case. Khóa ngoại `<thực thể>_id`. Thời điểm `<động từ>_at`. Ngày `<...>_on` | `placed_at`, `starts_on` |
-| Tiền | hậu tố `_amount`, `price`, `cost`, `_fee` | `total_amount`, `unit_cost` |
-| PK / FK / UNIQUE / CHECK | `<bảng>_pk`, `<bảng>_<ý nghĩa>_fk`, `_uk`, `_ck` | `orders_idempotency_uk` |
-| Index | `<bảng>_<cột/mục đích>_idx`; unique index `_uk` | `orders_open_queue_idx` |
-| Trigger | `<bảng>_<mục đích>` | `orders_before_write` |
-| Hàm trigger | `trg_<bảng>_<mục đích>` | `trg_inventory_movements_apply` |
-| Quy tắc bị vi phạm (trigger) | lỗi `23514 check_violation`, `CONSTRAINT = '<tên quy tắc>'`, message bắt đầu bằng mã BR | `orders_status_transition` |
+| Khóa | `bigint GENERATED ALWAYS AS IDENTITY`; `users.public_id uuid` (UUIDv7) | Nhỏ, nhanh, không lộ ra API (ADR-001) |
+| Tiền VND | `bigint` (đồng), tên `*_amount`, `price_vnd`, `fee_amount`, `signed_amount` | Không sai số làm tròn; TC-SCH-003/005 |
+| Hoa hồng | `rate_bps integer` 0–10000 + `floor()` | Không dùng số thực; công thức kiểm tra bằng CHECK |
+| Thời điểm | `timestamptz` | TC-SCH-004 |
+| Kỳ đối soát | `date` + `daterange` trong EXCLUDE | Chống chồng kỳ |
+| Enum nghiệp vụ | `varchar` + CHECK | Thêm giá trị bằng migration đơn giản (ADR-002) |
+| Hash bí mật | `bytea` (SHA-256 32 byte) / chuỗi bcrypt | Không lưu dạng dùng được |
+| Tham chiếu giấy tờ nhà bán | `varchar` CHECK `^(vault|demo)://` | Không lưu file/số giấy tờ |
+| Thuộc tính linh hoạt | `jsonb` CHECK là object | Chỉ cho thông số không lọc/JOIN |
 
-Không dùng từ khóa SQL làm tên (không có cột `order`, `user`, `type` đứng riêng ở bảng chính; `notifications.type` là ngoại lệ an toàn trong PostgreSQL). Không viết tắt khó hiểu. Test TC-SCH-008 kiểm tra mọi ràng buộc theo quy ước.
+## 3. Kỹ thuật bảo đảm toàn vẹn
 
-## 2. Chiến lược định danh — ADR-001
-
-- PK: `bigint GENERATED ALWAYS AS IDENTITY`. Nhỏ (8 byte), index gọn, chèn tuần tự, JPA `GenerationType.IDENTITY` hỗ trợ tốt.
-- Định danh công khai tách riêng:
-  - `users.public_id uuid DEFAULT uuidv7()`. UUIDv7 có sẵn trong PostgreSQL 18, sắp xếp theo thời gian nên index không phân mảnh như UUIDv4.
-  - Mã nghiệp vụ `ORD-/PAY-/RF-/SHP-/RT-/WC-/WR-/TKT-/PR-YYMMDD-NNNNNN` lấy từ sequence riêng, có UNIQUE.
-- API **không bao giờ** nhận/trả id nội bộ của đơn/thanh toán. Khách không đoán được số đơn của người khác: quyền sở hữu vẫn kiểm tra ở backend, mã chỉ giảm rủi ro liệt kê.
-
-## 3. Tiền tệ và số — ADR-002
-
-- `bigint` theo **đồng** (VND không có đơn vị lẻ). Không FLOAT/REAL/DOUBLE/NUMERIC/MONEY (TC-SCH-003).
-- `currency char(3) = 'VND'` trên đơn (CHECK) để mở rộng sau này mà không phải đổi kiểu.
-- **Làm tròn:** giảm theo % = `floor(base × pct / 100)`, sau đó áp trần. Phân bổ giảm giá vào dòng: `floor(disc × line / subtotal)`, phần dư cộng vào dòng có `line_subtotal` lớn nhất (thứ hai theo `variant_id`). Hoàn tiền một phần dòng: `line_total / quantity × số trả` (chia nguyên, backend quyết định phần dư).
-- Phạm vi: giá ≤ 1 tỷ/đơn vị (CHECK). Mọi khoản ≥ 0.
-- Giá vốn: `product_variants.cost_price` (chuẩn hiện tại) → snapshot `order_items.unit_cost`. Giá nhập thực tế ở `purchase_receipt_items.unit_cost`.
-
-## 4. Thời gian
-
-- `timestamptz` cho mọi thời điểm (TC-SCH-004). Server `timezone = UTC`. Backend hiển thị `Asia/Ho_Chi_Minh`.
-- `date` khi nghiệp vụ chỉ cần ngày: `warranty_records.starts_on/ends_on` (ngày theo giờ Việt Nam), `users.date_of_birth`.
-- Tách **thời gian nghiệp vụ** và **thời gian ghi nhận** ở nơi có ý nghĩa: `inventory_movements.occurred_at` / `recorded_at`, `order_status_history.changed_at` / `recorded_at`.
-- `created_at` có ở mọi bảng thực thể. `updated_at` chỉ ở bảng có cập nhật (trigger). `deleted_at` **chỉ** ở `users` và `addresses` (xóa mềm có ý nghĩa nghiệp vụ). Không thêm máy móc.
-
-## 5. Enum — ADR-003
-
-Trạng thái dùng `varchar + CHECK (... IN (...))` thay vì `CREATE TYPE ... AS ENUM`:
-- JPA `@Enumerated(EnumType.STRING)` ánh xạ trực tiếp.
-- Thêm/bớt giá trị bằng một migration `ALTER TABLE … DROP/ADD CONSTRAINT`, không vướng hạn chế của `ALTER TYPE` trong transaction.
-- Ma trận chuyển trạng thái đơn hàng là **bảng** `order_status_transitions` (dữ liệu, tài liệu hóa được). Các vòng đời nhỏ hơn (vận đơn, thanh toán, ticket, đổi trả, bảo hành) dùng ma trận trong hàm trigger.
-
-## 6. JSONB
-
-Chỉ 4 nơi, đều là dữ liệu **mô tả, không dùng để JOIN/tính tiền/kiểm tra ràng buộc**:
-
-| Cột | Lý do |
-|---|---|
-| `products.specifications` | Thông số khác nhau theo loại hàng (công suất, chiều dài, layout…) |
-| `product_variants.option_values` / `order_items.option_values` | Thuộc tính hiển thị của biến thể + snapshot |
-| `device_models.specifications` | Thông tin thiết bị tham khảo |
-| `payment_events.payload`, `audit_logs.changes` | Payload bên ngoài / thay đổi đã che dữ liệu |
-
-Mọi JSONB có CHECK `jsonb_typeof = 'object'`. **Không** tạo GIN index trên JSONB vì chưa có truy vấn lọc theo JSONB. Thêm khi có (indexing-strategy.md).
-
-## 7. Vòng đời dữ liệu
-
-| Nhóm | Chính sách |
-|---|---|
-| Đơn hàng, dòng đơn, thanh toán, hoàn tiền, vận đơn, phiếu nhập, sổ kho, lịch sử trạng thái | **Không xóa** (trigger chặn DELETE, app không có quyền). Lưu tối thiểu 10 năm (chứng từ kế toán). Hủy = trạng thái, không phải xóa. |
-| Sản phẩm, SKU, danh mục, thương hiệu, voucher, combo | Không xóa khi đã được tham chiếu. Dùng INACTIVE/ARCHIVED/ENDED. FK không CASCADE nên database tự chặn xóa nhầm. |
-| Người dùng | Xóa mềm (`DELETED` + `deleted_at`) và **ẩn danh** PII (email → `deleted+<id>@invalid.local`, tên → "Người dùng đã xóa", SĐT/ngày sinh → NULL). Đơn hàng vẫn giữ snapshot tên/địa chỉ người nhận để thực hiện nghĩa vụ kế toán, nhưng thời hạn lưu cần tư vấn pháp lý (Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân). |
-| Địa chỉ | Xóa mềm (ẩn khỏi sổ địa chỉ). Đơn đã có snapshot. |
-| Refresh token, mã một lần | Xóa cứng định kỳ sau khi hết hạn/thu hồi 30 ngày (job backend). |
-| Giỏ hàng, wishlist, thiết bị đã lưu | Xóa cứng khi khách bỏ. Giỏ bỏ quên > 90 ngày có thể dọn. |
-| Thông báo | Xóa cứng sau 180 ngày. |
-| payment_events | Giữ 2 năm rồi xóa (đã có dữ liệu tóm tắt trên payments). |
-| audit_logs | Giữ ≥ 2 năm. Append-only, chặn cả TRUNCATE. |
-| Bộ sưu tập | Có thể xóa cứng (không có tham chiếu giao dịch). CASCADE sang món. |
-
-## 8. Ràng buộc — chọn tầng thực thi
-
-| Loại quy tắc | Tầng | Ví dụ |
+| Kỹ thuật | Dùng cho | Ví dụ |
 |---|---|---|
-| Trong một dòng | `CHECK` | `total_amount = subtotal - … `, `reserved <= on_hand`, `rating BETWEEN 1 AND 5` |
-| Duy nhất (kể cả có điều kiện) | `UNIQUE` / partial unique index | một địa chỉ mặc định, một thanh toán thành công/đơn |
-| Hai cột cùng thuộc một cha | FK kép | dòng trả ↔ đơn của yêu cầu trả |
-| Giới hạn cộng dồn nhiều dòng (tồn, voucher, hoàn tiền, số lượng trả) | **Bộ đếm trên dòng cha + CHECK**, cập nhật bằng trigger trong cùng transaction (khóa dòng cha) | `vouchers.used_count`, `payments.refunded_amount`, `order_items.return_claimed_quantity`, `inventory_balances.reserved` |
-| Tổng header = Σ chi tiết | Constraint trigger **DEFERRABLE INITIALLY DEFERRED** (kiểm tra lúc COMMIT) | `orders_totals_match_lines` |
-| Chuyển trạng thái | Trigger BEFORE UPDATE + ma trận | `orders_status_transition` |
-| Ai được làm gì, thời hạn đổi trả, luồng nghiệp vụ | Backend | |
+| **FK kép** `(id, store_id)` / `(id, order_id)` / `(id, product_id)` + UNIQUE `(id, store_id)` ở bảng cha | Không thể liên kết chéo shop/đơn/sản phẩm | `listing_variants (listing_id, store_id, product_id) → product_listings`, `order_items (seller_order_id, store_id) → seller_orders`, `settlement_items (ledger_entry_id, store_id) → seller_ledger_entries` |
+| **Bộ đếm + CHECK + row lock** | Bất biến nhiều dòng an toàn khi đồng thời | `inventories.reserved ≤ on_hand`, `payment_allocations.refunded_amount ≤ amount`, `settlements.paid_amount ≤ approved_amount`, `commission_records.reversed_amount ≤ fee_amount`, `order_items.return_claimed_quantity ≤ quantity` |
+| **Constraint trigger DEFERRABLE INITIALLY DEFERRED** | Bất biến chỉ đúng sau cả transaction | Tổng đơn cha = Σ đơn con = Σ dòng; Σ allocation = payment |
+| **EXCLUDE (btree_gist)** | Không chồng khoảng thời gian | `commission_rules` cùng phạm vi; `settlements` của một shop |
+| **Partial UNIQUE** | Duy nhất có điều kiện | một OWNER / shop; một vận đơn hoạt động / đơn con; một địa chỉ mặc định |
+| **Append-only trigger** | Sổ không sửa/xóa | `seller_ledger_entries`, `inventory_movements`, `product_moderations`, `order_status_history`, `audit_logs` |
+| **SECURITY DEFINER + `SET search_path = nova, pg_temp`** | Trigger ghi bảng mà `nova_app` không có quyền ghi | Cập nhật tồn, trạng thái dẫn xuất, ledger |
+| **Idempotency key UNIQUE** | Không xử lý trùng | `orders (user_id, checkout_idempotency_key)`, `inventory_movements.operation_key`, `seller_ledger_entries.event_key`, `payment_events` inbox, `payouts.idempotency_key`, `refunds.idempotency_key` |
 
-Không dùng CHECK gọi subquery hay hàm đọc bảng khác, vì PostgreSQL không đảm bảo ngữ nghĩa đó khi dữ liệu bảng khác thay đổi.
+## 4. Mã chứng từ
 
-## 9. Kiểu dữ liệu đáng chú ý
+`nova.make_document_code(prefix)` sinh mã đọc được: `ORD-YYMMDD-NNNNNN`; đơn con = mã đơn cha + `-A/-B/…`; `SEL-00001`, `S0001`, `STL-YYMMDD-NNNNNN` cho nhà bán/shop/kỳ đối soát. Mã là AK (UNIQUE), API dùng mã thay cho `id`.
 
-| Kiểu | Dùng cho |
-|---|---|
-| `varchar(n)` | Mã, trạng thái, tên (giới hạn hợp lý để chặn dữ liệu rác) |
-| `text` | Mô tả, điều khoản, nội dung tin nhắn |
-| `bytea` (32 byte) | Hash SHA-256 của token |
-| `uuid` | public_id (v7), idempotency key, refresh token family |
-| `inet` | IP trong audit log |
-| `smallint` | Điểm đánh giá, số tháng bảo hành |
-| Cột sinh `GENERATED ALWAYS AS (...) STORED` | `inventory_balances.available` |
+## 5. Xóa dữ liệu
 
-## 10. Encoding, locale, extension
+Không xóa cứng dữ liệu giao dịch/tài chính (không có ON DELETE CASCADE trên các bảng này, TC-SCH-009; chỉ `cart_items` và `collection_items` cascade theo container). Đối tượng nghiệp vụ dùng trạng thái (SUSPENDED, CLOSED, DISCONTINUED, REMOVED) thay cho DELETE; người dùng xóa mềm + ẩn danh.
 
-- UTF-8, locale provider `builtin` `C.UTF-8` (PG17+): so sánh nhị phân ổn định, không phụ thuộc phiên bản glibc/ICU. Sắp xếp tiếng Việt khi hiển thị dùng `ORDER BY name COLLATE "vi-VN-x-icu"` nếu cần (ICU có sẵn trong image).
-- Extension: `pg_trgm` (tìm kiếm chứa chuỗi), `unaccent` (bỏ dấu). Cả hai là "trusted", không cần superuser. Hàm bọc `f_search_key()` IMMUTABLE để index được.
-- Database test có thêm `pgtap`, `dblink` trong schema `tap` (chỉ nova_test).
+## 6. Kích thước đo được
+
+`nova_dev` 20 MB (legacy + demo). `nova_perf`: 200.000 đơn cha, 400.403 đơn con, 500.000 dòng, 640.906 bút toán — dùng cho `performance-report.md`. Chưa có số liệu production.

@@ -1,56 +1,36 @@
-# Giả định thiết kế và các điểm chưa rõ — Phase 01
+# Assumptions & Open Questions — Nova v3.0 Marketplace
 
-Nguồn yêu cầu: `Nova_Product.docx` (Product & Business Blueprint v2.0, 01.12.2026) và đặc tả Phase 01. Khi hai nguồn khác nhau, **đặc tả Phase 01 (mới hơn) được ưu tiên**. Mọi giả định dưới đây có thể đảo ngược bằng migration mới.
+## 1. Giả định đã dùng khi thiết kế (cần xác nhận kinh doanh)
 
-## 1. Mâu thuẫn giữa các nguồn và cách xử lý
-
-| # | Điểm khác nhau | Blueprint v2.0 | Đặc tả Phase 01 | Quyết định |
-|---|---|---|---|---|
-| C1 | State management Flutter | Riverpod | Provider | Không ảnh hưởng database. Ghi nhận để nhóm thống nhất ở Phase 03. |
-| C2 | Quản lý schema | Không nêu | Flyway, Hibernate `ddl-auto=validate` | Flyway là nguồn sự thật duy nhất của schema. |
-| C3 | Nhóm sản phẩm | Phụ kiện công nghệ, desk setup; **không** bán pin dự phòng, sạc không rõ chứng nhận | Thêm "Lifestyle", "Combo & quà tặng" | Danh mục mẫu theo blueprint. Không có pin dự phòng. Sạc chỉ có sản phẩm minh họa kèm ghi chú "cần xác minh chứng nhận". |
-| C4 | Trạng thái tương thích | 3 trạng thái: phù hợp / không phù hợp / chưa xác minh | 4 trạng thái: VERIFIED / CONDITIONAL / NOT / UNKNOWN | Dùng 4 trạng thái của đặc tả. UNKNOWN **không lưu**: không có dòng nghĩa là chưa xác minh (blueprint: "không suy đoán khi thiếu dữ liệu"). |
-| C5 | Số thành viên nhóm | 4 người | Bài thuyết trình LTDD có 5 người | Không ảnh hưởng database. |
-| C6 | Kiến trúc admin | Flutter Web admin nếu kịp | Không xây admin ở Phase 01 | Chỉ chuẩn bị quyền (permissions) cho STAFF/ADMIN. |
-
-## 2. Giả định nghiệp vụ
-
-| # | Giả định | Lý do / hệ quả |
+| # | Giả định | Ảnh hưởng nếu sai |
 |---|---|---|
-| A1 | Mô hình B2C **một người bán** (Nova); không có `vendor_id`/`tenant_id`. | Theo blueprint; đa người bán là FUTURE (future-expansion.md). |
-| A2 | Tiền tệ duy nhất **VND**, lưu số nguyên đồng (`bigint`). Giá đã gồm VAT. | Blueprint: "Tiền VND lưu số nguyên". Không quy đổi ngoại tệ. |
-| A3 | Guest xem hàng không cần đăng nhập. **Đặt hàng bắt buộc đăng nhập** (`orders.user_id NOT NULL`). Giỏ của guest lưu trên máy (SQLite) và gộp sau khi đăng nhập. | Đặc tả: Guest không có bản ghi. Blueprint: quản lý đơn theo chủ đơn. |
-| A4 | Thời điểm **giữ hàng** = lúc checkout (đơn PENDING_CONFIRMATION). **Xuất kho** = lúc bàn giao vận chuyển (SHIPPING). **Giải phóng** = khi hủy trước khi giao. | Blueprint: "Khóa/giữ tồn bằng transaction" ở checkout. Đơn COD có thể bị hủy khi xác nhận nên chưa trừ on_hand. |
-| A5 | Giao thất bại (khách không nhận): vận đơn FAILED → RETURNED, đơn CANCELLED (DELIVERY_FAILED), hàng nhập lại bằng movement `DELIVERY_RETURN`. | Rất phổ biến với COD tại Việt Nam. Cần truy vết riêng, không lẫn với đổi trả. |
-| A6 | Hủy đơn **trả lại lượt dùng voucher**. | Thực tế phổ biến. Cấu hình khác (không trả lượt) chỉ cần đổi trigger release. |
-| A7 | COD: tạo payment `PENDING` lúc checkout và chuyển `SUCCEEDED` khi đơn vị vận chuyển thu tiền. `orders.payment_status = PENDING` nghĩa là "chờ thu". | Giúp đối soát COD theo mã đơn (blueprint mục 16). |
-| A8 | Đơn chỉ `COMPLETED` khi đã thu tiền (PAID hoặc PARTIALLY_REFUNDED). | Blueprint: "Hoàn tất sau khi đã thu tiền". |
-| A9 | Doanh thu hàng hóa ghi nhận **theo ngày giao**. Phí giao không phải doanh thu hàng hóa. | Blueprint mục 15. Định nghĩa đầy đủ ở performance-report.md. |
-| A10 | Bảo hành bắt đầu từ **ngày giao hàng** (giờ Việt Nam), kết thúc ngày cuối cùng của tháng thứ N (bao gồm). | Thông lệ bán lẻ. Có thể đổi bằng cách đổi trigger tạo `warranty_records`. |
-| A11 | **Thời hạn đổi trả** (ví dụ 7 ngày) là cấu hình của backend, không cứng trong database. Database chỉ chặn đổi trả trước khi giao và trả vượt số lượng. | Chưa có chính sách đổi trả chính thức (blueprint: "cần tư vấn pháp lý"). |
-| A12 | Mỗi đơn tối đa **1 voucher hàng hóa + 1 voucher phí giao**. Giảm giá phân bổ tỷ lệ vào từng dòng (làm tròn xuống, phần dư vào dòng lớn nhất). | Đơn giản, đủ cho MVP, giúp tính tiền hoàn chính xác theo dòng. |
-| A13 | MVP có **một kho** (HCM-01) và **một vận đơn đang hoạt động cho mỗi đơn**. Thiết kế vẫn có `warehouse_id` ở mọi dòng tồn. | Đặc tả: hỗ trợ một kho nhưng dễ mở rộng nhiều kho. |
-| A14 | Danh sách phường/tỉnh lưu dạng text theo cấu trúc **hai cấp** sau sáp nhập 01.07.2025 (tỉnh → phường/xã), không có cột quận/huyện. | Chưa cần bảng hành chính chuẩn. Bảng mã hành chính là EXTENSION khi tích hợp đơn vị vận chuyển. |
-| A15 | Nhà cung cấp lưu dạng text trên phiếu nhập (`supplier_name`). | Bảng nhà cung cấp là FUTURE khi có nhiều nhà cung cấp và công nợ. |
-| A16 | Giá vốn dùng **giá vốn chuẩn** hiện tại của SKU (`cost_price`), snapshot vào dòng đơn. Phiếu nhập lưu giá nhập thực tế. | Bình quân gia quyền/FIFO là FUTURE. |
-| A17 | Vai trò nghiệp vụ: CUSTOMER, STAFF, ADMIN; STAFF được cấp quyền chi tiết qua `permissions`. | Blueprint: "Staff xử lý được cấp quyền". |
+| A1 | Nova thu hộ toàn bộ tiền khách (kể cả COD) rồi chi trả cho nhà bán theo kỳ | Nếu nhà bán tự thu COD: allocation/ledger phải đổi chiều |
+| A2 | Hoa hồng tính trên giá hàng sau giảm giá do shop chịu, **không** trên phí giao; làm tròn xuống (floor) | Đổi công thức → migration mới cho CHECK + hàm |
+| A3 | Phí giao thuộc nhà bán (được ghi vào SALE_CREDIT) | Nếu Nova giữ phí giao: tách bút toán |
+| A4 | Thời gian giữ tiền mặc định 7 ngày sau giao (`stores.payout_hold_days`) | Chỉ là cấu hình |
+| A5 | MVP: một SKU không bán được → hủy cả checkout | Checkout từng phần = thay đổi backend, schema đã hỗ trợ |
+| A6 | Một listing / (shop, sản phẩm); một shop / nhà bán ở UI | Bỏ UNIQUE bằng migration |
+| A7 | Kết luận Nova Fit thuộc về biến thể chuẩn, áp dụng cho mọi shop | Nếu shop bán hàng khác phiên bản: phải tạo biến thể chuẩn riêng |
+| A8 | Dữ liệu v2 là hàng do Nova tự bán → không có hoa hồng/công nợ | Đúng theo thực tế v2 |
+| A9 | Số dư âm của nhà bán chỉ mang sang kỳ sau, không thu hồi | Cần chính sách thu hồi |
+| A10 | Chi trả là mô phỏng; không có thông tin tài khoản ngân hàng | Tích hợp thật cần KYC + đối tác |
+| A11 | Giờ nghiệp vụ Asia/Ho_Chi_Minh; lưu UTC | — |
 
-## 3. Giả định kỹ thuật
+## 2. Sai lệch tên so với blueprint (có chủ đích, xem ADR)
 
-| # | Giả định | Ghi chú |
+| Blueprint v3.0 | Schema thực tế | Lý do |
 |---|---|---|
-| T1 | Backend Spring Boot chạy giao dịch mức **READ COMMITTED** (mặc định PostgreSQL/Spring). | Các bất biến dùng UPDATE nguyên tử + CHECK, nên vẫn an toàn ở REPEATABLE READ/SERIALIZABLE (khi đó backend phải retry lỗi 40001). |
-| T2 | Backend đặt `SET LOCAL nova.actor_user_id = '<id>'` đầu mỗi transaction ghi dữ liệu. | Để lịch sử trạng thái/audit biết ai thao tác. Không đặt → ghi NULL (hệ thống). |
-| T3 | Backend chuẩn hóa email về chữ thường, băm mật khẩu (BCrypt) và token (SHA-256) trước khi lưu. | Database chặn dữ liệu sai định dạng. |
-| T4 | Ảnh lưu ở object storage/CDN; database chỉ lưu URL. | Không tải ảnh trong Phase 01. |
-| T5 | Mã đơn `ORD-YYMMDD-NNNNNN`: phần ngày là **ngày tạo bản ghi**, tính duy nhất nhờ sequence. | Với dữ liệu demo nhập "lùi ngày", phần ngày trong mã là ngày chạy seed, không phải `placed_at`. |
-| T6 | Môi trường dev/test chạy trong Docker trên máy cá nhân; production triển khai riêng (managed PostgreSQL hoặc VM) với TLS và secret manager. | Xem security-model.md. |
-| T7 | Dữ liệu demo là **giả lập**: người không có thật (email `@example.com`), thương hiệu phụ kiện hư cấu, kết luận tương thích đánh dấu `ILLUSTRATIVE`, đánh giá có `is_sample = true`. | Không dùng làm bằng chứng kinh doanh. |
+| `compatibility_rules` | `variant_compatibilities` | Giữ bảng v2 đã có dữ liệu và test (ADR-007) |
+| `saved_devices` | `customer_devices` | như trên |
+| `warranty_snapshots` | `warranty_records` + snapshot trên `order_items` | như trên |
+| `ticket_events` | `support_ticket_messages` (loại STATUS_CHANGE/SYSTEM) | như trên |
+| `delta_reserved` trên movements | Giữ hàng qua `inventory_reservations` (bộ đếm `reserved`) | ADR-005, ADR-008 |
+| Trạng thái đơn cha tự cập nhật | Dẫn xuất bằng trigger, app không UPDATE | ADR-009 |
 
-## 4. Câu hỏi cần nhóm/giảng viên xác nhận
+## 3. Câu hỏi mở
 
-1. Thời hạn đổi trả chính thức (7/15/30 ngày?) và điều kiện "đổi ý".
-2. Có cho khách hủy đơn khi đã CONFIRMED hay chỉ nhân viên hủy?
-3. Voucher có được trả lại lượt dùng khi đơn **giao thất bại** không? (hiện tại: có, vì đơn bị hủy)
-4. Có cần hóa đơn điện tử (VAT invoice) trong pilot không? Nếu có, cần thêm module hóa đơn (FUTURE).
-5. Chính sách lưu trữ dữ liệu cá nhân sau khi xóa tài khoản (đề xuất: ẩn danh ngay, giữ đơn hàng 10 năm theo nghĩa vụ kế toán).
+1. Thuế TMĐT và nghĩa vụ khấu trừ thay cho hộ/cá nhân kinh doanh trên sàn.
+2. Voucher: shop chịu hay nền tảng chịu; ảnh hưởng tới cơ sở tính hoa hồng.
+3. Chính sách đổi trả: thời hạn, ai chịu phí giao chiều về.
+4. Ngưỡng tối thiểu để chi trả; tần suất kỳ đối soát (15 ngày trong demo).
+5. Thời hạn lưu trữ dữ liệu tài chính và giấy tờ nhà bán.

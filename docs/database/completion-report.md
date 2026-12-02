@@ -1,209 +1,176 @@
-# NOVA — Database Foundation Completion Report
+# NOVA v3.0 — MARKETPLACE DATABASE FOUNDATION COMPLETION REPORT
 
-Phase 01 · Ngày hoàn thành: **02.12.2026**. Mọi số liệu trong báo cáo lấy từ catalog PostgreSQL, pg_prove, Flyway và EXPLAIN ANALYZE của **lần chạy cuối cùng, dựng lại từ database rỗng**, không ước lượng.
+> Ngày: 02.12.2026. Phạm vi: database (PostgreSQL 18.7, schema `nova`). Mọi số liệu lấy từ catalog PostgreSQL, output Flyway/pg_prove/script và file trong `database/tests/results/` của lần chạy ngày này. Trạng thái dùng PASS / FAIL / NOT RUN. Backend và Flutter **chưa** được xây dựng; không có thay đổi nào được commit hoặc push.
 
-## 1. Tổng quan kiến trúc database
+## 1. Tình trạng database trước chuyển đổi
 
-- **PostgreSQL 18.7** trong Docker (`nova-postgres`, cổng `127.0.0.1:55432`). **Flyway 13.12.2 OSS** quản lý schema. **pgTAP 1.3.4 + pg_prove** để kiểm thử.
-- Một schema `nova`, thuộc role NOLOGIN `nova_owner`. Ứng dụng dùng `nova_app` (least privilege theo bảng/cột), báo cáo dùng `nova_readonly`, migration dùng `nova_migrator` (SET ROLE).
-- Các quyết định chính:
-  - Khóa `bigint identity` kèm mã công khai riêng.
-  - Tiền là `bigint` VND, thời gian là `timestamptz`.
-  - Tồn kho theo mô hình **sổ kho + số dư + giữ hàng**.
-  - Đơn hàng là **snapshot bất biến**.
-  - Các giới hạn cộng dồn dùng **bộ đếm + CHECK + khóa dòng**.
-  - Database bảo vệ bất biến, backend điều phối nghiệp vụ.
-- Bốn database: `nova_dev` (demo), `nova_test` (tạo lại mỗi lần test), `nova_perf` (dataset hiệu năng), `nova_restore_check` (kiểm tra khôi phục).
+Nova v2.0 single vendor (Phase 01, commit `a4783ce`): Flyway V001–V018, **56 bảng**, 555 cột, 93 FK, 179 CHECK, 57 UNIQUE, 211 index, 77 trigger. `nova_dev` có 80 đơn (61.786.800 VND), 161 dòng đơn, 65 SKU. Bộ test v2: 188/188 PASS. Backup trước chuyển đổi: `database/backup/pre-v3/nova_dev_20261202_031332.dump` (đã Verify).
 
-## 2. Domain
+## 2. Tình trạng database sau chuyển đổi
 
-| Domain | Bảng |
+Nova v3.0 curated multi-vendor marketplace: Flyway V001–V032 (V001–V018 giữ nguyên byte-by-byte so với `a4783ce`), **73 bảng**, 801 cột, 2 view, 83 hàm (30 SECURITY DEFINER), 128 trigger. `nova_dev` 20 MB, 0 vi phạm consistency, health OK. Dữ liệu v2 nằm trong shop "Nova Legacy Store" do nền tảng vận hành; dữ liệu demo marketplace gồm 5 nhà bán/shop, 99 listing variant, 111 đơn cha.
+
+## 3. Bảng giữ nguyên (KEEP — 33)
+
+`account_tokens, addresses, brands, bundle_items, bundles, carts, categories, collection_items, collections, compatibility_standards, customer_devices, device_model_standards, device_models, device_types, notifications, order_status_transitions, payment_events, permissions, product_images, products, refresh_tokens, role_permissions, roles, shipment_events, shipping_providers, usage_scenarios, user_roles, users, variant_compatibilities, variant_standards, warranty_claims, warranty_records, wishlist_items` (cấu trúc không đổi; `roles`/`permissions` đổi dữ liệu ở V019).
+
+## 4. Bảng bổ sung (ADD — 17)
+
+`sellers, seller_verifications, stores, store_members, product_listings, listing_variants, product_moderations, inventories, seller_orders, order_address_snapshots, payment_allocations, commission_rules, commission_records, seller_ledger_entries, settlements, settlement_items, payouts`.
+
+## 5. Bảng thay đổi (MODIFY — 23)
+
+`audit_logs, cart_items, inventory_balances, inventory_movements, inventory_reservations, order_discounts, order_items, order_status_history, orders, payments, product_reviews, product_variants, purchase_receipt_items, purchase_receipts, refunds, return_request_items, return_requests, shipments, support_ticket_messages, support_tickets, vouchers, warehouses, warranty_policies`. Chi tiết từng cột/ràng buộc: `schema-diff-v2-v3.md` (sinh từ catalog). **REMOVE: 0 bảng, 0 cột.**
+
+## 6. Cấu trúc deprecated
+
+`inventory_balances` (đóng băng); `product_variants.price / compare_at_price / cost_price`; `orders.recipient_* / shipping_*` (thay bằng `order_address_snapshots`, 111/111 đơn có snapshot); `orders.confirmed_at` và mốc tương tự; `vouchers` / `order_discounts` (LEGACY/P1, app không INSERT được). Contract phá hủy **chưa** thực hiện — điều kiện chặn ở `marketplace-migration-report.md` §6.
+
+## 7. Tổng số bảng thực tế
+
+**73** bảng nghiệp vụ (+ `flyway_schema_history`), 801 cột, 2 view (`v_public_listing_variants`, `v_bundle_pricing`).
+
+## 8. Tổng số quan hệ
+
+**158** khóa ngoại, trong đó **40 FK kép** bảo đảm cùng shop / cùng đơn / cùng sản phẩm (TC-SCH-013). Chỉ 2 FK có ON DELETE CASCADE (`cart_items`, `collection_items`).
+
+## 9. Tổng số constraint
+
+| Loại | Số lượng |
 |---|---|
-| A. Identity & Access | roles, permissions, role_permissions, users, user_roles, addresses, refresh_tokens, account_tokens |
-| B. Catalog | categories, brands, warranty_policies, products, product_variants, product_images |
-| C. Nova Fit | device_types, device_models, compatibility_standards, device_model_standards, variant_standards, variant_compatibilities, customer_devices |
-| D. Inventory | warehouses, inventory_balances, purchase_receipts, purchase_receipt_items, inventory_movements, inventory_reservations |
-| E. Cart & Wishlist | carts, cart_items, wishlist_items |
-| F. Orders | orders, order_items, order_status_transitions, order_status_history, order_discounts |
-| G. Payment | payments, payment_events, refunds |
-| H. Shipping | shipping_providers, shipments, shipment_events |
-| I. Promotion | vouchers |
-| J. Nova Picks | usage_scenarios, collections, collection_items, bundles, bundle_items (+ view v_bundle_pricing) |
-| K. Nova Care | support_tickets, support_ticket_messages, warranty_records, warranty_claims, return_requests, return_request_items |
-| L. Reviews | product_reviews |
-| M. Notifications & Audit | notifications, audit_logs |
+| PRIMARY KEY | 73 |
+| FOREIGN KEY | 158 |
+| UNIQUE | 93 (+ 12 partial unique index) |
+| CHECK | 253 |
+| EXCLUDE | 2 (`commission_rules_no_overlap_ck`, `settlements_no_overlap_ck`) |
+| Constraint trigger (deferred) | 6 |
+| NOT NULL | 586 |
 
-## 3–8. Số lượng đối tượng (catalog thực tế)
+## 10. Tổng số index
 
-| Hạng mục | Số lượng |
+**342** index (gồm index của PK/UNIQUE). Mọi FK có index hỗ trợ trừ 5 FK cột audit được ghi nhận (TC-SCH-006).
+
+## 11. Migration Summary
+
+| Kiểm tra | Kết quả |
 |---|---|
-| Bảng (không tính flyway_schema_history) | **56** (+1 view) |
-| Cột | **555** |
-| Quan hệ (khóa ngoại) | **93** (trong đó 10 FK kép, 2 ON DELETE CASCADE) |
-| Ràng buộc | PRIMARY KEY **56**, UNIQUE **57**, CHECK **179**, FOREIGN KEY **93**, constraint trigger (deferred) **3**, NOT NULL **412** |
-| Index | **211** tổng (98 index không thuộc PK/UNIQUE constraint) |
-| Trigger | **77** |
-| Hàm | **42** (14 SECURITY DEFINER) |
-| Migration | **18** (V001–V018) + callback `afterConnect.sql` |
+| V001–V018 không bị sửa (so với commit `a4783ce`) | PASS (`git diff` rỗng) |
+| 14 migration mới V019–V032 theo Expand → Backfill/Validate (V027) → Contract an toàn (V028) | PASS |
+| Fresh installation 32 migration (5–6 s) | PASS (TC-MIG-003) |
+| validate, no-op, checksum tamper, failed migration rollback, NOT NULL sau backfill | PASS (TC-MIG-001, 002, 004…008) |
+| Upgrade bản sao dữ liệu v2 (V018 → V032) | PASS (TC-UPG-001…007) |
+| Áp dụng lên `nova_dev` sau khi rehearsal PASS | PASS (V032, 0 failed) |
+| Lỗi phát sinh trong V026 | Sửa bằng migration mới V031, không sửa V026 |
 
-## 9. Dữ liệu mẫu (`nova_dev`, tổng 2.504 dòng)
+## 12. Data Integrity Summary
 
-| Nhóm | Số lượng |
+| Kiểm tra | Kết quả |
 |---|---|
-| Danh mục / thương hiệu | 10 / 12 (6 thương hiệu phụ kiện hư cấu) |
-| Sản phẩm / SKU / ảnh | 38 (1 nháp, 1 ngừng bán) / 65 / 95 |
-| Model thiết bị / kết luận tương thích | 25 / 53 (đều `ILLUSTRATIVE`) |
-| Người dùng | 28 (24 khách, 3 nhân viên, 1 quản trị) · 29 địa chỉ |
-| Đơn hàng / dòng đơn | 80 (đủ 7 trạng thái) / 161 |
-| Thanh toán / hoàn tiền / sự kiện webhook | 81 / 4 / 18 |
-| Vận đơn / sự kiện vận chuyển | 57 / 197 |
-| Biến động kho / giữ hàng / phiếu nhập | 189 / 161 / 3 |
-| Voucher / combo / bộ sưu tập | 5 / 5 / 3 |
-| Đổi trả / bảo hành (quyền / yêu cầu) / ticket | 4 / 54 / 3 / 9 |
-| Đánh giá (is_sample) / thông báo / audit | 24 / 178 / 5 |
-| Giỏ hàng / wishlist / thiết bị đã lưu | 10 giỏ (22 dòng) / 38 / 22 |
+| Consistency audit `nova_test` sau toàn bộ test (kể cả concurrency) | 0 vi phạm (TC-DAT-001) |
+| `nova_dev` | 0 vi phạm (TC-DAT-002, health-check) |
+| Bản khôi phục | 0 vi phạm (TC-BAK-004) |
+| Bản nâng cấp | 0 vi phạm (TC-UPG-006) |
+| Lịch sử v2 bảo toàn (18 chỉ số gồm hash MD5 snapshot dòng đơn) | Giống hệt (TC-UPG-002); 80/80/80 đơn → đơn con (TC-UPG-003) |
+| Không tạo hoa hồng/ledger/kỳ đối soát cho giao dịch cũ; không tạo tài khoản/hồ sơ giả | 0 dòng; `1/true/0/0` (TC-UPG-004, 005) |
+| Seed tái lập (`seed-db -Reset` vào `nova_upgrade_check`) | Số dòng giống hệt `nova_dev` ở cả 73 bảng; tổng tiền, tồn, ledger trùng khớp; nội dung dòng đơn trùng khớp nhưng **mã đơn lệch 1 số thứ tự** (bộ đếm chứng từ là sequence, không rollback; một lần seed lỗi trước đó trên `nova_dev` đã tiêu thụ 1 giá trị) |
 
-Seed tái lập được: `seed-db.ps1 -Reset` chạy trong một transaction, có setseed, guard chỉ cho phép trên `nova_dev`. Kiểm tra nhất quán: **0 vi phạm**. Dataset hiệu năng riêng (`nova_perf`): 5.000 sản phẩm, 20.000 SKU, 50.001 người dùng, 200.000 đơn, 500.000 dòng đơn.
+## 13. Marketplace Isolation Summary
 
-## 10. Kiểm thử
+Tầng database: FK kép (40) chặn liên kết chéo shop; trigger `assert_store_access` chặn ghi chéo shop (`42501 store_access_denied`); `assert_platform_actor` cho thao tác nền tảng. Kiểm chứng: TC-ISO-001…011, TC-ONB-001…005, TC-FUL-006…008, TC-CARE-004…006, TC-FIN-027 — **PASS**. RLS: đánh giá, không bật (ADR-006). **API authorization: NOT RUN** (backend chưa tồn tại).
 
-| | Số lượng |
+## 14. Financial Reconciliation Result
+
+| | Shop A | Shop B | Tổng |
+|---|---|---|---|
+| Allocation | 320.000 | 520.000 | 840.000 |
+| Hoa hồng 6% (trên hàng) | 18.000 | 30.000 | 48.000 |
+| Phải trả nhà bán | 302.000 | 490.000 | 792.000 |
+
+**840.000 = 48.000 + 792.000** — PASS (TC-FIN-001…005) và khớp trên dữ liệu demo (`ORD-261202-000082`: Lumio 520.000/30.000/490.000, Deskly 320.000/18.000/302.000). Hoàn một phần (−100.000, +6.000), hoàn toàn phần, đảo hoa hồng, hoàn sau đối soát (−300.000 + 18.000 = −282.000), payout trùng, ledger trùng, số dư âm không được duyệt chi — PASS (TC-FIN-010…021, TC-CON-013…020). Đây là mô phỏng, không phải chính sách thương mại; GMV không được tính là doanh thu Nova.
+
+## 15. Test Summary
+
+**219 test case: 219 PASS, 0 FAIL, 0 NOT RUN**; 42/42 quy tắc có ít nhất một test PASS. pg_prove: `Files=7, Tests=198, Result: PASS` (gồm 30 assertion concurrency/deadlock bằng 2 kết nối dblink thật). Theo nhóm: SCH 13, MIG 8, UPG 7, ISO 11, ONB 5, CAT 9, MOD 6, CHK 10, IDM 3, INV 6, FUL 10, SNP 6, PAY 10, FIN 27, CARE 7, FIT 6, PCK 3, IAM 8, REV 3, AUD 2, SEC 20, CON 30, DAT 3, BAK 6. Chi tiết: `test-report.md`. Bộ test v2 (`database/tests/legacy-v2/`) không còn chạy trên schema v3 và được thay bằng bộ v3.
+
+## 16. Performance Summary
+
+`nova_perf` (60 shop, 5.000 sản phẩm, 60.000 listing variant, 200.000 đơn cha, 400.403 đơn con, 500.000 dòng, 640.906 bút toán), trung vị 5 lần, máy phát triển (Docker Desktop/WSL2, cấu hình mặc định — **không phải số production**):
+
+| Truy vấn | ms | Truy vấn | ms |
+|---|---|---|---|
+| Q01 catalog công khai | 1,996 | Q09 doanh thu shop | 7,193 |
+| Q02 tìm kiếm | 19,692 | Q10 GMV 90 ngày | 56,735 |
+| Q03 so sánh offer | 0,344 | Q11 hoa hồng Nova | 41,419 |
+| Q04 Nova Fit | 2,602 | Q12 công nợ phải trả | 72,724 |
+| Q05 quản lý SP shop | 13,982 | Q13 đối soát kỳ | 1,615 |
+| Q06 tồn khả dụng | 0,240 | Q14 hoàn/đổi trả | 58,116 |
+| Q07 lịch sử đơn | 0,183 | Q15 Nova Picks | 1,868 (dataset không có combo) |
+| Q08 hàng đợi đơn shop | 0,119 | | |
+
+Tối ưu có đo trước/sau: Q01 127,306 → 1,996 ms (viết lại LATERAL); Q11 365,314 → 41,419 ms (V032 + giới hạn 3 tháng); Q12 743,839 → 72,724 ms (viết lại theo bất biến kỳ, kết quả đối chiếu trùng khớp). Không dùng partitioning/Redis/Elasticsearch.
+
+## 17. Backup & Recovery Result
+
+`nova_dev_20261202_110506.dump` (830.336 byte, 1.736 mục TOC, 1,9 s) → `nova_restore_check` (≈1 s): TC-BAK-001…006 **PASS** (checksum, restore single-transaction, số dòng giống hệt ở 74 bảng, consistency 0, Flyway validate, quyền). Đã chạy 2 lần (trước và sau khi sửa helper PowerShell), cả hai PASS.
+
+## 18. Documentation Synchronization Result
+
+| Hạng mục | Kết quả |
 |---|---|
-| Tổng test case | **188** (174 assertion pgTAP + 8 kiểm tra migration/dữ liệu + 6 kiểm tra backup/restore) |
-| PASS / FAIL / NOT RUN | **188 / 0 / 0** |
-| Test đồng thời với 2 phiên thật (dblink) | 23. Mỗi kịch bản chứng minh phiên B **bị chặn bởi khóa** trước khi kiểm tra kết quả |
-| Quy tắc nghiệp vụ có test PASS | **71 / 71** |
+| README.md và 15 tài liệu bắt buộc trong `docs/database/` | Cập nhật cho v3 |
+| 6 tài liệu mới (marketplace-migration-report, store-isolation, commission-and-settlement, schema-diff-v2-v3, requirements-traceability, marketplace-blueprint-v3) | Đã tạo; schema-diff và traceability **sinh tự động** từ catalog + kết quả test |
+| Tài liệu v2 | Chuyển vào `docs/database/archive/v2/`, gắn nhãn SUPERSEDED |
+| Data dictionary, logical model (relational schema), business rules, ERD | Sinh từ catalog `nova_dev` V032 → khớp database |
+| ERD | 12 sơ đồ Mermaid (Marketplace Overview + 9 ERD bắt buộc còn lại + 2 bổ sung), render thử thành công bằng Mermaid CLI 11.4.2; Draw.io `nova-erd.drawio` 11 trang, 114 bảng, 158 cạnh crow's-foot, 0 tham chiếu hỏng (kiểm tra cấu trúc XML). **Mở thử trong ứng dụng draw.io: NOT RUN** |
+| Word | `Nova_Marketplace_Blueprint_v3.0_AsBuilt.docx` sinh từ bản as-built; `Nova_Marketplace_Blueprint_v3.0.docx` gốc không bị mở/ghi |
+| ADR | ADR-005 cập nhật; ADR-006…010 mới |
+| Quét secret | Không có mật khẩu thật nào của `.env` trong file của repository; `.env`, backup, kết quả test bị git-ignore; `.env.example` chỉ có placeholder. PostgreSQL chỉ bind `127.0.0.1:55432` |
 
-Theo nhóm: Schema 12, Migration 7, Identity 9, Catalog 8, Nova Fit 6, Cart 3, Inventory 15, Orders 28, Payment 15, Shipping 6, Promotion 8, Nova Picks 2, Nova Care 14, Reviews 4, Audit 2, Access control 17, Concurrency 23, Data 3, Backup 6. Chi tiết: [test-report.md](test-report.md).
+## 19. Remaining Risks
 
-## 11. Hiệu năng (nova_perf, 200k đơn, laptop, cache ấm)
+1. **Actor GUC là ranh giới tin cậy**: transaction không đặt `nova.actor_user_id` được coi là tác vụ hệ thống và bỏ qua kiểm tra quyền shop. Backend phải đặt actor cho mọi request người dùng.
+2. **Đọc chéo shop** chỉ được backend ngăn (chưa có RLS).
+3. API authorization chưa tồn tại và chưa kiểm thử.
+4. Cấu trúc deprecated vẫn còn; contract cần quyết định sau Phase 02.
+5. Voucher marketplace, thuế TMĐT, hóa đơn, phí cổng thanh toán, thu hồi số dư âm chưa thiết kế; chi trả chỉ mô phỏng.
+6. Hiệu năng đo trên máy cá nhân; dataset hiệu năng nạp bằng `session_replication_role = replica` (bỏ qua trigger) nên chỉ dùng để đo, không chứng minh nghiệp vụ.
+7. Mã chứng từ dùng sequence nên có thể có khoảng trống sau giao dịch lỗi (không ảnh hưởng tính đúng, nhưng mã đơn demo có thể khác sau `-Reset`).
+8. `scripts/nova-db.sh`: lệnh `health` đã chạy thử (PASS); `seed --reset` và `test` phiên bản bash **NOT RUN** (logic tương đương bản PowerShell đã chạy).
+9. Bộ test v2 không còn chạy được trên schema v3 (giữ để tra cứu).
 
-| Nhóm truy vấn | Kết quả |
-|---|---|
-| Phục vụ khách/nhân viên (Q01–Q08, Q15, Q16) | 0,1–1,2 ms, trừ Q05 combo 13 ms (view tính trên toàn bộ tồn) |
-| Báo cáo (Q09–Q14) | 105–620 ms (đọc toàn bộ 500k dòng đơn, chấp nhận cho back-office) |
-| Tìm kiếm không dấu từ hiếm (GIN trigram) | 0,3 ms |
+## 20. Backend Readiness
 
-Đo đạc dẫn tới hai quyết định:
-- **Bỏ** một index giá vì không truy vấn nào dùng.
-- **Giữ** index `placed_at` cho khung ngắn.
+Sẵn sàng để bắt đầu Phase 02: schema ổn định (V032), Hibernate `ddl-auto=validate` khả thi, role `nova_app` đủ quyền cho checkout nhiều shop (TC-SEC-014), tài liệu bàn giao `backend-handoff.md` (module, JPA mapping, aggregate, repository scoping, membership, FK kép, transaction, locking, idempotency, allocation, hoa hồng, ledger, settlement, refund, REST, constraint-to-error mapping, pagination, audit). Điều kiện bắt buộc của backend: đặt actor mỗi transaction, sắp xếp khóa theo `listing_variant_id`, retry `40P01`, ánh xạ lỗi constraint.
 
-Không phải số liệu production. Chi tiết: [performance-report.md](performance-report.md).
-
-## 12. Bảo mật
-
-- 4 role tách biệt, ứng dụng không phải superuser, không có DDL hay TRUNCATE.
-- Quyền UPDATE theo **cột**: không ghi được số dư kho, payment_status, tiền đơn, bộ đếm voucher, lịch sử.
-- Hàm SECURITY DEFINER có `search_path` cố định.
-- Mật khẩu/token chỉ lưu dạng hash (CHECK). Không có cột thẻ/CVV/OTP. CHECK chặn bí mật trong audit log và webhook payload.
-- Port chỉ bind localhost. `.env` sinh ngẫu nhiên, nằm trong `.gitignore`. Mật khẩu role truyền qua biến môi trường (`\getenv`), không qua dòng lệnh.
-- Quét bí mật: **0** file chứa mật khẩu thật.
-- RLS đã đánh giá và **chưa bật** (có lý do, xem security-model.md).
-
-## 13. Sao lưu & khôi phục
-
-`nova_dev_20261202_030140.dump` (510.645 byte). Khôi phục vào `nova_restore_check` mất 0,6 s. **TC-BAK-001…006 PASS**: checksum, restore một transaction, số dòng giống hệt ở 57 bảng, 0 vi phạm nhất quán, Flyway validate, quyền còn nguyên. Có thêm bản schema-only và bản roles không kèm mật khẩu. Quy trình DR: [backup-recovery.md](backup-recovery.md).
-
-## 14. Quyết định kiến trúc
-
-| ADR | Quyết định |
-|---|---|
-| [ADR-001](adr/ADR-001-identifier-strategy.md) | `bigint identity` nội bộ + UUIDv7 / mã chứng từ công khai |
-| [ADR-002](adr/ADR-002-money-and-enums.md) | Tiền `bigint` VND làm tròn xuống; trạng thái `varchar + CHECK`, ma trận đơn hàng là bảng |
-| [ADR-003](adr/ADR-003-invariants-in-database.md) | Bất biến ở database (bộ đếm + CHECK + trigger), điều phối ở backend |
-| [ADR-004](adr/ADR-004-platform-versions.md) | PostgreSQL 18.7, Flyway 13.12.2, pgTAP 1.3.4, Docker, locale builtin |
-| [ADR-005](adr/ADR-005-inventory-ledger-and-reservations.md) | Sổ kho + số dư + giữ hàng |
-
-## 15. Vấn đề đã phát hiện và xử lý trong Phase 01
-
-| Vấn đề | Xử lý |
-|---|---|
-| Cổng 5432 bị PostgreSQL Windows chiếm; Docker chưa chạy | Dùng 55432; khởi động Docker Desktop ở quyền user |
-| CHECK dạng `length(btrim(x)) > 0` **cho qua** khi x NULL | Đổi sang `coalesce(...)` ở mọi CHECK bắt buộc nội dung |
-| Thiếu luồng nhập lại hàng khi COD giao thất bại | Thêm movement `DELIVERY_RETURN` gắn vận đơn RETURNED |
-| Biến PL/pgSQL trùng alias bảng; CASE tham chiếu `NEW.order_id` không tồn tại | Đổi tên biến; tách IF/ELSE |
-| Flyway `initSql` deprecated; extension function không thuộc `nova_owner` | Callback `afterConnect.sql`; GRANT/REVOKE chỉ trên hàm của `nova_owner` |
-| PowerShell 5.1 đọc sai ký tự Unicode, coi stderr của docker là lỗi | Script ASCII-only; wrapper `Invoke-Native` |
-| Runner báo "passed" khi pg_prove "Bad plan" | Bắt buộc `Result: PASS` |
-| 15 FK thiếu index theo tiêu chí ban đầu | Phân tích: FK kép đã có index cột dẫn đầu; 5 cột "người tạo" là ngoại lệ có ghi nhận |
-| Index giá không được dùng | Bỏ khỏi V016 |
-| Backup cũ không khớp migration mới bị Flyway từ chối (đúng thiết kế) | Dựng lại dev từ migration cuối, backup và verify lại |
-
-## 16. Giới hạn còn tồn tại
-
-- **Chưa khởi tạo Git** (đặc tả không cho tự commit). Thư mục sẵn sàng cho `git init`.
-- Hiệu năng đo trên laptop, một người dùng, cache ấm. Chưa có load test đồng thời nhiều kết nối.
-- `scripts/nova-db.sh` mới chạy thử lệnh `health` qua Git Bash trên Windows. **Chưa chạy trên máy Linux thật.**
-- `nova-overview.drawio` đã kiểm tra là XML hợp lệ do chương trình sinh ra, **chưa mở bằng ứng dụng draw.io**. Các ERD Mermaid đã render thành công bằng Mermaid CLI 11.4.2.
-- `nova_sim` mô phỏng backend để seed/test. Backend thật (Phase 02) cần test tích hợp riêng.
-- Chưa có lịch backup tự động, lưu trữ ngoài máy hay PITR (thuộc giai đoạn triển khai).
-- Ẩn danh dữ liệu khi xóa tài khoản và dọn token/thông báo hết hạn mới là **chính sách được tài liệu hóa**. Job thực thi thuộc backend.
-- Tuân thủ pháp lý (Luật TMĐT 2025, Nghị định 13/2023 về dữ liệu cá nhân, hóa đơn điện tử) **chưa được xác nhận**.
-- Dữ liệu tương thích/giá/thông số là minh họa. Phần ngày trong `order_code` là ngày tạo bản ghi.
-
-## 17. Tính năng cố ý chưa triển khai
-
-AI/ML gợi ý, AR, livestream, ví nội bộ, điểm thưởng, marketplace/multi-vendor, microservices, blockchain, Redis/Elasticsearch/partitioning, RLS, nhiều kho thực tế, nhiều kiện/vận đơn, bảng nhà cung cấp, giá vốn bình quân, lịch sử giá, ảnh đánh giá, hóa đơn điện tử, khuyến mãi tự động theo danh mục. Trigger triển khai từng mục: [future-expansion.md](future-expansion.md).
-
-## 18. Lệnh cho thành viên khác
-
-```powershell
-Copy-Item .env.example .env          # đặt mật khẩu
-.\scripts\setup-db.ps1                # container + role + database + migrate
-.\scripts\seed-db.ps1                 # dữ liệu demo   (-Reset để dựng lại)
-.\scripts\test-db.ps1                 # 182 kiểm thử + test-report.md
-.\scripts\backup-db.ps1; .\scripts\restore-db.ps1 -File <dump> -Verify
-.\scripts\perf-db.ps1                 # đo hiệu năng
-.\scripts\health-check.ps1
-.\scripts\generate-docs.ps1           # sinh lại tài liệu từ schema/kết quả thật
-```
-
-## 19. File đã tạo
-
-101 file trong `Nova/` (không tính `.env`, backup, kết quả test):
-- **Hạ tầng:** `docker-compose.yml`, `.env.example`, `.gitignore`, `README.md`, `database/docker/Dockerfile`, `database/config/bootstrap-cluster.sql`
-- **Migration:** `database/migrations/V001…V018`, `afterConnect.sql`
-- **Seed:** `database/seeds/00…08`, `seeds/performance/perf_dataset.sql`
-- **Test:** `database/tests/01…07`, `99_concurrency.sql`, `fixtures/base_fixture.sql`, `support/nova_sim.sql`, `support/test_helpers.sql`
-- **Truy vấn:** `database/queries/business_queries.sql`, `consistency_checks.sql`
-- **Công cụ:** `database/scripts/recreate-database.sql`, `generate_docs.py`, `generate_test_report.py`, `generate_perf_report.py`, `run_queries.py`, `rules_catalog.py`
-- **Script:** `scripts/_common.ps1`, `setup/start/stop/migrate/seed/test/backup/restore/perf/generate-docs/health-check(-db).ps1`, `nova-db.sh`
-- **Tài liệu:** `docs/database/` (19 tài liệu + `diagrams/` gồm 8 ERD Mermaid, README, Draw.io + `adr/` gồm 5 ADR)
-
-Không sửa/xóa file có sẵn ngoài `Nova/` (`Nova_Product.docx`, `Thuyết trình LTDD.pdf` giữ nguyên).
-
-## 20. Mức độ sẵn sàng chuyển sang Backend Foundation
-
-### Definition of Done
+## Definition of Done
 
 | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|
-| PostgreSQL hoạt động ổn định | **PASS** | health-check: healthy, 0 restart |
-| Docker Compose khởi động thành công | **PASS** | setup/start-db |
-| Healthcheck thành công | **PASS** | `pg_isready` + healthcheck container |
-| Migration chạy từ database sạch | **PASS** | TC-MIG-003 |
-| Migration được validate | **PASS** | TC-MIG-001, 002, 004–007 |
-| ERD khớp schema thực tế | **PASS** | Sinh từ catalog; 8 sơ đồ render thành công |
-| Data Dictionary khớp schema | **PASS** | Sinh từ catalog (56 bảng, 555 cột) |
-| Dữ liệu mẫu hợp lệ | **PASS** | TC-DAT-002, 003 |
-| Không có orphan record | **PASS** | 93 FK + consistency 0 vi phạm |
-| Không có tồn kho âm | **PASS** | CHECK + TC-INV-004, TC-CON-003, TC-DAT-* |
-| Không tạo đơn trùng | **PASS** | TC-ORD-014, 015, TC-CON-004..006 |
-| Không ghi nhận thanh toán trùng | **PASS** | TC-PAY-002, 004, 005, 007, TC-CON-007..010 |
-| Không vượt giới hạn voucher | **PASS** | TC-PRM-006, 007, TC-CON-011..013 |
-| Không hoàn tiền vượt mức | **PASS** | TC-PAY-009..014, TC-CON-020, 021 |
-| Lịch sử đơn được bảo toàn | **PASS** | TC-ORD-018..020, TC-SEC-009 |
-| Phân quyền database đúng | **PASS** | TC-SEC-001..017 |
-| Truy vấn nghiệp vụ chính đã chạy | **PASS** | Q01–Q16 trên nova_perf và nova_dev |
-| Backup và restore đã kiểm tra | **PASS** | TC-BAK-001..006 |
-| Bộ test bắt buộc có kết quả thật | **PASS** | 188/188 |
-| Không có secret trong mã nguồn | **PASS** | Quét giá trị `.env`: 0 file |
-| Hướng dẫn setup cho thành viên mới | **PASS** | README.md |
-| Tài liệu bàn giao Phase 02 | **PASS** | backend-handoff.md |
+| PostgreSQL hoạt động | PASS | health-check OK |
+| Migration hợp lệ | PASS | TC-MIG-001…008 |
+| Fresh installation thành công | PASS | TC-MIG-003 |
+| Upgrade từ schema cũ thành công | PASS | TC-UPG-001…007; `nova_dev` V032 |
+| Dữ liệu lịch sử được bảo toàn | PASS | TC-UPG-002, 003 |
+| Không orphan record | PASS | FK + consistency 0 vi phạm (TC-DAT, TC-BAK-004, TC-UPG-006) |
+| Store Isolation được kiểm chứng ở phạm vi database | PASS | TC-ISO, TC-ONB, TC-SEC (API: NOT RUN — ngoài phạm vi) |
+| Master Catalog và Seller Listing phân biệt đúng | PASS | TC-CAT-001…009, TC-FIT-006 |
+| SKU thuộc đúng Store | PASS | TC-CAT-002, 003, 006 |
+| Inventory không âm | PASS | TC-INV-006, TC-CON-001…003 |
+| Multi-Vendor Checkout hoạt động trong test | PASS | TC-CHK-001…010, TC-SEC-014 |
+| Seller Orders độc lập | PASS | TC-FUL-001…010 |
+| Payment Allocation nhất quán | PASS | TC-PAY-001…010 |
+| Commission tính chính xác | PASS | TC-FIN-001…005, 023…025 |
+| Seller Ledger không ghi nhận trùng | PASS | TC-FIN-006, 007, TC-CON-013…015 |
+| Settlement không đối soát trùng | PASS | TC-FIN-016, TC-CON-016, 017 |
+| Refund không vượt giới hạn | PASS | TC-PAY-009, 010, TC-CON-010…012 |
+| Backup và Restore được kiểm chứng | PASS | TC-BAK-001…006 |
+| ERD khớp database | PASS | Sinh từ catalog, render Mermaid thành công (mở trong draw.io app: NOT RUN) |
+| RD khớp database | PASS | `logical-model.md` sinh từ catalog |
+| Data Dictionary khớp database | PASS | Sinh từ catalog |
+| Tài liệu nghiệp vụ khớp database | PASS | Tài liệu viết tay đã đối chiếu tên bảng/constraint/hàm với catalog |
+| Có Requirements Traceability Matrix | PASS | `requirements-traceability.md` |
+| Có báo cáo bàn giao Backend | PASS | `backend-handoff.md` |
+| Không có secret trong source code | PASS | Quét §18 |
+| Có kết quả kiểm thử thực tế | PASS | `test-report.md` (219/219) |
 
-**Kết luận:** Phase 01 đạt toàn bộ 22 tiêu chí Definition of Done, với các giới hạn đã nêu ở mục 16. Nền móng database **sẵn sàng cho Phase 02 — Backend Foundation**.
-
-Ba việc nên làm đầu Phase 02:
-1. `git init` và commit baseline V001–V018. Từ đó không sửa migration cũ.
-2. Ánh xạ entity theo backend-handoff.md §3 (chú ý quyền UPDATE theo cột → `@DynamicUpdate` / `updatable=false`).
-3. Viết test tích hợp backend cho checkout và luồng đổi trạng thái, dùng lại các kịch bản trong `nova_sim` và `99_concurrency.sql`.
+Không tuyên bố "hoàn thành 100%": các hạng mục NOT RUN và rủi ro ở §19 vẫn còn. Phase này dừng tại database; không tự chuyển sang Backend hoặc Flutter.

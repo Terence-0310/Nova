@@ -5,7 +5,7 @@
 --   psql -v dbname=nova_test -f recreate-database.sql
 -- =============================================================================
 \set ON_ERROR_STOP on
-SELECT :'dbname' IN ('nova_dev', 'nova_test', 'nova_perf', 'nova_restore_check') AS allowed \gset
+SELECT :'dbname' IN ('nova_dev', 'nova_test', 'nova_perf', 'nova_restore_check', 'nova_upgrade_check') AS allowed \gset
 \if :allowed
 \else
   \echo 'Refusing to recreate database' :'dbname'

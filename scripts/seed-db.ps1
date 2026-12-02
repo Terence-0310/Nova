@@ -1,31 +1,36 @@
 # Load demo data into nova_dev (development only).
-#   .\scripts\seed-db.ps1          -> seeds an EMPTY, migrated nova_dev (refuses if data exists)
-#   .\scripts\seed-db.ps1 -Reset   -> DESTROYS nova_dev, recreates it, migrates, then seeds
-# Seeding runs in ONE transaction: either everything is loaded or nothing.
-param([switch]$Reset)
+#   .\scripts\seed-db.ps1          -> ADDS the v3 marketplace demo to the current (upgraded) nova_dev.
+#                                     Refuses if it is already there; never deletes or overwrites rows.
+#   .\scripts\seed-db.ps1 -Reset [-Database nova_upgrade_check]  -> DESTROYS the target (default nova_dev) and replays its real history reproducibly:
+#                                     migrate to V018 -> v2 single-vendor demo (seeds/legacy-v2)
+#                                     -> migrate to latest (V027 backfills the legacy store) -> v3 marketplace demo.
+# Every seed step runs in ONE transaction.
+param([switch]$Reset, [ValidateSet('nova_dev', 'nova_upgrade_check')][string]$Database = 'nova_dev')
 . "$PSScriptRoot\_common.ps1"
 Import-NovaEnv
 Assert-NovaContainer
 
-if ($Reset) {
-    Write-Step "Recreating nova_dev (all development data will be lost)"
-    Invoke-NovaPsql -Database postgres -PsqlArgs @('-v', 'dbname=nova_dev', '-f', '/nova/database/scripts/recreate-database.sql')
-    $null = Invoke-NovaFlyway -Database nova_dev -Command migrate
+function Invoke-SeedFolder([string]$Folder, [string]$Sim) {
+    $files = @($Sim) + (Get-ChildItem (Join-Path $NovaRoot "database/$Folder") -Filter '0*.sql' | Sort-Object Name |
+                        ForEach-Object { "/nova/database/$Folder/$($_.Name)" })
+    $psqlArgs = @('--single-transaction')
+    foreach ($f in $files) { $psqlArgs += @('-f', $f) }
+    Invoke-NovaPsql -Database $Database -User nova_migrator -Role nova_owner -PsqlArgs $psqlArgs
 }
 
-Write-Step "Seeding nova_dev (single transaction, as nova_owner)"
-$files = @('/nova/database/tests/support/nova_sim.sql') + (
-    Get-ChildItem (Join-Path $NovaRoot 'database/seeds') -Filter '*.sql' | Sort-Object Name |
-    ForEach-Object { "/nova/database/seeds/$($_.Name)" })
-$psqlArgs = @('--single-transaction')
-foreach ($f in $files) { $psqlArgs += @('-f', $f) }
-Invoke-NovaPsql -Database nova_dev -User nova_migrator -Role nova_owner -PsqlArgs $psqlArgs
+if ($Reset) {
+    Write-Step "Recreating $Database (all its data will be lost)"
+    Invoke-NovaPsql -Database postgres -PsqlArgs @('-v', "dbname=$Database", '-f', '/nova/database/scripts/recreate-database.sql')
+    Write-Step "Migrating to V018 (single-vendor baseline) and loading the v2 demo history"
+    $null = Invoke-NovaFlyway -Database $Database -Command migrate -Target 18
+    Invoke-SeedFolder 'seeds/legacy-v2' '/nova/database/seeds/legacy-v2/_nova_sim_v2.sql'
+    Write-Step "Upgrading to the marketplace schema (V019+, includes the validated legacy backfill)"
+    $null = Invoke-NovaFlyway -Database $Database -Command migrate
+}
+
+if (-not $Reset) { $null = Invoke-NovaFlyway -Database $Database -Command migrate }   # pending fix migrations first
+Write-Step "Adding the v3 marketplace demo to $Database (single transaction)"
+Invoke-SeedFolder 'seeds' '/nova/database/tests/support/nova_sim.sql'
 
 Write-Step "Consistency audit (expect 0 violations)"
-Invoke-NovaPsql -Database nova_dev -PsqlArgs @('-P', 'footer=on', '-f', '/nova/database/queries/consistency_checks.sql')
-
-Write-Step "Row counts"
-Invoke-NovaPsql -Database nova_dev -PsqlArgs @('-c', @"
-SELECT relname AS table_name, n_live_tup AS rows FROM pg_stat_user_tables
-WHERE schemaname = 'nova' AND n_live_tup > 0 ORDER BY relname;
-"@)
+Invoke-NovaPsql -Database $Database -PsqlArgs @('-P', 'footer=on', '-f', '/nova/database/queries/consistency_checks.sql')

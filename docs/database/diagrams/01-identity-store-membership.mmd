@@ -1,5 +1,5 @@
 ---
-title: ERD Identity
+title: ERD Identity & Store Membership
 ---
 erDiagram
     roles {
@@ -79,6 +79,71 @@ erDiagram
         timestamptz expires_at
         timestamptz consumed_at
     }
+    sellers {
+        bigint id PK
+        varchar seller_code UK
+        bigint owner_user_id FK
+        varchar legal_name
+        varchar business_type
+        varchar tax_code
+        varchar contact_email
+        varchar contact_phone
+        varchar status
+        boolean is_platform_operated
+        timestamptz approved_at
+        bigint approved_by FK
+        timestamptz suspended_at
+        varchar status_reason
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    seller_verifications {
+        bigint id PK
+        bigint seller_id FK
+        varchar document_type
+        varchar document_reference
+        varchar status
+        timestamptz submitted_at
+        bigint reviewed_by FK
+        timestamptz reviewed_at
+        varchar decision_reason
+    }
+    stores {
+        bigint id PK
+        varchar store_code UK
+        bigint seller_id FK
+        varchar name
+        varchar slug UK
+        text description
+        varchar logo_url
+        varchar province
+        varchar status
+        smallint payout_hold_days
+        timestamptz approved_at
+        bigint approved_by FK
+        varchar status_reason
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
+    store_members {
+        bigint id PK
+        bigint store_id FK,UK
+        bigint user_id FK,UK
+        varchar role
+        varchar status
+        boolean can_manage_listings
+        boolean can_manage_inventory
+        boolean can_manage_orders
+        boolean can_view_finance
+        boolean can_manage_members
+        bigint invited_by FK
+        timestamptz joined_at
+        timestamptz created_at
+        timestamptz updated_at
+        bigint version
+    }
     permissions ||--o{ role_permissions : "permission_id"
     roles ||--o{ role_permissions : "role_id"
     users |o--o{ user_roles : "granted_by"
@@ -87,3 +152,12 @@ erDiagram
     users ||--o{ addresses : "user_id"
     users ||--o{ refresh_tokens : "user_id"
     users ||--o{ account_tokens : "user_id"
+    users |o--o{ sellers : "approved_by"
+    users |o--o{ sellers : "owner_user_id"
+    users |o--o{ seller_verifications : "reviewed_by"
+    sellers ||--o{ seller_verifications : "seller_id"
+    users |o--o{ stores : "approved_by"
+    sellers ||--o{ stores : "seller_id"
+    users |o--o{ store_members : "invited_by"
+    stores ||--o{ store_members : "store_id"
+    users ||--o{ store_members : "user_id"

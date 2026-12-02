@@ -1,0 +1,67 @@
+---
+title: ERD Commission & Ledger
+---
+erDiagram
+    commission_rules {
+        bigint id PK
+        varchar rule_code UK
+        varchar scope
+        bigint store_id FK
+        integer rate_bps
+        timestamptz effective_from
+        timestamptz effective_to
+        varchar status
+        varchar note
+        bigint created_by FK
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    commission_records {
+        bigint id PK,UK
+        bigint seller_order_id FK,UK
+        bigint store_id FK,UK
+        bigint rule_id FK
+        integer rate_bps_snapshot
+        bigint base_amount
+        bigint fee_amount
+        bigint reversed_amount
+        varchar status
+        timestamptz recognized_at
+        timestamptz created_at
+    }
+    seller_ledger_entries {
+        bigint id PK,UK
+        bigint store_id FK,UK
+        bigint seller_order_id FK
+        varchar entry_type
+        bigint signed_amount
+        varchar event_key UK
+        bigint commission_record_id FK
+        bigint refund_id FK
+        varchar description
+        timestamptz occurred_at
+        timestamptz available_at
+        bigint created_by FK
+        timestamptz created_at
+    }
+    refunds {
+        bigint id PK "(xem ERD khác)"
+    }
+    seller_orders {
+        bigint id PK "(xem ERD khác)"
+    }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
+    users {
+        bigint id PK "(xem ERD khác)"
+    }
+    users |o--o{ commission_rules : "created_by"
+    stores |o--o{ commission_rules : "store_id"
+    commission_rules ||--o{ commission_records : "rule_id"
+    seller_orders ||--o{ commission_records : "seller_order_id,store_id"
+    commission_records |o--o{ seller_ledger_entries : "store_id,commission_record_id"
+    users |o--o{ seller_ledger_entries : "created_by"
+    refunds |o--o{ seller_ledger_entries : "refund_id"
+    seller_orders |o--o{ seller_ledger_entries : "store_id,seller_order_id"
+    stores ||--o{ seller_ledger_entries : "store_id"

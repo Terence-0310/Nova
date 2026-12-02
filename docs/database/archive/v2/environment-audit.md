@@ -1,3 +1,5 @@
+> **SUPERSEDED / ARCHIVED (02.12.2026).** Tài liệu này mô tả Nova **v2.0 single vendor** (Phase 01, Flyway V001–V018, commit `a4783ce`). Nó được giữ nguyên để tra cứu lịch sử và **không còn mô tả hệ thống hiện tại**. Bản hiện hành (v3.0 multi-vendor marketplace) nằm ở `docs/database/` (xem `docs/database/archive/README.md`).
+
 # Kiểm tra môi trường (Environment Audit) — Phase 01
 
 Ngày kiểm tra: **02.12.2026**. Máy kiểm tra: máy phát triển của nhóm (Windows). Mọi số liệu bên dưới được lấy bằng lệnh thật. Chỗ nào không lấy được thì ghi rõ.

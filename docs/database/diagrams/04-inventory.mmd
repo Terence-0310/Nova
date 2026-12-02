@@ -3,7 +3,7 @@ title: ERD Inventory
 ---
 erDiagram
     warehouses {
-        bigint id PK
+        bigint id PK,UK
         varchar code UK
         varchar name
         varchar province
@@ -11,6 +11,17 @@ erDiagram
         varchar address_line
         varchar status
         timestamptz created_at
+        timestamptz updated_at
+        bigint store_id FK,UK
+    }
+    inventories {
+        bigint id PK,UK
+        bigint store_id FK,UK
+        bigint warehouse_id FK,UK
+        bigint listing_variant_id FK,UK
+        integer on_hand
+        integer reserved
+        integer available
         timestamptz updated_at
     }
     inventory_balances {
@@ -35,6 +46,7 @@ erDiagram
         bigint created_by FK
         timestamptz created_at
         timestamptz updated_at
+        bigint store_id FK
     }
     purchase_receipt_items {
         bigint id PK
@@ -42,6 +54,7 @@ erDiagram
         bigint variant_id FK,UK
         integer quantity
         bigint unit_cost
+        bigint listing_variant_id FK
     }
     inventory_movements {
         bigint id PK
@@ -59,6 +72,10 @@ erDiagram
         timestamptz occurred_at
         timestamptz recorded_at
         bigint created_by FK
+        bigint store_id FK
+        bigint inventory_id FK
+        bigint listing_variant_id FK
+        varchar operation_key UK
     }
     inventory_reservations {
         bigint id PK
@@ -71,6 +88,11 @@ erDiagram
         timestamptz released_at
         timestamptz consumed_at
         varchar release_reason
+        bigint store_id FK
+        bigint inventory_id FK
+    }
+    listing_variants {
+        bigint id PK "(xem ERD khác)"
     }
     order_items {
         bigint id PK "(xem ERD khác)"
@@ -84,22 +106,34 @@ erDiagram
     shipments {
         bigint id PK "(xem ERD khác)"
     }
+    stores {
+        bigint id PK "(xem ERD khác)"
+    }
     users {
         bigint id PK "(xem ERD khác)"
     }
+    stores ||--o{ warehouses : "store_id"
+    listing_variants ||--o{ inventories : "store_id,listing_variant_id"
+    warehouses ||--o{ inventories : "store_id,warehouse_id"
     product_variants ||--o{ inventory_balances : "variant_id"
     warehouses ||--o{ inventory_balances : "warehouse_id"
     users |o--o{ purchase_receipts : "created_by"
     users |o--o{ purchase_receipts : "posted_by"
     warehouses ||--o{ purchase_receipts : "warehouse_id"
+    warehouses ||--o{ purchase_receipts : "warehouse_id,store_id"
+    listing_variants ||--o{ purchase_receipt_items : "listing_variant_id"
     purchase_receipts ||--o{ purchase_receipt_items : "receipt_id"
     product_variants ||--o{ purchase_receipt_items : "variant_id"
     users |o--o{ inventory_movements : "created_by"
+    inventories ||--o{ inventory_movements : "store_id,inventory_id"
+    inventories ||--o{ inventory_movements : "inventory_id,listing_variant_id"
     purchase_receipts |o--o{ inventory_movements : "purchase_receipt_id"
     inventory_reservations |o--o{ inventory_movements : "reservation_id"
     return_request_items |o--o{ inventory_movements : "return_request_item_id"
     shipments |o--o{ inventory_movements : "shipment_id"
     product_variants ||--o{ inventory_movements : "variant_id"
     warehouses ||--o{ inventory_movements : "warehouse_id"
+    inventories ||--o{ inventory_reservations : "store_id,inventory_id"
     order_items ||--o{ inventory_reservations : "order_item_id,variant_id"
+    order_items ||--o{ inventory_reservations : "order_item_id,store_id"
     warehouses ||--o{ inventory_reservations : "warehouse_id"

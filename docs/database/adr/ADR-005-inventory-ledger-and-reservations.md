@@ -1,6 +1,6 @@
 # ADR-005: Tồn kho = sổ kho (ledger) + số dư + giữ hàng
 
-- Trạng thái: **Chấp nhận** (02.12.2026)
+- Trạng thái: **Chấp nhận** (02.12.2026); **cập nhật v3.0**: số dư chuyển từ `inventory_balances` (theo biến thể chuẩn) sang `inventories` (theo shop × kho × listing variant). Nguyên tắc ledger + giữ hàng giữ nguyên; xem ADR-008.
 
 ## Phương án
 
