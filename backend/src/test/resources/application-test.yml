@@ -1,0 +1,9 @@
+# Integration tests: a disposable database recreated by scripts/test-backend.ps1.
+# Pinned explicitly (not via NOVA_API_DB) so a test run can never write into nova_dev.
+spring:
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:${NOVA_DB_PORT:55432}/nova_api_test?currentSchema=nova&ApplicationName=nova-backend-test
+
+logging:
+  level:
+    com.nova: DEBUG

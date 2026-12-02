@@ -2,7 +2,7 @@
 
 **Nova v3.0 — sàn thương mại điện tử đa nhà bán có tuyển chọn (Curated Multi-Vendor Marketplace)** cho phụ kiện công nghệ và góc học tập/làm việc. Nhiều nhà bán đã được Nova duyệt cùng bán trên một catalog chuẩn; Nova kiểm duyệt listing, thu hộ, thu hoa hồng, đối soát và chi trả cho nhà bán (chi trả hiện là mô phỏng). Điểm khác biệt: **Nova Fit** (tương thích thiết bị có nguồn), **Nova Picks** (combo theo nhu cầu), **Nova Care** (hậu mãi theo từng shop).
 
-Repository hiện chứa **Database Foundation v3.0**: PostgreSQL 18, Flyway (V001–V032), dữ liệu demo, kiểm thử tự động và tài liệu. Backend (Spring Boot) và app Flutter thuộc các phase sau — chưa được xây dựng.
+Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V032, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — bước 02.1: nền tảng + Identity/Auth, xem [backend/README.md](backend/README.md). App Flutter thuộc phase sau — chưa được xây dựng.
 
 ## 1. Yêu cầu
 
@@ -32,6 +32,7 @@ Nếu PowerShell chặn script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSi
 | `.\scripts\seed-db.ps1` | Thêm demo marketplace vào nova_dev đã nâng cấp (từ chối nếu đã có) |
 | `.\scripts\seed-db.ps1 -Reset [-Database nova_upgrade_check]` | **Xóa** database đích và tái lập toàn bộ lịch sử (mặc định nova_dev) |
 | `.\scripts\test-db.ps1` | 198 assertion pgTAP (7 file, gồm 30 assertion đa phiên thật) + kiểm tra migration/dữ liệu |
+| `.\scripts\test-backend.ps1 [-SkipDbReset]` | Tạo lại `nova_api_test`, migrate, chạy test Spring Boot (`mvn verify`) — không đụng nova_dev |
 | `.\scripts\upgrade-check.ps1 -File <dump v2>` | Diễn tập nâng cấp v2 → v3 trên bản sao `nova_upgrade_check` |
 | `.\scripts\backup-db.ps1` / `restore-db.ps1 -File <dump> -Verify` | Sao lưu ra `database/backup/` (git-ignored) / khôi phục vào `nova_restore_check` và kiểm tra |
 | `.\scripts\perf-db.ps1` | Dựng `nova_perf` (60 shop, 200.000 đơn cha, 400.403 đơn con) và đo EXPLAIN ANALYZE |
@@ -58,6 +59,7 @@ Nova/
     queries/               business_queries.sql (Q01–Q15 marketplace), consistency_checks.sql
     scripts/               sinh tài liệu/báo cáo (Python), recreate-database.sql
     backup/                bản sao lưu (git-ignored); pre-v3/ = bản chụp trước chuyển đổi
+  backend/                 Spring Boot 4.1 (Java 21) — Phase 02; postman/ = collection + environment
   docs/database/           tài liệu (bên dưới); archive/v2/ = tài liệu single vendor (SUPERSEDED)
   scripts/                 PowerShell + nova-db.sh
 ```

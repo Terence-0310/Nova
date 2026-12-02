@@ -1,0 +1,71 @@
+# Nova backend — runtime configuration.
+# Secrets are never written here: they come from environment variables or from Nova/.env
+# (KEY=VALUE lines are valid .properties, so Spring reads that file directly).
+spring:
+  application:
+    name: nova-backend
+  config:
+    import:
+      - optional:file:./.env[.properties]
+      - optional:file:../.env[.properties]
+
+  datasource:
+    # Runtime role nova_app: DML only, column-level grants (V017/V030). Never the migrator or superuser.
+    url: jdbc:postgresql://127.0.0.1:${NOVA_DB_PORT:55432}/${NOVA_API_DB:nova_dev}?currentSchema=nova&ApplicationName=nova-backend
+    username: nova_app
+    password: ${NOVA_APP_PASSWORD}
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 10
+      connection-timeout: 5000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate          # Flyway (database/migrations) is the only source of schema
+    properties:
+      hibernate:
+        default_schema: nova
+        jdbc:
+          time_zone: UTC
+
+  # Migrations run as a deploy step with nova_migrator (scripts/migrate-db.ps1), never by the app.
+  flyway:
+    enabled: false
+
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${NOVA_API_PORT:8080}
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+nova:
+  security:
+    jwt:
+      # HMAC-SHA256 key, at least 32 bytes (base64 in .env as NOVA_JWT_SECRET).
+      secret: ${NOVA_JWT_SECRET}
+      issuer: nova
+      access-token-ttl: 15m
+      refresh-token-ttl: 30d
+    login:
+      max-failed-attempts: 5
+      lock-duration: 15m
+    cors:
+      allowed-origins: ${NOVA_CORS_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+
+logging:
+  level:
+    root: INFO
+    com.nova: INFO

@@ -51,7 +51,7 @@ function Invoke-NovaPsql {
 
 function Invoke-NovaFlyway {
     param([string]$Database, [string]$Command = 'migrate', [string]$Target = '')
-    if ($Database -notin @('nova_dev', 'nova_test', 'nova_perf', 'nova_restore_check', 'nova_upgrade_check')) { throw "Unknown database '$Database'." }
+    if ($Database -notin @('nova_dev', 'nova_test', 'nova_api_test', 'nova_perf', 'nova_restore_check', 'nova_upgrade_check')) { throw "Unknown database '$Database'." }
     $env:NOVA_DB_NAME = $Database
     # Docker/Flyway write progress to stderr; collect both streams as plain text (PS 5.1 safe).
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
