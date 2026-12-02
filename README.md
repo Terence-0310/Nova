@@ -2,7 +2,7 @@
 
 **Nova v3.0 — sàn thương mại điện tử đa nhà bán có tuyển chọn (Curated Multi-Vendor Marketplace)** cho phụ kiện công nghệ và góc học tập/làm việc. Nhiều nhà bán đã được Nova duyệt cùng bán trên một catalog chuẩn; Nova kiểm duyệt listing, thu hộ, thu hoa hồng, đối soát và chi trả cho nhà bán (chi trả hiện là mô phỏng). Điểm khác biệt: **Nova Fit** (tương thích thiết bị có nguồn), **Nova Picks** (combo theo nhu cầu), **Nova Care** (hậu mãi theo từng shop).
 
-Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V033, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — 02.1 nền tảng + Identity/Auth, 02.2 sổ địa chỉ giao hàng, 02.3 xác thực email; xem [backend/README.md](backend/README.md). App Flutter thuộc phase sau — chưa được xây dựng.
+Repository hiện chứa **Database Foundation v3.0** (PostgreSQL 18, Flyway V001–V033, dữ liệu demo, kiểm thử tự động, tài liệu) và **Backend Phase 02** đang xây theo từng bước — 02.1 nền tảng + Identity/Auth, 02.2 sổ địa chỉ giao hàng, 02.3 xác thực email; xem [backend/README.md](backend/README.md) — và **App Flutter Phase 03** (Android/iOS): 03.1 khung app + đăng nhập/đăng ký/xác thực email, xem [mobile/README.md](mobile/README.md).
 
 ## 1. Yêu cầu
 
@@ -34,6 +34,7 @@ Nếu PowerShell chặn script: `Set-ExecutionPolicy -Scope CurrentUser RemoteSi
 | `.\scripts\test-db.ps1` | 198 assertion pgTAP (7 file, gồm 30 assertion đa phiên thật) + kiểm tra migration/dữ liệu |
 | `.\scripts\test-backend.ps1 [-SkipDbReset]` | Tạo lại `nova_api_test`, migrate, chạy test Spring Boot (`mvn verify`) — không đụng nova_dev |
 | `.\scripts\test-api.ps1 [-SkipBuild] [-SkipSeed]` | Seed lại `nova_api_test`, bật Mailpit, chạy backend cổng 18080 + Postman collection (newman) — không đụng nova_dev |
+| `.\scripts\test-mobile.ps1 [-Device emulator-5554]` | App Flutter: `flutter analyze` + unit/widget test; có `-Device` thì thêm test E2E trên thiết bị với backend (cổng 18080, `nova_api_test`) và Mailpit |
 | `docker compose --profile mail up -d mailpit` | Hộp thư giả lập cho dev: SMTP `127.0.0.1:1026`, xem thư tại http://localhost:8026 |
 | `.\scripts\upgrade-check.ps1 -File <dump v2>` | Diễn tập nâng cấp v2 → v3 trên bản sao `nova_upgrade_check` |
 | `.\scripts\backup-db.ps1` / `restore-db.ps1 -File <dump> -Verify` | Sao lưu ra `database/backup/` (git-ignored) / khôi phục vào `nova_restore_check` và kiểm tra |
@@ -62,6 +63,7 @@ Nova/
     scripts/               sinh tài liệu/báo cáo (Python), recreate-database.sql
     backup/                bản sao lưu (git-ignored); pre-v3/ = bản chụp trước chuyển đổi
   backend/                 Spring Boot 4.1 (Java 21) — Phase 02; postman/ = collection + environment
+  mobile/                  Flutter 3.50 (Dart 3.14) — Phase 03, app khách hàng Android/iOS; docs/ = lý thuyết + kiến trúc
   docs/database/           tài liệu (bên dưới); archive/v2/ = tài liệu single vendor (SUPERSEDED)
   scripts/                 PowerShell + nova-db.sh
 ```

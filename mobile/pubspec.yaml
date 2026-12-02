@@ -1,0 +1,36 @@
+name: nova_mobile
+description: "Nova - Mua đúng món. Sống đúng gu."
+publish_to: 'none'
+
+# build-name = versionName (Android) / CFBundleShortVersionString (iOS); build-number = versionCode / CFBundleVersion.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Since Flutter 3.50 the Material library ships as a package: import 'package:material_ui/material_ui.dart'.
+  # Pinned: 1.12.0 was released less than two weeks ago.
+  material_ui: 1.11.1
+  cupertino_icons: ^1.0.8
+
+  # State management + dependency injection (Flutter architecture guide: "Strongly recommend").
+  provider: ^6.1.5+1
+  # Declarative routing with auth redirects. Pinned: 18.1.5 was released less than two weeks ago.
+  go_router: 18.1.4
+  # HTTP client: timeouts, interceptors (JWT + serialized refresh).
+  dio: ^5.11.1
+  # Tokens in Android Keystore / iOS Keychain — never in plain SharedPreferences.
+  flutter_secure_storage: ^11.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
