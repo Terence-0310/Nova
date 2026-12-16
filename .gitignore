@@ -39,3 +39,7 @@ CLAUDE.md
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Knowledge pipeline: snapshot nguồn & checkpoint (không commit — xem knowledge/README.md)
+knowledge/raw-authorized/
+knowledge/checkpoints/

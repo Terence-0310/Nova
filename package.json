@@ -25,7 +25,16 @@
     "db:local:stop": "node scripts/db-local.mjs stop",
     "db:seed:demo": "tsx prisma/seed.ts --demo",
     "content:extract": "node scripts/extract-legacy.mjs",
-    "tunnel:url": "node scripts/tunnel-url.mjs"
+    "tunnel:url": "node scripts/tunnel-url.mjs",
+    "kb:fetch": "tsx knowledge/scripts/fetch-sources.ts",
+    "kb:test": "tsx knowledge/scripts/test-technical.ts",
+    "kb:verify": "tsx knowledge/scripts/verify-evidence.ts",
+    "kb:gate": "tsx knowledge/scripts/quality-gate.ts",
+    "kb:manifest": "tsx knowledge/scripts/build-manifest.ts",
+    "kb:import": "tsx knowledge/scripts/import-db.ts",
+    "kb:check": "npm run kb:verify && npm run kb:gate && npm run kb:manifest && npm run kb:reports",
+    "kb:all": "npm run kb:test && npm run kb:check && npm run kb:import",
+    "kb:reports": "tsx knowledge/scripts/build-reports.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

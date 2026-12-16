@@ -1,0 +1,9 @@
+{"rel_id":"REL-0001","from_id":"KU-SQL-TXN-001","to_id":"LESSON:bang-va-select","type":"REQUIRES","rationale_vi":"Cần biết bảng, hàng và câu lệnh SQL cơ bản trước khi gom chúng vào transaction.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0002","from_id":"KU-SQL-TXN-002","to_id":"KU-SQL-TXN-001","type":"REQUIRES","rationale_vi":"ACID là tính chất của transaction; phải hiểu transaction là gì trước.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0003","from_id":"KU-SQL-TXN-003","to_id":"KU-SQL-TXN-001","type":"REQUIRES","rationale_vi":"Savepoint chỉ tồn tại bên trong transaction block.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0004","from_id":"KU-SQL-TXN-004","to_id":"KU-SQL-TXN-002","type":"REQUIRES","rationale_vi":"Isolation level là cách cấu hình mức độ của tính chất Isolation trong ACID.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0005","from_id":"KU-SQL-TXN-005","to_id":"KU-SQL-TXN-001","type":"REQUIRES","rationale_vi":"Phần SQLite so sánh với mô hình BEGIN/COMMIT/ROLLBACK đã học.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0006","from_id":"KU-SQL-TXN-005","to_id":"KU-SQL-TXN-003","type":"RECOMMENDS","rationale_vi":"Hiểu savepoint giúp nắm cách SQLite lồng transaction bằng SAVEPOINT.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0007","from_id":"KU-SQL-TXN-005","to_id":"KU-SQL-TXN-004","type":"CONTRASTS_WITH","rationale_vi":"SQLite dùng mô hình một writer và SERIALIZABLE giữa các kết nối, khác các isolation level cấu hình được của PostgreSQL.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0008","from_id":"KU-SQL-TXN-003","to_id":"KU-SQL-TXN-005","type":"RELATED_TO","rationale_vi":"Cả PostgreSQL và SQLite đều có SAVEPOINT nhưng hành vi khác nhau.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0009","from_id":"KU-SQL-TXN-001","to_id":"LESSON:where-orderby-join","type":"RECOMMENDS","rationale_vi":"Ví dụ transaction dùng UPDATE … WHERE; biết WHERE giúp đọc ví dụ dễ hơn.","review_status":"PENDING_REVIEW"}

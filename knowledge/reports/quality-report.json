@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-16T06:40:19.452Z",
+  "schema_version": "1.0.0",
+  "totals": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "tests": {
+    "total": 29,
+    "executed": 29,
+    "pass": 29,
+    "fail": 0,
+    "env_unavailable": 0,
+    "not_run": []
+  },
+  "units": [
+    {
+      "ku_id": "KU-SQL-TXN-001",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 4,
+      "tests_passed": 4,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-TXN-001-05"
+      ],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-TXN-002",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 4,
+      "tests_passed": 4,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-TXN-002-01",
+        "CL-SQL-TXN-002-05"
+      ],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-TXN-003",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 6,
+      "tests_passed": 6,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-TXN-004",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 7,
+      "tests_passed": 7,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-TXN-005",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 4,
+      "tests_passed": 4,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-TXN-005-03",
+        "CL-SQL-TXN-005-04",
+        "CL-SQL-TXN-005-05"
+      ],
+      "errors": 0
+    }
+  ],
+  "issues": []
+}

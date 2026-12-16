@@ -1,0 +1,3483 @@
+{
+ "schema_version": "1.0.0",
+ "description": "NOVA Knowledge Taxonomy. Domain = nhóm A–M của master prompt + 2 nhóm bổ sung sau khi đối chiếu 17 Knowledge Areas của CS2023 (SRC-ACM-CS2023-KNOWLEDGE-AREAS). cs2023_ka là ánh xạ do NOVA đề xuất (AI_AGENT), chưa được chuyên gia duyệt.",
+ "cs2023_knowledge_areas": {
+  "AL": "Algorithmic Foundations",
+  "AR": "Architecture and Organization",
+  "AI": "Artificial Intelligence",
+  "DM": "Data Management",
+  "FPL": "Foundations of Programming Languages",
+  "GIT": "Graphics and Interactive Techniques",
+  "HCI": "Human-Computer Interaction",
+  "MSF": "Mathematical and Statistical Foundations",
+  "NC": "Networking and Communication",
+  "OS": "Operating Systems",
+  "PDC": "Parallel and Distributed Computing",
+  "SEC": "Security",
+  "SEP": "Society, Ethics, and the Profession",
+  "SDF": "Software Development Fundamentals",
+  "SE": "Software Engineering",
+  "SPD": "Specialized Platform Development",
+  "SF": "Systems Fundamentals"
+ },
+ "nodes": [
+  {
+   "id": "D-CSF",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Nền tảng khoa học máy tính",
+   "title_en": "Computer Science Foundation",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-CSF-INTRODUCTIONTO",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Introduction to Computer Science",
+   "title_en": "Introduction to Computer Science",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-COMPUTATIONALT",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Computational Thinking",
+   "title_en": "Computational Thinking",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-MATHEMATICSFOR",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Mathematics for Computer Science",
+   "title_en": "Mathematics for Computer Science",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-DISCRETEMATHEM",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Discrete Mathematics",
+   "title_en": "Discrete Mathematics",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-BOOLEANALGEBRA",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Boolean Algebra",
+   "title_en": "Boolean Algebra",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-LOGIC",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Logic",
+   "title_en": "Logic",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-PROBABILITYAND",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Probability and Statistics",
+   "title_en": "Probability and Statistics",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-COMPUTERORGANI",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Computer Organization",
+   "title_en": "Computer Organization",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-COMPUTERARCHIT",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Computer Architecture",
+   "title_en": "Computer Architecture",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-DIGITALSYSTEMS",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Digital Systems",
+   "title_en": "Digital Systems",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-CSF-THEORYOFCOMPUT",
+   "level": "SUBJECT",
+   "parent_id": "D-CSF",
+   "title_vi": "Theory of Computation",
+   "title_en": "Theory of Computation",
+   "aliases": [],
+   "cs2023_ka": [
+    "MSF",
+    "AR",
+    "SF",
+    "AL"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-PROG",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Nền tảng lập trình",
+   "title_en": "Programming Foundation",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-PROG-PROGRAMMINGFUN",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Programming Fundamentals",
+   "title_en": "Programming Fundamentals",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-VARIABLESANDDA",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Variables and Data Types",
+   "title_en": "Variables and Data Types",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-OPERATORS",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Operators",
+   "title_en": "Operators",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-CONTROLFLOW",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Control Flow",
+   "title_en": "Control Flow",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-FUNCTIONS",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Functions",
+   "title_en": "Functions",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-RECURSION",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Recursion",
+   "title_en": "Recursion",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-OBJECTORIENTED",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Object-Oriented Programming",
+   "title_en": "Object-Oriented Programming",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-FUNCTIONALPROG",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Functional Programming",
+   "title_en": "Functional Programming",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-ERRORHANDLING",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Error Handling",
+   "title_en": "Error Handling",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-MEMORYMANAGEME",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Memory Management",
+   "title_en": "Memory Management",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-DEBUGGING",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Debugging",
+   "title_en": "Debugging",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PROG-PROBLEMSOLVING",
+   "level": "SUBJECT",
+   "parent_id": "D-PROG",
+   "title_vi": "Problem Solving",
+   "title_en": "Problem Solving",
+   "aliases": [],
+   "cs2023_ka": [
+    "SDF",
+    "FPL"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-LANG",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Ngôn ngữ lập trình",
+   "title_en": "Programming Languages",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-LANG-C",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "C",
+   "title_en": "C",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-CX",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "C++",
+   "title_en": "C++",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-JAVA",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "Java",
+   "title_en": "Java",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-CXX",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "C#",
+   "title_en": "C#",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-PYTHON",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "Python",
+   "title_en": "Python",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-JAVASCRIPT",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "JavaScript",
+   "title_en": "JavaScript",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-TYPESCRIPT",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "TypeScript",
+   "title_en": "TypeScript",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-DART",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "Dart",
+   "title_en": "Dart",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-KOTLIN",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "Kotlin",
+   "title_en": "Kotlin",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-GO",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "Go",
+   "title_en": "Go",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-LANG-RUST",
+   "level": "SUBJECT",
+   "parent_id": "D-LANG",
+   "title_vi": "Rust",
+   "title_en": "Rust",
+   "aliases": [],
+   "cs2023_ka": [
+    "FPL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-DSA",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Cấu trúc dữ liệu và giải thuật",
+   "title_en": "Data Structures and Algorithms",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-DSA-ARRAYS",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Arrays",
+   "title_en": "Arrays",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-LINKEDLISTS",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Linked Lists",
+   "title_en": "Linked Lists",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-STACK",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Stack",
+   "title_en": "Stack",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-QUEUE",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Queue",
+   "title_en": "Queue",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-HASHTABLES",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Hash Tables",
+   "title_en": "Hash Tables",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-TREES",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Trees",
+   "title_en": "Trees",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-GRAPHS",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Graphs",
+   "title_en": "Graphs",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-SEARCHING",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Searching",
+   "title_en": "Searching",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-SORTING",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Sorting",
+   "title_en": "Sorting",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-DYNAMICPROGRAM",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Dynamic Programming",
+   "title_en": "Dynamic Programming",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-GREEDYALGORITH",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Greedy Algorithms",
+   "title_en": "Greedy Algorithms",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-BACKTRACKING",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Backtracking",
+   "title_en": "Backtracking",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-COMPLEXITYANAL",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Complexity Analysis",
+   "title_en": "Complexity Analysis",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-ALGORITHMDESIG",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Algorithm Design",
+   "title_en": "Algorithm Design",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DSA-ALGORITHMOPTIM",
+   "level": "SUBJECT",
+   "parent_id": "D-DSA",
+   "title_vi": "Algorithm Optimization",
+   "title_en": "Algorithm Optimization",
+   "aliases": [],
+   "cs2023_ka": [
+    "AL",
+    "SDF"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-DATA",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Cơ sở dữ liệu và kỹ thuật dữ liệu",
+   "title_en": "Database and Data Engineering",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-DATA-DATABASEFUNDAM",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Database Fundamentals",
+   "title_en": "Database Fundamentals",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-RELATIONALDATA",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Relational Database",
+   "title_en": "Relational Database",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-ERD",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "ERD",
+   "title_en": "ERD",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-RELATIONALMODE",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Relational Model",
+   "title_en": "Relational Model",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-FUNCTIONALDEPE",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Functional Dependencies",
+   "title_en": "Functional Dependencies",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-DATABASENORMAL",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Database Normalization",
+   "title_en": "Database Normalization",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-SQL",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "SQL",
+   "title_en": "SQL",
+   "aliases": [
+    "Structured Query Language"
+   ],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-VIEWS",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Views",
+   "title_en": "Views",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-STOREDPROCEDUR",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Stored Procedures",
+   "title_en": "Stored Procedures",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-DATABASEFUNCTI",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Database Functions",
+   "title_en": "Database Functions",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-TRIGGERS",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Triggers",
+   "title_en": "Triggers",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-TRANSACTIONS",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Transactions",
+   "title_en": "Transactions",
+   "aliases": [
+    "Giao dịch"
+   ],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-ACID",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "ACID",
+   "title_en": "ACID",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-INDEXING",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Indexing",
+   "title_en": "Indexing",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-QUERYOPTIMIZAT",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Query Optimization",
+   "title_en": "Query Optimization",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-CONCURRENCYCON",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Concurrency Control",
+   "title_en": "Concurrency Control",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-DATABASESECURI",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Database Security",
+   "title_en": "Database Security",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-SQLSERVER",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "SQL Server",
+   "title_en": "SQL Server",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-POSTGRESQL",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "PostgreSQL",
+   "title_en": "PostgreSQL",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-MYSQL",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "MySQL",
+   "title_en": "MySQL",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-SQLITE",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "SQLite",
+   "title_en": "SQLite",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-MONGODB",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "MongoDB",
+   "title_en": "MongoDB",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-REDIS",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Redis",
+   "title_en": "Redis",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-DATAWAREHOUSE",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Data Warehouse",
+   "title_en": "Data Warehouse",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-ETL",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "ETL",
+   "title_en": "ETL",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-DATA-DATAPIPELINES",
+   "level": "SUBJECT",
+   "parent_id": "D-DATA",
+   "title_vi": "Data Pipelines",
+   "title_en": "Data Pipelines",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-WEB",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Phát triển web",
+   "title_en": "Web Development",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-WEB-INTERNETFUNDAM",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Internet Fundamentals",
+   "title_en": "Internet Fundamentals",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-HTTPANDHTTPS",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "HTTP and HTTPS",
+   "title_en": "HTTP and HTTPS",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-HTML",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "HTML",
+   "title_en": "HTML",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-CSS",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "CSS",
+   "title_en": "CSS",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-JAVASCRIPTFORT",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "JavaScript for the Web",
+   "title_en": "JavaScript for the Web",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-TYPESCRIPTFORT",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "TypeScript for the Web",
+   "title_en": "TypeScript for the Web",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-RESPONSIVEDESI",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Responsive Design",
+   "title_en": "Responsive Design",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-ACCESSIBILITY",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Accessibility",
+   "title_en": "Accessibility",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-FRONTENDARCHIT",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Frontend Architecture",
+   "title_en": "Frontend Architecture",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-REACT",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "React",
+   "title_en": "React",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-NEXTJS",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Next.js",
+   "title_en": "Next.js",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-BACKENDDEVELOP",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Backend Development",
+   "title_en": "Backend Development",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-NODEJS",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Node.js",
+   "title_en": "Node.js",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-ASPNETCORE",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "ASP.NET Core",
+   "title_en": "ASP.NET Core",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-SPRINGBOOT",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Spring Boot",
+   "title_en": "Spring Boot",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-RESTAPI",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "REST API",
+   "title_en": "REST API",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-WEBSOCKET",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "WebSocket",
+   "title_en": "WebSocket",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-AUTHENTICATION",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Authentication",
+   "title_en": "Authentication",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-AUTHORIZATION",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Authorization",
+   "title_en": "Authorization",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-SESSIONMANAGEM",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "Session Management",
+   "title_en": "Session Management",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-OAUTH",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "OAuth",
+   "title_en": "OAuth",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-WEB-APIDESIGN",
+   "level": "SUBJECT",
+   "parent_id": "D-WEB",
+   "title_vi": "API Design",
+   "title_en": "API Design",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD",
+    "NC",
+    "SEC"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-MOBILE",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Phát triển ứng dụng di động",
+   "title_en": "Mobile Development",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-MOBILE-MOBILEAPPLICAT",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Mobile Application Architecture",
+   "title_en": "Mobile Application Architecture",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-ANDROID",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Android",
+   "title_en": "Android",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-KOTLINFORANDRO",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Kotlin for Android",
+   "title_en": "Kotlin for Android",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-FLUTTER",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Flutter",
+   "title_en": "Flutter",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-DARTFORFLUTTER",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Dart for Flutter",
+   "title_en": "Dart for Flutter",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-STATEMANAGEMEN",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "State Management",
+   "title_en": "State Management",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-MOBILENETWORKI",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Mobile Networking",
+   "title_en": "Mobile Networking",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-LOCALSTORAGE",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Local Storage",
+   "title_en": "Local Storage",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-SQLITEONMOBILE",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "SQLite on Mobile",
+   "title_en": "SQLite on Mobile",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-FIREBASE",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Firebase",
+   "title_en": "Firebase",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-MOBILESECURITY",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Mobile Security",
+   "title_en": "Mobile Security",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-APPLICATIONDEP",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Application Deployment",
+   "title_en": "Application Deployment",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-MOBILE-MOBILETESTING",
+   "level": "SUBJECT",
+   "parent_id": "D-MOBILE",
+   "title_vi": "Mobile Testing",
+   "title_en": "Mobile Testing",
+   "aliases": [],
+   "cs2023_ka": [
+    "SPD"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-SE",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Kỹ nghệ phần mềm",
+   "title_en": "Software Engineering",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-SE-SOFTWAREDEVELO",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Software Development Life Cycle",
+   "title_en": "Software Development Life Cycle",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-REQUIREMENTENG",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Requirement Engineering",
+   "title_en": "Requirement Engineering",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-SYSTEMANALYSIS",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "System Analysis and Design",
+   "title_en": "System Analysis and Design",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-UML",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "UML",
+   "title_en": "UML",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-USECASE",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Use Case",
+   "title_en": "Use Case",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-ACTIVITYDIAGRA",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Activity Diagram",
+   "title_en": "Activity Diagram",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-SEQUENCEDIAGRA",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Sequence Diagram",
+   "title_en": "Sequence Diagram",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-CLASSDIAGRAM",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Class Diagram",
+   "title_en": "Class Diagram",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-SOFTWAREARCHIT",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Software Architecture",
+   "title_en": "Software Architecture",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-DESIGNPATTERNS",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Design Patterns",
+   "title_en": "Design Patterns",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-SOLID",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "SOLID",
+   "title_en": "SOLID",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-CLEANCODE",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Clean Code",
+   "title_en": "Clean Code",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-REFACTORING",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Refactoring",
+   "title_en": "Refactoring",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-AGILE",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Agile",
+   "title_en": "Agile",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-SCRUM",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Scrum",
+   "title_en": "Scrum",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-SOFTWARETESTIN",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Software Testing",
+   "title_en": "Software Testing",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-QUALITYASSURAN",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Quality Assurance",
+   "title_en": "Quality Assurance",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SE-SOFTWAREMAINTE",
+   "level": "SUBJECT",
+   "parent_id": "D-SE",
+   "title_vi": "Software Maintenance",
+   "title_en": "Software Maintenance",
+   "aliases": [],
+   "cs2023_ka": [
+    "SE"
+   ],
+   "priority_batch": 2,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-SYS",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Hệ thống và mạng",
+   "title_en": "Systems and Networking",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-SYS-OPERATINGSYSTE",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Operating Systems",
+   "title_en": "Operating Systems",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-LINUX",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Linux",
+   "title_en": "Linux",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-WINDOWS",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Windows",
+   "title_en": "Windows",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-PROCESSES",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Processes",
+   "title_en": "Processes",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-THREADS",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Threads",
+   "title_en": "Threads",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-SCHEDULING",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Scheduling",
+   "title_en": "Scheduling",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-OSMEMORYMANAGE",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "OS Memory Management",
+   "title_en": "OS Memory Management",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-FILESYSTEMS",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "File Systems",
+   "title_en": "File Systems",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-COMPUTERNETWOR",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Computer Networks",
+   "title_en": "Computer Networks",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-TCPIP",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "TCP/IP",
+   "title_en": "TCP/IP",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-DNS",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "DNS",
+   "title_en": "DNS",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-ROUTING",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Routing",
+   "title_en": "Routing",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-NETWORKPROTOCO",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Network Protocols",
+   "title_en": "Network Protocols",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-SOCKETPROGRAMM",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Socket Programming",
+   "title_en": "Socket Programming",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-DISTRIBUTEDSYS",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Distributed Systems",
+   "title_en": "Distributed Systems",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-PEERTOPEERSYST",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Peer-to-Peer Systems",
+   "title_en": "Peer-to-Peer Systems",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SYS-PARALLELCOMPUT",
+   "level": "SUBJECT",
+   "parent_id": "D-SYS",
+   "title_vi": "Parallel Computing",
+   "title_en": "Parallel Computing",
+   "aliases": [],
+   "cs2023_ka": [
+    "OS",
+    "NC",
+    "PDC",
+    "SF"
+   ],
+   "priority_batch": 3,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-OPS",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Điện toán đám mây và DevOps",
+   "title_en": "Cloud and DevOps",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-OPS-GIT",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Git",
+   "title_en": "Git",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-GITHUB",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "GitHub",
+   "title_en": "GitHub",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-DOCKER",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Docker",
+   "title_en": "Docker",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-CONTAINERIZATI",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Containerization",
+   "title_en": "Containerization",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-VIRTUALIZATION",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Virtualization",
+   "title_en": "Virtualization",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-KUBERNETES",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Kubernetes",
+   "title_en": "Kubernetes",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-CICD",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "CI/CD",
+   "title_en": "CI/CD",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-CLOUDCOMPUTING",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Cloud Computing",
+   "title_en": "Cloud Computing",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-MICROSOFTAZURE",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Microsoft Azure",
+   "title_en": "Microsoft Azure",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-AWS",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "AWS",
+   "title_en": "AWS",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-GOOGLECLOUD",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Google Cloud",
+   "title_en": "Google Cloud",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-NGINX",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Nginx",
+   "title_en": "Nginx",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-DEPLOYMENT",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Deployment",
+   "title_en": "Deployment",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-MONITORING",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Monitoring",
+   "title_en": "Monitoring",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-LOGGING",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Logging",
+   "title_en": "Logging",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-INFRASTRUCTURE",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "Infrastructure as Code",
+   "title_en": "Infrastructure as Code",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-OPS-SYSTEMRELIABIL",
+   "level": "SUBJECT",
+   "parent_id": "D-OPS",
+   "title_vi": "System Reliability",
+   "title_en": "System Reliability",
+   "aliases": [],
+   "cs2023_ka": [
+    "SF",
+    "PDC",
+    "SE"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-SEC",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "An toàn thông tin",
+   "title_en": "Cybersecurity",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-SEC-INFORMATIONSEC",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Information Security Fundamentals",
+   "title_en": "Information Security Fundamentals",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-CRYPTOGRAPHY",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Cryptography",
+   "title_en": "Cryptography",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-AUTHENTICATION",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Authentication Security",
+   "title_en": "Authentication Security",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-SECURECODING",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Secure Coding",
+   "title_en": "Secure Coding",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-WEBSECURITY",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Web Security",
+   "title_en": "Web Security",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-OWASP",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "OWASP",
+   "title_en": "OWASP",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-NETWORKSECURIT",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Network Security",
+   "title_en": "Network Security",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-ACCESSCONTROL",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Access Control",
+   "title_en": "Access Control",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-PRIVACY",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Privacy",
+   "title_en": "Privacy",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-VULNERABILITYM",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Vulnerability Management",
+   "title_en": "Vulnerability Management",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-SECURITYTESTIN",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Security Testing",
+   "title_en": "Security Testing",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-SEC-DEFENSIVESECUR",
+   "level": "SUBJECT",
+   "parent_id": "D-SEC",
+   "title_vi": "Defensive Security",
+   "title_en": "Defensive Security",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEC"
+   ],
+   "priority_batch": 4,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-AI",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Khoa học dữ liệu và trí tuệ nhân tạo",
+   "title_en": "Data Science and Artificial Intelligence",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-AI-DATAANALYSIS",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Data Analysis",
+   "title_en": "Data Analysis",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-DATAVISUALIZAT",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Data Visualization",
+   "title_en": "Data Visualization",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-MACHINELEARNIN",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Machine Learning",
+   "title_en": "Machine Learning",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-DEEPLEARNING",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Deep Learning",
+   "title_en": "Deep Learning",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-NATURALLANGUAG",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Natural Language Processing",
+   "title_en": "Natural Language Processing",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-LARGELANGUAGEM",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Large Language Models",
+   "title_en": "Large Language Models",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-KNOWLEDGEGRAPH",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Knowledge Graphs",
+   "title_en": "Knowledge Graphs",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-INFORMATIONRET",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Information Retrieval",
+   "title_en": "Information Retrieval",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-RECOMMENDATION",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Recommendation Systems",
+   "title_en": "Recommendation Systems",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-AIENGINEERING",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "AI Engineering",
+   "title_en": "AI Engineering",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-AIETHICS",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "AI Ethics",
+   "title_en": "AI Ethics",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-RESPONSIBLEAI",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Responsible AI",
+   "title_en": "Responsible AI",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-RETRIEVALAUGME",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Retrieval-Augmented Generation",
+   "title_en": "Retrieval-Augmented Generation",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-AI-MODELEVALUATIO",
+   "level": "SUBJECT",
+   "parent_id": "D-AI",
+   "title_vi": "Model Evaluation",
+   "title_en": "Model Evaluation",
+   "aliases": [],
+   "cs2023_ka": [
+    "AI",
+    "DM",
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-PRO",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Kỹ năng nghề nghiệp",
+   "title_en": "Professional Skills",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-PRO-TECHNICALENGLI",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Technical English",
+   "title_en": "Technical English",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-TECHNICALDOCUM",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Technical Documentation",
+   "title_en": "Technical Documentation",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-SOFTWAREDEVELO",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Software Development Workflow",
+   "title_en": "Software Development Workflow",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-TEAMCOLLABORAT",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Team Collaboration",
+   "title_en": "Team Collaboration",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-PROJECTMANAGEM",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Project Management",
+   "title_en": "Project Management",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-TECHNICALINTER",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Technical Interviews",
+   "title_en": "Technical Interviews",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-CODINGINTERVIE",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Coding Interviews",
+   "title_en": "Coding Interviews",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-INTERNSHIPREAD",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Internship Readiness",
+   "title_en": "Internship Readiness",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-SOFTWAREENGINE",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Software Engineering Career Paths",
+   "title_en": "Software Engineering Career Paths",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-PRO-SOCIETYETHICSA",
+   "level": "SUBJECT",
+   "parent_id": "D-PRO",
+   "title_vi": "Society, Ethics and the Profession",
+   "title_en": "Society, Ethics and the Profession",
+   "aliases": [],
+   "cs2023_ka": [
+    "SEP"
+   ],
+   "priority_batch": 5,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-HCI",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Tương tác người – máy",
+   "title_en": "Human-Computer Interaction",
+   "aliases": [],
+   "cs2023_ka": [
+    "HCI"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-HCI-INTERACTIONDES",
+   "level": "SUBJECT",
+   "parent_id": "D-HCI",
+   "title_vi": "Interaction Design",
+   "title_en": "Interaction Design",
+   "aliases": [],
+   "cs2023_ka": [
+    "HCI"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-HCI-USABILITYEVALU",
+   "level": "SUBJECT",
+   "parent_id": "D-HCI",
+   "title_vi": "Usability Evaluation",
+   "title_en": "Usability Evaluation",
+   "aliases": [],
+   "cs2023_ka": [
+    "HCI"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-HCI-USERRESEARCH",
+   "level": "SUBJECT",
+   "parent_id": "D-HCI",
+   "title_vi": "User Research",
+   "title_en": "User Research",
+   "aliases": [],
+   "cs2023_ka": [
+    "HCI"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-HCI-ACCESSIBLEDESI",
+   "level": "SUBJECT",
+   "parent_id": "D-HCI",
+   "title_vi": "Accessible Design",
+   "title_en": "Accessible Design",
+   "aliases": [],
+   "cs2023_ka": [
+    "HCI"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "D-GFX",
+   "level": "DOMAIN",
+   "parent_id": null,
+   "title_vi": "Đồ họa và kỹ thuật tương tác",
+   "title_en": "Graphics and Interactive Techniques",
+   "aliases": [],
+   "cs2023_ka": [
+    "GIT"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": [
+    "SRC-ACM-CS2023-KNOWLEDGE-AREAS"
+   ]
+  },
+  {
+   "id": "S-GFX-COMPUTERGRAPHI",
+   "level": "SUBJECT",
+   "parent_id": "D-GFX",
+   "title_vi": "Computer Graphics Fundamentals",
+   "title_en": "Computer Graphics Fundamentals",
+   "aliases": [],
+   "cs2023_ka": [
+    "GIT"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-GFX-RENDERING",
+   "level": "SUBJECT",
+   "parent_id": "D-GFX",
+   "title_vi": "Rendering",
+   "title_en": "Rendering",
+   "aliases": [],
+   "cs2023_ka": [
+    "GIT"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-GFX-ANIMATION",
+   "level": "SUBJECT",
+   "parent_id": "D-GFX",
+   "title_vi": "Animation",
+   "title_en": "Animation",
+   "aliases": [],
+   "cs2023_ka": [
+    "GIT"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "S-GFX-VISUALIZATIONT",
+   "level": "SUBJECT",
+   "parent_id": "D-GFX",
+   "title_vi": "Visualization Techniques",
+   "title_en": "Visualization Techniques",
+   "aliases": [],
+   "cs2023_ka": [
+    "GIT"
+   ],
+   "priority_batch": null,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "M-SQL-FOUNDATION",
+   "level": "MODULE",
+   "parent_id": "S-DATA-SQL",
+   "title_vi": "SQL nền tảng",
+   "title_en": "SQL Foundation",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 0,
+   "status": "ACTIVE",
+   "source_ids": []
+  },
+  {
+   "id": "T-SQL-QUERY",
+   "level": "TOPIC",
+   "parent_id": "M-SQL-FOUNDATION",
+   "title_vi": "Truy vấn SELECT cơ bản",
+   "title_en": "Basic SELECT queries",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "T-SQL-DML",
+   "level": "TOPIC",
+   "parent_id": "M-SQL-FOUNDATION",
+   "title_vi": "Thêm, sửa, xóa dữ liệu",
+   "title_en": "Data manipulation (INSERT, UPDATE, DELETE)",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "T-SQL-CONSTRAINT",
+   "level": "TOPIC",
+   "parent_id": "M-SQL-FOUNDATION",
+   "title_vi": "Ràng buộc toàn vẹn",
+   "title_en": "Integrity constraints",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "T-SQL-JOIN",
+   "level": "TOPIC",
+   "parent_id": "M-SQL-FOUNDATION",
+   "title_vi": "Kết nối bảng",
+   "title_en": "Joins",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "PLANNED",
+   "source_ids": []
+  },
+  {
+   "id": "T-SQL-TXN",
+   "level": "TOPIC",
+   "parent_id": "M-SQL-FOUNDATION",
+   "title_vi": "Giao dịch (transaction)",
+   "title_en": "Transactions",
+   "aliases": [],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 0,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-POSTGRESQL-TUTORIAL-TRANSACTIONS",
+    "SRC-SQLITE-LANG-TRANSACTION"
+   ]
+  }
+ ]
+}

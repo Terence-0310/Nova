@@ -1,0 +1,25 @@
+{
+  "user_agent": "NovaKnowledgePipeline/0.1 (educational research; respects robots.txt)",
+  "timeout_ms": 20000,
+  "max_retries": 3,
+  "backoff_base_ms": 1500,
+  "per_host_min_interval_ms": 2500,
+  "concurrency_hosts": 3,
+  "max_requests_per_run": 60,
+  "max_bytes_per_document": 3000000,
+  "refetch_after_days": 30,
+  "allowed_hosts": [
+    "www.postgresql.org",
+    "www.sqlite.org",
+    "sqlite.org",
+    "csed.acm.org",
+    "www.acm.org",
+    "dev.mysql.com",
+    "learn.microsoft.com",
+    "docs.oracle.com",
+    "dev.java",
+    "developer.mozilla.org",
+    "git-scm.com",
+    "creativecommons.org"
+  ]
+}

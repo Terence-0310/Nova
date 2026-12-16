@@ -48,6 +48,7 @@ model User {
   activityLogs      ActivityLog[]
   achievements      UserAchievement[]
   searchHistory     SearchHistory[]
+  knowledgeReviews  KnowledgeReview[]
 }
 
 model UserSettings {
@@ -526,4 +527,199 @@ model AppConfig {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt
+}
+
+// ─────────────────────────── NOVA KNOWLEDGE REPOSITORY ───────────────────────────
+// Nguồn chân lý là dataset trong knowledge/** (JSONL, có version trong Git). Các bảng dưới đây là bản nạp
+// (npm run kb:import) để truy vấn, liên kết bài học và quản trị kiểm duyệt. Import idempotent, không xóa:
+// bản ghi biến mất khỏi dataset được đánh dấu retiredAt. Không bảng nào ở đây đụng tới dữ liệu học của người dùng.
+// Xem docs/knowledge/03-data-architecture.md.
+
+/// Nguồn tri thức (Source Registry) kèm giấy phép. `data` = bản ghi đầy đủ theo knowledge/lib/schema.ts.
+model KnowledgeSource {
+  sourceId        String    @id
+  canonicalUrl    String    @unique
+  title           String
+  publisher       String?
+  sourceType      String
+  authority       String
+  accessStatus    String
+  licenseCategory String
+  commercialUse   Boolean?  // null = chưa xác định (KHÔNG được coi là cho phép)
+  attribution     Boolean?
+  licenseUrl      String?
+  contentHash     String?
+  retrievedAt     DateTime?
+  data            Json
+  retiredAt       DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  evidence KnowledgeEvidence[]
+
+  @@index([licenseCategory])
+  @@index([accessStatus])
+}
+
+/// Cây taxonomy Domain → Subject → Module → Topic → Subtopic (một bảng, danh sách kề cha–con).
+model KnowledgeTaxonomyNode {
+  id        String   @id
+  level     String   // DOMAIN | SUBJECT | MODULE | TOPIC | SUBTOPIC
+  parentId  String?
+  parent    KnowledgeTaxonomyNode?  @relation("TaxonomyTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  KnowledgeTaxonomyNode[] @relation("TaxonomyTree")
+  titleVi   String
+  titleEn   String
+  status    String   // ACTIVE | PLANNED
+  cs2023Ka  String[]
+  priority  Int?
+  units     KnowledgeUnit[]
+
+  @@index([parentId])
+  @@index([level, status])
+}
+
+/// Atomic Knowledge Unit.
+model KnowledgeUnit {
+  kuId           String    @id
+  topicId        String
+  topic          KnowledgeTaxonomyNode @relation(fields: [topicId], references: [id], onDelete: Restrict)
+  titleVi        String
+  termEn         String
+  definitionVi   String
+  difficulty     String
+  estMinutes     Int
+  reviewStatus   String    // DRAFT … PENDING_REVIEW (tự động) | APPROVED | PUBLISHED | NEEDS_REVISION | REJECTED (do người)
+  contentVersion Int
+  contentHash    String    // sha256 bản ghi dataset — đổi nội dung sau khi duyệt ⇒ mất hiệu lực duyệt
+  data           Json
+  retiredAt      DateTime?
+  updatedAt      DateTime  @updatedAt
+
+  claims      KnowledgeClaim[]
+  lessonLinks KnowledgeLessonLink[]
+
+  @@index([topicId])
+  @@index([reviewStatus])
+}
+
+model KnowledgeClaim {
+  claimId      String   @id
+  kuId         String
+  unit         KnowledgeUnit @relation(fields: [kuId], references: [kuId], onDelete: Restrict)
+  statementVi  String
+  statementEn  String
+  scope        String
+  verification String[] // nhiều chiều xác minh, không dùng một boolean
+  importance   String
+  testCaseIds  String[]
+  retiredAt    DateTime?
+
+  evidence KnowledgeEvidence[]
+
+  @@index([kuId])
+}
+
+model KnowledgeEvidence {
+  evidenceId   String   @id
+  claimId      String
+  claim        KnowledgeClaim  @relation(fields: [claimId], references: [claimId], onDelete: Restrict)
+  sourceId     String
+  source       KnowledgeSource @relation(fields: [sourceId], references: [sourceId], onDelete: Restrict)
+  anchorUrl    String
+  heading      String?
+  excerpt      String
+  summaryVi    String
+  snapshotHash String?
+  result       String   // SUPPORTS | PARTIALLY_SUPPORTS | CONTRADICTS | NOT_FOUND
+  reviewerType String   // AI_AGENT | AUTOMATED_CHECK | HUMAN_EXPERT
+  verifiedAt   DateTime
+  retiredAt    DateTime?
+
+  @@index([claimId])
+  @@index([sourceId])
+}
+
+/// Cạnh của Knowledge Graph. toId có thể là "LESSON:<slug>" (bài học NOVA hiện có).
+model KnowledgeRelation {
+  relId        String   @id
+  fromId       String
+  toId         String
+  type         String   // REQUIRES (DAG) | RECOMMENDS | RELATED_TO | CONTRASTS_WITH …
+  rationaleVi  String
+  reviewStatus String
+  retiredAt    DateTime?
+
+  @@unique([fromId, type, toId])
+  @@index([toId])
+}
+
+model KnowledgeAssessment {
+  questionId   String   @id
+  questionType String
+  difficulty   String
+  loId         String
+  kuIds        String[]
+  reviewStatus String
+  contentHash  String
+  data         Json
+  retiredAt    DateTime?
+
+  @@index([reviewStatus])
+}
+
+model KnowledgeExercise {
+  exerciseId   String   @id
+  kuIds        String[]
+  reviewStatus String
+  contentHash  String
+  data         Json
+  retiredAt    DateTime?
+}
+
+/// Kết quả kiểm thử kỹ thuật gần nhất của từng test case (PASS/FAIL/NOT_TESTED/ENVIRONMENT_UNAVAILABLE).
+model KnowledgeTestResult {
+  testCaseId    String   @id
+  engine        String
+  engineVersion String?
+  result        String
+  detail        String?
+  ranAt         DateTime
+  definition    Json
+}
+
+/// Liên kết KU ↔ bài học hiện có của NOVA (theo slug, ổn định qua các lần seed).
+model KnowledgeLessonLink {
+  kuId       String
+  lessonSlug String
+  unit       KnowledgeUnit @relation(fields: [kuId], references: [kuId], onDelete: Cascade)
+
+  @@id([kuId, lessonSlug])
+  @@index([lessonSlug])
+}
+
+/// Quyết định kiểm duyệt của NGƯỜI (admin). Đây là nơi duy nhất sinh ra APPROVED / NEEDS_REVISION / REJECTED.
+model KnowledgeReview {
+  id          Int      @id @default(autoincrement())
+  recordType  String   // UNIT | ASSESSMENT | EXERCISE
+  recordId    String
+  decision    String   // APPROVED | NEEDS_REVISION | REJECTED
+  contentHash String   // nội dung được duyệt — khác hash hiện tại ⇒ quyết định hết hiệu lực
+  reviewerId  Int?
+  reviewer    User?    @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+  note        String   @default("")
+  createdAt   DateTime @default(now())
+
+  @@index([recordType, recordId])
+}
+
+/// Nhật ký mỗi lần nạp dataset (audit, lineage).
+model KnowledgeIngestionRun {
+  id             Int       @id @default(autoincrement())
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
+  status         String    // RUNNING | SUCCEEDED | FAILED | DRY_RUN
+  datasetVersion String
+  checksum       String
+  counts         Json      @default("{}")
+  log            String    @default("")
 }
