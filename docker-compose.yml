@@ -1,0 +1,90 @@
+# Chạy Nova Academy + PostgreSQL bằng Docker:
+#   cp .env.example .env   (đặt POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD; SMTP_* nếu muốn gửi email)
+#   docker compose up -d --build                      →  http://localhost:${APP_PORT:-3000}
+#   docker compose --profile tunnel up -d             →  thêm địa chỉ HTTPS công khai tạm thời (*.trycloudflare.com)
+#   docker compose --profile tunnel-named up -d       →  địa chỉ HTTPS cố định bằng tên miền riêng (cần CLOUDFLARE_TUNNEL_TOKEN)
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nova
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: nova_academy
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - nova_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nova -d nova_academy"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://nova:${POSTGRES_PASSWORD}@db:5432/nova_academy?schema=public
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ALLOW_SIGNUP: ${ALLOW_SIGNUP:-true}
+      # auto = cookie Secure khi truy cập qua HTTPS (tunnel), không Secure khi qua http://localhost
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      # Email (Gmail: SMTP_HOST=smtp.gmail.com, SMTP_PORT=465, SMTP_PASS = mật khẩu ứng dụng 16 ký tự)
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      # Web Push: để trống thì khóa VAPID tự sinh và lưu trong database
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+  # Sao lưu database mỗi ngày (và mỗi lần khởi động) vào ./data/backups.
+  # Không tự xóa bản cũ (mỗi bản ~vài trăm KB) – dọn thủ công khi cần.
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ./data/backups:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        while true; do
+          f=/backups/nova-docker-$$(date +%Y%m%d-%H%M%S).dump
+          if pg_dump -h db -U nova -d nova_academy -Fc -f "$$f.partial"; then mv "$$f.partial" "$$f"; echo "backup ok: $$f"; else echo "backup LỖI"; fi
+          sleep 86400
+        done
+
+  # Địa chỉ HTTPS công khai tạm thời qua Cloudflare (không cần tài khoản). Xem địa chỉ: npm run tunnel:url
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: ["tunnel"]
+    depends_on: [app]
+    command: tunnel --no-autoupdate --url http://app:3000
+
+  # Địa chỉ HTTPS cố định bằng tên miền của bạn (tạo tunnel trong Cloudflare Zero Trust, trỏ hostname về http://app:3000)
+  tunnel-named:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    profiles: ["tunnel-named"]
+    depends_on: [app]
+    command: tunnel --no-autoupdate run --url http://app:3000 --token ${CLOUDFLARE_TUNNEL_TOKEN:-thieu-token}
+
+volumes:
+  nova_pgdata:

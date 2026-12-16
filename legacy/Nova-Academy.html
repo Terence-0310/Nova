@@ -1,0 +1,2575 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f6f5fb"><title>Nova Academy — Học từ gốc, hiểu đến code</title><style>:root{--bg:#f7f7fb;--panel:#fff;--panel2:#f3f2f9;--ink:#25243a;--muted:#747287;--line:#e7e5ef;--accent:#7454d6;--accent2:#9e80ed;--soft:#eee8ff;--good:#19795e;--goodbg:#e3f5ec;--bad:#b84252;--badbg:#fce9ec;--shadow:0 8px 30px #2c175a0a;--radius:18px;font-family:Inter,'Segoe UI',system-ui,sans-serif;color-scheme:light}html[data-theme=dark]{--bg:#171622;--panel:#201e2d;--panel2:#282539;--ink:#f3f0ff;--muted:#aaa5be;--line:#38344a;--accent:#b69bff;--accent2:#a083ef;--soft:#34294c;--good:#7cd4b4;--goodbg:#1f4038;--bad:#ff9fa8;--badbg:#472934;--shadow:none;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65}button,input,textarea{font:inherit}button,a,input,textarea{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}button{color:inherit}h1,h2,h3,p{margin-top:0}h1,h2,h3{line-height:1.3;letter-spacing:-.025em}h1{font-size:clamp(29px,4vw,43px);margin-bottom:12px}h2{font-size:22px;margin-bottom:15px}h3{font-size:16px;margin-bottom:6px}p{margin-bottom:12px}.shell{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:24px 16px 16px;background:var(--panel);border-right:1px solid var(--line);overflow:auto;scrollbar-width:thin;z-index:20}.brand{display:flex;align-items:center;gap:12px;padding:0 7px 23px}.logo{display:grid;place-items:center;position:relative;width:46px;height:46px;border-radius:15px;background:#7654d7;color:white;font-size:28px;font-weight:850;line-height:1;box-shadow:0 6px 16px #7956da3c}.logo span{position:absolute;right:5px;top:4px;font-size:12px;color:#e4d9ff}.brand strong{display:block;font-size:21px;line-height:1.25;letter-spacing:-1.1px}.accent{color:var(--accent)}.brand small{font-size:9px;letter-spacing:1.3px;color:var(--muted);font-weight:700}.side-progress{background:var(--panel2);padding:14px;border-radius:14px;margin:0 4px 17px}.side-progress>div:first-child{display:flex;justify-content:space-between;font-size:12px;font-weight:650}.side-progress b{color:var(--accent)}.track{height:7px;border-radius:20px;background:var(--line);overflow:hidden;margin:9px 0}.track i{display:block;height:100%;background:linear-gradient(90deg,#7654d7,#b195f4);width:0%;border-radius:20px;transition:width .3s}.side-progress small,.muted{color:var(--muted);font-size:12px}.search{display:flex;gap:8px;align-items:center;margin:0 4px 15px;padding:7px 11px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:var(--bg)}.search input{background:none;border:0;min-width:0;width:100%;outline:none;color:var(--ink);font-size:13px}.search span{font-size:20px}nav{flex:1}.nav-home,.nav-lesson,.nav-module{border:0;background:none;width:100%;text-align:left;display:flex;align-items:center;gap:9px;border-radius:9px;padding:8px 10px;font-size:13px}.nav-home{font-weight:700;margin-bottom:10px}.nav-module{font-weight:750;color:var(--muted);padding:10px 8px 5px;font-size:11px;letter-spacing:.35px;text-transform:uppercase}.nav-lesson{margin:2px 0;padding:8px 9px;color:var(--muted);line-height:1.35}.nav-lesson .num{font-size:11px;color:var(--muted);min-width:23px;font-variant-numeric:tabular-nums}.nav-lesson .label{flex:1}.nav-lesson .state{color:var(--good);font-weight:800}.nav-home.active,.nav-lesson.active{background:var(--soft);color:var(--accent);font-weight:700}.nav-lesson:hover,.nav-home:hover{background:var(--panel2)}.sidefoot{display:grid;gap:4px;font-size:11px;color:var(--muted);padding:16px 7px 0;margin-top:10px;border-top:1px solid var(--line)}main{min-width:0}.top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:10;gap:10px}.crumb,.actions{display:flex;align-items:center;gap:12px;min-width:0}.crumb{font-size:13px;color:var(--muted)}.crumb #crumb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:650}.plain{background:none;border:0;padding:0;color:var(--muted);white-space:nowrap}.icon{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:20px;display:grid;place-items:center;flex-shrink:0}.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;padding:11px 17px;background:#7654d7;color:#fff;font-weight:700;font-size:13px;line-height:1.4;text-decoration:none;transition:transform .12s,opacity .12s}.button:hover{opacity:.9;text-decoration:none}.button:active{transform:translateY(1px)}.button.secondary{background:var(--panel);border-color:var(--line);color:var(--ink)}.button.danger{background:var(--badbg);color:var(--bad)}.button.small{padding:8px 12px}.button:disabled{opacity:.45;cursor:not-allowed}.mobile{display:none}.overlay{display:none}#content{max-width:1120px;margin:auto;padding:32px clamp(16px,4vw,48px) 25px;outline:none}.hero{background:linear-gradient(112deg,#eee8ff,#f7f1fd 65%,#fceae7);border:1px solid #e7dff8;color:#302450;border-radius:24px;padding:34px;position:relative;overflow:hidden;margin-bottom:22px;display:flex;gap:24px;align-items:center}.hero .hero-text{flex:1;position:relative;z-index:1}.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:var(--accent);display:block;margin-bottom:9px}.hero .eyebrow{color:#7454d6}.hero p{color:#665b7d;max-width:620px}.hero-art{width:160px;flex-shrink:0;height:160px;position:relative;display:grid;place-items:center}.orb{width:128px;height:128px;border-radius:36px;background:#8566dd;transform:rotate(-9deg);box-shadow:12px 14px 0 #d8c7fc;display:grid;place-items:center;color:white;font-size:67px;font-weight:800}.orb span{transform:rotate(9deg)}.spark{position:absolute;color:#8258df;font-size:27px;right:0;top:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 30px}.stat,.card,.module-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.stat{padding:16px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;letter-spacing:-1px;line-height:1.4}.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:26px 0 12px}.section-head h2{margin:0}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.module-card{padding:20px;display:flex;flex-direction:column;gap:9px;text-align:left;color:var(--ink);cursor:pointer;transition:border-color .15s,transform .15s}.module-card:hover{border-color:var(--accent);transform:translateY(-2px)}.module-card p{font-size:13px;color:var(--muted);margin:0}.module-card .module-top{display:flex;align-items:center;gap:11px}.module-icon{display:grid;place-items:center;background:var(--soft);color:var(--accent);border-radius:12px;width:42px;height:42px;flex-shrink:0;font-size:23px}.module-card h3{margin:0}.module-card .track{margin:3px 0}.module-card .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.card{padding:22px;margin-bottom:16px}.tip{border-left:3px solid var(--accent);background:var(--soft);padding:14px 17px;border-radius:0 12px 12px 0;margin:16px 0;font-size:14px}.tip p:last-child{margin-bottom:0}.badge{display:inline-flex;align-items:center;gap:5px;background:var(--soft);color:var(--accent);border-radius:7px;padding:4px 8px;font-size:11px;font-weight:750}.badge.good{background:var(--goodbg);color:var(--good)}.badge.neutral{background:var(--panel2);color:var(--muted)}.lesson-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.lesson-intro{margin-bottom:24px}.lesson-intro p{font-size:16px;color:var(--muted);max-width:850px}.tabs{display:flex;gap:6px;overflow:auto;border-bottom:1px solid var(--line);margin-bottom:20px}.tab{border:0;background:none;color:var(--muted);padding:12px 14px;white-space:nowrap;font-weight:650;font-size:13px;border-bottom:3px solid transparent}.tab.active{border-color:var(--accent);color:var(--accent)}.concept{display:grid;grid-template-columns:35px 1fr;gap:13px;padding:17px 0;border-bottom:1px solid var(--line)}.concept:first-of-type{padding-top:3px}.concept:last-of-type{border:0;padding-bottom:0}.concept .n{width:33px;height:33px;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--accent);font-size:13px;font-weight:800}.concept p{margin:0;color:var(--ink)}.codebox{background:#242235;border-radius:13px;overflow:hidden;margin:10px 0 16px;color:#eae6ff}.codehead{display:flex;justify-content:space-between;align-items:center;background:#302d43;padding:9px 13px;color:#c6bbeb;font-size:12px}.codehead button{border:0;background:#49445f;color:white;border-radius:7px;padding:4px 10px;font-size:12px}pre{margin:0;padding:18px;overflow:auto;line-height:1.65;font-size:13px;tab-size:2}code,pre{font-family:Consolas,'SFMono-Regular',monospace}p code{background:var(--panel2);padding:2px 5px;border-radius:4px}.source{font-size:13px;overflow-wrap:anywhere}.lesson-actions{display:flex;justify-content:space-between;gap:10px;margin:18px 0 3px;flex-wrap:wrap}.practice textarea{width:100%;min-height:160px;padding:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;resize:vertical}.practice details{background:var(--panel2);padding:12px 15px;border-radius:10px;margin:13px 0}.practice summary{cursor:pointer;font-weight:650}.practice details p{margin:10px 0 0}.quiz-header{display:flex;justify-content:space-between;align-items:center;gap:12px}.quiz-header h2{margin:0}.q-card{margin:0 0 14px;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:15px}.q-card legend{font-size:16px;font-weight:750;padding:0 6px;max-width:100%}.q-num{color:var(--accent);margin-right:5px}.option{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin:8px 0;cursor:pointer;line-height:1.5}.option:hover{background:var(--panel2)}.option:has(input:checked){border-color:var(--accent);background:var(--soft)}.option input{accent-color:var(--accent);margin:4px 1px 0 0;flex-shrink:0}.option.correct{background:var(--goodbg);border-color:var(--good);color:var(--good)}.option.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}.feedback{font-size:13px;padding:10px 12px;border-radius:9px;background:var(--panel2);margin-top:10px}.result{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.score-ring{width:100px;height:100px;border:8px solid var(--accent);border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--accent);flex-shrink:0}.result h2{margin-bottom:5px}.result p{margin-bottom:6px}.mainfoot{text-align:center;padding:20px 16px 26px;color:var(--muted);font-size:11px;letter-spacing:.3px}.mainfoot span{padding:0 6px}#toast{position:fixed;bottom:22px;right:22px;max-width:calc(100% - 44px);background:var(--ink);color:var(--panel);padding:11px 17px;border-radius:11px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;font-size:13px}#toast.show{opacity:1}dialog{width:min(480px,calc(100% - 32px));border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:20px;padding:24px;box-shadow:0 20px 70px #0004}dialog::backdrop{background:#17122488}.dialoghead{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialoghead h2{margin:0}.stack{display:grid;gap:10px;margin:16px 0}.filelabel{position:relative;cursor:pointer}.filelabel input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.empty{color:var(--muted);padding:10px;font-size:13px}.review-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.review-item:last-child{border:0}.review-item button{background:none;border:0;color:var(--accent);font-weight:650;text-align:left;padding:0}.review-item span{white-space:nowrap;color:var(--muted)}@media(max-width:950px){.shell{grid-template-columns:255px minmax(0,1fr)}.hero{padding:25px}.hero-art{width:100px;height:100px}.orb{width:90px;height:90px;font-size:45px}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:720px){.shell{display:block}aside{position:fixed;left:0;top:0;width:min(300px,86vw);transform:translateX(-105%);transition:transform .2s;height:100dvh}body.menu-open aside{transform:translateX(0)}body.menu-open .overlay{display:block;position:fixed;inset:0;background:#0006;z-index:19}.mobile{display:grid}.brand .mobile{margin-left:auto}.top{height:58px;padding:0 13px}.actions{gap:6px}.actions .button span{display:none}.crumb{gap:7px}.crumb .plain{display:none}.crumb>span:first-of-type{display:none}#content{padding:20px 14px}.hero{padding:22px}.hero-art{display:none}.module-grid{grid-template-columns:1fr}.card{padding:17px}.stat{padding:12px}.stat strong{font-size:24px}.q-card{padding:13px}.tabs .tab{padding:10px 9px}.mainfoot{font-size:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="shell"><aside id="sidebar"><div class="brand"><span class="logo">N<span>✦</span></span><div><strong>nova<span class="accent">.</span>academy</strong><small>DEVELOPER LEARNING SPACE</small></div><button class="icon mobile" id="closeMenu" aria-label="Đóng menu">×</button></div><div class="side-progress"><div><span>Tiến độ khóa học</span><b id="sidePercent">0%</b></div><div class="track"><i id="sideBar"></i></div><small id="sideCount">0 / 30 bài đạt</small></div><label class="search"><span>⌕</span><input id="search" placeholder="Tìm bài học…" aria-label="Tìm bài học"></label><nav id="nav" aria-label="Giáo trình"></nav><footer class="sidefoot"><a href="https://github.com/Terence-0310/Nova" target="_blank" rel="noopener">↗ Repository Nova</a><span>Phiên bản học tập · 2026</span></footer></aside><div class="overlay" id="overlay"></div><main><header class="top"><div class="crumb"><button class="icon mobile" id="openMenu" aria-label="Mở menu">☰</button><button id="homeBtn" class="plain">Trang học</button><span>/</span><span id="crumb">Tổng quan</span></div><div class="actions"><button class="icon" id="themeBtn" title="Đổi giao diện" aria-label="Đổi giao diện">☾</button><button class="button secondary small" id="settingsBtn">⚙ <span>Dữ liệu học</span></button></div></header><div id="content" tabindex="-1"></div><footer class="mainfoot">NOVA ACADEMY <span>·</span> Hiểu bản chất, thực hành an toàn, tự kiểm chứng.</footer></main></div>
+<div id="toast" role="status" aria-live="polite"></div><dialog id="settings"><div class="dialoghead"><h2>Dữ liệu học tập</h2><button class="icon" id="closeSettings" aria-label="Đóng">×</button></div><p>Tiến độ, điểm, ghi chú và chủ đề giao diện được lưu trên trình duyệt này. Xuất bản sao để chuyển máy hoặc tránh mất dữ liệu.</p><div class="stack"><button class="button" id="exportBtn">↓ Xuất tiến độ JSON</button><label class="button secondary filelabel">↑ Nhập tiến độ JSON<input type="file" id="importFile" accept="application/json,.json"></label><button class="button danger" id="resetBtn">Xóa toàn bộ tiến độ</button></div><p class="muted" id="storageStatus"></p></dialog><script>const MODULES = [{"id": 1, "num": "01", "title": "Nghiệp vụ & kiến trúc", "desc": "Hiểu bài toán trước khi viết code", "icon": "🧭"}, {"id": 2, "num": "02", "title": "SQL & thiết kế dữ liệu", "desc": "Nền tảng PostgreSQL và mô hình quan hệ", "icon": "▤"}, {"id": 3, "num": "03", "title": "Môi trường & migration", "desc": "Chạy, quản lý và nâng cấp database", "icon": "⚙"}, {"id": 4, "num": "04", "title": "Database chuyên sâu", "desc": "Tính đúng đắn, bảo mật, hiệu năng", "icon": "◈"}, {"id": 5, "num": "05", "title": "Java & Spring Boot", "desc": "Xây dựng API an toàn", "icon": "⌘"}, {"id": 6, "num": "06", "title": "Dart & Flutter", "desc": "Xây dựng ứng dụng di động", "icon": "▣"}, {"id": 7, "num": "07", "title": "Tích hợp & triển khai", "desc": "Tự kiểm thử và bảo vệ đồ án", "icon": "✓"}];
+const LESSONS = [
+  {
+    "id": 1,
+    "module": 1,
+    "title": "Marketplace: hiểu đúng nghiệp vụ",
+    "mins": 35,
+    "goal": "Phân biệt catalog, listing, shop và đơn hàng; tự mô tả Nova trong 60 giây.",
+    "source": "docs/database/business-requirements.md",
+    "concepts": [
+      {
+        "title": "Marketplace và B2C",
+        "body": "B2C mô tả bên bán là doanh nghiệp, bên mua là người tiêu dùng. Marketplace mô tả nền tảng có nhiều nhà bán. Hai khái niệm không loại trừ nhau. Nova duyệt shop và listing, thu hộ và đối soát."
+      },
+      {
+        "title": "Catalog và listing",
+        "body": "Catalog là thông tin sản phẩm chuẩn dùng chung; listing là lời chào bán của một shop, có giá và tồn kho riêng. Hai shop có thể bán cùng biến thể với hai giá khác nhau."
+      },
+      {
+        "title": "Đơn cha và đơn con",
+        "body": "Checkout đa shop cần phân nhóm theo shop. Đơn cha biểu diễn giao dịch của người mua; đơn con phục vụ vận hành, giao hàng, hủy và đối soát độc lập. Nova Fit, Picks và Care là các nhóm nghiệp vụ bổ sung."
+      }
+    ],
+    "code": "Checkout: 1 khách\n  ├─ Đơn cha: 1.400.000đ\n  │   ├─ Lumio: 1.200.000đ (2 món)\n  │   └─ Kabo: 200.000đ (1 món)",
+    "lang": "text",
+    "walk": "Tách theo shop chứ không theo số món. Tổng tiền hàng ví dụ bằng tổng hai đơn con; phí, giảm giá và vận chuyển có thể cần phân bổ riêng.",
+    "task": "Vẽ luồng từ giỏ hàng đến giao hàng và đối soát cho hai shop.",
+    "check": "Có 1 đơn cha, 2 đơn con; chỉ rõ ai quản lý giá, kho và hủy từng đơn.",
+    "quiz": [
+      {
+        "q": "Một catalog variant được 3 shop bán. Thông tin giá riêng thuộc đâu?",
+        "options": [
+          "Catalog",
+          "Listing của từng shop",
+          "Tài khoản khách",
+          "Đơn cha"
+        ],
+        "answer": 1,
+        "why": "Listing biểu diễn điều kiện bán của từng shop."
+      },
+      {
+        "q": "Checkout 4 món thuộc 2 shop tạo bao nhiêu đơn con theo mô hình tách shop?",
+        "options": [
+          "1",
+          "4",
+          "2",
+          "3"
+        ],
+        "answer": 2,
+        "why": "Mỗi shop một đơn con trong ví dụ này."
+      },
+      {
+        "q": "B2C và marketplace có thể cùng tồn tại không?",
+        "options": [
+          "Có",
+          "Không",
+          "Chỉ khi một shop",
+          "Chỉ khi không thu phí"
+        ],
+        "answer": 0,
+        "why": "B2C nói về đối tượng giao dịch; marketplace nói về mô hình nền tảng."
+      },
+      {
+        "q": "Đối soát nhằm mục đích gì?",
+        "options": [
+          "Đổi tên catalog",
+          "Tạo mật khẩu",
+          "Xóa đơn cha",
+          "Xác định khoản phải trả nhà bán"
+        ],
+        "answer": 3,
+        "why": "Đối soát kiểm tra các khoản thu, phí, hoàn và nghĩa vụ chi trả."
+      },
+      {
+        "q": "Nếu shop A hủy nhưng shop B vẫn giao, nên xử lý ở cấp nào trước?",
+        "options": [
+          "Toàn hệ thống",
+          "Đơn con shop A",
+          "Catalog chung",
+          "Hồ sơ khách"
+        ],
+        "answer": 1,
+        "why": "Đơn con cho phép xử lý riêng từng shop; đơn cha tổng hợp trạng thái."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "module": 1,
+    "title": "Kiến trúc: Client, API, Database",
+    "mins": 35,
+    "goal": "Theo dõi một request từ UI đến database và quay về.",
+    "source": "README.md",
+    "concepts": [
+      {
+        "title": "Ba tầng",
+        "body": "Flutter là client dự kiến, Spring Boot là backend dự kiến, PostgreSQL lưu dữ liệu. Client không kết nối database bằng tài khoản ứng dụng; backend kiểm tra quyền và nghiệp vụ."
+      },
+      {
+        "title": "HTTP và JSON",
+        "body": "Client gửi HTTP request có method, path, headers và có thể có body. Server trả status code và dữ liệu JSON. REST thiết kế tài nguyên theo hợp đồng API."
+      },
+      {
+        "title": "Ranh giới trách nhiệm",
+        "body": "UI hiển thị và phản hồi thao tác; service thực thi nghiệp vụ; database thực thi ràng buộc, giao dịch và lưu trữ. Validation có thể xuất hiện nhiều tầng nhưng không thay thế nhau."
+      }
+    ],
+    "code": "GET /api/products/42\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\":42,\"name\":\"USB-C Hub\"}",
+    "lang": "http",
+    "walk": "Đây là API minh họa, chưa phải endpoint đã có trong Nova. 200 biểu thị request thành công, JSON là dữ liệu trả về.",
+    "task": "Vẽ 3 tầng và mô tả request xem sản phẩm; nêu nơi kiểm tra quyền sửa giá.",
+    "check": "Kiểm tra quyền ở backend, dữ liệu lưu ở DB, UI không chứa mật khẩu DB.",
+    "quiz": [
+      {
+        "q": "Tầng nào nên kiểm tra quyền sửa listing?",
+        "options": [
+          "Chỉ UI",
+          "Backend",
+          "Trình duyệt cache",
+          "DNS"
+        ],
+        "answer": 1,
+        "why": "Backend phải xác minh quyền độc lập với client."
+      },
+      {
+        "q": "HTTP 404 thường có nghĩa gì?",
+        "options": [
+          "Không tìm thấy tài nguyên",
+          "Thành công",
+          "Tạo thành công",
+          "Lỗi cú pháp SQL"
+        ],
+        "answer": 0,
+        "why": "404 biểu thị tài nguyên đích không được tìm thấy hoặc không được tiết lộ."
+      },
+      {
+        "q": "JSON là gì?",
+        "options": [
+          "Database engine",
+          "Giao thức TCP",
+          "Định dạng trao đổi dữ liệu",
+          "Framework UI"
+        ],
+        "answer": 2,
+        "why": "JSON là định dạng biểu diễn dữ liệu."
+      },
+      {
+        "q": "Client nên giữ mật khẩu DB production không?",
+        "options": [
+          "Có nếu mã hóa base64",
+          "Có nếu ẩn UI",
+          "Có nếu GET",
+          "Không"
+        ],
+        "answer": 3,
+        "why": "Client có thể bị phân tích; backend giữ bí mật DB."
+      },
+      {
+        "q": "Ràng buộc UNIQUE ở DB bổ sung điều gì?",
+        "options": [
+          "Đổi màu UI",
+          "Bảo vệ tính duy nhất kể cả truy cập đồng thời",
+          "Tự tạo API",
+          "Mã hóa JWT"
+        ],
+        "answer": 1,
+        "why": "DB thực thi ràng buộc đối với các đường ghi dữ liệu."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "module": 2,
+    "title": "PostgreSQL: bảng, kiểu dữ liệu, NULL",
+    "mins": 40,
+    "goal": "Hiểu dữ liệu quan hệ và chọn kiểu dữ liệu phù hợp.",
+    "source": "docs/database/data-dictionary.md",
+    "concepts": [
+      {
+        "title": "Database, schema, table",
+        "body": "Database là vùng dữ liệu độc lập; schema là namespace bên trong database; table chứa các hàng và cột. PostgreSQL là RDBMS, SQL là ngôn ngữ thao tác."
+      },
+      {
+        "title": "Kiểu dữ liệu",
+        "body": "bigint hoặc uuid cho định danh tùy thiết kế; text/varchar cho tên; numeric cho giá trị tiền cần chính xác; timestamptz cho thời điểm; boolean cho cờ."
+      },
+      {
+        "title": "NULL và logic ba giá trị",
+        "body": "NULL biểu thị thiếu/không biết. So sánh bằng = NULL không cho TRUE; dùng IS NULL. NOT NULL chỉ chặn NULL, không chặn chuỗi rỗng."
+      }
+    ],
+    "code": "CREATE TABLE study_product (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  name text NOT NULL,\n  price numeric(12,2) CHECK (price >= 0),\n  created_at timestamptz DEFAULT now()\n);\nSELECT * FROM study_product WHERE price IS NULL;",
+    "lang": "sql",
+    "walk": "Ví dụ dùng bảng study_product độc lập; CHECK không cấm NULL nên price vẫn có thể NULL. Thêm NOT NULL nếu bắt buộc giá.",
+    "task": "Viết bảng study_shop gồm id, name, active, created_at.",
+    "check": "Chọn boolean cho active, timestamptz cho thời điểm và PK cho id.",
+    "quiz": [
+      {
+        "q": "Kiểu nào thích hợp cho tiền cần độ chính xác thập phân?",
+        "options": [
+          "real",
+          "double precision",
+          "numeric",
+          "boolean"
+        ],
+        "answer": 2,
+        "why": "numeric lưu số thập phân chính xác theo precision/scale."
+      },
+      {
+        "q": "Tìm các hàng giá chưa xác định dùng gì?",
+        "options": [
+          "price = NULL",
+          "price IS NULL",
+          "price = 0",
+          "price <> NULL"
+        ],
+        "answer": 1,
+        "why": "IS NULL kiểm tra giá trị NULL."
+      },
+      {
+        "q": "NOT NULL có chặn chuỗi rỗng không?",
+        "options": [
+          "Không",
+          "Có",
+          "Chỉ với text",
+          "Chỉ với varchar"
+        ],
+        "answer": 0,
+        "why": "Chuỗi rỗng là giá trị khác NULL."
+      },
+      {
+        "q": "Schema trong PostgreSQL có vai trò gì?",
+        "options": [
+          "Thiết bị lưu trữ",
+          "Giao thức mạng",
+          "Biến Java",
+          "Namespace cho các đối tượng DB"
+        ],
+        "answer": 3,
+        "why": "Schema nhóm và phân biệt tên đối tượng."
+      },
+      {
+        "q": "CHECK(price >= 0) một mình có chặn NULL không?",
+        "options": [
+          "Có",
+          "Không",
+          "Chỉ khi có index",
+          "Chỉ khi dùng bigint"
+        ],
+        "answer": 1,
+        "why": "CHECK chấp nhận TRUE hoặc UNKNOWN; NOT NULL cần khai báo riêng."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "module": 2,
+    "title": "Khóa và ràng buộc toàn vẹn",
+    "mins": 45,
+    "goal": "Phân biệt PK, FK, UNIQUE, CHECK và chọn hành vi xóa.",
+    "source": "docs/database/logical-model.md",
+    "concepts": [
+      {
+        "title": "Primary key và foreign key",
+        "body": "PK xác định duy nhất hàng, không NULL. FK bảo đảm giá trị tham chiếu tồn tại (trừ các trường hợp NULL được phép). FK không tự bảo đảm mọi cha đều có con."
+      },
+      {
+        "title": "UNIQUE và CHECK",
+        "body": "UNIQUE chống trùng tập cột; CHECK kiểm tra điều kiện của hàng. Quy tắc liên hàng thường cần UNIQUE, FK, exclusion, transaction hoặc thiết kế khác."
+      },
+      {
+        "title": "Hành vi xóa",
+        "body": "RESTRICT/NO ACTION thường bảo vệ dữ liệu lịch sử; CASCADE xóa con khi cha bị xóa và chỉ thích hợp khi vòng đời thực sự phụ thuộc. Chọn dựa trên nghiệp vụ."
+      }
+    ],
+    "code": "CREATE TABLE study_listing (\n  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  shop_id bigint NOT NULL REFERENCES study_shop(id),\n  product_id bigint NOT NULL REFERENCES study_product(id),\n  price numeric(12,2) NOT NULL CHECK (price >= 0),\n  UNIQUE (shop_id, product_id)\n);",
+    "lang": "sql",
+    "walk": "Ví dụ giản lược: mỗi shop một listing cho mỗi product. Nova thật có cấu trúc biến thể chi tiết hơn. FK không mặc định tạo index trên cột tham chiếu phía con.",
+    "task": "Thử thêm listing có shop_id không tồn tại và thêm hai listing cùng cặp shop/product.",
+    "check": "Cả hai thao tác không hợp lệ bị DB từ chối; giải thích loại constraint.",
+    "quiz": [
+      {
+        "q": "Ràng buộc nào chặn listing tham chiếu shop không tồn tại?",
+        "options": [
+          "CHECK",
+          "DEFAULT",
+          "FK",
+          "INDEX thường"
+        ],
+        "answer": 2,
+        "why": "FK yêu cầu khóa tham chiếu tồn tại."
+      },
+      {
+        "q": "Cần cấm trùng cặp shop_id, product_id. Dùng gì?",
+        "options": [
+          "UNIQUE trên cặp cột",
+          "UNIQUE riêng shop_id",
+          "CHECK price",
+          "NOT NULL product_id"
+        ],
+        "answer": 0,
+        "why": "UNIQUE kết hợp cho phép một shop có nhiều sản phẩm khác nhau."
+      },
+      {
+        "q": "PK có thể chứa NULL không?",
+        "options": [
+          "Có với uuid",
+          "Có nếu FK",
+          "Có khi không index",
+          "Không"
+        ],
+        "answer": 3,
+        "why": "PK luôn yêu cầu không NULL."
+      },
+      {
+        "q": "Xóa shop có lịch sử đơn, nên tránh điều gì nếu muốn giữ lịch sử?",
+        "options": [
+          "Ràng buộc FK",
+          "CASCADE xóa lịch sử",
+          "Trạng thái ngừng hoạt động",
+          "Kiểm tra quyền"
+        ],
+        "answer": 1,
+        "why": "CASCADE có thể xóa các bản ghi cần lưu."
+      },
+      {
+        "q": "FK tự tạo index trên cột phía con trong PostgreSQL không?",
+        "options": [
+          "Luôn có",
+          "Chỉ bigint",
+          "Không tự động",
+          "Chỉ khi NULL"
+        ],
+        "answer": 2,
+        "why": "PostgreSQL không tự tạo index cho cột tham chiếu phía con."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "module": 2,
+    "title": "SQL cơ bản: CRUD và lọc dữ liệu",
+    "mins": 45,
+    "goal": "Tự viết INSERT, SELECT, UPDATE, DELETE an toàn trong sandbox.",
+    "source": "database/queries/business_queries.sql",
+    "concepts": [
+      {
+        "title": "DDL và DML",
+        "body": "CREATE/ALTER/DROP thay đổi cấu trúc. INSERT/UPDATE/DELETE thay đổi dữ liệu; SELECT đọc dữ liệu (thường được gọi DQL)."
+      },
+      {
+        "title": "WHERE và ORDER BY",
+        "body": "WHERE giữ hàng có điều kiện TRUE. ORDER BY xác định thứ tự; LIMIT không có ORDER BY không bảo đảm chọn cùng nhóm hàng."
+      },
+      {
+        "title": "An toàn khi cập nhật",
+        "body": "Kiểm tra SELECT cùng WHERE trước UPDATE/DELETE; dùng transaction và RETURNING để kiểm tra. Không chạy ví dụ phá hủy trên dữ liệu thật."
+      }
+    ],
+    "code": "INSERT INTO study_product(name, price) VALUES ('Hub', 250000);\nSELECT id, name, price FROM study_product\nWHERE price >= 100000 ORDER BY price DESC, id LIMIT 10;\nBEGIN;\nUPDATE study_product SET price = 270000 WHERE name = 'Hub' RETURNING *;\nROLLBACK;",
+    "lang": "sql",
+    "walk": "ROLLBACK hủy cập nhật trong transaction; INSERT ở trước BEGIN vẫn có thể đã commit trong chế độ autocommit.",
+    "task": "Thêm 3 sản phẩm, lọc giá từ 100k đến 500k, cập nhật thử và rollback.",
+    "check": "Dùng WHERE đúng, ORDER BY ổn định, kiểm chứng giá không thay đổi sau rollback.",
+    "quiz": [
+      {
+        "q": "Lệnh thay đổi cấu trúc bảng?",
+        "options": [
+          "SELECT",
+          "ALTER TABLE",
+          "INSERT",
+          "UPDATE"
+        ],
+        "answer": 1,
+        "why": "ALTER TABLE thuộc DDL."
+      },
+      {
+        "q": "UPDATE không có WHERE tác động hàng nào?",
+        "options": [
+          "Hàng đầu tiên",
+          "Hàng mới nhất",
+          "Không hàng nào",
+          "Mọi hàng đủ điều kiện quyền truy cập"
+        ],
+        "answer": 3,
+        "why": "Không có điều kiện lọc hàng trong UPDATE."
+      },
+      {
+        "q": "ROLLBACK làm gì với thay đổi chưa commit trong transaction?",
+        "options": [
+          "Hủy",
+          "Nhân đôi",
+          "Đổi index",
+          "Commit"
+        ],
+        "answer": 0,
+        "why": "Rollback hủy các thay đổi trong giao dịch."
+      },
+      {
+        "q": "Muốn LIMIT có thứ tự dự đoán được cần gì?",
+        "options": [
+          "DISTINCT luôn luôn",
+          "GROUP BY luôn luôn",
+          "ORDER BY với tiêu chí đủ phân biệt",
+          "DELETE"
+        ],
+        "answer": 2,
+        "why": "ORDER BY định nghĩa thứ tự, thêm khóa tie-break nếu cần."
+      },
+      {
+        "q": "RETURNING trong UPDATE giúp gì?",
+        "options": [
+          "Tự cấp quyền",
+          "Trả hàng được cập nhật",
+          "Tạo DB",
+          "Xóa cache"
+        ],
+        "answer": 1,
+        "why": "RETURNING trả dữ liệu từ hàng được tác động."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "module": 2,
+    "title": "JOIN, GROUP BY và truy vấn nghiệp vụ",
+    "mins": 50,
+    "goal": "Đọc quan hệ nhiều bảng và tránh đếm/tính tổng sai.",
+    "source": "database/queries/business_queries.sql",
+    "concepts": [
+      {
+        "title": "INNER và LEFT JOIN",
+        "body": "INNER chỉ giữ cặp khớp; LEFT giữ mọi hàng bên trái, bổ sung NULL khi bên phải không khớp. Điều kiện lọc bảng phải trong WHERE có thể làm mất hàng NULL."
+      },
+      {
+        "title": "GROUP BY và HAVING",
+        "body": "WHERE lọc trước nhóm, GROUP BY gom theo khóa, HAVING lọc nhóm. COUNT(*) đếm hàng; COUNT(cột) bỏ NULL."
+      },
+      {
+        "title": "Fan-out",
+        "body": "Join nhiều quan hệ 1-n có thể nhân hàng, làm tổng tiền sai. Tổng hợp từng tập con trước rồi join, hoặc thiết kế grain rõ ràng."
+      }
+    ],
+    "code": "SELECT s.id, s.name, COUNT(l.id) AS listing_count\nFROM study_shop s\nLEFT JOIN study_listing l ON l.shop_id = s.id\nGROUP BY s.id, s.name\nORDER BY listing_count DESC;",
+    "lang": "sql",
+    "walk": "COUNT(l.id) trả 0 cho shop không có listing. COUNT(*) sẽ đếm hàng NULL mở rộng là 1.",
+    "task": "Tìm shop chưa có listing và shop có ít nhất 2 listing.",
+    "check": "Dùng LEFT JOIN và HAVING COUNT(l.id) = 0 hoặc >= 2.",
+    "quiz": [
+      {
+        "q": "Muốn giữ shop chưa có listing dùng JOIN nào?",
+        "options": [
+          "INNER",
+          "CROSS",
+          "LEFT từ shop",
+          "SELF bắt buộc"
+        ],
+        "answer": 2,
+        "why": "LEFT giữ hàng bên trái không khớp."
+      },
+      {
+        "q": "COUNT(l.id) với một hàng mở rộng l.id=NULL trả gì?",
+        "options": [
+          "0",
+          "1",
+          "NULL",
+          "Lỗi"
+        ],
+        "answer": 0,
+        "why": "COUNT(cột) bỏ NULL."
+      },
+      {
+        "q": "Lọc nhóm có COUNT >= 2 dùng gì?",
+        "options": [
+          "WHERE COUNT",
+          "ORDER BY",
+          "LIMIT",
+          "HAVING"
+        ],
+        "answer": 3,
+        "why": "HAVING lọc nhóm sau aggregate."
+      },
+      {
+        "q": "Hai tập con có 2 và 3 hàng cho cùng đơn; join trực tiếp theo đơn tạo mấy cặp?",
+        "options": [
+          "5",
+          "6",
+          "2",
+          "3"
+        ],
+        "answer": 1,
+        "why": "2×3=6 cặp; tổng dễ bị nhân."
+      },
+      {
+        "q": "WHERE lọc ở giai đoạn logic nào?",
+        "options": [
+          "Sau LIMIT",
+          "Sau HAVING",
+          "Trước GROUP BY",
+          "Sau ORDER BY"
+        ],
+        "answer": 2,
+        "why": "WHERE lọc các hàng trước khi gom nhóm."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "module": 2,
+    "title": "ERD, RD và chuẩn hóa 1NF–3NF",
+    "mins": 50,
+    "goal": "Thiết kế thực thể và chuyển quan hệ n-n thành bảng trung gian.",
+    "source": "docs/database/normalization-report.md",
+    "concepts": [
+      {
+        "title": "ERD → RD",
+        "body": "ERD mô tả thực thể, quan hệ và cardinality; RD thể hiện bảng, PK, FK. Quan hệ 1-n đặt FK ở phía n; n-n tạo bảng liên kết."
+      },
+      {
+        "title": "Phụ thuộc hàm",
+        "body": "X → Y nghĩa là cùng X thì cùng Y. 1NF yêu cầu giá trị theo miền nguyên tử; 2NF loại phụ thuộc bộ phận của thuộc tính không khóa vào khóa ứng viên ghép; 3NF loại các phụ thuộc vi phạm điều kiện 3NF (trực giác: thuộc tính không khóa không phụ thuộc bắc cầu qua thuộc tính không khóa)."
+      },
+      {
+        "title": "Chuẩn hóa và snapshot",
+        "body": "Tách shop, catalog, listing giảm bất thường cập nhật. Lưu snapshot giá lúc đặt hàng là chủ đích nghiệp vụ, không nên lấy giá hiện tại để tính lại lịch sử."
+      }
+    ],
+    "code": "Shop(shop_id PK, name)\nProduct(product_id PK, name)\nListing(shop_id PK/FK, product_id PK/FK, price)\nOrderItem(item_id PK, listing_ref, unit_price_snapshot)",
+    "lang": "text",
+    "walk": "RD minh họa; listing là thực thể liên kết mang thuộc tính giá. Nova thực tế có variant và các bảng chi tiết hơn.",
+    "task": "Chuẩn hóa bảng (shop_id, product_id, shop_name, product_name, price) với khóa ghép.",
+    "check": "Tách Shop, Product, Listing và chỉ giữ price phụ thuộc cả cặp trong Listing.",
+    "quiz": [
+      {
+        "q": "Quan hệ n-n thường chuyển thành gì?",
+        "options": [
+          "Một cột chứa danh sách ID",
+          "Bảng liên kết",
+          "Hai PK độc lập cùng bảng không quan hệ",
+          "Bỏ quan hệ"
+        ],
+        "answer": 1,
+        "why": "Bảng liên kết biểu diễn từng cặp tham chiếu."
+      },
+      {
+        "q": "shop_name phụ thuộc shop_id, là một phần khóa ghép. Vi phạm chuẩn nào trực tiếp?",
+        "options": [
+          "3NF duy nhất",
+          "1NF vì text",
+          "2NF",
+          "Không vi phạm"
+        ],
+        "answer": 2,
+        "why": "Đây là phụ thuộc bộ phận của thuộc tính không khóa."
+      },
+      {
+        "q": "Giá lịch sử của đơn nên lấy từ đâu?",
+        "options": [
+          "Giá snapshot khi đặt",
+          "Giá listing hiện tại",
+          "Giá trung bình",
+          "Tên sản phẩm"
+        ],
+        "answer": 0,
+        "why": "Snapshot bảo toàn giao dịch lịch sử."
+      },
+      {
+        "q": "FK cho quan hệ 1-n đặt ở đâu thông thường?",
+        "options": [
+          "Phía 1",
+          "Trong tên bảng",
+          "Không cần FK",
+          "Phía n"
+        ],
+        "answer": 3,
+        "why": "Mỗi hàng phía nhiều tham chiếu một hàng cha."
+      },
+      {
+        "q": "Mục đích chuẩn hóa?",
+        "options": [
+          "Tăng mọi truy vấn",
+          "Giảm dư thừa và bất thường cập nhật",
+          "Loại mọi PK",
+          "Thay thế backup"
+        ],
+        "answer": 1,
+        "why": "Chuẩn hóa cải thiện cấu trúc và tính nhất quán."
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "module": 3,
+    "title": "Git, GitHub và quản lý phiên bản",
+    "mins": 35,
+    "goal": "Theo dõi thay đổi và không đưa bí mật lên repository.",
+    "source": "README.md",
+    "concepts": [
+      {
+        "title": "Working tree, staging, commit",
+        "body": "Working tree là file đang sửa; git add đưa thay đổi vào staging; commit tạo snapshot có lịch sử. push gửi commit lên remote."
+      },
+      {
+        "title": "Branch và review",
+        "body": "Branch giúp tách thay đổi. Xem git diff, kiểm thử, commit nhỏ có ý nghĩa rồi merge theo quy trình nhóm."
+      },
+      {
+        "title": "Bí mật",
+        "body": ".gitignore ngăn file chưa track được đưa vào Git theo mẫu; không xóa lịch sử bí mật đã commit. Nếu lộ secret, thu hồi/đổi secret ngay."
+      }
+    ],
+    "code": "git status\ngit switch -c study/sql-practice\ngit diff\ngit add docs/study-notes.md\ngit diff --cached\ngit commit -m \"docs: add SQL study notes\"",
+    "lang": "bash",
+    "walk": "Chỉ chạy git add nếu file tồn tại và kiểm tra staged diff. Không git add . một cách máy móc.",
+    "task": "Tạo branch học tập, ghi chú rồi commit. Kiểm tra .env không được track.",
+    "check": "git status sạch sau commit và git ls-files .env không in file.",
+    "quiz": [
+      {
+        "q": "git add làm gì?",
+        "options": [
+          "Push lên GitHub",
+          "Xóa file",
+          "Đưa thay đổi vào staging",
+          "Tạo database"
+        ],
+        "answer": 2,
+        "why": "git add chuẩn bị nội dung cho commit."
+      },
+      {
+        "q": "git diff --cached xem gì?",
+        "options": [
+          "Thay đổi đã stage",
+          "Mọi commit remote",
+          "Password DB",
+          "File đã ignore"
+        ],
+        "answer": 0,
+        "why": "Nó so sánh staging với HEAD."
+      },
+      {
+        "q": "Secret đã commit, chỉ thêm .gitignore có đủ không?",
+        "options": [
+          "Đủ",
+          "Đủ nếu private",
+          "Đủ nếu đổi branch",
+          "Không"
+        ],
+        "answer": 3,
+        "why": "Cần rotate secret và xử lý lịch sử theo quy trình."
+      },
+      {
+        "q": "Branch dùng để làm gì?",
+        "options": [
+          "Tăng RAM",
+          "Cô lập luồng thay đổi",
+          "Chạy PostgreSQL",
+          "Thay thế test"
+        ],
+        "answer": 1,
+        "why": "Branch cho phép phát triển độc lập."
+      },
+      {
+        "q": "git push gửi gì?",
+        "options": [
+          "Chỉ file chưa save",
+          "Biến môi trường",
+          "Commit/ref lên remote",
+          "Cache trình duyệt"
+        ],
+        "answer": 2,
+        "why": "Push cập nhật ref trên remote với các commit cần thiết."
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "module": 3,
+    "title": "Docker và Docker Compose",
+    "mins": 45,
+    "goal": "Hiểu image, container, volume, port và môi trường Nova.",
+    "source": "docker-compose.yml",
+    "concepts": [
+      {
+        "title": "Image và container",
+        "body": "Image là mẫu đóng gói filesystem và cấu hình; container là phiên bản chạy của image. Docker không đồng nghĩa máy ảo đầy đủ; trên Windows Docker Desktop thường dùng môi trường Linux ảo hóa."
+      },
+      {
+        "title": "Volume và port",
+        "body": "Named volume giữ dữ liệu độc lập vòng đời container. Mapping host:container chuyển tiếp cổng. Nova công bố cổng host 55432 chỉ bind 127.0.0.1 theo README."
+      },
+      {
+        "title": "Compose và .env",
+        "body": "Compose mô tả services, networks, volumes. .env có thể cung cấp biến nội suy; env của container cần được truyền theo cấu hình. Không commit mật khẩu."
+      }
+    ],
+    "code": "docker compose ps\ndocker compose logs --tail=50\n# Mapping minh họa:\n# ports:\n#   - \"127.0.0.1:55432:5432\"\n# Không dùng docker compose down -v trên dữ liệu cần giữ.",
+    "lang": "bash",
+    "walk": "55432 là cổng máy host; 5432 là cổng PostgreSQL bên trong ví dụ. Xóa volume có thể mất dữ liệu.",
+    "task": "Mở Docker Desktop, kiểm tra docker compose ps trong thư mục Nova sau khi setup.",
+    "check": "Giải thích container, image, volume và ý nghĩa 2 cổng.",
+    "quiz": [
+      {
+        "q": "Volume dùng chủ yếu để làm gì?",
+        "options": [
+          "Biên dịch Java",
+          "Lưu dữ liệu ngoài vòng đời container",
+          "Định tuyến HTTP",
+          "Tạo JWT"
+        ],
+        "answer": 1,
+        "why": "Volume giữ dữ liệu độc lập với container."
+      },
+      {
+        "q": "127.0.0.1:55432:5432, host port là?",
+        "options": [
+          "5432",
+          "127",
+          "0",
+          "55432"
+        ],
+        "answer": 3,
+        "why": "Cổng phía host là 55432."
+      },
+      {
+        "q": "docker compose ps dùng để làm gì?",
+        "options": [
+          "Xem trạng thái service/container",
+          "Xóa volume",
+          "Commit Git",
+          "Sửa migration"
+        ],
+        "answer": 0,
+        "why": "ps liệt kê container của Compose project."
+      },
+      {
+        "q": "Image khác container như thế nào?",
+        "options": [
+          "Image là process chạy",
+          "Container luôn là VM đầy đủ",
+          "Image là mẫu; container là instance",
+          "Không khác"
+        ],
+        "answer": 2,
+        "why": "Container được tạo từ image."
+      },
+      {
+        "q": "Lệnh down -v có nguy cơ gì?",
+        "options": [
+          "Tăng disk",
+          "Xóa volume Compose và mất dữ liệu",
+          "Tự backup",
+          "Đổi port"
+        ],
+        "answer": 1,
+        "why": "-v yêu cầu xóa các volume thuộc phạm vi lệnh."
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "module": 3,
+    "title": "Flyway, migration và nâng cấp schema",
+    "mins": 45,
+    "goal": "Quản lý thay đổi schema có lịch sử, không sửa migration đã chạy.",
+    "source": "docs/database/migration-guide.md",
+    "concepts": [
+      {
+        "title": "Versioned migration",
+        "body": "Migration versioned chạy theo thứ tự và được ghi vào schema history. Flyway kiểm tra checksum để phát hiện thay đổi nội dung đã áp dụng."
+      },
+      {
+        "title": "Nova V001–V032",
+        "body": "README mô tả V001–V018 baseline v2 và V019–V032 marketplace. Thay đổi tiếp theo theo quy ước là V033. Không sửa migration đã áp dụng; không flyway clean."
+      },
+      {
+        "title": "Upgrade an toàn",
+        "body": "Thêm cột nullable, backfill, xác minh rồi mới siết constraint nếu cần. Kiểm thử cả database mới lẫn bản nâng cấp từ dữ liệu cũ, backup trước thay đổi rủi ro."
+      }
+    ],
+    "code": "-- V033__study_example.sql (minh họa, KHÔNG thêm vào repo thật)\nALTER TABLE study_product ADD COLUMN description text;\n-- Kiểm tra trên database học trước khi dùng migration thật.",
+    "lang": "sql",
+    "walk": "Flyway lưu dấu migration; không tự đảm bảo mọi thay đổi dữ liệu đúng nghiệp vụ. Tạo migration mới thay vì sửa lịch sử.",
+    "task": "Đọc migration-guide và liệt kê quy trình bổ sung một cột mới không mất dữ liệu.",
+    "check": "Có kiểm tra checksum, backup, test fresh và upgrade.",
+    "quiz": [
+      {
+        "q": "Migration đã chạy bị sửa nội dung, Flyway validate có thể phát hiện qua gì?",
+        "options": [
+          "Tên shop",
+          "Checksum",
+          "Port",
+          "HTTP header"
+        ],
+        "answer": 1,
+        "why": "Schema history lưu checksum migration."
+      },
+      {
+        "q": "Theo README, version kế tiếp sau V032 là?",
+        "options": [
+          "V018",
+          "V001",
+          "V033",
+          "V032 sửa lại"
+        ],
+        "answer": 2,
+        "why": "Quy ước dự án yêu cầu migration mới V033."
+      },
+      {
+        "q": "Cách an toàn thêm cột bắt buộc cho bảng có dữ liệu?",
+        "options": [
+          "Thêm nullable, backfill, kiểm tra rồi NOT NULL",
+          "Xóa mọi hàng",
+          "Sửa migration đã chạy",
+          "flyway clean"
+        ],
+        "answer": 0,
+        "why": "Quy trình theo bước tránh phá dữ liệu cũ."
+      },
+      {
+        "q": "Fresh test và upgrade test khác gì?",
+        "options": [
+          "Không khác",
+          "Fresh chỉ UI",
+          "Upgrade không có DB",
+          "Upgrade kiểm tra dữ liệu/lịch sử cũ"
+        ],
+        "answer": 3,
+        "why": "Upgrade cần chứng minh dữ liệu cũ chuyển đổi đúng."
+      },
+      {
+        "q": "flyway clean trong dự án được phép không theo README?",
+        "options": [
+          "Có nếu production",
+          "Không",
+          "Có mỗi lần migrate",
+          "Có khi checksum lỗi"
+        ],
+        "answer": 1,
+        "why": "README quy định không dùng clean."
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "module": 3,
+    "title": "Vận hành database Nova và PowerShell",
+    "mins": 35,
+    "goal": "Biết chức năng script setup, seed, test, health, backup.",
+    "source": "scripts/",
+    "concepts": [
+      {
+        "title": "Luồng vận hành",
+        "body": "README hướng dẫn copy .env.example thành .env, sửa mật khẩu, setup, seed và test. setup chuẩn bị DB; seed tạo dữ liệu demo; health kiểm tra trạng thái."
+      },
+      {
+        "title": "Môi trường tách biệt",
+        "body": "nova_dev phục vụ phát triển; nova_test dùng kiểm thử; nova_upgrade_check và nova_restore_check dùng diễn tập. Không nhầm seed reset với đọc dữ liệu."
+      },
+      {
+        "title": "DBeaver/psql",
+        "body": "Kết nối host 127.0.0.1 port 55432 theo README. Dùng nova_readonly nếu chỉ học truy vấn; không đưa mật khẩu vào ghi chú, ảnh hoặc AI."
+      }
+    ],
+    "code": "Copy-Item .env.example .env  # chỉ khi chưa có .env; sửa mật khẩu\n.\\scripts\\setup-db.ps1\n.\\scripts\\health-check.ps1\n.\\scripts\\test-db.ps1\n# seed-db.ps1 -Reset xóa/tái lập DB đích: không chạy tùy tiện.",
+    "lang": "powershell",
+    "walk": "Lệnh lấy theo README; kiểm tra đang ở đúng thư mục. Không ghi đè .env đang dùng. Test tạo lại nova_test.",
+    "task": "Đọc README, chạy health-check trên môi trường dev đã thiết lập; kết nối DBeaver chỉ đọc.",
+    "check": "Nêu rõ mục đích của setup, seed, test, health; không reset dữ liệu đang cần.",
+    "quiz": [
+      {
+        "q": "Script nào kiểm tra sức khỏe hệ thống?",
+        "options": [
+          "seed-db.ps1",
+          "health-check.ps1",
+          "backup-db.ps1",
+          "generate-docs.ps1"
+        ],
+        "answer": 1,
+        "why": "health-check kiểm tra trạng thái vận hành."
+      },
+      {
+        "q": "seed-db.ps1 -Reset có rủi ro gì?",
+        "options": [
+          "Chỉ đổi UI",
+          "Chỉ đọc DB",
+          "Xóa/tái lập DB đích",
+          "Chỉ chạy git"
+        ],
+        "answer": 2,
+        "why": "Reset tái lập dữ liệu và có thể phá dữ liệu đang có."
+      },
+      {
+        "q": "Để đọc dữ liệu Nova, role nào phù hợp nhất theo README?",
+        "options": [
+          "nova_readonly",
+          "superuser",
+          "root máy",
+          "admin UI"
+        ],
+        "answer": 0,
+        "why": "nova_readonly dành cho truy cập đọc."
+      },
+      {
+        "q": "DB test mặc định dùng để làm gì?",
+        "options": [
+          "Lưu production",
+          "Lưu secret",
+          "Chứa app Flutter",
+          "Kiểm thử có thể tái lập"
+        ],
+        "answer": 3,
+        "why": "nova_test tách kiểm thử khỏi dev."
+      },
+      {
+        "q": "Mật khẩu trong .env nên làm gì?",
+        "options": [
+          "Commit công khai",
+          "Giữ bí mật, không commit",
+          "Dán vào README",
+          "Gửi kèm screenshot"
+        ],
+        "answer": 1,
+        "why": "Secret cần được giữ ngoài repository."
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "module": 4,
+    "title": "ACID và transaction: chống sai lệch đơn hàng",
+    "mins": 50,
+    "goal": "Biết vì sao nhiều thao tác phải thành công hoặc thất bại cùng nhau.",
+    "source": "docs/database/transaction-design.md",
+    "concepts": [
+      {
+        "title": "Atomicity và Consistency",
+        "body": "Atomicity bảo đảm toàn bộ giao dịch commit hoặc rollback; consistency đòi hỏi giao dịch duy trì các bất biến được thực thi. Không phải mọi quy tắc nghiệp vụ đều tự được DB nhận biết."
+      },
+      {
+        "title": "Isolation và Durability",
+        "body": "Isolation kiểm soát tương tác giao dịch đồng thời; mức cô lập khác nhau có thể cho phép hiện tượng khác nhau. Durability bảo đảm dữ liệu đã commit được duy trì theo cấu hình đảm bảo độ bền."
+      },
+      {
+        "title": "Ranh giới giao dịch",
+        "body": "Tạo đơn, trừ tồn, ghi ledger nội bộ phải được phối hợp. Không giữ transaction mở khi chờ mạng thanh toán; dùng trạng thái, retry và xử lý bù phù hợp."
+      }
+    ],
+    "code": "BEGIN;\nUPDATE study_stock SET qty = qty - 1\nWHERE listing_id = 1 AND qty >= 1;\n-- Ứng dụng phải kiểm tra row count = 1.\n-- Ghi đơn hàng trong cùng transaction nếu thành công.\nCOMMIT;",
+    "lang": "sql",
+    "walk": "study_stock là bảng minh họa; có thể tạo bằng sandbox.sql trong database nova_study. Nếu row count = 0, ứng dụng cần rollback thay vì commit một đơn thiếu hàng.",
+    "task": "Mô tả nếu tạo đơn thành công nhưng trừ tồn thất bại.",
+    "check": "Rollback cả giao dịch; không gửi xác nhận thành công trước commit.",
+    "quiz": [
+      {
+        "q": "A trong ACID là?",
+        "options": [
+          "Availability",
+          "Atomicity",
+          "Authorization",
+          "Aggregation"
+        ],
+        "answer": 1,
+        "why": "Atomicity đảm bảo tính toàn bộ."
+      },
+      {
+        "q": "Trừ tồn thất bại sau khi ghi đơn trong cùng transaction, cần làm gì?",
+        "options": [
+          "Commit đơn",
+          "Tạo thêm đơn",
+          "Rollback",
+          "Bỏ qua"
+        ],
+        "answer": 2,
+        "why": "Rollback ngăn trạng thái đơn không nhất quán."
+      },
+      {
+        "q": "Durability nói về gì?",
+        "options": [
+          "Duy trì dữ liệu đã commit",
+          "Ẩn UI",
+          "Tự kiểm tra mọi nghiệp vụ",
+          "Tăng số shop"
+        ],
+        "answer": 0,
+        "why": "Durability liên quan độ bền sau commit."
+      },
+      {
+        "q": "Nên giữ transaction mở để chờ khách thanh toán lâu không?",
+        "options": [
+          "Luôn cần",
+          "Có nếu có index",
+          "Có nếu dùng JSON",
+          "Không nên"
+        ],
+        "answer": 3,
+        "why": "Transaction kéo dài giữ tài nguyên/lock; dùng quy trình trạng thái."
+      },
+      {
+        "q": "Consistency có tự biết mọi quy tắc nghiệp vụ không?",
+        "options": [
+          "Có",
+          "Không, cần thiết kế và thực thi",
+          "Chỉ ở Flutter",
+          "Chỉ với Docker"
+        ],
+        "answer": 1,
+        "why": "Bất biến phải được mã hóa trong thiết kế."
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "module": 4,
+    "title": "Concurrency, row lock và deadlock",
+    "mins": 50,
+    "goal": "Hiểu tranh chấp tồn kho và cách kiểm thử hai phiên.",
+    "source": "docs/database/transaction-design.md",
+    "concepts": [
+      {
+        "title": "Race condition",
+        "body": "Hai request đọc tồn = 1 rồi cùng đặt hàng có thể bán vượt tồn nếu chỉ đọc và ghi không được đồng bộ."
+      },
+      {
+        "title": "Atomic update và lock",
+        "body": "UPDATE có điều kiện tồn đủ là cách kiểm tra/trừ trong một câu lệnh; SELECT FOR UPDATE khóa hàng khi cần đọc rồi quyết định trong transaction."
+      },
+      {
+        "title": "Deadlock và retry",
+        "body": "Hai transaction khóa tài nguyên theo thứ tự ngược nhau có thể deadlock; DB hủy một transaction. Khóa theo thứ tự ổn định, giữ giao dịch ngắn, retry có giới hạn và xử lý idempotent."
+      }
+    ],
+    "code": "BEGIN;\nSELECT qty FROM study_stock WHERE listing_id = 1 FOR UPDATE;\n-- Phiên khác muốn cập nhật cùng hàng có thể phải chờ.\nUPDATE study_stock SET qty = qty - 1\nWHERE listing_id = 1 AND qty >= 1;\nCOMMIT;",
+    "lang": "sql",
+    "walk": "Mở hai phiên trên bảng thử nghiệm. FOR UPDATE phải nằm trong transaction để khóa tồn tại đến kết thúc giao dịch.",
+    "task": "Mô phỏng hai khách tranh một hàng tồn; nêu kết quả đúng.",
+    "check": "Chỉ một đơn được chấp nhận; transaction kia nhận hết hàng hoặc retry an toàn.",
+    "quiz": [
+      {
+        "q": "Tồn=1, hai khách cùng đọc rồi ghi thiếu khóa có nguy cơ gì?",
+        "options": [
+          "Overselling",
+          "Chuẩn hóa tự động",
+          "Tăng tồn",
+          "Mất index luôn"
+        ],
+        "answer": 0,
+        "why": "Hai thao tác có thể cùng chấp nhận số tồn cũ."
+      },
+      {
+        "q": "FOR UPDATE có tác dụng chính gì?",
+        "options": [
+          "Tạo bảng",
+          "Đọc không khóa",
+          "Khóa hàng được chọn để cập nhật",
+          "Xóa cột"
+        ],
+        "answer": 2,
+        "why": "Khóa hàng ngăn thao tác ghi cạnh tranh phù hợp."
+      },
+      {
+        "q": "Deadlock do hai bên chờ tài nguyên nhau, DB thường làm gì?",
+        "options": [
+          "Commit cả hai",
+          "Hủy một transaction",
+          "Xóa bảng",
+          "Tăng giá"
+        ],
+        "answer": 1,
+        "why": "PostgreSQL phát hiện và hủy một bên."
+      },
+      {
+        "q": "Giảm deadlock bằng cách nào?",
+        "options": [
+          "Khóa ngẫu nhiên",
+          "Giữ lock lâu",
+          "Bỏ mọi constraint",
+          "Khóa theo thứ tự nhất quán"
+        ],
+        "answer": 3,
+        "why": "Thứ tự nhất quán giảm vòng chờ."
+      },
+      {
+        "q": "Conditional UPDATE trừ tồn cần kiểm tra gì?",
+        "options": [
+          "Số hàng bị cập nhật",
+          "Tên UI",
+          "Phiên bản Flutter",
+          "Màu nút"
+        ],
+        "answer": 0,
+        "why": "0 hàng có thể nghĩa là không đủ tồn hoặc không tồn tại."
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "module": 4,
+    "title": "Function, trigger và idempotency",
+    "mins": 45,
+    "goal": "Phân biệt logic tự động trong DB và bảo vệ xử lý lặp.",
+    "source": "database/migrations/",
+    "concepts": [
+      {
+        "title": "Function và trigger",
+        "body": "Function là khối logic có thể gọi; trigger tự kích hoạt theo sự kiện bảng. Trigger phù hợp với invariant hoặc audit cụ thể, nhưng side effect ẩn làm debug khó hơn."
+      },
+      {
+        "title": "Idempotency",
+        "body": "Cùng khóa nghiệp vụ và cùng yêu cầu được xử lý lại không tạo hiệu ứng lần hai. Unique event ID giúp ngăn ghi trùng nhưng còn cần transaction và phản hồi nhất quán."
+      },
+      {
+        "title": "Webhook và retry",
+        "body": "Webhook có thể đến lặp hoặc sai thứ tự. Xác minh chữ ký, kiểm tra event ID, trạng thái và xử lý atomic. Không đánh dấu thành công trước khi giao dịch hoàn tất."
+      }
+    ],
+    "code": "CREATE TABLE study_event (\n  event_id text PRIMARY KEY,\n  processed_at timestamptz DEFAULT now()\n);\nINSERT INTO study_event(event_id) VALUES ('evt_001')\nON CONFLICT (event_id) DO NOTHING RETURNING event_id;",
+    "lang": "sql",
+    "walk": "Nếu RETURNING không có hàng, event đã tồn tại. Ghi nhận event và hiệu ứng nghiệp vụ cần cùng transaction nếu dùng cách này.",
+    "task": "Giải thích webhook thanh toán gửi cùng event 3 lần.",
+    "check": "Chỉ một hiệu ứng tài chính; phân biệt event đã xử lý và event thất bại có thể retry.",
+    "quiz": [
+      {
+        "q": "Trigger chạy khi nào?",
+        "options": [
+          "Khi sự kiện được khai báo xảy ra",
+          "Mỗi lần mở app",
+          "Khi git push",
+          "Chỉ khi chạy Docker"
+        ],
+        "answer": 0,
+        "why": "Trigger được gắn vào sự kiện database."
+      },
+      {
+        "q": "Webhook trùng event_id nên tránh gì?",
+        "options": [
+          "Xác minh chữ ký",
+          "Ghi nhận event",
+          "Cộng tiền lần nữa",
+          "Kiểm tra trạng thái"
+        ],
+        "answer": 2,
+        "why": "Hiệu ứng tài chính không được nhân đôi."
+      },
+      {
+        "q": "Ràng buộc nào hữu ích cho event_id?",
+        "options": [
+          "DEFAULT",
+          "UNIQUE hoặc PK",
+          "CHECK thời gian",
+          "INDEX thường"
+        ],
+        "answer": 1,
+        "why": "Ràng buộc duy nhất ngăn ghi trùng khóa."
+      },
+      {
+        "q": "Ghi event và cộng tiền nên làm thế nào nếu cùng DB?",
+        "options": [
+          "Tách tùy ý",
+          "Chỉ ghi log",
+          "Chỉ ghi event",
+          "Cùng transaction"
+        ],
+        "answer": 3,
+        "why": "Giao dịch chung tránh trạng thái nửa chừng."
+      },
+      {
+        "q": "Trigger có nhược điểm nào?",
+        "options": [
+          "Side effect khó thấy khi đọc lệnh gọi",
+          "Không bao giờ chạy",
+          "Không dùng SQL",
+          "Chỉ dùng cho UI"
+        ],
+        "answer": 0,
+        "why": "Logic kích hoạt tự động cần tài liệu và test."
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "module": 4,
+    "title": "RBAC, RLS và cô lập dữ liệu shop",
+    "mins": 50,
+    "goal": "Hiểu phân quyền theo vai trò và kiểm soát từng hàng.",
+    "source": "docs/database/store-isolation.md",
+    "concepts": [
+      {
+        "title": "Authentication và authorization",
+        "body": "Authentication xác định người dùng là ai; authorization xác định họ được thực hiện hành động nào. RBAC gán quyền qua role."
+      },
+      {
+        "title": "RLS",
+        "body": "Row Level Security áp chính sách hàng của bảng. Khi bật RLS, thiếu policy phù hợp thường dẫn tới default deny đối với role chịu RLS. Superuser, BYPASSRLS và chủ bảng có ngoại lệ; cần kiểm thử bằng role thật."
+      },
+      {
+        "title": "Cô lập tenant",
+        "body": "Shop A không được đọc/sửa đơn shop B. Backend lấy shop_id từ identity đã xác minh, không tin shop_id do client gửi. RLS bổ sung defense in depth."
+      }
+    ],
+    "code": "ALTER TABLE study_listing ENABLE ROW LEVEL SECURITY;\nCREATE POLICY study_shop_policy ON study_listing\nUSING (shop_id = current_setting('app.shop_id', true)::bigint)\nWITH CHECK (shop_id = current_setting('app.shop_id', true)::bigint);",
+    "lang": "sql",
+    "walk": "Policy minh họa, không phải schema thật. Thiết lập session context phải do backend tin cậy, theo transaction và được reset; role cũng cần GRANT phù hợp.",
+    "task": "Viết kịch bản test: shop A cố GET hoặc UPDATE listing của B.",
+    "check": "Cả hai bị từ chối/không nhìn thấy; test bằng role không bypass RLS.",
+    "quiz": [
+      {
+        "q": "RBAC cấp quyền theo gì?",
+        "options": [
+          "Màu UI",
+          "Vai trò",
+          "IP luôn luôn",
+          "Giá sản phẩm"
+        ],
+        "answer": 1,
+        "why": "Role gom quyền theo nhiệm vụ."
+      },
+      {
+        "q": "RLS giới hạn ở cấp gì?",
+        "options": [
+          "Máy host",
+          "File Git",
+          "Hàng dữ liệu",
+          "HTTP method"
+        ],
+        "answer": 2,
+        "why": "RLS áp policy cho hàng."
+      },
+      {
+        "q": "Shop A gửi shop_id B, backend nên làm gì?",
+        "options": [
+          "Xác minh quyền dựa trên identity",
+          "Tin ngay",
+          "Chỉ đổi màu nút",
+          "Gửi DB password"
+        ],
+        "answer": 0,
+        "why": "Client không phải nguồn tin cậy về quyền."
+      },
+      {
+        "q": "Role BYPASSRLS có chịu RLS thông thường không?",
+        "options": [
+          "Có mọi lúc",
+          "Chỉ khi dùng Flutter",
+          "Chỉ khi SELECT",
+          "Không"
+        ],
+        "answer": 3,
+        "why": "BYPASSRLS bỏ qua policy."
+      },
+      {
+        "q": "Ẩn nút admin trong Flutter đủ bảo mật không?",
+        "options": [
+          "Đủ",
+          "Không",
+          "Đủ nếu dùng HTTPS",
+          "Đủ nếu đổi tên endpoint"
+        ],
+        "answer": 1,
+        "why": "Backend và database phải thực thi quyền."
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "module": 4,
+    "title": "Index và EXPLAIN ANALYZE",
+    "mins": 45,
+    "goal": "Đọc execution plan, biết khi nào index hữu ích.",
+    "source": "docs/database/indexing-strategy.md",
+    "concepts": [
+      {
+        "title": "Index",
+        "body": "Index là cấu trúc hỗ trợ tìm kiếm (B-tree phổ biến). Đổi lại tốn lưu trữ và chi phí ghi. Index nhiều không mặc định nhanh hơn."
+      },
+      {
+        "title": "Composite index",
+        "body": "Thứ tự cột ảnh hưởng khả năng lọc/sắp xếp. Ví dụ (shop_id, price) phù hợp nhiều truy vấn lọc shop rồi sắp giá; planner vẫn chọn theo chi phí."
+      },
+      {
+        "title": "EXPLAIN và ANALYZE",
+        "body": "EXPLAIN xem kế hoạch ước lượng; EXPLAIN ANALYZE thực thi câu lệnh và đo thực tế. Với UPDATE/DELETE phải cẩn thận vì có side effect."
+      }
+    ],
+    "code": "CREATE INDEX study_listing_shop_price_idx\nON study_listing(shop_id, price);\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT * FROM study_listing\nWHERE shop_id = 1 ORDER BY price LIMIT 10;",
+    "lang": "sql",
+    "walk": "So sánh estimated/actual rows, scan type, buffers và thời gian. Dataset nhỏ có thể dùng seq scan vì rẻ hơn index scan.",
+    "task": "Đo truy vấn trên dữ liệu sandbox trước/sau index, ghi lại plan.",
+    "check": "Không kết luận chỉ từ thời gian một lần; đọc số hàng, buffers, kiểu scan.",
+    "quiz": [
+      {
+        "q": "Index có chi phí nào?",
+        "options": [
+          "Không có",
+          "Chi phí ghi và lưu trữ",
+          "Tăng lỗi HTTP luôn",
+          "Xóa FK"
+        ],
+        "answer": 1,
+        "why": "Index cần được duy trì khi ghi."
+      },
+      {
+        "q": "EXPLAIN ANALYZE có thực thi truy vấn không?",
+        "options": [
+          "Không",
+          "Chỉ parse",
+          "Có",
+          "Chỉ tạo index"
+        ],
+        "answer": 2,
+        "why": "ANALYZE chạy truy vấn để đo thực tế."
+      },
+      {
+        "q": "Bảng rất nhỏ, planner chọn seq scan có thể hợp lý không?",
+        "options": [
+          "Có",
+          "Không bao giờ",
+          "Chỉ khi thiếu RAM",
+          "Chỉ khi lỗi SQL"
+        ],
+        "answer": 0,
+        "why": "Đọc tuần tự có thể rẻ hơn truy cập index."
+      },
+      {
+        "q": "Index (shop_id, price) phù hợp ví dụ nào?",
+        "options": [
+          "Lọc tên khách",
+          "Sắp ngày tạo mọi đơn",
+          "Đếm role",
+          "Lọc shop và sắp price"
+        ],
+        "answer": 3,
+        "why": "Cột đầu phục vụ lọc, cột sau hỗ trợ thứ tự."
+      },
+      {
+        "q": "Đo hiệu năng nên xem gì?",
+        "options": [
+          "Chỉ màu plan",
+          "Actual rows, thời gian, buffers",
+          "Số tab VS Code",
+          "Tên file"
+        ],
+        "answer": 1,
+        "why": "Các chỉ số giúp xác định chi phí thực tế."
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "module": 4,
+    "title": "pgTAP, kiểm thử và backup/restore",
+    "mins": 45,
+    "goal": "Phân biệt test dữ liệu, concurrency, nâng cấp và khôi phục.",
+    "source": "docs/database/test-report.md",
+    "concepts": [
+      {
+        "title": "pgTAP",
+        "body": "pgTAP là extension/khung kiểm thử PostgreSQL. Assertion kiểm tra schema, constraint, dữ liệu và kết quả. README ghi 198 assertion, gồm 30 đa phiên."
+      },
+      {
+        "title": "Test và traceability",
+        "body": "Mỗi business rule cần tình huống đúng, sai, biên và đồng thời nếu liên quan. Test phải có setup/cleanup và độc lập; số assertion không chứng minh mọi lỗi đã được bao phủ."
+      },
+      {
+        "title": "Backup và restore",
+        "body": "Backup chỉ có ích khi khôi phục được. Dump cần giữ an toàn, thử restore vào DB riêng rồi kiểm tra tính toàn vẹn. RPO là mức mất dữ liệu chấp nhận được; RTO là thời gian phục hồi mục tiêu."
+      }
+    ],
+    "code": "BEGIN;\nSELECT plan(1);\nSELECT has_table('public', 'study_product', 'Bảng sản phẩm tồn tại');\nSELECT * FROM finish();\nROLLBACK;",
+    "lang": "sql",
+    "walk": "Ví dụ giả định pgTAP đã được cài và study_product tồn tại trong schema public. plan(1) khai báo một assertion.",
+    "task": "Đọc report, chọn quy tắc tồn kho và viết test thành công/thất bại/đồng thời.",
+    "check": "Có kỳ vọng rõ và test trên DB riêng; thử restore không ghi đè dev.",
+    "quiz": [
+      {
+        "q": "pgTAP dùng để làm gì?",
+        "options": [
+          "Render UI",
+          "Kiểm thử PostgreSQL",
+          "Tạo APK",
+          "Mã hóa mật khẩu"
+        ],
+        "answer": 1,
+        "why": "pgTAP cung cấp assertions cho DB."
+      },
+      {
+        "q": "Backup đã tạo có chứng minh restore thành công không?",
+        "options": [
+          "Có",
+          "Có nếu file lớn",
+          "Không",
+          "Có nếu nén"
+        ],
+        "answer": 2,
+        "why": "Phải thử khôi phục và xác minh."
+      },
+      {
+        "q": "RPO nói về gì?",
+        "options": [
+          "Mức mất dữ liệu chấp nhận được",
+          "Số role",
+          "Thời gian compile",
+          "Số request"
+        ],
+        "answer": 0,
+        "why": "RPO xác định điểm phục hồi mục tiêu."
+      },
+      {
+        "q": "Test concurrency nên dùng gì?",
+        "options": [
+          "Chỉ một screenshot",
+          "Chỉ đọc README",
+          "Chỉ test UI",
+          "Nhiều phiên cạnh tranh thực"
+        ],
+        "answer": 3,
+        "why": "Nhiều phiên tái hiện tương tác đồng thời."
+      },
+      {
+        "q": "198 assertion chứng minh không có lỗi nào không?",
+        "options": [
+          "Có",
+          "Không",
+          "Chỉ nếu PostgreSQL 18",
+          "Chỉ nếu dùng Docker"
+        ],
+        "answer": 1,
+        "why": "Test bao phủ hữu hạn tình huống."
+      }
+    ]
+  },
+  {
+    "id": 18,
+    "module": 4,
+    "title": "Hoa hồng, ledger và đối soát",
+    "mins": 45,
+    "goal": "Hiểu dòng tiền marketplace và tính bất biến tài chính.",
+    "source": "docs/database/commission-and-settlement.md",
+    "concepts": [
+      {
+        "title": "Phí và snapshot",
+        "body": "Tính hoa hồng theo chính sách áp dụng lúc giao dịch. Lưu tỷ lệ hoặc số tiền snapshot để thay đổi chính sách sau này không sửa lịch sử."
+      },
+      {
+        "title": "Ledger",
+        "body": "Ledger là nhật ký các biến động tiền, hướng tới truy vết. Hoàn tiền nên có bút toán đảo/bù thay vì sửa mất lịch sử. Tiền dùng numeric hoặc đơn vị nhỏ nhất theo chính sách."
+      },
+      {
+        "title": "Settlement",
+        "body": "Đối soát tổng hợp nghĩa vụ phải trả shop sau phí, hoàn và điều chỉnh; payout chi trả theo quy trình riêng. Nova hiện mô phỏng payout theo README."
+      }
+    ],
+    "code": "Giá trị đơn con: 1.000.000đ\nHoa hồng: 10% = 100.000đ\nPhải trả shop: 900.000đ\n(Giả định không có phí khác, thuế hoặc hoàn tiền.)",
+    "lang": "text",
+    "walk": "Đây là ví dụ học, không phải mức hoa hồng thật của Nova. Nếu hoàn tiền, tạo điều chỉnh theo chính sách và liên kết giao dịch gốc.",
+    "task": "Tính tiền phải trả shop với 2 đơn 300k và 700k, hoa hồng 8%, không phí khác.",
+    "check": "Tổng 1 triệu; hoa hồng 80k; phải trả 920k; ghi rõ giả định.",
+    "quiz": [
+      {
+        "q": "Đơn 500k, phí 10%, không khoản khác, shop nhận?",
+        "options": [
+          "500k",
+          "50k",
+          "450k",
+          "550k"
+        ],
+        "answer": 2,
+        "why": "500.000 - 50.000 = 450.000."
+      },
+      {
+        "q": "Thay tỷ lệ phí ngày mai có nên sửa snapshot đơn cũ?",
+        "options": [
+          "Không",
+          "Có",
+          "Chỉ nếu đã giao",
+          "Chỉ nếu đã payout"
+        ],
+        "answer": 0,
+        "why": "Snapshot lưu điều kiện lịch sử."
+      },
+      {
+        "q": "Ledger có mục tiêu gì?",
+        "options": [
+          "Tăng FPS",
+          "Tạo token",
+          "Đổi catalog",
+          "Truy vết biến động tiền"
+        ],
+        "answer": 3,
+        "why": "Ledger giúp kiểm tra từng biến động."
+      },
+      {
+        "q": "Payout Nova hiện là gì theo README?",
+        "options": [
+          "Ngân hàng thật đã tích hợp",
+          "Mô phỏng",
+          "Chỉ crypto",
+          "Không có khái niệm"
+        ],
+        "answer": 1,
+        "why": "README ghi chi trả hiện mô phỏng."
+      },
+      {
+        "q": "Hoàn tiền nên ưu tiên điều gì để giữ audit?",
+        "options": [
+          "Xóa đơn",
+          "Sửa log cũ",
+          "Ghi bút toán điều chỉnh/bù",
+          "Xóa shop"
+        ],
+        "answer": 2,
+        "why": "Bút toán mới giữ dấu vết lịch sử."
+      }
+    ]
+  },
+  {
+    "id": 19,
+    "module": 5,
+    "title": "Java nền tảng: biến, kiểu, hàm, collection",
+    "mins": 45,
+    "goal": "Đọc và viết Java căn bản dùng trong backend.",
+    "source": "",
+    "concepts": [
+      {
+        "title": "Kiểu và biến",
+        "body": "Java có kiểu primitive như int, boolean, long; reference như String, List. var là suy luận kiểu biến cục bộ tại compile time, không phải dynamic typing."
+      },
+      {
+        "title": "Hàm và control flow",
+        "body": "Method có tham số, kiểu trả về và thân. if/for/while điều khiển luồng. Tách method theo một trách nhiệm để dễ test."
+      },
+      {
+        "title": "Collection và tiền",
+        "body": "List có thứ tự; Set chống trùng theo equality; Map ánh xạ key-value. BigDecimal phù hợp tính tiền thập phân; tránh double cho tiền chính xác."
+      }
+    ],
+    "code": "import java.math.BigDecimal;\nimport java.util.List;\n\nvar prices = List.of(new BigDecimal(\"120000\"), new BigDecimal(\"80000\"));\nBigDecimal total = BigDecimal.ZERO;\nfor (BigDecimal price : prices) {\n    total = total.add(price);\n}\nSystem.out.println(total); // 200000",
+    "lang": "java",
+    "walk": "Đặt ví dụ trong main của Java class. BigDecimal bất biến, add trả đối tượng mới nên cần gán lại total.",
+    "task": "Viết method tính tổng danh sách BigDecimal, test list rỗng.",
+    "check": "List rỗng trả ZERO; 120000 + 80000 = 200000.",
+    "quiz": [
+      {
+        "q": "var trong Java là gì?",
+        "options": [
+          "Kiểu động",
+          "Suy luận kiểu cục bộ lúc compile",
+          "Kiểu JSON",
+          "Kiểu chỉ dùng DB"
+        ],
+        "answer": 1,
+        "why": "Compiler suy luận kiểu tĩnh."
+      },
+      {
+        "q": "Collection ánh xạ key-value?",
+        "options": [
+          "Set",
+          "List",
+          "Map",
+          "Array chỉ"
+        ],
+        "answer": 2,
+        "why": "Map liên kết key với value."
+      },
+      {
+        "q": "BigDecimal.add có sửa object gốc không?",
+        "options": [
+          "Không",
+          "Có",
+          "Chỉ khi bằng 0",
+          "Chỉ trong loop"
+        ],
+        "answer": 0,
+        "why": "BigDecimal bất biến."
+      },
+      {
+        "q": "Kiểu tiền thập phân chính xác phù hợp?",
+        "options": [
+          "float",
+          "double",
+          "boolean",
+          "BigDecimal"
+        ],
+        "answer": 3,
+        "why": "BigDecimal tránh sai số nhị phân của float/double."
+      },
+      {
+        "q": "List khác Set chủ yếu ở điểm nào?",
+        "options": [
+          "List luôn sắp xếp",
+          "List có thể chứa trùng và có thứ tự vị trí",
+          "Set là database",
+          "List không có phần tử"
+        ],
+        "answer": 1,
+        "why": "List cho phép trùng; Set định nghĩa tính duy nhất."
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "module": 5,
+    "title": "OOP: class, interface, encapsulation",
+    "mins": 45,
+    "goal": "Hiểu đóng gói, đa hình, dependency và bất biến nghiệp vụ.",
+    "source": "",
+    "concepts": [
+      {
+        "title": "Class và object",
+        "body": "Class định nghĩa trạng thái và hành vi; object là instance. Encapsulation bảo vệ trạng thái, không chỉ thêm getter/setter."
+      },
+      {
+        "title": "Interface và polymorphism",
+        "body": "Interface mô tả contract; nhiều implementation có thể thay thế nếu tuân thủ contract. Composition thường giúp giảm phụ thuộc kế thừa."
+      },
+      {
+        "title": "Invariants",
+        "body": "Service/domain object nên kiểm tra điều kiện như số lượng dương. Ràng buộc DB vẫn cần vì nhiều tiến trình có thể ghi cùng lúc."
+      }
+    ],
+    "code": "interface FeePolicy {\n    java.math.BigDecimal fee(java.math.BigDecimal amount);\n}\nclass StandardFee implements FeePolicy {\n    public java.math.BigDecimal fee(java.math.BigDecimal amount) {\n        return amount.multiply(new java.math.BigDecimal(\"0.10\"));\n    }\n}",
+    "lang": "java",
+    "walk": "FeePolicy là hợp đồng; StandardFee là triển khai. Đây chỉ minh họa 10%, chưa có rounding, validation và chính sách thật.",
+    "task": "Tạo thêm ZeroFee và test cả hai qua kiểu FeePolicy.",
+    "check": "Không sửa code gọi chỉ để đổi implementation; test kết quả 0 và 10%.",
+    "quiz": [
+      {
+        "q": "Interface chủ yếu biểu diễn gì?",
+        "options": [
+          "Database",
+          "HTTP header",
+          "Hợp đồng hành vi",
+          "Mật khẩu"
+        ],
+        "answer": 2,
+        "why": "Interface xác định API mà implementation thực hiện."
+      },
+      {
+        "q": "Encapsulation giúp gì?",
+        "options": [
+          "Bảo vệ trạng thái và invariant",
+          "Tăng số file luôn",
+          "Loại mọi test",
+          "Xóa FK"
+        ],
+        "answer": 0,
+        "why": "Đóng gói kiểm soát cách thay đổi trạng thái."
+      },
+      {
+        "q": "Hai implementation của FeePolicy được gọi qua cùng kiểu là?",
+        "options": [
+          "Migration",
+          "Serialization",
+          "Indexing",
+          "Polymorphism"
+        ],
+        "answer": 3,
+        "why": "Đa hình cho phép xử lý qua contract chung."
+      },
+      {
+        "q": "Composition là gì?",
+        "options": [
+          "Xóa class",
+          "Ghép đối tượng qua quan hệ sử dụng",
+          "Chỉ extends",
+          "Chỉ static"
+        ],
+        "answer": 1,
+        "why": "Composition xây hành vi bằng đối tượng thành phần."
+      },
+      {
+        "q": "Validation Java có thay thế mọi constraint DB không?",
+        "options": [
+          "Có",
+          "Có nếu dùng OOP",
+          "Không",
+          "Chỉ khi dùng interface"
+        ],
+        "answer": 2,
+        "why": "DB phải bảo vệ dữ liệu ở mọi đường ghi."
+      }
+    ]
+  },
+  {
+    "id": 21,
+    "module": 5,
+    "title": "Spring Boot: IoC, DI và cấu trúc tầng",
+    "mins": 45,
+    "goal": "Hiểu controller, service, repository và dependency injection.",
+    "source": "docs/database/backend-handoff.md",
+    "concepts": [
+      {
+        "title": "Spring Boot và Spring",
+        "body": "Spring cung cấp IoC container; Spring Boot hỗ trợ auto-configuration và cấu hình khởi động. Bean là đối tượng được container quản lý."
+      },
+      {
+        "title": "Dependency injection",
+        "body": "Constructor injection khai báo dependency rõ ràng, hỗ trợ test và tính bất biến. Container cung cấp implementation phù hợp."
+      },
+      {
+        "title": "Layering",
+        "body": "Controller nhận request và ánh xạ DTO; Service xử lý nghiệp vụ, transaction; Repository truy cập dữ liệu. Không đặt toàn bộ logic vào controller."
+      }
+    ],
+    "code": "@Service\nclass ListingService {\n    private final ListingRepository repository;\n    ListingService(ListingRepository repository) {\n        this.repository = repository;\n    }\n}\n// ListingRepository và imports cần được định nghĩa.",
+    "lang": "java",
+    "walk": "Ví dụ cấu trúc dự kiến, không phải class hiện có của Nova. Spring quản lý service và inject repository qua constructor.",
+    "task": "Vẽ sơ đồ controller → service → repository → DB cho xem listing.",
+    "check": "Mỗi tầng có trách nhiệm rõ; service không phụ thuộc UI.",
+    "quiz": [
+      {
+        "q": "IoC container quản lý gì?",
+        "options": [
+          "Màn hình Flutter",
+          "Bean và dependency",
+          "File ảnh",
+          "DNS"
+        ],
+        "answer": 1,
+        "why": "Spring quản lý vòng đời và dependency của bean."
+      },
+      {
+        "q": "Constructor injection giúp gì?",
+        "options": [
+          "Tự tạo SQL",
+          "Mã hóa password",
+          "Khai báo dependency rõ và dễ test",
+          "Xóa service"
+        ],
+        "answer": 2,
+        "why": "Dependency được thể hiện trong constructor."
+      },
+      {
+        "q": "Nghiệp vụ tạo đơn thường ở đâu?",
+        "options": [
+          "Service",
+          "CSS",
+          "Controller duy nhất",
+          "Repository chỉ"
+        ],
+        "answer": 0,
+        "why": "Service điều phối nghiệp vụ."
+      },
+      {
+        "q": "Spring Boot tự tạo toàn bộ nghiệp vụ không?",
+        "options": [
+          "Có",
+          "Có nếu dùng JPA",
+          "Có nếu có DB",
+          "Không"
+        ],
+        "answer": 3,
+        "why": "Developer phải thiết kế logic và quy tắc."
+      },
+      {
+        "q": "Repository có trách nhiệm chính?",
+        "options": [
+          "Vẽ UI",
+          "Truy cập dữ liệu",
+          "Phân phối APK",
+          "Quản lý DNS"
+        ],
+        "answer": 1,
+        "why": "Repository đóng gói truy cập persistence."
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "module": 5,
+    "title": "REST API, DTO và validation",
+    "mins": 45,
+    "goal": "Thiết kế API rõ ràng, phân biệt input và entity.",
+    "source": "docs/database/backend-handoff.md",
+    "concepts": [
+      {
+        "title": "HTTP methods",
+        "body": "GET đọc; POST thường tạo; PUT thay thế biểu diễn theo contract; PATCH cập nhật một phần; DELETE yêu cầu xóa. Idempotency theo ngữ nghĩa HTTP không có nghĩa mọi response giống nhau."
+      },
+      {
+        "title": "DTO",
+        "body": "DTO định nghĩa dữ liệu đầu vào/đầu ra. Không expose trực tiếp entity chứa field nội bộ, hash mật khẩu hoặc quan hệ lazy."
+      },
+      {
+        "title": "Validation và lỗi",
+        "body": "Kiểm tra định dạng, miền giá trị, quyền, nghiệp vụ. 400 dữ liệu không hợp lệ, 401 thiếu xác thực hợp lệ, 403 từ chối quyền, 404 không tìm thấy, 409 xung đột theo contract."
+      }
+    ],
+    "code": "record CreateListingRequest(\n    @NotNull Long variantId,\n    @NotNull @Positive BigDecimal price\n) {}\n\n// Controller: POST /api/listings\n// @Valid @RequestBody CreateListingRequest request",
+    "lang": "java",
+    "walk": "Ví dụ cần Jakarta Validation và imports. Shop ID lấy từ identity/authorization, không mặc định tin trường do client nhập.",
+    "task": "Thiết kế POST tạo listing, GET listing, PATCH giá; liệt kê response lỗi.",
+    "check": "DTO chỉ chứa field cho phép; giá <= 0 bị từ chối; kiểm tra quyền shop.",
+    "quiz": [
+      {
+        "q": "GET thường dùng để làm gì?",
+        "options": [
+          "Tạo đơn",
+          "Đọc tài nguyên",
+          "Đổi mật khẩu",
+          "Xóa dữ liệu"
+        ],
+        "answer": 1,
+        "why": "GET có ngữ nghĩa truy xuất an toàn."
+      },
+      {
+        "q": "DTO dùng để làm gì?",
+        "options": [
+          "Thay DB",
+          "Thay HTTP",
+          "Định nghĩa contract dữ liệu trao đổi",
+          "Tạo container"
+        ],
+        "answer": 2,
+        "why": "DTO tách contract API khỏi entity."
+      },
+      {
+        "q": "Request chưa có xác thực hợp lệ, mã thường dùng?",
+        "options": [
+          "401",
+          "200",
+          "201",
+          "409"
+        ],
+        "answer": 0,
+        "why": "401 yêu cầu thông tin xác thực hợp lệ."
+      },
+      {
+        "q": "Dữ liệu xung đột trạng thái tài nguyên, mã phù hợp thường là?",
+        "options": [
+          "204",
+          "302",
+          "200",
+          "409"
+        ],
+        "answer": 3,
+        "why": "409 Conflict biểu thị xung đột trạng thái."
+      },
+      {
+        "q": "Giá âm nên kiểm tra ở đâu?",
+        "options": [
+          "Chỉ UI",
+          "Backend và constraint DB phù hợp",
+          "Chỉ Git",
+          "Không cần"
+        ],
+        "answer": 1,
+        "why": "Các tầng bảo vệ khác nhau trước input và ghi DB."
+      }
+    ]
+  },
+  {
+    "id": 23,
+    "module": 5,
+    "title": "JPA, Hibernate và @Transactional",
+    "mins": 50,
+    "goal": "Hiểu ORM, entity mapping, lazy loading và N+1.",
+    "source": "docs/database/backend-handoff.md",
+    "concepts": [
+      {
+        "title": "JPA và Hibernate",
+        "body": "JPA/Jakarta Persistence là specification; Hibernate là implementation phổ biến. Entity ánh xạ trạng thái vào bảng. Repository có thể dựa trên Spring Data JPA."
+      },
+      {
+        "title": "Persistence context",
+        "body": "Entity managed có thể được dirty checking và flush. Flush gửi SQL nhưng không đồng nghĩa commit. Lazy loading có thể gây N+1 khi duyệt quan hệ."
+      },
+      {
+        "title": "Transaction và migration",
+        "body": "@Transactional thường hoạt động qua proxy; mặc định rollback cho unchecked exception và Error, có thể cấu hình. Flyway quản lý schema; tránh tự update schema production qua ORM."
+      }
+    ],
+    "code": "@Transactional\npublic void changePrice(long id, BigDecimal price) {\n    Listing listing = repository.findById(id)\n        .orElseThrow();\n    listing.changePrice(price);\n    // Nếu entity managed, dirty checking khi flush.\n}",
+    "lang": "java",
+    "walk": "Ví dụ khái niệm cần class/repository thật. Kiểm tra quyền trước ghi; không giả định self-invocation qua proxy.",
+    "task": "Mô tả N+1 khi lấy 10 đơn rồi truy cập shop từng đơn; tìm giải pháp query projection/fetch join.",
+    "check": "Nêu khả năng 1 + 10 query; đo bằng log SQL và tối ưu phù hợp.",
+    "quiz": [
+      {
+        "q": "Hibernate là gì so với JPA?",
+        "options": [
+          "Một implementation phổ biến",
+          "Ngôn ngữ Dart",
+          "Database độc lập",
+          "HTTP proxy"
+        ],
+        "answer": 0,
+        "why": "Hibernate triển khai Jakarta Persistence."
+      },
+      {
+        "q": "Flush có đồng nghĩa commit không?",
+        "options": [
+          "Có",
+          "Chỉ khi có FK",
+          "Không",
+          "Chỉ nếu dùng UUID"
+        ],
+        "answer": 2,
+        "why": "SQL có thể flush nhưng transaction chưa commit."
+      },
+      {
+        "q": "N+1 là vấn đề gì?",
+        "options": [
+          "Lỗi màn hình",
+          "Một query danh sách rồi nhiều query liên quan",
+          "Tăng RAM tự động",
+          "Tạo thêm 1 DB"
+        ],
+        "answer": 1,
+        "why": "Truy cập quan hệ lặp có thể gây nhiều query."
+      },
+      {
+        "q": "Schema production Nova nên quản lý bằng gì?",
+        "options": [
+          "JPA auto-update tùy ý",
+          "UI",
+          "Xóa DB",
+          "Flyway migration"
+        ],
+        "answer": 3,
+        "why": "Flyway là công cụ migration đã chọn."
+      },
+      {
+        "q": "Mặc định unchecked exception trong @Transactional thường gây?",
+        "options": [
+          "Rollback",
+          "Luôn commit",
+          "Xóa entity class",
+          "Đổi HTTP port"
+        ],
+        "answer": 0,
+        "why": "Spring mặc định rollback RuntimeException/Error."
+      }
+    ]
+  },
+  {
+    "id": 24,
+    "module": 5,
+    "title": "Spring Security, JWT và kiểm thử API",
+    "mins": 50,
+    "goal": "Phân biệt xác thực, phân quyền, token và test.",
+    "source": "docs/database/security-model.md",
+    "concepts": [
+      {
+        "title": "Password hashing",
+        "body": "Mật khẩu lưu dưới dạng hash chậm có salt (ví dụ Argon2/bcrypt) theo cấu hình phù hợp; không lưu plaintext. HTTPS bảo vệ dữ liệu trên đường truyền."
+      },
+      {
+        "title": "JWT",
+        "body": "JWT ký có thể xác minh tính toàn vẹn; payload thường đọc được, không mặc định mã hóa. Kiểm tra chữ ký, exp, issuer/audience theo thiết kế. Thu hồi token cần chiến lược."
+      },
+      {
+        "title": "Security và test",
+        "body": "Spring Security xử lý authentication/authorization qua filter chain. Test API cho 401, 403, happy path, input sai, shop isolation. Unit test tách logic, integration test chạy nhiều thành phần."
+      }
+    ],
+    "code": "Authorization: Bearer <access_token>\n\nGET /api/shop/orders\n# Backend kiểm tra chữ ký, hạn, quyền và shop scope.",
+    "lang": "http",
+    "walk": "Token là minh họa. Không đưa token thật vào log hoặc repository; không tự thiết kế thuật toán mã hóa.",
+    "task": "Viết bảng test API: không token, token hết hạn, shop khác, đúng shop.",
+    "check": "401 cho xác thực không hợp lệ, 403 hoặc 404 theo contract cô lập, thành công cho quyền hợp lệ.",
+    "quiz": [
+      {
+        "q": "JWT được ký mặc định có giấu payload không?",
+        "options": [
+          "Có",
+          "Không",
+          "Chỉ khi exp dài",
+          "Chỉ nếu dùng Java"
+        ],
+        "answer": 1,
+        "why": "Ký khác mã hóa; payload có thể đọc."
+      },
+      {
+        "q": "Mật khẩu nên lưu thế nào?",
+        "options": [
+          "Plaintext",
+          "Base64",
+          "Hash mật khẩu chuyên dụng có salt",
+          "Trong UI"
+        ],
+        "answer": 2,
+        "why": "Hash phù hợp giảm rủi ro khi DB lộ."
+      },
+      {
+        "q": "Token hết hạn nên xử lý gì?",
+        "options": [
+          "Từ chối/refresh theo quy trình",
+          "Bỏ kiểm tra exp",
+          "Đổi shop",
+          "Xóa DB"
+        ],
+        "answer": 0,
+        "why": "Token hết hạn không còn hợp lệ."
+      },
+      {
+        "q": "Unit test khác integration test ở đâu?",
+        "options": [
+          "Unit luôn chạy DB thật",
+          "Integration không test",
+          "Không khác",
+          "Unit tập trung đơn vị logic; integration kiểm tra phối hợp"
+        ],
+        "answer": 3,
+        "why": "Hai cấp test có phạm vi khác nhau."
+      },
+      {
+        "q": "Shop A có token hợp lệ nhưng truy cập B, còn cần gì?",
+        "options": [
+          "Chỉ xác thực",
+          "Authorization scope shop",
+          "Đổi secret công khai",
+          "GET không cần quyền"
+        ],
+        "answer": 1,
+        "why": "Identity hợp lệ không cấp quyền mọi tài nguyên."
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "module": 6,
+    "title": "Dart: kiểu dữ liệu, null safety và collection",
+    "mins": 45,
+    "goal": "Đọc code Dart không nhầm var với dynamic.",
+    "source": "",
+    "concepts": [
+      {
+        "title": "Kiểu tĩnh và var",
+        "body": "Dart suy luận kiểu với var; dynamic cho phép kiểm tra kiểu lúc runtime. final chỉ gán một lần; const là hằng compile-time."
+      },
+      {
+        "title": "Null safety",
+        "body": "String không nhận null mặc định; String? có thể null. ?. truy cập an toàn, ?? giá trị thay thế; ! khẳng định không null và có thể lỗi runtime."
+      },
+      {
+        "title": "Collection",
+        "body": "List<T>, Set<T>, Map<K,V> dùng generic. map biến đổi, where lọc, toList materialize iterable. Ưu tiên kiểu rõ ràng ở ranh giới API."
+      }
+    ],
+    "code": "final prices = <int>[120000, 80000, 50000];\nfinal expensive = prices.where((p) => p >= 100000).toList();\nString? nickname;\nprint(nickname ?? 'Khách');\nprint(expensive); // [120000]",
+    "lang": "dart",
+    "walk": "var không có nghĩa biến đổi kiểu tùy ý. int trong ví dụ dùng đơn vị đồng; tiền thực tế phải thống nhất với backend.",
+    "task": "Tạo List<int>, lọc giá <= 100k, tính tổng bằng fold.",
+    "check": "Kết quả 130000 với 80000 và 50000; không dùng ! nếu không chắc.",
+    "quiz": [
+      {
+        "q": "String? nghĩa là gì?",
+        "options": [
+          "Chỉ số",
+          "Có thể null",
+          "Không thể null",
+          "Kiểu dynamic luôn"
+        ],
+        "answer": 1,
+        "why": "Dấu ? cho phép null."
+      },
+      {
+        "q": "var x = 1; x = \"a\"; trong Dart tĩnh thường thế nào?",
+        "options": [
+          "Hợp lệ luôn",
+          "Tự convert",
+          "Lỗi kiểu",
+          "Tự thành List"
+        ],
+        "answer": 2,
+        "why": "x được suy luận int."
+      },
+      {
+        "q": "?? có tác dụng gì?",
+        "options": [
+          "Giá trị thay thế khi bên trái null",
+          "Ép kiểu int",
+          "Tạo Future",
+          "Bắt lỗi mạng"
+        ],
+        "answer": 0,
+        "why": "Null coalescing cung cấp fallback."
+      },
+      {
+        "q": "const khác final ở đâu?",
+        "options": [
+          "const gán nhiều lần",
+          "final compile-time luôn",
+          "Không khác",
+          "const yêu cầu giá trị hằng compile-time"
+        ],
+        "answer": 3,
+        "why": "const có yêu cầu compile-time."
+      },
+      {
+        "q": "where trong Iterable dùng làm gì?",
+        "options": [
+          "Sắp xếp",
+          "Lọc theo predicate",
+          "Gửi API",
+          "Xóa DB"
+        ],
+        "answer": 1,
+        "why": "where giữ phần tử thỏa điều kiện."
+      }
+    ]
+  },
+  {
+    "id": 26,
+    "module": 6,
+    "title": "Flutter: widget, layout và vòng đời",
+    "mins": 45,
+    "goal": "Hiểu cây widget, build, stateful/stateless và layout constraints.",
+    "source": "",
+    "concepts": [
+      {
+        "title": "Widget tree",
+        "body": "Widget là mô tả UI bất biến. Flutter dùng element/render object để duy trì cây và layout/render. build có thể gọi nhiều lần, không đặt side effect tùy tiện trong build."
+      },
+      {
+        "title": "Stateless và Stateful",
+        "body": "StatelessWidget dựa trên input và context; StatefulWidget có State riêng với lifecycle initState, build, dispose. setState đánh dấu cần rebuild."
+      },
+      {
+        "title": "Layout",
+        "body": "Constraints đi xuống, kích thước đi lên, parent đặt vị trí. Row/Column, Expanded, ListView giúp layout; ListView.builder tạo item theo nhu cầu."
+      }
+    ],
+    "code": "class CounterPage extends StatefulWidget {\n  const CounterPage({super.key});\n  @override\n  State<CounterPage> createState() => _CounterPageState();\n}\nclass _CounterPageState extends State<CounterPage> {\n  int count = 0;\n  @override\n  Widget build(BuildContext context) => TextButton(\n    onPressed: () => setState(() => count++),\n    child: Text(\"$count\"),\n  );\n}",
+    "lang": "dart",
+    "walk": "Cần import package:flutter/material.dart và MaterialApp bao ngoài. State giữ count, setState báo framework rebuild.",
+    "task": "Tạo ProductCard với tên, giá, nút tăng số lượng.",
+    "check": "UI đổi số lượng khi nhấn; giải thích tại sao không gọi API trong build.",
+    "quiz": [
+      {
+        "q": "Widget Flutter về bản chất là gì?",
+        "options": [
+          "Database row",
+          "Mô tả UI bất biến",
+          "HTTP request",
+          "Process hệ điều hành"
+        ],
+        "answer": 1,
+        "why": "Widget mô tả cấu hình UI."
+      },
+      {
+        "q": "State lưu count trong ví dụ nằm ở đâu?",
+        "options": [
+          "Trong DB bắt buộc",
+          "Trong main luôn",
+          "Đối tượng State",
+          "Trong theme"
+        ],
+        "answer": 2,
+        "why": "State duy trì dữ liệu mutable của StatefulWidget."
+      },
+      {
+        "q": "setState báo gì?",
+        "options": [
+          "Cần rebuild",
+          "Tạo SQL",
+          "Tắt app",
+          "Commit Git"
+        ],
+        "answer": 0,
+        "why": "Framework lên lịch build lại subtree liên quan."
+      },
+      {
+        "q": "Giải phóng controller/subscription ở đâu?",
+        "options": [
+          "build",
+          "constructor chỉ",
+          "initState",
+          "dispose"
+        ],
+        "answer": 3,
+        "why": "dispose dọn tài nguyên khi State bị loại."
+      },
+      {
+        "q": "ListView.builder phù hợp gì?",
+        "options": [
+          "Chỉ 1 item",
+          "Danh sách dài tạo item theo nhu cầu",
+          "Mã hóa token",
+          "Tạo migration"
+        ],
+        "answer": 1,
+        "why": "Builder tạo widget theo nhu cầu."
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "module": 6,
+    "title": "Async/Await, Future và gọi API",
+    "mins": 45,
+    "goal": "Hiểu bất đồng bộ, trạng thái loading/error/data và JSON.",
+    "source": "",
+    "concepts": [
+      {
+        "title": "Future và async",
+        "body": "Future đại diện kết quả/lỗi trong tương lai. await tạm dừng hàm async cho tới kết quả, không đồng nghĩa tạo thread mới. CPU nặng có thể cần isolate."
+      },
+      {
+        "title": "HTTP và JSON",
+        "body": "Client gọi API qua http/Dio tùy stack; kiểm tra status, parse JSON sang model, xử lý timeout và lỗi. Không log token."
+      },
+      {
+        "title": "UI state",
+        "body": "Hiển thị loading, data, empty, error. Nếu widget bị dispose trong khi await, kiểm tra mounted trước setState; tránh gọi API lại mỗi lần build."
+      }
+    ],
+    "code": "Future<Map<String, dynamic>> loadProduct() async {\n  final response = await http.get(Uri.parse('https://api.example.com/products/42'))\n      .timeout(const Duration(seconds: 10));\n  if (response.statusCode != 200) throw Exception('HTTP error');\n  return jsonDecode(response.body) as Map<String, dynamic>;\n}",
+    "lang": "dart",
+    "walk": "Cần import dart:convert và package:http/http.dart as http; URL minh họa không phải endpoint Nova. jsonDecode cần kiểm tra cấu trúc dữ liệu trong app thật.",
+    "task": "Tạo mock Future trả về sản phẩm, thêm loading, error và retry.",
+    "check": "Không gọi Future lặp vô hạn trong build; error có thông báo, retry gọi lại có kiểm soát.",
+    "quiz": [
+      {
+        "q": "Future đại diện gì?",
+        "options": [
+          "Một DB",
+          "Kết quả hoặc lỗi trong tương lai",
+          "Widget luôn",
+          "Git branch"
+        ],
+        "answer": 1,
+        "why": "Future hoàn thành với giá trị hoặc lỗi."
+      },
+      {
+        "q": "await có tự tạo thread mới không?",
+        "options": [
+          "Có luôn",
+          "Có nếu HTTP",
+          "Không",
+          "Chỉ Android"
+        ],
+        "answer": 2,
+        "why": "await là cơ chế bất đồng bộ, không tự tạo isolate."
+      },
+      {
+        "q": "Sau await, trước setState khi widget có thể bị dispose nên kiểm tra gì?",
+        "options": [
+          "mounted",
+          "price",
+          "port",
+          "git status"
+        ],
+        "answer": 0,
+        "why": "mounted cho biết State còn trong cây."
+      },
+      {
+        "q": "HTTP lỗi nên xử lý thế nào?",
+        "options": [
+          "Luôn parse như thành công",
+          "Bỏ qua",
+          "Xóa token luôn",
+          "Kiểm tra status và hiển thị lỗi phù hợp"
+        ],
+        "answer": 3,
+        "why": "Status và contract quyết định xử lý."
+      },
+      {
+        "q": "jsonDecode làm gì?",
+        "options": [
+          "Gửi request",
+          "Phân tích JSON text thành dữ liệu Dart",
+          "Tạo widget",
+          "Lưu password"
+        ],
+        "answer": 1,
+        "why": "jsonDecode chuyển JSON sang cấu trúc Dart."
+      }
+    ]
+  },
+  {
+    "id": 28,
+    "module": 6,
+    "title": "State management, navigation và kiến trúc app",
+    "mins": 45,
+    "goal": "Tách UI, state và repository; chọn giải pháp vừa đủ.",
+    "source": "",
+    "concepts": [
+      {
+        "title": "Local và shared state",
+        "body": "Local state thuộc một widget (ví dụ mở rộng card); shared state như cart hoặc session cần phạm vi rộng. Không đưa mọi biến lên global."
+      },
+      {
+        "title": "Quản lý state",
+        "body": "setState phù hợp local; ChangeNotifier, Riverpod, Bloc hoặc giải pháp khác cho shared state. Chọn theo độ phức tạp; không mặc định framework nào đã có trong Nova."
+      },
+      {
+        "title": "Navigation và repository",
+        "body": "Navigator quản lý route; truyền ID/model cần thiết. Repository đóng gói API/data source để UI dễ test, xử lý cache và mapping nhất quán."
+      }
+    ],
+    "code": "class CartController extends ChangeNotifier {\n  final Map<int, int> _items = {};\n  Map<int, int> get items => Map.unmodifiable(_items);\n  void add(int listingId) {\n    _items.update(listingId, (n) => n + 1, ifAbsent: () => 1);\n    notifyListeners();\n  }\n}",
+    "lang": "dart",
+    "walk": "Cần import flutter/foundation.dart. Cart minh họa chỉ là state UI; giá, quyền và tồn kho phải xác minh lại tại backend khi checkout.",
+    "task": "Tách ProductPage, CartController và ProductRepository mock.",
+    "check": "UI không tự tính nghiệp vụ tài chính cuối cùng; thêm hàng làm state cập nhật.",
+    "quiz": [
+      {
+        "q": "Giỏ hàng dùng trên nhiều trang thuộc loại gì?",
+        "options": [
+          "Chỉ local text",
+          "Shared state",
+          "Index DB",
+          "HTTP header"
+        ],
+        "answer": 1,
+        "why": "Cart cần được chia sẻ giữa các màn hình."
+      },
+      {
+        "q": "notifyListeners có mục đích gì?",
+        "options": [
+          "Tạo migration",
+          "Xóa cache DB",
+          "Thông báo listener state đổi",
+          "Cấp quyền"
+        ],
+        "answer": 2,
+        "why": "ChangeNotifier thông báo thay đổi cho listener."
+      },
+      {
+        "q": "Tồn kho UI có phải nguồn sự thật cuối cùng khi checkout không?",
+        "options": [
+          "Không",
+          "Có",
+          "Có nếu cache",
+          "Có nếu ListView"
+        ],
+        "answer": 0,
+        "why": "Backend xác minh tồn tại thời điểm đặt hàng."
+      },
+      {
+        "q": "Repository trong app giúp gì?",
+        "options": [
+          "Tăng cỡ màn hình",
+          "Ẩn lỗi mọi nơi",
+          "Thay Spring Security",
+          "Tách data access khỏi UI"
+        ],
+        "answer": 3,
+        "why": "Repository làm rõ ranh giới truy cập dữ liệu."
+      },
+      {
+        "q": "Mọi biến UI cần global state không?",
+        "options": [
+          "Có",
+          "Không",
+          "Chỉ Android",
+          "Chỉ khi có API"
+        ],
+        "answer": 1,
+        "why": "State nên nằm ở phạm vi nhỏ nhất phù hợp."
+      }
+    ]
+  },
+  {
+    "id": 29,
+    "module": 7,
+    "title": "Tích hợp end-to-end: checkout và lỗi",
+    "mins": 50,
+    "goal": "Theo dõi một nghiệp vụ xuyên Flutter, API, DB và kiểm thử.",
+    "source": "docs/database/requirements-traceability.md",
+    "concepts": [
+      {
+        "title": "Hợp đồng API",
+        "body": "Định nghĩa request, response, mã lỗi, idempotency, quyền và trạng thái trước tích hợp. Dùng mock hoặc test server nếu backend chưa xong."
+      },
+      {
+        "title": "Luồng checkout",
+        "body": "UI gửi ID listing và số lượng; backend xác minh identity, giá, kho, tách shop, ghi transaction; trả kết quả. UI không được tự quyết định tổng cuối."
+      },
+      {
+        "title": "Debug theo tầng",
+        "body": "Kiểm tra request/response, server log có correlation ID, DB query/constraint. Không ghi log PII/token; tái hiện lỗi tối thiểu rồi thêm test hồi quy."
+      }
+    ],
+    "code": "POST /api/checkout\nIdempotency-Key: <unique-key>\nContent-Type: application/json\n\n{\"items\":[{\"listingId\":42,\"quantity\":1}]}\n\n# API minh họa: backend tính giá, kiểm tra kho và tách shop.",
+    "lang": "http",
+    "walk": "Endpoint dự kiến. Idempotency key cần scope user/operation và kiểm tra request nhất quán. Không tin số tiền client tự tính.",
+    "task": "Vẽ sequence checkout, thêm nhánh hết hàng và request bị gửi lại.",
+    "check": "Có transaction, xử lý lỗi UI, idempotency và kiểm tra quyền.",
+    "quiz": [
+      {
+        "q": "Giá cuối checkout do ai xác định?",
+        "options": [
+          "Client tùy ý",
+          "Backend theo dữ liệu/chính sách",
+          "CSS",
+          "GitHub"
+        ],
+        "answer": 1,
+        "why": "Backend là nguồn kiểm tra giá và nghiệp vụ."
+      },
+      {
+        "q": "Request lặp do mạng nên dùng gì?",
+        "options": [
+          "Tạo đơn mới luôn",
+          "Tăng timeout vô hạn",
+          "Idempotency key đúng thiết kế",
+          "Bỏ validation"
+        ],
+        "answer": 2,
+        "why": "Khóa idempotency giúp tránh hiệu ứng lặp."
+      },
+      {
+        "q": "Correlation ID giúp gì?",
+        "options": [
+          "Theo dấu request qua log",
+          "Mã hóa tiền",
+          "Tạo index",
+          "Tạo Flutter widget"
+        ],
+        "answer": 0,
+        "why": "ID liên kết sự kiện cùng request."
+      },
+      {
+        "q": "Backend báo hết hàng, UI nên làm gì?",
+        "options": [
+          "Hiển thị thành công",
+          "Tự tăng kho",
+          "Xóa mọi giỏ",
+          "Hiển thị lỗi và cập nhật giỏ phù hợp"
+        ],
+        "answer": 3,
+        "why": "UI phản hồi trạng thái thật từ backend."
+      },
+      {
+        "q": "Test hồi quy dùng làm gì?",
+        "options": [
+          "Chỉ đo FPS",
+          "Ngăn lỗi đã sửa tái xuất hiện",
+          "Thay backup",
+          "Tạo token"
+        ],
+        "answer": 1,
+        "why": "Test hồi quy kiểm tra hành vi đã được sửa."
+      }
+    ]
+  },
+  {
+    "id": 30,
+    "module": 7,
+    "title": "Triển khai, bảo mật vận hành và vấn đáp",
+    "mins": 50,
+    "goal": "Hiểu build/deploy, secrets, health, logging và tự bảo vệ đồ án.",
+    "source": "README.md",
+    "concepts": [
+      {
+        "title": "Dev, test, production",
+        "body": "Mỗi môi trường có cấu hình, DB và secrets riêng. CI chạy build/test; CD triển khai qua quy trình kiểm soát. Không dùng mật khẩu demo ở production."
+      },
+      {
+        "title": "Vận hành",
+        "body": "HTTPS, firewall, DB không public nếu không cần, least privilege, backup/restore, health checks, logs/metrics. Migration cần kế hoạch tương thích và phục hồi."
+      },
+      {
+        "title": "Tự bảo vệ",
+        "body": "Giải thích WHY/WHAT/HOW, đọc code thực tế, dự đoán lỗi và nêu giới hạn. Nếu AI viết code, tự viết lại một phần nhỏ và test trước khi chấp nhận."
+      }
+    ],
+    "code": "git diff\n# 1. Chạy test tự động trên môi trường riêng.\n# 2. Kiểm tra migration và backup.\n# 3. Deploy artifact đã kiểm thử.\n# 4. Kiểm tra health + log, chuẩn bị rollback.",
+    "lang": "text",
+    "walk": "Đây là checklist triển khai khái niệm, không phải quy trình production đã được dựng trong Nova.",
+    "task": "Thuyết trình 5 phút: nghiệp vụ, ERD, migration, concurrency, API/Flutter dự kiến, giới hạn.",
+    "check": "Chỉ rõ phần đã có và phần chưa có; demo truy vấn đọc; trả lời vì sao chọn PostgreSQL.",
+    "quiz": [
+      {
+        "q": "CI thường làm gì?",
+        "options": [
+          "Build/test tự động",
+          "Xóa DB production",
+          "Tạo mật khẩu demo",
+          "Đổi tên shop"
+        ],
+        "answer": 0,
+        "why": "CI xác minh thay đổi tích hợp."
+      },
+      {
+        "q": "DB production nên public ra Internet mặc định không?",
+        "options": [
+          "Có",
+          "Chỉ khi Docker",
+          "Không",
+          "Chỉ khi có index"
+        ],
+        "answer": 2,
+        "why": "Hạn chế exposure và quyền truy cập."
+      },
+      {
+        "q": "Mật khẩu demo có nên dùng production không?",
+        "options": [
+          "Có",
+          "Không",
+          "Có nếu app đẹp",
+          "Có nếu HTTPS"
+        ],
+        "answer": 1,
+        "why": "Mật khẩu demo công khai không an toàn."
+      },
+      {
+        "q": "Trước migration rủi ro cần gì?",
+        "options": [
+          "Bỏ test",
+          "Sửa migration cũ",
+          "Tắt log",
+          "Backup, test upgrade và kế hoạch phục hồi"
+        ],
+        "answer": 3,
+        "why": "Chuẩn bị khôi phục và xác minh tương thích."
+      },
+      {
+        "q": "Khi vấn đáp phần Spring/Flutter chưa có, nên nói gì?",
+        "options": [
+          "Nêu đây là kiến trúc dự kiến",
+          "Khẳng định đã triển khai",
+          "Nói đã test production",
+          "Bỏ qua mọi giới hạn"
+        ],
+        "answer": 0,
+        "why": "Phân biệt hiện trạng với kế hoạch là cần thiết."
+      }
+    ]
+  }
+];
+
+'use strict';
+const $=id=>document.getElementById(id), KEY='nova-academy-v1', REPO='https://github.com/Terence-0310/Nova';
+const blank=()=>({version:1,theme:'light',scores:{},notes:{},done:{},last:0});
+let storageOK=true, state=blank();
+function clean(v){const s=blank();if(!v||typeof v!=='object'||v.version!==1)throw Error('Sai định dạng phiên bản');s.theme=v.theme==='dark'?'dark':'light';s.last=LESSONS.some(l=>l.id===v.last)?v.last:0;for(const l of LESSONS){let a=v.scores?.[l.id];if(a&&Number.isInteger(a.best)&&a.best>=0&&a.best<=5&&Number.isInteger(a.last)&&a.last>=0&&a.last<=5&&a.last<=a.best){s.scores[l.id]={best:a.best,last:a.last,attempts:Math.max(1,Math.min(100000,Number.isInteger(a.attempts)?a.attempts:1)),missed:Array.isArray(a.missed)?[...new Set(a.missed.filter(i=>Number.isInteger(i)&&i>=0&&i<5))]:[]};}if(typeof v.notes?.[l.id]==='string')s.notes[l.id]=v.notes[l.id].slice(0,20000);if(v.done?.[l.id]===true)s.done[l.id]=true;}return s;}
+try{let raw=localStorage.getItem(KEY);if(raw)state=clean(JSON.parse(raw));}catch(e){storageOK=false;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;}catch(e){storageOK=false;}}
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const passed=l=>!!state.scores[l.id]&&state.scores[l.id].best>=4;
+const n2=x=>String(x).padStart(2,'0');
+let current=0,tab='theory',attempt=null,toastTimer;
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2500);}
+function updateTheme(){document.documentElement.dataset.theme=state.theme;$('themeBtn').textContent=state.theme==='dark'?'☀':'☾';}
+function renderNav(){let term=$('search').value.trim().toLowerCase();let count=LESSONS.filter(passed).length;let pc=Math.round(count/LESSONS.length*100);$('sidePercent').textContent=pc+'%';$('sideBar').style.width=pc+'%';$('sideCount').textContent=`${count} / ${LESSONS.length} bài đạt`;let html=`<button class="nav-home ${current===0?'active':''}" data-go="0">⌂ &nbsp; Tổng quan khóa học</button>`;let total=0;for(const m of MODULES){let ls=LESSONS.filter(l=>l.module===m.id&&(!term||`${l.title} ${m.title} ${l.concepts.map(c=>c.title+' '+c.body).join(' ')}`.toLowerCase().includes(term)));if(!ls.length)continue;total+=ls.length;html+=`<div class="nav-module">${m.num} &nbsp; ${esc(m.title)}</div>`+ls.map(l=>`<button class="nav-lesson ${current===l.id?'active':''}" data-go="${l.id}" ${current===l.id?'aria-current="page"':''}><span class="num">${n2(l.id)}</span><span class="label">${esc(l.title)}</span><span class="state" aria-label="${passed(l)?'Đã đạt':''}">${passed(l)?'✓':state.scores[l.id]?'·':''}</span></button>`).join('');}if(!total)html+='<p class="empty">Không tìm thấy bài phù hợp.</p>';$('nav').innerHTML=html;}
+function go(id,t='theory'){if(id!==0&&!LESSONS.some(l=>l.id===id))return;current=id;tab=t;attempt=null;if(id)state.last=id;save();render();document.body.classList.remove('menu-open');window.scrollTo(0,0);$('content').focus({preventScroll:true});}
+function render(){renderNav();if(current===0)home();else lesson();}
+function home(){ $('crumb').textContent='Tổng quan';let count=LESSONS.filter(passed).length, attempted=LESSONS.filter(l=>state.scores[l.id]), avg=attempted.length?Math.round(attempted.reduce((a,l)=>a+state.scores[l.id].best,0)/attempted.length*20):0;let next=LESSONS.find(l=>!passed(l))||LESSONS[0],resume=state.last?LESSONS.find(l=>l.id===state.last):next;let weak=LESSONS.filter(l=>state.scores[l.id]?.last<4);$('content').innerHTML=`<div class="hero"><div class="hero-text"><span class="eyebrow">Lộ trình Full-stack · 30 bài</span><h1>Học từ gốc.<br>Hiểu đến code<span class="accent">.</span></h1><p>Giáo trình thực hành dựa trên Nova Marketplace. Nắm nghiệp vụ, xây nền database, rồi tiến đến Java Spring Boot và Flutter.</p><button class="button" data-go="${next.id}">${count===LESSONS.length?'Ôn lại khóa học':count?'Học bài tiếp theo':'Bắt đầu bài 01'} →</button> ${state.last&&resume.id!==next.id?`<button class="button secondary" data-go="${resume.id}">Tiếp tục bài ${n2(resume.id)}</button>`:''}</div><div class="hero-art" aria-hidden="true"><div class="orb"><span>N</span></div><span class="spark">✦</span></div></div><div class="stats"><div class="stat"><span>Bài đạt ≥ 80%</span><strong>${count}<small class="muted"> / 30</small></strong></div><div class="stat"><span>Điểm tốt nhất trung bình</span><strong>${avg}%</strong></div><div class="stat"><span>Bài thực hành tự đánh dấu</span><strong>${Object.keys(state.done).length}<small class="muted"> / 30</small></strong></div><div class="stat"><span>Ngân hàng câu hỏi</span><strong>150</strong></div></div><div class="section-head"><h2>Chương trình học</h2><span class="muted">7 học phần · ~22,5 giờ nội dung</span></div><div class="module-grid">${MODULES.map(m=>{let ls=LESSONS.filter(l=>l.module===m.id), n=ls.filter(passed).length, target=ls.find(l=>!passed(l))||ls[0];return `<button class="module-card" data-go="${target.id}"><div class="module-top"><span class="module-icon">${m.icon}</span><div><span class="muted">HỌC PHẦN ${m.num}</span><h3>${esc(m.title)}</h3></div></div><p>${esc(m.desc)}</p><div class="track"><i style="width:${n/ls.length*100}%"></i></div><div class="meta"><span>${n}/${ls.length} bài đạt</span><span>${m.id>=5?'Mở rộng / dự kiến':'Nền tảng Nova'} →</span></div></button>`}).join('')}</div>${weak.length?`<div class="section-head"><h2>Cần ôn lại</h2></div><div class="card">${weak.map(l=>`<div class="review-item"><button data-go="${l.id}" data-tab="quiz">${n2(l.id)} · ${esc(l.title)}</button><span>Gần nhất ${state.scores[l.id].last}/5</span></div>`).join('')}</div>`:''}<div class="section-head"><h2>Cách học hiệu quả</h2></div><div class="card"><p><b>1. Hiểu:</b> Đọc khái niệm và tự giải thích không nhìn tài liệu. <b>2. Làm:</b> Thực hành trong sandbox, ghi lại kết quả. <b>3. Kiểm tra:</b> Làm 5 câu cuối bài, đạt ít nhất 4/5. Ôn lại câu sai trước khi học tiếp.</p><p><b>Phạm vi:</b> README Nova xác nhận database foundation (PostgreSQL 18, Flyway V001–V032, Docker, pgTAP). Backend Spring Boot và Flutter là hướng phát triển chưa triển khai; ví dụ trong học phần này là minh họa. Giáo trình không phải audit toàn bộ source code.</p><a href="${REPO}" target="_blank" rel="noopener">Đọc repository gốc ↗</a></div>`;}
+function source(l){if(!l.source)return '<span class="muted">Kiến thức mở rộng; không có file triển khai tương ứng được xác nhận.</span>';let type=l.source.endsWith('/')?'tree':'blob';return `<a href="${REPO}/${type}/main/${esc(l.source)}" target="_blank" rel="noopener">${esc(l.source)} ↗</a>`;}
+function lesson(){let l=LESSONS.find(x=>x.id===current),m=MODULES[l.module-1];$('crumb').textContent='Bài '+n2(l.id);$('content').innerHTML=`<div class="lesson-intro"><div class="lesson-top"><span class="badge">Bài ${n2(l.id)} / 30</span><span class="badge neutral">${l.mins} phút</span><span class="badge neutral">${l.module>=5?'Kiến thức mở rộng':'Nền tảng hiện tại'}</span>${passed(l)?'<span class="badge good">✓ Đã đạt</span>':''}</div><span class="eyebrow">${esc(m.title)}</span><h1>${esc(l.title)}</h1><p>${esc(l.goal)}</p></div><div class="tabs" role="tablist" aria-label="Phần bài học">${[['theory','01 · Kiến thức'],['practice','02 · Thực hành'],['quiz','03 · Kiểm tra']].map(([v,s])=>`<button class="tab ${tab===v?'active':''}" data-tabonly="${v}" role="tab" aria-selected="${tab===v}">${s}</button>`).join('')}</div><div id="lessonBody"></div><div class="lesson-actions"><button class="button secondary" data-go="${Math.max(0,l.id-1)}">← ${l.id===1?'Tổng quan':'Bài trước'}</button><button class="button secondary" data-go="${l.id<LESSONS.length?l.id+1:0}">${l.id===LESSONS.length?'Về tổng quan':'Bài tiếp theo'} →</button></div>`;if(tab==='theory')theory(l);else if(tab==='practice')practice(l);else quiz(l);}
+function theory(l){$('lessonBody').innerHTML=`<div class="card"><h2>Kiến thức trọng tâm</h2>${l.concepts.map((c,i)=>`<div class="concept"><span class="n">${n2(i+1)}</span><div><h3>${esc(c.title)}</h3><p>${esc(c.body)}</p></div></div>`).join('')}</div><div class="card"><h2>Đọc ví dụ & hiểu cơ chế</h2><div class="codebox"><div class="codehead"><span>${esc(l.lang.toUpperCase())} · Ví dụ học tập</span><button data-copy="1">Sao chép</button></div><pre><code>${esc(l.code)}</code></pre></div><p>${esc(l.walk)}</p><div class="source"><b>Đọc thêm trong Nova:</b> ${source(l)}</div></div><div class="tip"><b>Active recall:</b> Đóng phần bài học, tự nói lại 3 ý trọng tâm bằng lời của mình trước khi làm thực hành.</div><button class="button" data-tabonly="practice">Sang phần thực hành →</button>`;}
+function practice(l){$('lessonBody').innerHTML=`<div class="card practice"><h2>Thử thách thực hành</h2><p>${esc(l.task)}</p><div class="tip"><b>An toàn:</b> Dùng DB học tập hoặc mock. Các bảng study_* và code backend/frontend là ví dụ; không chạy lệnh reset hay ghi vào dữ liệu cần giữ.</div><details><summary>Tiêu chí tự kiểm tra kết quả</summary><p>${esc(l.check)}</p></details><label for="notes"><b>Ghi chú / lời giải của bạn</b></label><textarea id="notes" maxlength="20000" placeholder="Viết cách hiểu, code thử nghiệm, kết quả và câu hỏi còn vướng…">${esc(state.notes[l.id]||'')}</textarea><p class="muted" id="noteStatus">Ghi chú tự lưu trên trình duyệt.</p><label style="display:flex;gap:9px;align-items:center;cursor:pointer"><input id="practiceDone" type="checkbox" ${state.done[l.id]?'checked':''}> Tôi đã tự thực hành và đối chiếu tiêu chí.</label></div><button class="button" data-tabonly="quiz">Làm bài kiểm tra →</button>`;$('notes').addEventListener('input',e=>{state.notes[l.id]=e.target.value;save();$('noteStatus').textContent=storageOK?'Đã lưu trên trình duyệt.':'Không thể lưu bền vững; hãy xuất JSON.';});$('practiceDone').addEventListener('change',e=>{if(e.target.checked)state.done[l.id]=true;else delete state.done[l.id];save();});}
+function shuffled(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function newAttempt(l){return {id:l.id,order:shuffled(l.quiz.map((_,i)=>i)),options:l.quiz.map(q=>shuffled(q.options.map((_,i)=>i))),answers:{},submitted:false,score:0};}
+function quiz(l){if(!attempt||attempt.id!==l.id)attempt=newAttempt(l);let a=attempt,s=state.scores[l.id],answered=Object.keys(a.answers).length;let result=a.submitted?`<div class="card result"><div class="score-ring">${a.score*20}%</div><div><h2>${a.score>=4?'Đạt bài học!':'Cần ôn thêm'}</h2><p>${a.score}/5 câu đúng · Mục tiêu 4/5</p><p class="muted">${a.score>=4?'Hãy tự giải thích các câu còn sai trước khi tiếp tục.':'Đọc giải thích bên dưới, quay lại lý thuyết rồi làm lại.'}</p><button class="button secondary small" data-retry="1">↻ Làm lại 5 câu</button> ${a.score>=4?`<button class="button small" data-go="${l.id<30?l.id+1:0}">${l.id===30?'Tổng quan':'Bài tiếp theo'} →</button>`:''}</div></div>`:'';$('lessonBody').innerHTML=`<div class="card"><div class="quiz-header"><h2>Kiểm tra cuối bài</h2><span class="badge neutral">5 câu · Đạt 4/5</span></div><p class="muted">${s?`Điểm tốt nhất: ${s.best}/5 · Lần gần nhất: ${s.last}/5 · ${s.attempts} lượt làm.`:'Chọn một đáp án cho mỗi câu. Đáp án và giải thích chỉ xuất hiện sau khi nộp.'}</p><div class="track"><i id="quizBar" style="width:${answered*20}%"></i></div><span class="muted" id="quizCount">${answered}/5 câu đã trả lời</span></div>${result}<form id="quizForm">${a.order.map((qi,pos)=>{let q=l.quiz[qi];return `<fieldset class="q-card"><legend><span class="q-num">${n2(pos+1)}.</span> ${esc(q.q)}</legend>${a.options[qi].map((oi,j)=>`<label class="option ${a.submitted?(oi===q.answer?'correct':a.answers[qi]===oi?'wrong':''):''}"><input type="radio" name="q${qi}" value="${oi}" ${a.answers[qi]===oi?'checked':''} ${a.submitted?'disabled':''}><span>${String.fromCharCode(65+j)}. ${esc(q.options[oi])}${a.submitted&&oi===q.answer?' ✓':''}</span></label>`).join('')}${a.submitted?`<div class="feedback"><b>${a.answers[qi]===q.answer?'Bạn trả lời đúng.':'Đáp án đúng: '+esc(q.options[q.answer])+'.'}</b> ${esc(q.why)}</div>`:''}</fieldset>`;}).join('')}${!a.submitted?`<button class="button" id="submitQuiz" type="submit" ${answered!==5?'disabled':''}>Nộp bài & xem kết quả</button> <span class="muted" id="submitHint">${answered===5?'Sẵn sàng nộp.':'Trả lời đủ 5 câu để nộp.'}</span>`:'<button type="button" class="button secondary" data-retry="1">↻ Làm lại bài kiểm tra</button>'}</form>`;if(!a.submitted){$('quizForm').addEventListener('change',e=>{if(e.target.type!=='radio')return;a.answers[Number(e.target.name.slice(1))]=Number(e.target.value);let n=Object.keys(a.answers).length;$('quizBar').style.width=n*20+'%';$('quizCount').textContent=n+'/5 câu đã trả lời';$('submitQuiz').disabled=n!==5;$('submitHint').textContent=n===5?'Sẵn sàng nộp.':'Trả lời đủ 5 câu để nộp.';});$('quizForm').addEventListener('submit',e=>{e.preventDefault();if(a.submitted||Object.keys(a.answers).length!==5)return;let missed=l.quiz.map((q,i)=>a.answers[i]===q.answer?-1:i).filter(i=>i!==-1);a.score=5-missed.length;a.submitted=true;let old=state.scores[l.id];state.scores[l.id]={best:Math.max(old?.best||0,a.score),last:a.score,attempts:(old?.attempts||0)+1,missed};save();render();window.scrollTo(0,0);});}}
+function selectTab(t){if(!['theory','practice','quiz'].includes(t)||!current)return;tab=t;lesson();}
+document.addEventListener('click',async e=>{let b=e.target.closest('[data-go],[data-tabonly],[data-copy],[data-retry]');if(!b)return;if(b.dataset.go!==undefined){go(Number(b.dataset.go),b.dataset.tab||'theory');return;}if(b.dataset.tabonly){selectTab(b.dataset.tabonly);return;}if(b.dataset.retry){attempt=newAttempt(LESSONS[current-1]);quiz(LESSONS[current-1]);window.scrollTo(0,0);return;}if(b.dataset.copy){let code=LESSONS[current-1].code;try{await navigator.clipboard.writeText(code);toast('Đã sao chép ví dụ.');}catch{let t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy');}catch{}t.remove();toast(ok?'Đã sao chép ví dụ.':'Hãy bôi đen code và nhấn Ctrl+C.');}}});
+$('search').addEventListener('input',renderNav);$('homeBtn').onclick=()=>go(0);$('themeBtn').onclick=()=>{state.theme=state.theme==='dark'?'light':'dark';save();updateTheme();};$('openMenu').onclick=()=>document.body.classList.add('menu-open');$('closeMenu').onclick=$('overlay').onclick=()=>document.body.classList.remove('menu-open');$('settingsBtn').onclick=()=>{$('storageStatus').textContent=storageOK?'Lưu cục bộ: khả dụng.':'Lưu cục bộ: không khả dụng; xuất JSON trước khi đóng.';$('settings').showModal();};$('closeSettings').onclick=()=>$('settings').close();$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='nova-academy-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Đã tạo bản sao tiến độ.');};$('importFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let imported=clean(JSON.parse(await file.text()));if(confirm('Thay thế toàn bộ tiến độ hiện tại bằng bản sao này?')){state=imported;save();updateTheme();go(0);$('settings').close();toast('Đã nhập tiến độ.');}}catch{toast('File tiến độ không hợp lệ.');}finally{e.target.value='';}};$('resetBtn').onclick=()=>{if(confirm('Xóa điểm, ghi chú và tiến độ trên trình duyệt này?')){let theme=state.theme;state=blank();state.theme=theme;save();go(0);$('settings').close();toast('Đã xóa tiến độ.');}};updateTheme();render();
+</script><!-- nova-export-button -->
+<script>
+/* Xuất toàn bộ tiến độ (localStorage) để nhập vào Nova Academy: Cài đặt → Nhập tiến độ cũ (/import). */
+(function(){
+  function exportNova(){
+    var keys={};
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('nova')===0)keys[k]=localStorage.getItem(k);}
+    if(!Object.keys(keys).length){alert('Trình duyệt này chưa có tiến độ Nova nào để xuất.\nHãy mở trang bằng đúng trình duyệt và đúng vị trí file bạn đã dùng để học trước đây.');return;}
+    var blob=new Blob([JSON.stringify({format:'nova-legacy-export',version:1,exportedAt:new Date().toISOString(),page:location.pathname.split('/').pop(),keys:keys},null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nova-tien-do-cu.json';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  }
+  var b=document.createElement('button');
+  b.type='button';b.textContent='⇪ Xuất sang Nova Academy';b.title='Tải file tiến độ để nhập vào Nova Academy (trang Nhập tiến độ cũ)';
+  b.setAttribute('style','position:fixed;right:16px;bottom:16px;z-index:99999;padding:10px 14px;border-radius:12px;border:2px solid #272343;background:#ffd803;color:#272343;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #272343');
+  b.onclick=exportNova;
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);});
+  if(document.readyState!=='loading')document.body.appendChild(b);
+})();
+</script>
+</body></html>

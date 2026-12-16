@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Nova Database Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky left "migration ledger" of lessons (L00–L14) + one lesson column; phone = path collapses on top. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#15202c; --muted:#5b6a7b; --line:#dbe2ea;
+  --accent:#2a5d8f; --accent-ink:#ffffff; --accent-soft:#e2ecf6;
+  --ok:#1d7a52; --ok-soft:#e1f2ea; --bad:#b3372d; --bad-soft:#f8e4e1; --warn:#9a6500; --warn-soft:#fbf0d9;
+  --code-bg:#0f1823; --code-fg:#d9e4ef; --code-dim:#7f93a8; --code-kw:#8fc1f2;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d131a; --surface:#141c26; --ink:#e2e9f0; --muted:#94a3b3; --line:#253242;
+  --accent:#7db0e3; --accent-ink:#0d131a; --accent-soft:#1a2a3c;
+  --ok:#5cc597; --ok-soft:#14302a; --bad:#f08a7f; --bad-soft:#3a1f1d; --warn:#e8b75a; --warn-soft:#352a14;
+  --code-bg:#080d13; --code-fg:#d9e4ef; --code-dim:#7f93a8; --code-kw:#8fc1f2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d131a; --surface:#141c26; --ink:#e2e9f0; --muted:#94a3b3; --line:#253242;
+  --accent:#7db0e3; --accent-ink:#0d131a; --accent-soft:#1a2a3c;
+  --ok:#5cc597; --ok-soft:#14302a; --bad:#f08a7f; --bad-soft:#3a1f1d; --warn:#e8b75a; --warn-soft:#352a14;
+  --code-bg:#080d13; --code-fg:#d9e4ef; --code-dim:#7f93a8; --code-kw:#8fc1f2; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65}
+.wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 64px}
+aside{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 20px);align-self:start;max-height:calc(100vh - 40px);overflow:auto}
+.brand{font-family:var(--f-display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em;line-height:1.15}
+.brand small{display:block;font-family:var(--f-mono);font-weight:400;font-size:.72rem;color:var(--muted);letter-spacing:.04em;margin-top:4px}
+.progress{margin:18px 0 14px}
+.progress .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress .bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .4s}
+.progress p{margin:6px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+nav a{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:baseline;padding:7px 10px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:.9rem;line-height:1.35}
+nav a:hover{background:var(--accent-soft)}
+nav a.on{background:var(--accent);color:var(--accent-ink)}
+nav a .c{font-family:var(--f-mono);font-size:.72rem;opacity:.75}
+nav a .s{font-family:var(--f-mono);font-size:.72rem;font-variant-numeric:tabular-nums}
+nav a .s.pass{color:var(--ok)} nav a.on .s.pass{color:inherit}
+nav .grp{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 10px 4px}
+main{min-width:0;max-width:820px}
+.lesson-head{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px}
+.eyebrow{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.9rem,4.4vw,2.7rem);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:700;font-size:1.45rem;line-height:1.2;margin:38px 0 12px;text-wrap:balance}
+h3{font-family:var(--f-display);font-weight:700;font-size:1.12rem;margin:26px 0 8px}
+p,li{max-width:68ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font-family:var(--f-mono);font-size:.74rem;padding:3px 9px;border:1px solid var(--line);border-radius:99px;color:var(--muted);background:var(--surface)}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+pre{position:relative;background:var(--code-bg);color:var(--code-fg);padding:16px 18px;border-radius:8px;overflow-x:auto;font-size:.82rem;line-height:1.55;margin:14px 0}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+pre .cm{color:var(--code-dim)} pre .kw{color:var(--code-kw)}
+pre .file{display:block;font-size:.7rem;color:var(--code-dim);margin-bottom:8px;letter-spacing:.03em}
+.copy{position:absolute;top:8px;right:8px;font:600 .7rem var(--f-mono);background:transparent;color:var(--code-dim);border:1px solid #33465a;border-radius:4px;padding:3px 8px;cursor:pointer}
+.copy:hover,.copy:focus-visible{color:var(--code-fg);border-color:var(--code-dim)}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td code{white-space:nowrap}
+.note{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--surface);padding:12px 16px;border-radius:6px;margin:16px 0}
+.note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.note.bad{border-left-color:var(--bad);background:var(--bad-soft)}
+.note b:first-child{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:2px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0;padding:0;list-style:none}
+.goals li{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.92rem}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:16px 0}
+.flow .box{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.88rem;min-width:0}
+.flow .box.future{border-style:dashed;color:var(--muted)}
+.flow .box.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.flow .box b{display:block;font-family:var(--f-display);font-size:1rem;color:var(--ink)}
+.flow .arr{align-self:center;color:var(--muted);font-family:var(--f-mono)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0}
+.steps>li{counter-increment:s;position:relative;padding-left:40px;margin-bottom:12px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:700 .8rem/26px var(--f-mono);text-align:center}
+details.ex{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0}
+details.ex summary{cursor:pointer;font-weight:600}
+details.ex summary::marker{color:var(--accent)}
+/* quiz */
+.quiz{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.q .qt{font-weight:600;margin:0 0 10px}
+.q .qt span{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);margin-right:6px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border-radius:6px;border:1px solid transparent;cursor:pointer;font-size:.94rem}
+.q label:hover{background:var(--accent-soft)}
+.q input{margin-top:5px;accent-color:var(--accent)}
+.q.done label{cursor:default}
+.q label.right{border-color:var(--ok);background:var(--ok-soft)}
+.q label.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.q .why{margin:10px 0 0;font-size:.9rem;padding:8px 12px;border-radius:6px;background:var(--accent-soft)}
+.qbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:6px}
+button.btn{font:600 .92rem var(--f-body);background:var(--accent);color:var(--accent-ink);border:0;border-radius:6px;padding:10px 18px;cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button.btn:focus-visible,nav a:focus-visible,.copy:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.score{font-family:var(--f-mono);font-size:.9rem;font-variant-numeric:tabular-nums}
+.score.pass{color:var(--ok)} .score.fail{color:var(--bad)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:44px;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.pager a{color:var(--accent);text-decoration:none;font-weight:600}
+.roadmap{display:grid;gap:8px;margin:14px 0}
+.roadmap .day{display:grid;grid-template-columns:78px minmax(0,1fr) 64px;gap:12px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:.92rem}
+.roadmap .day b{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+.roadmap .day span:last-child{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:right}
+@media (max-width:880px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:18px}
+  aside{position:static;max-height:none}
+  nav ol{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px;background:var(--surface)}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<aside>
+  <div class="brand">Nova Database Academy<small>Repo Terence-0310/Nova · commit 0eba971</small></div>
+  <div class="progress"><div class="bar"><i id="pbar"></i></div><p id="ptext">0/14 bài đạt</p></div>
+  <nav aria-label="Lộ trình"><ol id="nav"></ol></nav>
+</aside>
+<main id="main">
+
+<!-- ============================================================ L00 -->
+<section data-mod="ban-do">
+<div class="lesson-head">
+  <div class="eyebrow">L00 · Khởi động</div>
+  <h1>Bản đồ đồ án Nova và lộ trình học</h1>
+  <p>Trước khi học từng công nghệ, bạn cần biết đồ án đang có gì, mỗi phần nằm ở đâu, và các phần nối với nhau thế nào. Bài này là tấm bản đồ bạn sẽ quay lại nhiều lần.</p>
+  <div class="meta"><span class="chip">45 phút</span><span class="chip">Không cần máy chạy</span></div>
+</div>
+
+<h2>Nova là gì</h2>
+<p><b>Nova v3.0</b> là sàn thương mại điện tử <b>đa nhà bán có tuyển chọn</b> (curated multi-vendor marketplace) cho phụ kiện công nghệ và góc làm việc. Nhiều shop đã được Nova duyệt cùng bán trên <b>một catalog chuẩn</b>. Nova kiểm duyệt listing, thu tiền hộ, thu hoa hồng, đối soát và chi trả cho shop (chi trả đang là mô phỏng). Ba điểm khác biệt: <b>Nova Fit</b> (sản phẩm có tương thích với thiết bị của khách không), <b>Nova Picks</b> (combo theo nhu cầu), <b>Nova Care</b> (hậu mãi theo từng shop).</p>
+
+<h2>Đồ án đang ở đâu</h2>
+<div class="flow">
+  <div class="box future"><b>App Flutter</b>Phase 03 · state = Provider · chưa xây</div>
+  <div class="arr">→</div>
+  <div class="box future"><b>API Spring Boot</b>Phase 02 · đăng nhập DB bằng <code>nova_app</code> · chưa xây</div>
+  <div class="arr">→</div>
+  <div class="box now"><b>PostgreSQL 18.7</b>schema <code>nova</code> · 73 bảng · chạy trong Docker · <b>đã xong</b></div>
+</div>
+<p>Repo hiện chứa <b>Database Foundation</b>: phần nền mà backend và app sẽ dựa vào. Đây là phần khó nhất về nghiệp vụ, vì mọi quy tắc tiền, tồn kho, phân quyền shop đều được database tự bảo vệ.</p>
+<div class="tbl"><table>
+<tr><th>Công nghệ</th><th>Vai trò trong Nova</th><th>Bài</th></tr>
+<tr><td>Git + GitHub</td><td>Quản lý phiên bản, 2 commit: <code>a4783ce</code> (v2, V001–V018) và <code>0eba971</code> (v3, V019–V032)</td><td>L01</td></tr>
+<tr><td>Docker + Compose</td><td>Chạy PostgreSQL và Flyway trong container, không cần cài Postgres vào Windows</td><td>L02</td></tr>
+<tr><td>PostgreSQL 18</td><td>Lưu dữ liệu, ràng buộc, trigger, phân quyền</td><td>L03–L07, L09–L10</td></tr>
+<tr><td>Flyway 13</td><td>Áp các file migration <code>V001…V032</code> theo thứ tự, ghi lịch sử</td><td>L08</td></tr>
+<tr><td>pgTAP + pg_prove</td><td>198 assertion kiểm thử chạy trong database</td><td>L11</td></tr>
+<tr><td>PowerShell / Bash</td><td>Script <code>setup</code>, <code>seed</code>, <code>test</code>, <code>backup</code>, <code>restore</code>…</td><td>L12</td></tr>
+<tr><td>Python</td><td>Sinh tài liệu, data dictionary, báo cáo test từ schema thật</td><td>L12</td></tr>
+</table></div>
+
+<h2>Cây thư mục cần thuộc</h2>
+<pre><code>Nova/
+├─ docker-compose.yml        <span class="cm"># định nghĩa container postgres + flyway</span>
+├─ .env / .env.example       <span class="cm"># mật khẩu (.env KHÔNG commit)</span>
+├─ database/
+│  ├─ docker/Dockerfile      <span class="cm"># image postgres:18.7 + pgTAP</span>
+│  ├─ config/bootstrap-cluster.sql   <span class="cm"># tạo role + database</span>
+│  ├─ migrations/            <span class="cm"># V001..V032 + afterConnect.sql</span>
+│  ├─ seeds/                 <span class="cm"># dữ liệu demo (người, shop hư cấu)</span>
+│  ├─ tests/                 <span class="cm"># pgTAP 01..06 + 99_concurrency</span>
+│  ├─ queries/               <span class="cm"># Q01–Q15 nghiệp vụ, consistency_checks</span>
+│  ├─ scripts/               <span class="cm"># Python sinh tài liệu</span>
+│  └─ backup/                <span class="cm"># bản sao lưu (git-ignored)</span>
+├─ docs/database/            <span class="cm"># mô hình, ADR, business rules, test report…</span>
+└─ scripts/                  <span class="cm"># *.ps1 + nova-db.sh</span></code></pre>
+
+<h2>Từ vựng nghiệp vụ</h2>
+<div class="tbl"><table>
+<tr><th>Thuật ngữ</th><th>Bảng</th><th>Ý nghĩa</th></tr>
+<tr><td>Catalog chuẩn</td><td><code>products</code>, <code>product_variants</code></td><td>Sản phẩm do Nova quản lý, <b>không có giá, không có tồn</b></td></tr>
+<tr><td>Listing</td><td><code>product_listings</code>, <code>listing_variants</code></td><td>Một shop chào bán một sản phẩm chuẩn, có <code>seller_sku</code> và <code>price_vnd</code></td></tr>
+<tr><td>Đơn cha</td><td><code>orders</code></td><td>Một lần checkout của khách, có thể gồm nhiều shop</td></tr>
+<tr><td>Đơn con</td><td><code>seller_orders</code></td><td>Phần của đơn cha thuộc <b>một</b> shop, mã dạng <code>ORD-261202-000042-A</code></td></tr>
+<tr><td>Sổ kho</td><td><code>inventory_movements</code></td><td>Mỗi lần nhập/xuất là một dòng mới, không sửa</td></tr>
+<tr><td>Sổ công nợ</td><td><code>seller_ledger_entries</code></td><td>Nova nợ shop bao nhiêu (doanh thu − hoa hồng − hoàn tiền)</td></tr>
+<tr><td>Đối soát / chi trả</td><td><code>settlements</code>, <code>payouts</code></td><td>Chốt kỳ và trả tiền cho shop (mô phỏng)</td></tr>
+<tr><td>Idempotency</td><td><code>orders.checkout_idempotency_key</code></td><td>Gửi lại cùng yêu cầu không tạo đơn trùng</td></tr>
+</table></div>
+
+<h2>Lộ trình học</h2>
+<p>Thứ tự dưới đây là có chủ đích: hạ tầng trước, rồi thiết kế, rồi các cơ chế sâu. Mỗi ngày khoảng 2–3 giờ.</p>
+<div class="roadmap">
+  <div class="day"><b>Ngày 1</b><span>L00 Bản đồ · L01 Git · L02 Docker (chạy được database)</span><span>3 giờ</span></div>
+  <div class="day"><b>Ngày 2</b><span>L03 PostgreSQL và role · L04 Mô hình dữ liệu</span><span>3 giờ</span></div>
+  <div class="day"><b>Ngày 3</b><span>L05 Ràng buộc · L06 Trigger và PL/pgSQL</span><span>3 giờ</span></div>
+  <div class="day"><b>Ngày 4</b><span>L07 Giao dịch và đồng thời</span><span>2,5 giờ</span></div>
+  <div class="day"><b>Ngày 5</b><span>L08 Flyway · L09 Bảo mật</span><span>2,5 giờ</span></div>
+  <div class="day"><b>Ngày 6</b><span>L10 Hiệu năng · L11 Kiểm thử · L12 Vận hành</span><span>3 giờ</span></div>
+  <div class="day"><b>Ngày 7</b><span>L13 Chuẩn bị Phase 02 · L14 Bài thi cuối khóa</span><span>2 giờ</span></div>
+</div>
+<div class="note"><b>Nếu chỉ có một buổi</b>Học L00 → L02 → L04 → L06 → L08 → L14. Đủ để giải thích kiến trúc, chạy được database và trả lời câu hỏi bảo vệ đồ án.</div>
+<h3>Cách học mỗi bài</h3>
+<ol class="steps">
+  <li>Đọc phần lý thuyết, mở file thật trong VS Code song song (đường dẫn có ghi ở mỗi đoạn code).</li>
+  <li>Làm phần <b>Thực hành</b> trên máy. Chưa chạy lệnh thì chưa tính là học.</li>
+  <li>Tự làm <b>Bài tập</b> trước khi mở đáp án.</li>
+  <li>Làm <b>Kiểm tra</b>. Đạt từ 80% mới chuyển bài. Tiến độ được lưu trong trình duyệt này.</li>
+</ol>
+
+<h2>Kiểm tra L00</h2>
+<div class="quiz" data-quiz="ban-do"></div>
+</section>
+
+<!-- ============================================================ L01 -->
+<section data-mod="git" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L01 · Hạ tầng</div>
+  <h1>Git và GitHub trong Nova</h1>
+  <p>Git ghi lại lịch sử thay đổi trên máy bạn. GitHub là nơi lưu bản sao trên mạng để chia sẻ và nộp bài.</p>
+  <div class="meta"><span class="chip">60 phút</span><span class="chip">Cần: Git</span></div>
+</div>
+<ul class="goals">
+  <li>Hiểu 3 vùng: working tree, staging, commit</li>
+  <li>Đọc được lịch sử 2 commit của Nova</li>
+  <li>Giải thích từng dòng <code>.gitignore</code>, <code>.gitattributes</code></li>
+  <li>Làm việc trên nhánh mới an toàn</li>
+</ul>
+
+<h2>Ba vùng của Git</h2>
+<div class="flow">
+  <div class="box"><b>Working tree</b>File bạn đang sửa</div><div class="arr">git add →</div>
+  <div class="box"><b>Staging</b>Những thay đổi sẽ vào commit tới</div><div class="arr">git commit →</div>
+  <div class="box"><b>Repository</b>Lịch sử commit trên máy</div><div class="arr">git push →</div>
+  <div class="box now"><b>GitHub (origin)</b>github.com/Terence-0310/Nova</div>
+</div>
+<p><b>Commit</b> là một ảnh chụp toàn bộ dự án, có mã băm (ví dụ <code>0eba971</code>), tác giả, thời gian và thông điệp. <b>Branch</b> là một con trỏ có tên tới commit mới nhất của một hướng phát triển; Nova đang có một nhánh <code>main</code>. <b>Remote</b> <code>origin</code> là tên ngắn cho địa chỉ GitHub.</p>
+
+<h2>Lịch sử của Nova</h2>
+<pre><code><span class="cm">$ git log --oneline</span>
+0eba971 v3.0: Curated multi-vendor marketplace database foundation
+a4783ce Phase 01: Database foundation (PostgreSQL 18, Flyway V001-V018, seeds, pgTAP tests, docs)</code></pre>
+<p>Hai commit kể đúng câu chuyện đồ án: bản đầu là cửa hàng <b>một nhà bán</b> (v2), bản sau nâng cấp thành <b>marketplace</b> (v3) mà không sửa lại V001–V018. Đây là lý do các migration cũ được coi là "đóng băng".</p>
+
+<h2>.gitignore: thứ gì không được lên GitHub</h2>
+<pre><code><span class="file">Nova/.gitignore</span>.env
+.env.*
+!.env.example            <span class="cm"># dấu ! = ngoại lệ: file mẫu thì được commit</span>
+database/backup/*
+!database/backup/.gitkeep <span class="cm"># giữ thư mục rỗng trên Git</span>
+database/tests/results/
+__pycache__/
+*.pyc</code></pre>
+<p>Ba nhóm bị chặn: <b>bí mật</b> (mật khẩu trong <code>.env</code>), <b>dữ liệu</b> (file dump có thể chứa thông tin cá nhân và nặng), <b>sản phẩm sinh ra</b> (kết quả test, bytecode Python) vì có thể tạo lại bất kỳ lúc nào.</p>
+
+<h2>.gitattributes: vì sao có chuyện xuống dòng</h2>
+<pre><code><span class="file">Nova/.gitattributes</span>* text=auto eol=lf     <span class="cm"># mọi file văn bản dùng LF</span>
+*.ps1 text eol=crlf    <span class="cm"># riêng PowerShell dùng CRLF</span>
+*.png binary
+*.dump binary</code></pre>
+<p>Windows xuống dòng bằng <code>CRLF</code>, Linux bằng <code>LF</code>. File SQL và <code>nova-db.sh</code> được đọc bên trong container Linux, nên phải là LF; nếu dính CRLF, bash báo lỗi kiểu <code>/bin/bash^M: bad interpreter</code>. Windows PowerShell 5.1 làm việc tốt nhất với CRLF. File nhị phân thì Git không được đụng vào.</p>
+
+<h2>Thực hành</h2>
+<pre><code>cd "D:\Hutech\Thiết bị di động\Đồ Án Cuối Kì\Nova"
+git status                       <span class="cm"># đang ở nhánh nào, file nào thay đổi</span>
+git log --oneline --stat -2      <span class="cm"># 2 commit và file đã đổi</span>
+git show --stat 0eba971          <span class="cm"># chi tiết commit v3</span>
+git remote -v                    <span class="cm"># địa chỉ origin</span>
+git check-ignore -v .env         <span class="cm"># dòng nào trong .gitignore chặn .env</span>
+git ls-files | Select-String "migrations"   <span class="cm"># file nào đang được Git theo dõi</span></code></pre>
+<h3>Quy trình làm Phase 02 trên nhánh riêng</h3>
+<pre><code>git switch -c phase-02-backend   <span class="cm"># tạo nhánh mới và chuyển sang</span>
+<span class="cm"># ... sửa code ...</span>
+git add backend/                 <span class="cm"># chỉ thêm đúng thư mục cần</span>
+git commit -m "Phase 02: Spring Boot skeleton"
+git push -u origin phase-02-backend   <span class="cm"># lần đầu cần -u để gắn nhánh với remote</span></code></pre>
+<p>Quy ước riêng của đồ án: commit đứng tên <b>Terence-0310</b>, chỉ commit khi bạn chủ động muốn, và không bao giờ <code>git push --force</code> lên <code>main</code>.</p>
+
+<div class="note bad"><b>Lỗi hay gặp</b>Lỡ commit <code>.env</code> rồi push. Xóa file ở commit sau là <b>chưa đủ</b>, vì lịch sử vẫn giữ nội dung cũ. Việc đầu tiên là <b>đổi mật khẩu</b>, sau đó <code>git rm --cached .env</code> và commit.</div>
+
+<details class="ex"><summary>Bài tập: tại sao file <code>database/backup/nova_dev_20261202_110506.dump</code> có trên máy nhưng không có trên GitHub? Chứng minh bằng lệnh.</summary>
+<p>Dòng <code>database/backup/*</code> trong <code>.gitignore</code> chặn nó. Kiểm chứng:</p>
+<pre><code>git check-ignore -v database/backup/nova_dev_20261202_110506.dump
+<span class="cm"># .gitignore:6:database/backup/*   database/backup/nova_dev_...dump</span></code></pre>
+<p>Lý do nghiệp vụ: bản dump chứa toàn bộ dữ liệu (có thể có dữ liệu cá nhân), nặng, và tạo lại được bằng <code>backup-db.ps1</code>.</p></details>
+
+<h2>Kiểm tra L01</h2>
+<div class="quiz" data-quiz="git"></div>
+</section>
+
+<!-- ============================================================ L02 -->
+<section data-mod="docker" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L02 · Hạ tầng</div>
+  <h1>Docker và Docker Compose</h1>
+  <p>Docker cho phép chạy PostgreSQL 18.7 đúng phiên bản, đúng cấu hình trên mọi máy, không cần cài vào Windows. Sau bài này bạn tự dựng được database của Nova.</p>
+  <div class="meta"><span class="chip">75 phút</span><span class="chip">Cần: Docker Desktop đang chạy</span></div>
+</div>
+
+<h2>Bốn khái niệm</h2>
+<div class="tbl"><table>
+<tr><th>Khái niệm</th><th>So sánh</th><th>Trong Nova</th></tr>
+<tr><td><b>Image</b></td><td>Khuôn đúc, chỉ đọc</td><td><code>nova-postgres:18.7-pgtap1.3.4</code>, <code>flyway/flyway:13.12.2-alpine</code></td></tr>
+<tr><td><b>Container</b></td><td>Sản phẩm đúc ra, đang chạy</td><td><code>nova-postgres</code></td></tr>
+<tr><td><b>Volume</b></td><td>Ổ cứng gắn ngoài, sống lâu hơn container</td><td><code>nova_pgdata</code> giữ dữ liệu Postgres</td></tr>
+<tr><td><b>Network</b></td><td>Mạng LAN ảo giữa các container</td><td><code>nova-db</code>, Flyway gọi Postgres bằng tên <code>postgres</code></td></tr>
+</table></div>
+
+<h2>Dockerfile: tự làm image riêng</h2>
+<pre><code><span class="file">database/docker/Dockerfile</span><span class="kw">ARG</span> POSTGRES_IMAGE=postgres:18.7-trixie
+<span class="kw">FROM</span> ${POSTGRES_IMAGE}                 <span class="cm"># image gốc chính thức, phiên bản cố định</span>
+<span class="kw">RUN</span> apt-get update \
+ &amp;&amp; apt-get install -y --no-install-recommends \
+      postgresql-18-pgtap=1.3.4-2.pgdg13+1 \          <span class="cm"># pgTAP để test</span>
+      libtap-parser-sourcehandler-pgtap-perl=3.37-1.pgdg130+1 \   <span class="cm"># pg_prove</span>
+ &amp;&amp; rm -rf /var/lib/apt/lists/*          <span class="cm"># xóa cache để image nhỏ</span></code></pre>
+<p>Nguyên tắc rút ra: <b>không bao giờ dùng tag <code>latest</code></b>. Ghim phiên bản để hôm nay và 6 tháng sau build ra cùng một thứ.</p>
+
+<h2>docker-compose.yml từng khối</h2>
+<pre><code><span class="file">docker-compose.yml (rút gọn)</span>services:
+  postgres:
+    build: { context: ./database/docker }
+    image: nova-postgres:18.7-pgtap1.3.4
+    container_name: nova-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set ... in .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale-provider=builtin --builtin-locale=C.UTF-8 --auth-host=scram-sha-256"
+      TZ: UTC
+    command: [postgres, -c, timezone=UTC, -c, log_lock_waits=on, -c, deadlock_timeout=1s,
+              -c, log_min_duration_statement=1000, -c, shared_preload_libraries=pg_stat_statements]
+    ports:
+      - "127.0.0.1:${NOVA_DB_PORT:-55432}:5432"
+    volumes:
+      - nova_pgdata:/var/lib/postgresql          <span class="cm"># named volume: dữ liệu</span>
+      - ./database:/nova/database:ro             <span class="cm"># bind mount chỉ đọc: script SQL</span>
+      - ./database/backup:/backups               <span class="cm"># nơi pg_dump ghi file ra máy</span>
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres -h 127.0.0.1 -p 5432"]
+  flyway:
+    image: flyway/flyway:13.12.2-alpine
+    profiles: ["tools"]                          <span class="cm"># không tự chạy khi "up"</span>
+    depends_on: { postgres: { condition: service_healthy } }
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${NOVA_DB_NAME:-nova_dev}
+      FLYWAY_USER: nova_migrator
+      FLYWAY_CLEAN_DISABLED: "true"
+    volumes:
+      - ./database/migrations:/flyway/sql:ro</code></pre>
+<div class="tbl"><table>
+<tr><th>Chi tiết</th><th>Ý nghĩa và lý do</th></tr>
+<tr><td><code>${VAR:?msg}</code></td><td>Thiếu biến trong <code>.env</code> thì compose dừng ngay với thông báo, thay vì chạy với mật khẩu rỗng</td></tr>
+<tr><td><code>${NOVA_DB_PORT:-55432}</code></td><td>Không đặt biến thì dùng mặc định 55432</td></tr>
+<tr><td><code>127.0.0.1:55432:5432</code></td><td>Cổng 55432 trên máy bạn nối vào cổng 5432 trong container, <b>chỉ nghe localhost</b>. Không dùng 5432 vì máy đã có PostgreSQL Windows chiếm</td></tr>
+<tr><td><code>builtin C.UTF-8</code></td><td>So sánh và chuyển hoa/thường ổn định, không phụ thuộc thư viện hệ điều hành khi nâng cấp</td></tr>
+<tr><td><code>timezone=UTC</code></td><td>Lưu giờ chuẩn, hiển thị giờ Việt Nam ở tầng trên</td></tr>
+<tr><td><code>log_lock_waits</code>, <code>log_min_duration_statement=1000</code></td><td>Ghi log khi chờ khóa lâu và truy vấn chậm hơn 1 giây</td></tr>
+<tr><td><code>healthcheck</code></td><td>Docker hỏi <code>pg_isready</code> mỗi 5 giây; script chỉ chạy tiếp khi trạng thái là <code>healthy</code></td></tr>
+<tr><td><code>profiles: ["tools"]</code></td><td>Flyway là công cụ chạy một lần rồi tắt, chỉ chạy khi gọi <code>--profile tools run --rm flyway</code></td></tr>
+<tr><td><code>postgres:5432</code> trong FLYWAY_URL</td><td>Trong mạng <code>nova-db</code>, container gọi nhau bằng <b>tên service</b> và cổng <b>bên trong</b></td></tr>
+</table></div>
+
+<h2>Thực hành</h2>
+<ol class="steps">
+<li>Mở Docker Desktop, đợi biểu tượng báo "Engine running". Kiểm tra: <code>docker info --format "{{.ServerVersion}}"</code></li>
+<li>Lần đầu: <code>Copy-Item .env.example .env</code>, sửa 4 mật khẩu, rồi <code>.\scripts\setup-db.ps1</code></li>
+<li>Những lần sau chỉ cần <code>.\scripts\start-db.ps1</code></li>
+</ol>
+<pre><code>docker compose ps                                   <span class="cm"># container nào đang chạy</span>
+docker inspect -f "{{.State.Health.Status}}" nova-postgres   <span class="cm"># healthy?</span>
+docker compose logs --tail 50 postgres              <span class="cm"># xem log</span>
+docker volume ls                                    <span class="cm"># thấy nova_pgdata</span>
+docker exec -it nova-postgres psql -U postgres -d nova_dev   <span class="cm"># vào psql trong container</span>
+docker compose --profile tools run --rm flyway info <span class="cm"># Flyway liệt kê migration</span></code></pre>
+<div class="note bad"><b>Lệnh nguy hiểm</b><code>docker compose down -v</code> xóa luôn volume <code>nova_pgdata</code>, tức là mất toàn bộ dữ liệu. <code>docker compose down</code> (không <code>-v</code>) và <code>stop-db.ps1</code> thì an toàn.</div>
+<div class="note warn"><b>Lỗi hay gặp</b><code>failed to connect to the docker API ... dockerDesktopLinuxEngine</code> nghĩa là Docker Desktop chưa bật. <code>port is already allocated</code> nghĩa là cổng đang bị chương trình khác dùng: đổi <code>NOVA_DB_PORT</code> trong <code>.env</code>.</div>
+
+<details class="ex"><summary>Bài tập: container báo <code>unhealthy</code>. Nêu các bước chẩn đoán theo thứ tự.</summary>
+<ol><li><code>docker compose ps</code>: container còn chạy hay đã thoát?</li>
+<li><code>docker compose logs --tail 100 postgres</code>: tìm dòng <code>FATAL</code> hoặc <code>ERROR</code> (sai mật khẩu, thiếu quyền thư mục, đĩa đầy).</li>
+<li><code>docker exec nova-postgres pg_isready -U postgres</code>: Postgres có trả lời không?</li>
+<li>Kiểm tra <code>.env</code> có đủ biến không (compose báo lỗi <code>:?</code>), cổng 55432 có bị chiếm không (<code>netstat -ano | findstr 55432</code>).</li>
+<li>Chỉ khi chắc chắn không cần dữ liệu mới nghĩ tới xóa volume. Nếu cần dữ liệu: backup trước.</li></ol></details>
+
+<h2>Kiểm tra L02</h2>
+<div class="quiz" data-quiz="docker"></div>
+</section>
+
+<!-- ============================================================ L03 -->
+<section data-mod="postgres" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L03 · Cơ sở dữ liệu</div>
+  <h1>PostgreSQL, role và cách Nova khởi tạo cluster</h1>
+  <p>Bài này giải thích file <code>database/config/bootstrap-cluster.sql</code>: tạo 4 role và các database theo nguyên tắc quyền tối thiểu.</p>
+  <div class="meta"><span class="chip">75 phút</span><span class="chip">Cần: container healthy</span></div>
+</div>
+
+<h2>Thứ bậc đối tượng</h2>
+<div class="flow">
+  <div class="box"><b>Cluster</b>Một server Postgres (container <code>nova-postgres</code>)</div><div class="arr">→</div>
+  <div class="box"><b>Database</b><code>nova_dev</code>, <code>nova_test</code>, <code>nova_perf</code>…</div><div class="arr">→</div>
+  <div class="box"><b>Schema</b><code>nova</code> (mọi bảng nằm ở đây)</div><div class="arr">→</div>
+  <div class="box"><b>Object</b>bảng, view, hàm, sequence, trigger</div>
+</div>
+<p><b>Role</b> trong Postgres vừa là user vừa là group. Role có <code>LOGIN</code> thì đăng nhập được; <code>NOLOGIN</code> thì chỉ dùng để sở hữu object hoặc gom quyền. Role của database <b>khác</b> vai trò nghiệp vụ (CUSTOMER, PLATFORM_ADMIN…) nằm trong bảng <code>nova.roles</code>.</p>
+
+<h2>Bốn role của Nova</h2>
+<div class="tbl"><table>
+<tr><th>Role</th><th>Đăng nhập</th><th>Dùng bởi</th><th>Quyền</th></tr>
+<tr><td><code>nova_owner</code></td><td>Không</td><td>Không ai trực tiếp</td><td>Sở hữu schema <code>nova</code> và mọi object</td></tr>
+<tr><td><code>nova_migrator</code></td><td>Có, NOINHERIT</td><td>Flyway</td><td>Không có quyền gì cho tới khi <code>SET ROLE nova_owner</code></td></tr>
+<tr><td><code>nova_app</code></td><td>Có, tối đa 50 kết nối</td><td>Spring Boot (Phase 02)</td><td>Chỉ DML trên bảng/cột được liệt kê, không DDL</td></tr>
+<tr><td><code>nova_readonly</code></td><td>Có, tối đa 10</td><td>Báo cáo, DBeaver</td><td>Chỉ SELECT, không thấy dữ liệu nhạy cảm</td></tr>
+</table></div>
+<pre><code><span class="file">database/config/bootstrap-cluster.sql (trích)</span>\getenv app_pw NOVA_APP_PASSWORD                  <span class="cm"># đọc mật khẩu từ biến môi trường</span>
+SELECT format('CREATE ROLE nova_app LOGIN')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nova_app') \gexec
+<span class="cm">-- \gexec chạy KẾT QUẢ của truy vấn như một câu SQL: chưa có role thì mới tạo → chạy lại bao nhiêu lần cũng được</span>
+ALTER ROLE nova_app NOSUPERUSER NOCREATEDB NOCREATEROLE LOGIN CONNECTION LIMIT 50;
+ALTER ROLE nova_app PASSWORD :'app_pw';
+GRANT nova_owner TO nova_migrator WITH INHERIT FALSE, SET TRUE;   <span class="cm"># được SET ROLE, không tự thừa hưởng</span>
+ALTER ROLE nova_app SET statement_timeout = '15s';
+ALTER ROLE nova_app SET lock_timeout = '5s';
+ALTER ROLE nova_app SET idle_in_transaction_session_timeout = '60s';
+ALTER ROLE nova_readonly SET default_transaction_read_only = on;</code></pre>
+<p>Ba ý quan trọng:</p>
+<ul>
+<li><b>Idempotent</b>: script chạy lại không lỗi và không phá dữ liệu. Đây là tiêu chuẩn cho mọi script hạ tầng.</li>
+<li><b>Mật khẩu không xuất hiện trên dòng lệnh</b>: PowerShell chuyển biến bằng <code>docker exec -e NOVA_APP_PASSWORD</code> (chỉ tên, không giá trị), psql đọc bằng <code>\getenv</code>.</li>
+<li><b>Lưới an toàn cho app</b>: truy vấn quá 15 giây bị hủy, chờ khóa quá 5 giây bị hủy, mở transaction rồi bỏ đó 60 giây bị ngắt.</li>
+</ul>
+<p>Flyway đăng nhập bằng <code>nova_migrator</code>, và file <code>database/migrations/afterConnect.sql</code> chạy <code>SET ROLE nova_owner;</code> mỗi lần kết nối. Nhờ vậy mọi bảng đều thuộc <code>nova_owner</code>, và role đăng nhập không giữ quyền riêng nào.</p>
+
+<h2>psql: các lệnh cần thuộc</h2>
+<div class="tbl"><table>
+<tr><th>Lệnh</th><th>Việc làm</th></tr>
+<tr><td><code>\l</code></td><td>Liệt kê database</td></tr>
+<tr><td><code>\dn</code></td><td>Liệt kê schema</td></tr>
+<tr><td><code>\dt nova.*</code></td><td>Liệt kê bảng trong schema nova</td></tr>
+<tr><td><code>\d+ nova.orders</code></td><td>Cột, ràng buộc, index, trigger của bảng</td></tr>
+<tr><td><code>\df nova.*store*</code></td><td>Tìm hàm theo tên</td></tr>
+<tr><td><code>\du</code></td><td>Liệt kê role</td></tr>
+<tr><td><code>\x</code></td><td>Bật/tắt hiển thị dọc (dễ đọc dòng nhiều cột)</td></tr>
+<tr><td><code>\q</code></td><td>Thoát</td></tr>
+</table></div>
+
+<h2>Thực hành</h2>
+<pre><code>docker exec -it nova-postgres psql -U postgres -d nova_dev
+
+SELECT rolname, rolcanlogin, rolinherit, rolconnlimit
+FROM pg_roles WHERE rolname LIKE 'nova%' ORDER BY 1;
+
+SELECT rolname, unnest(rolconfig) FROM pg_roles WHERE rolname IN ('nova_app','nova_readonly');
+SHOW timezone;                                     <span class="cm">-- UTC</span>
+SELECT nova.make_document_code('ORD', 42);         <span class="cm">-- ORD-YYMMDD-000042 theo giờ Việt Nam</span>
+\d+ nova.users</code></pre>
+<p>Kết nối bằng DBeaver: host <code>127.0.0.1</code>, port <code>55432</code>, database <code>nova_dev</code>, user <code>nova_readonly</code>, mật khẩu trong <code>.env</code>.</p>
+
+<details class="ex"><summary>Bài tập: tại sao không cho Spring Boot đăng nhập bằng <code>postgres</code> cho tiện?</summary>
+<p><code>postgres</code> là superuser: bỏ qua mọi GRANT, có thể <code>DROP</code> bảng, đọc mọi dữ liệu. Nếu backend bị lỗi bảo mật (SQL injection, lộ mật khẩu), kẻ tấn công có toàn quyền. Với <code>nova_app</code>, thiệt hại bị giới hạn: không DDL, không sửa sổ kho, sổ công nợ, trạng thái dẫn xuất, và có timeout. Đây là nguyên tắc <b>least privilege</b>.</p></details>
+
+<h2>Kiểm tra L03</h2>
+<div class="quiz" data-quiz="postgres"></div>
+</section>
+
+<!-- ============================================================ L04 -->
+<section data-mod="mo-hinh" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L04 · Thiết kế</div>
+  <h1>Mô hình dữ liệu marketplace</h1>
+  <p>Hiểu 73 bảng bằng cách chia thành miền nghiệp vụ, rồi nắm các quyết định thiết kế (ADR) mà giảng viên hay hỏi khi bảo vệ.</p>
+  <div class="meta"><span class="chip">90 phút</span><span class="chip">Đọc kèm docs/database/conceptual-model.md</span></div>
+</div>
+
+<h2>Quy trình thiết kế đã dùng</h2>
+<ol class="steps">
+<li><b>Yêu cầu nghiệp vụ</b>: <code>business-requirements.md</code>, quy tắc BR-01…BR-10 trong <code>business-rules.md</code>.</li>
+<li><b>Mô hình khái niệm</b>: thực thể và quan hệ, chưa quan tâm kiểu dữ liệu (<code>conceptual-model.md</code>).</li>
+<li><b>Mô hình logic</b>: bảng, khóa, chuẩn hóa 3NF (<code>logical-model.md</code>, <code>normalization-report.md</code>).</li>
+<li><b>Mô hình vật lý</b>: kiểu dữ liệu, index, trigger, quyền (<code>physical-model.md</code>, migrations).</li>
+</ol>
+
+<h2>13 miền nghiệp vụ</h2>
+<div class="tbl"><table>
+<tr><th>Miền</th><th>Bảng chính</th></tr>
+<tr><td>identity</td><td><code>users</code>, <code>roles</code>, <code>permissions</code>, <code>user_roles</code>, <code>addresses</code>, <code>refresh_tokens</code>, <code>account_tokens</code></td></tr>
+<tr><td>seller</td><td><code>sellers</code>, <code>seller_verifications</code>, <code>stores</code>, <code>store_members</code></td></tr>
+<tr><td>catalog</td><td><code>categories</code>, <code>brands</code>, <code>products</code>, <code>product_variants</code>, <code>warranty_policies</code></td></tr>
+<tr><td>listing</td><td><code>product_listings</code>, <code>listing_variants</code>, <code>product_moderations</code></td></tr>
+<tr><td>fit</td><td><code>device_*</code>, <code>compatibility_standards</code>, <code>variant_compatibilities</code>, <code>customer_devices</code></td></tr>
+<tr><td>inventory</td><td><code>warehouses</code>, <code>inventories</code>, <code>inventory_movements</code>, <code>inventory_reservations</code></td></tr>
+<tr><td>cart</td><td><code>carts</code>, <code>cart_items</code>, <code>wishlist_items</code></td></tr>
+<tr><td>order</td><td><code>orders</code>, <code>seller_orders</code>, <code>order_items</code>, <code>order_address_snapshots</code>, <code>order_status_history</code></td></tr>
+<tr><td>payment</td><td><code>payments</code>, <code>payment_allocations</code>, <code>payment_events</code>, <code>refunds</code></td></tr>
+<tr><td>finance</td><td><code>commission_rules</code>, <code>commission_records</code>, <code>seller_ledger_entries</code>, <code>settlements</code>, <code>payouts</code></td></tr>
+<tr><td>shipping</td><td><code>shipping_providers</code>, <code>shipments</code>, <code>shipment_events</code></td></tr>
+<tr><td>care</td><td><code>support_tickets</code>, <code>return_requests</code>, <code>warranty_claims</code>, <code>product_reviews</code></td></tr>
+<tr><td>picks / system</td><td><code>collections</code>, <code>bundles</code>, <code>notifications</code>, <code>audit_logs</code></td></tr>
+</table></div>
+
+<h2>Bốn ý tưởng cốt lõi của v3</h2>
+<h3>1. Catalog chuẩn tách khỏi listing của shop</h3>
+<div class="flow">
+  <div class="box"><b>products</b>"Chuột Logitech M331"<br>không giá, không tồn</div><div class="arr">→</div>
+  <div class="box"><b>product_variants</b>"M331 – Đen" (mã chuẩn)</div><div class="arr">←</div>
+  <div class="box now"><b>listing_variants</b>Shop Lumio bán M331 Đen<br><code>seller_sku</code>, <code>price_vnd</code></div>
+</div>
+<p>Cùng một biến thể chuẩn có thể được nhiều shop bán với giá khác nhau (32 biến thể trong dữ liệu demo). Nova Fit và Nova Picks gắn vào biến thể chuẩn, nên không phải khai báo lại cho từng shop.</p>
+<h3>2. Đơn cha và đơn con</h3>
+<div class="flow">
+  <div class="box"><b>orders</b>ORD-261202-000042<br>1 lần checkout</div><div class="arr">→</div>
+  <div class="box"><b>seller_orders</b>…-A (Lumio)<br>…-B (Deskly)</div><div class="arr">→</div>
+  <div class="box"><b>order_items</b>dòng hàng của từng shop</div>
+</div>
+<p>Mỗi đơn con có vòng đời riêng: Lumio đã giao, Deskly vẫn đang đóng gói. Hủy đơn con A không hủy đơn con B. Trạng thái đơn cha là <b>dữ liệu dẫn xuất</b> (ADR-009, học ở L06).</p>
+<h3>3. Tiền đi qua nhiều bảng</h3>
+<div class="flow">
+  <div class="box"><b>payments</b>1 khoản cho đơn cha</div><div class="arr">→</div>
+  <div class="box"><b>payment_allocations</b>chia cho từng đơn con</div><div class="arr">→</div>
+  <div class="box"><b>commission_records</b>hoa hồng chụp tại checkout</div><div class="arr">→</div>
+  <div class="box"><b>seller_ledger_entries</b>Nova nợ shop</div><div class="arr">→</div>
+  <div class="box"><b>settlements → payouts</b>chốt kỳ, chi trả</div>
+</div>
+<h3>4. Tồn kho theo shop, kiểu sổ cái</h3>
+<p>Mỗi shop có kho riêng. <code>inventories</code> giữ <code>on_hand</code> (thực có) và <code>reserved</code> (đang giữ cho đơn chưa giao); <code>available = on_hand − reserved</code> là <b>cột sinh tự động</b>. Không ai sửa số dư trực tiếp: thêm dòng vào <code>inventory_movements</code> hoặc <code>inventory_reservations</code>, trigger tự cập nhật (ADR-005, ADR-008).</p>
+
+<h2>Các quyết định thiết kế (ADR)</h2>
+<div class="tbl"><table>
+<tr><th>ADR</th><th>Quyết định</th><th>Lý do</th></tr>
+<tr><td>001</td><td><code>id bigint</code> nội bộ + <code>public_id uuid</code> (uuidv7) + mã đọc được như <code>ORD-261202-000123</code></td><td>bigint nhanh cho join; uuid để lộ ra API mà không đoán được; mã ngắn cho con người</td></tr>
+<tr><td>002</td><td>Tiền là <code>bigint</code> đơn vị VND; trạng thái là <code>varchar + CHECK</code></td><td>Số thực làm sai tiền (0.1+0.2); CHECK dễ thêm/bớt giá trị hơn ENUM</td></tr>
+<tr><td>003</td><td>Bất biến quan trọng do database bảo vệ</td><td>Backend có lỗi thì dữ liệu vẫn đúng</td></tr>
+<tr><td>006</td><td>Cô lập shop bằng FK kép + trigger, chưa bật RLS</td><td>Đơn giản, test được, đủ cho P0</td></tr>
+<tr><td>007</td><td>Giữ tên bảng v2</td><td>Không phá dữ liệu và code cũ khi nâng cấp</td></tr>
+<tr><td>010</td><td>Hoa hồng bằng basis point, sổ công nợ chỉ ghi thêm</td><td>Số nguyên chính xác, có dấu vết kiểm toán</td></tr>
+</table></div>
+
+<h2>Quy ước đặt tên và cột chung</h2>
+<div class="tbl"><table>
+<tr><th>Mẫu</th><th>Ví dụ</th></tr>
+<tr><td>Khóa chính <code>_pk</code></td><td><code>orders_pk</code></td></tr>
+<tr><td>Khóa ngoại <code>_fk</code></td><td><code>orders_user_fk</code></td></tr>
+<tr><td>Duy nhất <code>_uk</code></td><td><code>orders_code_uk</code></td></tr>
+<tr><td>Kiểm tra <code>_ck</code></td><td><code>orders_total_formula_ck</code></td></tr>
+<tr><td>Index <code>_idx</code></td><td><code>orders_user_placed_idx</code></td></tr>
+<tr><td><code>created_at</code>, <code>updated_at</code></td><td><code>timestamptz</code>, <code>updated_at</code> do trigger cập nhật</td></tr>
+<tr><td><code>version</code></td><td>Khóa lạc quan (JPA <code>@Version</code>)</td></tr>
+<tr><td><code>deleted_at</code></td><td>Xóa mềm: ẩn khỏi giao diện nhưng giữ cho lịch sử</td></tr>
+</table></div>
+<p>Tên ràng buộc có quy tắc giúp backend dịch lỗi: thấy <code>inventories_reserved_le_on_hand_ck</code> là biết trả "hết hàng".</p>
+
+<h2>Snapshot: chép lại thay vì tham chiếu</h2>
+<p><code>order_items</code> lưu lại tên sản phẩm, SKU, tên shop, đơn giá, điều khoản bảo hành tại lúc mua; <code>order_address_snapshots</code> lưu địa chỉ giao. Đây là <b>phi chuẩn hóa có chủ đích</b>: shop đổi giá hay khách sửa sổ địa chỉ thì đơn cũ vẫn giữ đúng sự thật lúc mua (BR-07).</p>
+
+<details class="ex"><summary>Bài tập: khách mua 1 chuột của Lumio và 2 đèn của Deskly trong một lần checkout. Liệt kê các dòng được tạo trong orders, seller_orders, order_items, payments, payment_allocations.</summary>
+<ul><li><code>orders</code>: 1 dòng (đơn cha), tổng = tổng hai đơn con.</li>
+<li><code>order_address_snapshots</code>: 1 dòng.</li>
+<li><code>seller_orders</code>: 2 dòng, mã <code>…-A</code> (Lumio), <code>…-B</code> (Deskly).</li>
+<li><code>order_items</code>: 2 dòng (chuột × 1 thuộc A, đèn × 2 thuộc B). Số lượng nằm trong cột quantity, không phải 3 dòng.</li>
+<li><code>inventory_reservations</code>: giữ hàng cho từng dòng ở kho của đúng shop.</li>
+<li><code>payments</code>: 1 dòng cho đơn cha. <code>payment_allocations</code>: 2 dòng, mỗi dòng bằng tổng của một đơn con.</li>
+<li><code>commission_records</code>: 2 dòng, mỗi đơn con một bản chụp hoa hồng (trigger tự tạo).</li></ul></details>
+
+<h2>Kiểm tra L04</h2>
+<div class="quiz" data-quiz="mo-hinh"></div>
+</section>
+
+<!-- ============================================================ L05 -->
+<section data-mod="rang-buoc" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L05 · Thiết kế</div>
+  <h1>Ràng buộc toàn vẹn</h1>
+  <p>Ràng buộc là luật mà database từ chối vi phạm, bất kể ai ghi dữ liệu. Nova dùng đủ 7 loại; bài này học từng loại qua code thật.</p>
+  <div class="meta"><span class="chip">75 phút</span></div>
+</div>
+
+<h2>Chọn tầng nào cho quy tắc nào</h2>
+<div class="tbl"><table>
+<tr><th>Quy tắc liên quan</th><th>Công cụ</th></tr>
+<tr><td>Một dòng</td><td><code>CHECK</code></td></tr>
+<tr><td>Tính duy nhất</td><td><code>UNIQUE</code>, partial unique index, <code>EXCLUDE</code></td></tr>
+<tr><td>Giữa các bảng</td><td>FK, FK kép, trigger có khóa dòng</td></tr>
+<tr><td>Tổng nhiều dòng phải khớp</td><td>Constraint trigger <code>DEFERRABLE INITIALLY DEFERRED</code></td></tr>
+<tr><td>Quyền theo shop</td><td>Hàm <code>assert_store_access</code> trong trigger + lọc ở backend</td></tr>
+<tr><td>Phụ thuộc chính sách (thời hạn đổi trả, phí)</td><td>Backend</td></tr>
+</table></div>
+
+<h2>1. CHECK</h2>
+<pre><code><span class="file">V008__orders.sql</span>CONSTRAINT orders_total_formula_ck CHECK (total_amount =
+    subtotal_amount - merchandise_discount_amount + shipping_fee_amount - shipping_discount_amount),
+CONSTRAINT orders_cancelled_consistency_ck CHECK (
+    (status = 'CANCELLED') = (cancelled_at IS NOT NULL AND cancel_reason_code IS NOT NULL))</code></pre>
+<p>Mẫu thứ hai rất hay: so sánh hai biểu thức boolean bằng <code>=</code> nghĩa là "khi và chỉ khi". Đã hủy thì bắt buộc có thời điểm và lý do; chưa hủy thì không được có.</p>
+<pre><code><span class="file">V002__identity.sql</span>CONSTRAINT users_password_hash_ck CHECK (password_hash ~ '^\$(2[aby]|argon2id)\$')</code></pre>
+<p>Chỉ chấp nhận chuỗi BCrypt hoặc Argon2id, nên không thể vô tình lưu mật khẩu thô.</p>
+
+<h2>2. Partial unique index</h2>
+<pre><code>CREATE UNIQUE INDEX addresses_one_default_per_user_uk
+    ON nova.addresses (user_id) WHERE is_default AND deleted_at IS NULL;</code></pre>
+<p>Mỗi user chỉ có <b>một</b> địa chỉ mặc định còn hiệu lực. Địa chỉ đã xóa mềm không tính.</p>
+
+<h2>3. FK kép: chìa khóa của cô lập shop</h2>
+<pre><code><span class="file">V022__multi_vendor_orders.sql</span>ALTER TABLE nova.order_items ADD CONSTRAINT order_items_listing_variant_fk
+    FOREIGN KEY (listing_variant_id, store_id) REFERENCES nova.listing_variants (id, store_id);
+ALTER TABLE nova.order_items ADD CONSTRAINT order_items_seller_order_fk
+    FOREIGN KEY (seller_order_id, store_id) REFERENCES nova.seller_orders (id, store_id);</code></pre>
+<p>Hai FK cùng dùng cột <code>store_id</code>, nên dòng đơn chỉ hợp lệ khi SKU và đơn con <b>cùng một shop</b>. Muốn làm được, bảng đích phải có <code>UNIQUE (id, store_id)</code> (ví dụ <code>seller_orders_id_store_uk</code>), dù <code>id</code> vốn đã duy nhất.</p>
+
+<h2>4. EXCLUDE: không chồng lấn thời gian</h2>
+<pre><code><span class="file">V024__commission_ledger_settlement.sql</span>CREATE EXTENSION btree_gist WITH SCHEMA nova;
+CONSTRAINT commission_rules_no_overlap_ck EXCLUDE USING gist (
+    scope WITH =, (coalesce(store_id, 0)) WITH =,
+    tstzrange(effective_from, effective_to, '[)') WITH &amp;&amp;)
+    WHERE (status = 'ACTIVE')</code></pre>
+<p>Hai quy tắc hoa hồng ACTIVE cùng phạm vi, cùng shop thì khoảng thời gian không được giao nhau (<code>&amp;&amp;</code>). <code>'[)'</code> nghĩa là gồm điểm đầu, không gồm điểm cuối, nên quy tắc này kết thúc đúng lúc quy tắc sau bắt đầu là hợp lệ.</p>
+
+<h2>5. Cột sinh tự động</h2>
+<pre><code>available integer GENERATED ALWAYS AS (on_hand - reserved) STORED,
+CONSTRAINT inventories_reserved_le_on_hand_ck CHECK (reserved &lt;= on_hand)</code></pre>
+<p>Cặp này là cơ chế chống bán quá số hàng: giữ hàng làm <code>reserved</code> tăng; vượt <code>on_hand</code> thì CHECK từ chối.</p>
+
+<h2>6. Kiểm tra lúc COMMIT</h2>
+<pre><code><span class="file">V026__marketplace_business_rules.sql</span>CREATE CONSTRAINT TRIGGER seller_orders_totals_match AFTER INSERT ON nova.seller_orders
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION nova.trg_assert_order_totals();</code></pre>
+<p>Checkout chèn đơn cha trước, đơn con và dòng hàng sau. Nếu kiểm tổng ngay khi chèn đơn cha thì luôn sai, vì chưa có dòng con. <code>DEFERRED</code> dời việc kiểm tra tới lúc <code>COMMIT</code>: lúc đó đơn cha = Σ đơn con = Σ dòng hàng, nếu không thì cả checkout bị hủy.</p>
+
+<h2>Mã lỗi SQLSTATE cần nhớ</h2>
+<div class="tbl"><table>
+<tr><th>Mã</th><th>Tên</th><th>Gặp khi</th></tr>
+<tr><td><code>23505</code></td><td>unique_violation</td><td>Trùng email, trùng SKU, gửi lại cùng event</td></tr>
+<tr><td><code>23503</code></td><td>foreign_key_violation</td><td>Tham chiếu tới dòng không tồn tại</td></tr>
+<tr><td><code>23514</code></td><td>check_violation</td><td>Vi phạm CHECK, hoặc trigger của Nova báo lỗi nghiệp vụ</td></tr>
+<tr><td><code>23P01</code></td><td>exclusion_violation</td><td>Quy tắc hoa hồng, kỳ đối soát chồng lấn</td></tr>
+<tr><td><code>42501</code></td><td>insufficient_privilege</td><td>Thiếu GRANT, hoặc <code>store_access_denied</code></td></tr>
+</table></div>
+
+<h2>Thực hành (an toàn, có ROLLBACK)</h2>
+<pre><code>docker exec -it nova-postgres psql -U postgres -d nova_dev
+BEGIN;
+UPDATE nova.inventories SET reserved = on_hand + 1
+ WHERE id = (SELECT min(id) FROM nova.inventories);
+<span class="cm">-- ERROR: ... violates check constraint "inventories_reserved_le_on_hand_ck" (hoặc bị trigger chặn trước)</span>
+ROLLBACK;
+
+SELECT conname, contype, pg_get_constraintdef(oid)
+FROM pg_constraint WHERE conrelid = 'nova.order_items'::regclass ORDER BY contype, conname;</code></pre>
+
+<details class="ex"><summary>Bài tập: viết CHECK cho listing_variants: giá gốc gạch ngang (<code>compare_at_price_vnd</code>) nếu có thì phải lớn hơn giá bán <code>price_vnd</code>, và giá bán phải dương.</summary>
+<pre><code>CONSTRAINT listing_variants_price_ck CHECK (price_vnd &gt; 0),
+CONSTRAINT listing_variants_compare_at_ck CHECK (
+    compare_at_price_vnd IS NULL OR compare_at_price_vnd &gt; price_vnd)</code></pre>
+<p>Lưu ý: CHECK coi kết quả <code>NULL</code> là đạt. Viết rõ <code>IS NULL OR …</code> để người đọc hiểu ý định.</p></details>
+
+<h2>Kiểm tra L05</h2>
+<div class="quiz" data-quiz="rang-buoc"></div>
+</section>
+
+<!-- ============================================================ L06 -->
+<section data-mod="trigger" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L06 · Logic trong database</div>
+  <h1>PL/pgSQL, trigger và hàm nghiệp vụ</h1>
+  <p>Nova có 83 hàm và 128 trigger. Bạn không cần thuộc hết, nhưng phải hiểu 6 mẫu lặp lại khắp nơi.</p>
+  <div class="meta"><span class="chip">120 phút</span><span class="chip">Bài quan trọng nhất</span></div>
+</div>
+
+<h2>Giải phẫu một trigger</h2>
+<pre><code><span class="file">V001__foundation.sql</span>CREATE FUNCTION nova.trg_set_updated_at()
+RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.updated_at := now();     <span class="cm">-- NEW = dòng sắp được ghi</span>
+    RETURN NEW;                  <span class="cm">-- BEFORE trigger: trả NEW để ghi dòng đã sửa</span>
+END; $$;
+
+CREATE TRIGGER users_set_updated_at BEFORE UPDATE ON nova.users
+    FOR EACH ROW EXECUTE FUNCTION nova.trg_set_updated_at();</code></pre>
+<div class="tbl"><table>
+<tr><th>Biến / khái niệm</th><th>Ý nghĩa</th></tr>
+<tr><td><code>NEW</code>, <code>OLD</code></td><td>Dòng sau và trước thay đổi (INSERT chỉ có NEW, DELETE chỉ có OLD)</td></tr>
+<tr><td><code>TG_OP</code></td><td><code>'INSERT'</code>, <code>'UPDATE'</code>, <code>'DELETE'</code></td></tr>
+<tr><td><code>TG_TABLE_NAME</code></td><td>Tên bảng đang kích hoạt</td></tr>
+<tr><td>BEFORE</td><td>Chạy trước khi ghi: sửa hoặc chặn dòng</td></tr>
+<tr><td>AFTER</td><td>Chạy sau khi ghi: cập nhật bảng khác (số dư, lịch sử)</td></tr>
+<tr><td><code>RAISE EXCEPTION … USING ERRCODE, CONSTRAINT</code></td><td>Báo lỗi có mã và tên ràng buộc để backend dịch</td></tr>
+</table></div>
+
+<h2>Mẫu 1: Bảng chỉ ghi thêm</h2>
+<pre><code>CREATE FUNCTION nova.trg_forbid_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'BR-SYS-001: % is append-only; % is not allowed', TG_TABLE_NAME, TG_OP
+        USING ERRCODE = 'check_violation', CONSTRAINT = TG_TABLE_NAME || '_append_only';
+END; $$;
+CREATE TRIGGER order_status_history_append_only BEFORE UPDATE OR DELETE ON nova.order_status_history
+    FOR EACH ROW EXECUTE FUNCTION nova.trg_forbid_change();</code></pre>
+<p>Dùng cho lịch sử trạng thái, sổ kho, sổ công nợ, snapshot địa chỉ. Sai thì ghi dòng điều chỉnh mới, không sửa dòng cũ: đúng như sổ kế toán.</p>
+
+<h2>Mẫu 2: Máy trạng thái bằng bảng</h2>
+<p>Bảng <code>order_status_transitions</code> liệt kê các bước hợp lệ: <code>PENDING_CONFIRMATION → CONFIRMED → PACKING → SHIPPING → DELIVERED → COMPLETED</code>, cùng các nhánh sang <code>CANCELLED</code>. Trigger trên <code>seller_orders</code> từ chối mọi bước không có trong bảng:</p>
+<pre><code>IF NOT EXISTS (SELECT 1 FROM nova.order_status_transitions t
+               WHERE t.from_status = OLD.status AND t.to_status = NEW.status) THEN
+    RAISE EXCEPTION ... <span class="cm">-- *_status_transition → backend trả 409 INVALID_STATE</span></code></pre>
+<p>Trigger khác tự ghi một dòng vào <code>order_status_history</code> mỗi lần đổi trạng thái, nên không ai bỏ qua được nhật ký.</p>
+
+<h2>Mẫu 3: Trạng thái dẫn xuất của đơn cha</h2>
+<pre><code><span class="file">V026 · nova.refresh_order_status (rút gọn)</span>SELECT CASE WHEN bool_and(status = 'CANCELLED') THEN 'CANCELLED'
+            ELSE (array_agg(status ORDER BY nova.order_status_rank(status))
+                  FILTER (WHERE status &lt;&gt; 'CANCELLED'))[1] END
+FROM nova.seller_orders WHERE order_id = p_order_id;</code></pre>
+<p>Luật: <b>tất cả đơn con bị hủy</b> thì đơn cha <code>CANCELLED</code>; ngược lại đơn cha lấy trạng thái <b>chậm nhất</b> trong các đơn con chưa hủy. Ví dụ A = <code>SHIPPING</code>, B = <code>CONFIRMED</code>, C = <code>CANCELLED</code> thì đơn cha là <code>CONFIRMED</code>. Backend không được <code>UPDATE orders.status</code> (đã bị <code>REVOKE</code> ở V030).</p>
+
+<h2>Mẫu 4: SECURITY DEFINER</h2>
+<pre><code>CREATE FUNCTION nova.trg_inventory_movements_apply() RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER                   <span class="cm">-- chạy với quyền của chủ hàm (nova_owner)</span>
+SET search_path = nova, pg_temp    <span class="cm">-- cố định search_path, chống giả mạo hàm/bảng</span>
+AS $$ ... $$;</code></pre>
+<p>App chỉ được <code>INSERT</code> vào sổ kho; chính trigger (với quyền owner) mới cập nhật <code>inventories</code>. Nova có 30 hàm SECURITY DEFINER như vậy cho số dư, sổ công nợ, hoa hồng, trạng thái dẫn xuất. Luôn kèm <code>SET search_path</code>: nếu không, người gọi có thể tạo bảng trùng tên trong schema khác để đánh lừa hàm chạy với quyền cao.</p>
+
+<h2>Mẫu 5: Ai đang thao tác</h2>
+<pre><code><span class="file">V001__foundation.sql</span>CREATE FUNCTION nova.current_actor_id() RETURNS bigint LANGUAGE sql STABLE
+AS $$ SELECT nullif(current_setting('nova.actor_user_id', true), '')::bigint $$;
+
+<span class="cm">-- Backend, đầu mỗi transaction:</span>
+SET LOCAL nova.actor_user_id = '42';</code></pre>
+<p><code>SET LOCAL</code> chỉ sống trong transaction hiện tại, nên an toàn với connection pool. Trigger đọc giá trị này để ghi <code>changed_by</code> và kiểm quyền.</p>
+
+<h2>Mẫu 6: Kiểm quyền shop trong database</h2>
+<pre><code><span class="file">V019__marketplace_identity_and_stores.sql</span>CREATE FUNCTION nova.assert_store_access(p_store_id bigint, p_permission text) RETURNS void
+LANGUAGE plpgsql STABLE AS $$
+DECLARE v_actor bigint := nova.current_actor_id();
+BEGIN
+    IF v_actor IS NOT NULL AND NOT nova.store_member_can(v_actor, p_store_id, p_permission) THEN
+        RAISE EXCEPTION 'BR-01: user % has no % permission on store %', v_actor, p_permission, p_store_id
+            USING ERRCODE = 'insufficient_privilege', CONSTRAINT = 'store_access_denied';
+    END IF;
+END; $$;</code></pre>
+<p>Quyền theo shop nằm trong <code>store_members</code> (OWNER có mọi quyền; STAFF có cờ <code>can_manage_listings</code>, <code>can_manage_inventory</code>, <code>can_manage_orders</code>, <code>can_view_finance</code>, <code>can_manage_members</code>). Không có vai trò SELLER toàn cục: là thành viên shop A không cho quyền gì ở shop B.</p>
+
+<h2>Hoa hồng và sổ công nợ tự động</h2>
+<ol class="steps">
+<li>Checkout tạo đơn con → trigger chọn quy tắc hoa hồng (ưu tiên STORE, rồi PLATFORM_DEFAULT), tạo <code>commission_records</code> với <code>rate_bps_snapshot</code> và <code>base_amount</code> = tiền hàng − giảm giá của shop (không gồm phí ship).</li>
+<li><code>fee_amount = base_amount × rate_bps / 10000</code>, phép chia nguyên làm tròn xuống (có lợi cho shop). CHECK <code>commission_records_fee_formula_ck</code> bảo đảm công thức.</li>
+<li>Đơn con giao thành công và đã thu tiền → ghi sổ công nợ: <code>SALE_CREDIT</code> (+) và <code>COMMISSION_DEBIT</code> (−), <code>available_at</code> = ngày giao + <code>payout_hold_days</code> của shop.</li>
+<li>Hoàn tiền → <code>REFUND_DEBIT</code> và hoàn một phần hoa hồng. Đổi quy tắc hoa hồng sau này không đụng tới đơn cũ.</li>
+</ol>
+
+<h2>Thực hành</h2>
+<pre><code>SELECT tgname, tgrelid::regclass, tgenabled FROM pg_trigger
+WHERE NOT tgisinternal AND tgrelid = 'nova.seller_orders'::regclass;
+
+SELECT proname, prosecdef FROM pg_proc
+WHERE pronamespace = 'nova'::regnamespace AND prosecdef ORDER BY 1;   <span class="cm">-- 30 hàm SECURITY DEFINER</span>
+
+SELECT o.order_code, o.status AS cha, string_agg(so.seller_order_code || '=' || so.status, ', ')
+FROM nova.orders o JOIN nova.seller_orders so ON so.order_id = o.id
+GROUP BY o.id HAVING count(*) &gt; 1 LIMIT 5;                         <span class="cm">-- kiểm chứng luật dẫn xuất</span></code></pre>
+
+<details class="ex"><summary>Bài tập: tính trạng thái đơn cha và hoa hồng cho ba tình huống.</summary>
+<ol><li>A = <code>DELIVERED</code>, B = <code>DELIVERED</code> → <code>DELIVERED</code>.</li>
+<li>A = <code>CANCELLED</code>, B = <code>CANCELLED</code> → <code>CANCELLED</code>.</li>
+<li>A = <code>COMPLETED</code>, B = <code>PACKING</code>, C = <code>CANCELLED</code> → <code>PACKING</code> (chậm nhất trong đơn chưa hủy).</li>
+<li>Hoa hồng: base 1.234.567 VND, tỉ lệ 600 bps (6%). 1.234.567 × 600 = 740.740.200; chia 10.000 = 74.074,02 → <b>74.074 VND</b>.</li></ol></details>
+
+<h2>Kiểm tra L06</h2>
+<div class="quiz" data-quiz="trigger"></div>
+</section>
+
+<!-- ============================================================ L07 -->
+<section data-mod="giao-dich" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L07 · Logic trong database</div>
+  <h1>Giao dịch và xử lý đồng thời</h1>
+  <p>Marketplace có nhiều người cùng mua một món hàng, cùng bấm thanh toán hai lần, cùng sửa một đơn. Bài này giải thích vì sao Nova không bán quá hàng và không tạo đơn trùng.</p>
+  <div class="meta"><span class="chip">120 phút</span><span class="chip">Đọc kèm transaction-design.md</span></div>
+</div>
+
+<h2>ACID trong một câu mỗi chữ</h2>
+<div class="tbl"><table>
+<tr><th>Chữ</th><th>Ý nghĩa</th><th>Ví dụ trong Nova</th></tr>
+<tr><td>Atomicity</td><td>Hoặc tất cả, hoặc không gì</td><td>Checkout lỗi ở dòng hàng thứ 3 thì đơn cha cũng biến mất</td></tr>
+<tr><td>Consistency</td><td>Sau giao dịch, mọi ràng buộc vẫn đúng</td><td>Kiểm tổng lúc COMMIT</td></tr>
+<tr><td>Isolation</td><td>Giao dịch song song không thấy dữ liệu dở dang của nhau</td><td>Mức mặc định READ COMMITTED + khóa dòng</td></tr>
+<tr><td>Durability</td><td>Đã COMMIT là không mất</td><td>WAL của PostgreSQL</td></tr>
+</table></div>
+
+<h2>Checkout là một transaction</h2>
+<ol class="steps">
+<li><code>find_checkout(user, key, hash)</code>: đã có đơn cho key này chưa?</li>
+<li>INSERT <code>orders</code> (UNIQUE <code>user_id + checkout_idempotency_key</code>)</li>
+<li>INSERT <code>order_address_snapshots</code></li>
+<li>INSERT <code>seller_orders</code> cho từng shop (trigger kiểm shop ACTIVE, tạo mã A/B/C, tạo hoa hồng)</li>
+<li>INSERT <code>order_items</code> (trigger đặt đơn giá từ listing, <b>không tin giá client gửi lên</b>)</li>
+<li>INSERT <code>inventory_reservations</code> theo thứ tự <code>listing_variant_id</code> tăng dần (trigger khóa dòng tồn và tăng <code>reserved</code>)</li>
+<li>INSERT <code>payments</code> + <code>payment_allocations</code></li>
+<li>COMMIT → trigger trì hoãn kiểm tổng. Sai một chỗ là hủy cả.</li>
+</ol>
+
+<h2>Tình huống 1: hai người mua món cuối cùng</h2>
+<div class="tbl"><table>
+<tr><th>Thời điểm</th><th>Phiên A</th><th>Phiên B</th></tr>
+<tr><td>t1</td><td>BEGIN; giữ 1 cái → khóa dòng <code>inventories</code>, reserved 0→1</td><td></td></tr>
+<tr><td>t2</td><td></td><td>BEGIN; giữ 1 cái → <b>chờ</b> khóa dòng của A</td></tr>
+<tr><td>t3</td><td>COMMIT</td><td>Được chạy tiếp, đọc reserved = 1, tăng lên 2 &gt; on_hand = 1</td></tr>
+<tr><td>t4</td><td></td><td>Lỗi <code>inventories_reserved_le_on_hand_ck</code> → backend trả 409 <code>OUT_OF_STOCK</code></td></tr>
+</table></div>
+<p>Kiểm chứng bằng test <code>TC-CON-001…003</code> trong <code>database/tests/99_concurrency.sql</code>.</p>
+
+<h2>Tình huống 2: bấm thanh toán hai lần</h2>
+<p>App sinh một UUID cho mỗi lần checkout và gửi trong header <code>Idempotency-Key</code>. Backend tính <code>checkout_request_hash</code> = SHA-256 của nội dung giỏ đã chuẩn hóa.</p>
+<ul>
+<li>Cùng key, cùng hash → trả lại <b>đúng đơn cũ</b>.</li>
+<li>Cùng key, khác hash → lỗi <code>orders_idempotency_conflict</code> → HTTP 409.</li>
+<li>Hai request tới cùng lúc → request sau chờ khóa unique của request trước, nhận lỗi trùng, đọc lại bằng <code>find_checkout</code> và trả đơn cũ (<code>TC-CON-004…006</code>).</li>
+</ul>
+<p>Cùng ý tưởng ở chỗ khác: webhook thanh toán gửi lại (<code>payment_events</code> có event id duy nhất), bút toán công nợ ghi hai lần (<code>event_key</code> duy nhất), điều chỉnh kho (<code>operation_key</code> duy nhất).</p>
+
+<h2>Tình huống 3: deadlock</h2>
+<p>A khóa SKU 1 rồi muốn SKU 2; B khóa SKU 2 rồi muốn SKU 1. Hai bên chờ nhau mãi. PostgreSQL phát hiện sau <code>deadlock_timeout = 1s</code>, hủy một bên với mã <code>40P01</code>. Nova phòng bằng cách <b>luôn khóa theo cùng một thứ tự</b> (sắp xếp theo <code>listing_variant_id</code>). Nếu vẫn gặp <code>40P01</code> hoặc <code>40001</code>, backend thử lại tối đa 3 lần rồi trả 503.</p>
+
+<h2>Tình huống 4: hai nhân viên sửa cùng một listing</h2>
+<pre><code>UPDATE nova.listing_variants SET price_vnd = 259000, version = version + 1
+WHERE id = 17 AND version = 7;     <span class="cm">-- 0 dòng bị ảnh hưởng = người khác đã sửa trước → HTTP 409</span></code></pre>
+<p>Đây là <b>khóa lạc quan</b>: không giữ khóa khi người dùng đang xem form, chỉ phát hiện xung đột lúc lưu. JPA làm việc này tự động với <code>@Version</code>.</p>
+
+<div class="note warn"><b>Không làm trong transaction</b>Gọi HTTP ra ngoài (cổng thanh toán, gửi email) khi đang giữ khóa. Mạng chậm 10 giây là 10 giây mọi người khác phải chờ, và <code>lock_timeout = 5s</code> sẽ hủy họ.</div>
+
+<h2>Thực hành: tự tạo cảnh chờ khóa</h2>
+<p>Mở <b>hai</b> cửa sổ PowerShell, mỗi cửa sổ chạy <code>docker exec -it nova-postgres psql -U postgres -d nova_dev</code>.</p>
+<pre><code><span class="cm">-- Cửa sổ A</span>
+BEGIN;
+SELECT id, on_hand, reserved FROM nova.inventories ORDER BY id LIMIT 1 FOR UPDATE;
+
+<span class="cm">-- Cửa sổ B: câu này sẽ treo</span>
+BEGIN;
+SELECT id FROM nova.inventories ORDER BY id LIMIT 1 FOR UPDATE;
+
+<span class="cm">-- Cửa sổ thứ ba (hoặc A trước khi rollback): ai đang chờ ai</span>
+SELECT pid, wait_event_type, state, left(query, 60) FROM pg_stat_activity WHERE datname = 'nova_dev';
+
+<span class="cm">-- Cửa sổ A</span>
+ROLLBACK;      <span class="cm">-- B lập tức chạy tiếp</span>
+<span class="cm">-- Cửa sổ B</span>
+ROLLBACK;</code></pre>
+
+<details class="ex"><summary>Bài tập: vì sao app Flutter phải tạo Idempotency-Key ở phía client, không để backend tự sinh?</summary>
+<p>Trường hợp cần chống trùng là khi request đã tới server và tạo đơn, nhưng phản hồi bị mất trên đường về; app không biết nên gửi lại. Nếu backend sinh key, lần gửi lại sẽ có key mới và tạo đơn thứ hai. Chỉ client mới biết "đây vẫn là cùng một lần bấm thanh toán", nên key phải sinh một lần ở client và gửi lại y nguyên khi retry.</p></details>
+
+<h2>Kiểm tra L07</h2>
+<div class="quiz" data-quiz="giao-dich"></div>
+</section>
+
+<!-- ============================================================ L08 -->
+<section data-mod="flyway" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L08 · Quy trình</div>
+  <h1>Flyway: quản lý phiên bản schema</h1>
+  <p>Git quản lý phiên bản code; Flyway quản lý phiên bản cấu trúc database. Mỗi thay đổi schema là một file SQL có số thứ tự, chạy đúng một lần.</p>
+  <div class="meta"><span class="chip">60 phút</span></div>
+</div>
+
+<h2>Cách Flyway làm việc</h2>
+<ol class="steps">
+<li>Đọc thư mục <code>database/migrations</code> (mount vào <code>/flyway/sql</code>).</li>
+<li>Đọc bảng <code>nova.flyway_schema_history</code>: phiên bản nào đã chạy, checksum bao nhiêu.</li>
+<li>Chạy các file mới theo thứ tự số, mỗi file trong một transaction, rồi ghi một dòng lịch sử.</li>
+</ol>
+<div class="tbl"><table>
+<tr><th>Tên file</th><th>Hợp lệ?</th></tr>
+<tr><td><code>V033__store_vouchers.sql</code></td><td>Đúng: chữ V, số, <b>hai</b> dấu gạch dưới, mô tả</td></tr>
+<tr><td><code>V033_store_vouchers.sql</code></td><td>Sai: chỉ một gạch dưới</td></tr>
+<tr><td><code>v033__store_vouchers.sql</code></td><td>Sai với cấu hình của Nova (<code>VALIDATE_MIGRATION_NAMING=true</code>)</td></tr>
+</table></div>
+
+<h2>Lệnh</h2>
+<div class="tbl"><table>
+<tr><th>Lệnh</th><th>Việc làm</th><th>Trong Nova</th></tr>
+<tr><td><code>migrate</code></td><td>Áp migration mới</td><td><code>.\scripts\migrate-db.ps1</code></td></tr>
+<tr><td><code>info</code></td><td>Bảng trạng thái từng phiên bản</td><td><code>-Command info</code></td></tr>
+<tr><td><code>validate</code></td><td>So checksum file với lịch sử</td><td><code>-Command validate</code></td></tr>
+<tr><td><code>clean</code></td><td>Xóa sạch schema</td><td><b>Bị tắt</b> (<code>FLYWAY_CLEAN_DISABLED=true</code>)</td></tr>
+</table></div>
+
+<h2>Bốn luật vàng</h2>
+<div class="note"><b>1. Không sửa migration đã chạy</b>Flyway lưu checksum; sửa một ký tự là <code>validate</code> báo <code>checksum mismatch</code> (test <code>TC-MIG-006</code>). Muốn đổi gì, tạo file mới. V001–V018 còn được giữ giống từng byte với commit <code>a4783ce</code>.</div>
+<div class="note"><b>2. Migration lỗi không để lại rác</b>PostgreSQL hỗ trợ DDL trong transaction: <code>CREATE TABLE</code> rồi <code>SELECT 1/0</code> thì bảng không được tạo, lịch sử không đổi (test <code>TC-MIG-007</code>).</div>
+<div class="note"><b>3. Mở rộng trước, siết sau (expand → migrate → contract)</b>V019–V026 thêm bảng, thêm cột cho phép NULL. V027 chuyển dữ liệu v2 vào shop "Nova Legacy Store". V028 mới đặt <code>NOT NULL</code> và ràng buộc. Cột cũ được đánh dấu DEPRECATED, không xóa (0 bảng, 0 cột bị xóa).</div>
+<div class="note"><b>4. Bảng mới phải kèm GRANT</b>Quy tắc ghi trong V017: mọi bảng mới phải có GRANT tường minh cho <code>nova_app</code> và <code>nova_readonly</code> ngay trong migration đó.</div>
+
+<h2>Mẫu migration tiếp theo</h2>
+<pre><code><span class="file">database/migrations/V033__store_announcements.sql (ví dụ minh họa)</span><span class="cm">-- =============================================================================
+-- V033 — Store announcements shown on the store page.
+-- =============================================================================</span>
+CREATE TABLE nova.store_announcements (
+    id         bigint GENERATED ALWAYS AS IDENTITY,
+    store_id   bigint       NOT NULL,
+    title      varchar(120) NOT NULL,
+    body       text         NOT NULL,
+    starts_at  timestamptz  NOT NULL,
+    ends_at    timestamptz,
+    created_at timestamptz  NOT NULL DEFAULT now(),
+    updated_at timestamptz  NOT NULL DEFAULT now(),
+    CONSTRAINT store_announcements_pk PRIMARY KEY (id),
+    CONSTRAINT store_announcements_store_fk FOREIGN KEY (store_id) REFERENCES nova.stores (id),
+    CONSTRAINT store_announcements_period_ck CHECK (ends_at IS NULL OR ends_at &gt; starts_at)
+);
+CREATE INDEX store_announcements_store_idx ON nova.store_announcements (store_id, starts_at DESC);
+CREATE TRIGGER store_announcements_set_updated_at BEFORE UPDATE ON nova.store_announcements
+    FOR EACH ROW EXECUTE FUNCTION nova.trg_set_updated_at();
+COMMENT ON TABLE nova.store_announcements IS 'Short notices a store shows on its page.';
+
+GRANT SELECT, INSERT ON nova.store_announcements TO nova_app;
+GRANT UPDATE (title, body, starts_at, ends_at, updated_at) ON nova.store_announcements TO nova_app;
+GRANT SELECT ON nova.store_announcements TO nova_readonly;</code></pre>
+<p>Sau đó: thêm test pgTAP, chạy <code>test-db.ps1</code>, chạy <code>generate-docs.ps1</code> để cập nhật data dictionary.</p>
+
+<h2>Thực hành</h2>
+<pre><code>.\scripts\migrate-db.ps1 -Command info
+.\scripts\migrate-db.ps1 -Command validate
+
+<span class="cm">-- trong psql</span>
+SELECT installed_rank, version, description, checksum, success, execution_time
+FROM nova.flyway_schema_history ORDER BY installed_rank;</code></pre>
+
+<details class="ex"><summary>Bài tập: bạn phát hiện V020 đặt sai độ dài cột <code>title_override</code> (200, cần 250). Làm thế nào?</summary>
+<p>Không sửa V020. Tạo <code>V033__widen_listing_title.sql</code>:</p>
+<pre><code>ALTER TABLE nova.product_listings ALTER COLUMN title_override TYPE varchar(250);</code></pre>
+<p>Chạy <code>test-db.ps1</code>. Vì chạm bảng đã có dữ liệu, chạy thêm <code>upgrade-check.ps1</code> trên bản sao trước khi áp vào <code>nova_dev</code>.</p></details>
+
+<h2>Kiểm tra L08</h2>
+<div class="quiz" data-quiz="flyway"></div>
+</section>
+
+<!-- ============================================================ L09 -->
+<section data-mod="bao-mat" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L09 · Quy trình</div>
+  <h1>Bảo mật nhiều lớp</h1>
+  <p>Nova không dựa vào một hàng rào duy nhất. Kẻ tấn công vượt được lớp này vẫn gặp lớp sau.</p>
+  <div class="meta"><span class="chip">60 phút</span></div>
+</div>
+
+<div class="tbl"><table>
+<tr><th>Lớp</th><th>Biện pháp trong Nova</th></tr>
+<tr><td>Mạng</td><td>Cổng chỉ nghe <code>127.0.0.1</code>; máy khác trong LAN không kết nối được</td></tr>
+<tr><td>Bí mật</td><td>Mật khẩu chỉ trong <code>.env</code> (git-ignored), truyền vào container bằng tên biến; xác thực <code>scram-sha-256</code></td></tr>
+<tr><td>Role</td><td>4 role, app không DDL, readonly chỉ đọc, có timeout</td></tr>
+<tr><td>Quyền theo cột</td><td>App chỉ được UPDATE những cột liệt kê; readonly không thấy cột nhạy cảm</td></tr>
+<tr><td>Đường ghi duy nhất</td><td>Số dư, sổ công nợ, hoa hồng, trạng thái cha chỉ ghi qua hàm SECURITY DEFINER</td></tr>
+<tr><td>Cô lập shop</td><td>FK kép + <code>assert_store_access</code> trong trigger, và backend lọc theo store</td></tr>
+<tr><td>Dữ liệu cá nhân</td><td>Chỉ lưu hash mật khẩu, hash token; giấy tờ KYC chỉ là tham chiếu <code>vault://</code>; xóa mềm rồi ẩn danh hóa</td></tr>
+</table></div>
+
+<h2>GRANT theo cột</h2>
+<pre><code><span class="file">V030__marketplace_permissions.sql</span>GRANT INSERT ON nova.listing_variants TO nova_app;
+GRANT UPDATE (seller_sku, price_vnd, compare_at_price_vnd, cost_price_vnd, status, updated_at, version)
+    ON nova.listing_variants TO nova_app;
+REVOKE UPDATE (status, status_changed_at) ON nova.orders FROM nova_app;   <span class="cm">-- trạng thái cha là dẫn xuất</span>
+
+<span class="cm">-- readonly thấy sellers nhưng không thấy tax_code, contact_*</span>
+GRANT SELECT (id, seller_code, legal_name, business_type, status, is_platform_operated, approved_at, created_at)
+    ON nova.sellers TO nova_readonly;</code></pre>
+
+<h2>Token và mật khẩu</h2>
+<pre><code><span class="file">V002__identity.sql</span>token_hash bytea NOT NULL,
+CONSTRAINT refresh_tokens_hash_len_ck CHECK (octet_length(token_hash) = 32),   <span class="cm">-- SHA-256</span>
+family_id uuid NOT NULL,   <span class="cm">-- dùng lại token đã xoay vòng → thu hồi cả họ token</span></code></pre>
+<p>Lộ database cũng không lộ được token dùng được, vì chỉ có hash. <code>family_id</code> hỗ trợ <b>refresh token rotation</b>: token cũ bị dùng lại là dấu hiệu bị đánh cắp, hệ thống thu hồi toàn bộ phiên trong họ đó.</p>
+
+<h2>Vì sao chưa dùng Row Level Security</h2>
+<p>ADR-006: RLS lọc dòng tự động theo người dùng, mạnh nhưng khó debug và ảnh hưởng hiệu năng. Với P0, FK kép bảo đảm dữ liệu không thể trộn giữa các shop, còn trigger chặn ghi sai shop. RLS được ghi trong <code>future-expansion.md</code> như hướng mở rộng.</p>
+
+<h2>Thực hành</h2>
+<pre><code><span class="cm">-- Kiểm tra quyền mà không cần đăng nhập role đó</span>
+SELECT has_column_privilege('nova_readonly', 'nova.sellers', 'tax_code', 'SELECT');     <span class="cm">-- false</span>
+SELECT has_column_privilege('nova_readonly', 'nova.sellers', 'legal_name', 'SELECT');   <span class="cm">-- true</span>
+SELECT has_table_privilege('nova_app', 'nova.seller_ledger_entries', 'INSERT');        <span class="cm">-- false</span>
+
+<span class="cm">-- Thử thật với tư cách readonly</span>
+SET ROLE nova_readonly;
+SELECT tax_code FROM nova.sellers LIMIT 1;    <span class="cm">-- ERROR: permission denied</span>
+RESET ROLE;</code></pre>
+
+<details class="ex"><summary>Bài tập: viết GRANT để nhân viên báo cáo xem được <code>stores</code> nhưng chỉ cột <code>id, store_code, name, status</code>.</summary>
+<pre><code>REVOKE SELECT ON nova.stores FROM nova_readonly;     <span class="cm">-- bỏ quyền cả bảng trước</span>
+GRANT SELECT (id, store_code, name, status) ON nova.stores TO nova_readonly;</code></pre>
+<p>Nhớ: quyền cả bảng bao trùm quyền theo cột, nên phải REVOKE quyền cả bảng thì giới hạn theo cột mới có tác dụng. Và việc này phải nằm trong một migration mới.</p></details>
+
+<h2>Kiểm tra L09</h2>
+<div class="quiz" data-quiz="bao-mat"></div>
+</section>
+
+<!-- ============================================================ L10 -->
+<section data-mod="hieu-nang" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L10 · Chất lượng</div>
+  <h1>Index và hiệu năng</h1>
+  <p>Index là mục lục của bảng. Đặt đúng thì truy vấn từ hàng giây xuống mili giây; đặt thừa thì ghi chậm và tốn chỗ.</p>
+  <div class="meta"><span class="chip">60 phút</span><span class="chip">Đọc kèm indexing-strategy.md</span></div>
+</div>
+
+<h2>Bốn loại index Nova dùng</h2>
+<div class="tbl"><table>
+<tr><th>Loại</th><th>Ví dụ</th><th>Phục vụ</th></tr>
+<tr><td>B-tree nhiều cột</td><td><code>orders_user_placed_idx (user_id, placed_at DESC)</code></td><td>"Đơn của tôi, mới nhất trước"</td></tr>
+<tr><td>Partial</td><td><code>seller_orders_store_queue_idx (store_id, status, placed_at) WHERE status IN (đang xử lý)</code></td><td>Hàng đợi đơn của shop; index nhỏ vì đơn đã xong không nằm trong</td></tr>
+<tr><td>Unique partial</td><td><code>shipments_one_active_per_seller_order_uk WHERE status &lt;&gt; 'CANCELLED'</code></td><td>Vừa là luật vừa là index</td></tr>
+<tr><td>GIN trigram</td><td>trên <code>f_search_key(name)</code></td><td>Tìm "ban phim" ra "Bàn phím"</td></tr>
+</table></div>
+
+<h2>Thứ tự cột quan trọng</h2>
+<p>Index <code>(store_id, status, placed_at)</code> giống danh bạ xếp theo họ, rồi tên đệm, rồi tên. Tra theo <code>store_id</code> hoặc <code>store_id + status</code> thì nhanh; tra chỉ theo <code>status</code> thì gần như không dùng được. Đặt cột lọc bằng <code>=</code> trước, cột sắp xếp hoặc lọc khoảng sau.</p>
+
+<h2>Tìm kiếm không dấu</h2>
+<pre><code><span class="file">V001__foundation.sql</span>CREATE EXTENSION pg_trgm  WITH SCHEMA nova;
+CREATE EXTENSION unaccent WITH SCHEMA nova;
+CREATE FUNCTION nova.f_unaccent(input text) RETURNS text
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+AS $$ SELECT nova.unaccent('nova.unaccent'::regdictionary, input) $$;
+CREATE FUNCTION nova.f_search_key(input text) RETURNS text
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+AS $$ SELECT lower(nova.f_unaccent(replace(replace(input, 'đ', 'd'), 'Đ', 'D'))) $$;</code></pre>
+<p>Index trên biểu thức chỉ nhận hàm <code>IMMUTABLE</code> (cùng đầu vào luôn ra cùng kết quả). <code>unaccent()</code> gốc là <code>STABLE</code> vì phụ thuộc <code>search_path</code>, nên Nova bọc lại và ghim từ điển. Chữ <code>đ</code> không được unaccent xử lý nên phải replace thủ công. Truy vấn phải dùng <b>đúng</b> biểu thức <code>f_search_key(...)</code> như trong index.</p>
+
+<h2>Đọc EXPLAIN</h2>
+<pre><code>EXPLAIN (ANALYZE, BUFFERS)
+SELECT seller_order_code, status, placed_at
+FROM nova.seller_orders
+WHERE store_id = 2 AND status = 'PENDING_CONFIRMATION'
+ORDER BY placed_at LIMIT 20;</code></pre>
+<div class="tbl"><table>
+<tr><th>Thấy trong plan</th><th>Nghĩa</th></tr>
+<tr><td><code>Index Scan using seller_orders_store_queue_idx</code></td><td>Dùng đúng index</td></tr>
+<tr><td><code>Seq Scan on seller_orders</code></td><td>Đọc cả bảng: ổn với bảng nhỏ, đáng lo với bảng lớn</td></tr>
+<tr><td><code>actual time=… rows=…</code></td><td>Số liệu thật (chỉ có khi ANALYZE)</td></tr>
+<tr><td><code>Buffers: shared hit=…</code></td><td>Số trang đọc từ bộ nhớ đệm</td></tr>
+</table></div>
+<div class="note warn"><b>Cẩn thận</b><code>EXPLAIN ANALYZE</code> thực sự chạy câu lệnh. Với <code>UPDATE</code>/<code>DELETE</code>, bọc trong <code>BEGIN … ROLLBACK</code>.</div>
+<p>Dữ liệu demo nhỏ nên planner hay chọn Seq Scan. Vì vậy Nova có <code>.\scripts\perf-db.ps1</code> dựng <code>nova_perf</code> với 60 shop, 200.000 đơn cha, 400.403 đơn con để đo thật (<code>performance-report.md</code>). Cấu hình <code>pg_stat_statements</code> và <code>log_min_duration_statement=1000</code> giúp tìm truy vấn chậm.</p>
+<p>Mọi cột khóa ngoại đều có index: join nhanh, và khi kiểm tra FK, Postgres không phải quét cả bảng con.</p>
+
+<details class="ex"><summary>Bài tập: Seller Center cần "đơn con của shop X giao trong 30 ngày qua". Chọn index có sẵn nào, hay cần index mới?</summary>
+<p>Truy vấn: <code>WHERE store_id = :x AND delivered_at &gt;= now() - interval '30 days'</code>. Index <code>seller_orders_store_placed_idx (store_id, placed_at DESC)</code> lọc được store nhưng theo <code>placed_at</code>, không phải <code>delivered_at</code>; <code>seller_orders_delivered_idx (delivered_at)</code> không có store. Với dữ liệu lớn nên thêm migration:</p>
+<pre><code>CREATE INDEX seller_orders_store_delivered_idx ON nova.seller_orders (store_id, delivered_at)
+    WHERE delivered_at IS NOT NULL;</code></pre>
+<p>Rồi đo bằng <code>EXPLAIN ANALYZE</code> trên <code>nova_perf</code> trước và sau. Không đo thì không thêm.</p></details>
+
+<h2>Kiểm tra L10</h2>
+<div class="quiz" data-quiz="hieu-nang"></div>
+</section>
+
+<!-- ============================================================ L11 -->
+<section data-mod="kiem-thu" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L11 · Chất lượng</div>
+  <h1>Kiểm thử database với pgTAP</h1>
+  <p>219 test case, 219 PASS. Bài này giải thích chúng được viết và chạy thế nào để bạn viết thêm được.</p>
+  <div class="meta"><span class="chip">75 phút</span></div>
+</div>
+
+<h2>Cấu trúc</h2>
+<div class="tbl"><table>
+<tr><th>File</th><th>Kiểm tra</th></tr>
+<tr><td><code>01_schema.sql</code></td><td>Bảng, cột, ràng buộc tồn tại đúng</td></tr>
+<tr><td><code>02_isolation_catalog.sql</code></td><td>Cô lập shop, onboarding, catalog, kiểm duyệt</td></tr>
+<tr><td><code>03_checkout_fulfillment.sql</code></td><td>Checkout, idempotency, tồn kho, vòng đời đơn con</td></tr>
+<tr><td><code>04_payments_finance_care.sql</code></td><td>Phân bổ tiền, hoàn tiền, hoa hồng, sổ công nợ, đối soát, đổi trả</td></tr>
+<tr><td><code>05_security.sql</code></td><td>GRANT của từng role</td></tr>
+<tr><td><code>06_platform_modules.sql</code></td><td>Nova Fit, Picks, review, audit</td></tr>
+<tr><td><code>99_concurrency.sql</code></td><td>30 assertion với hai phiên thật</td></tr>
+<tr><td><code>fixtures/</code>, <code>support/</code></td><td>Dữ liệu mẫu, hàm trợ giúp <code>nova_test.*</code>, bộ mô phỏng <code>nova_sim.*</code></td></tr>
+</table></div>
+
+<h2>Đọc một test</h2>
+<pre><code><span class="file">database/tests/02_isolation_catalog.sql</span>BEGIN;
+SET LOCAL search_path = tap, nova, public;
+SELECT plan(31);                     <span class="cm">-- cam kết chạy đúng 31 assertion</span>
+
+SELECT nova_test.throws_as('owner.a@test.example.com',
+    format($$UPDATE nova.listing_variants SET price_vnd = 1 WHERE id = %s$$, nova_test.lv('shop-b', 'SKU-1')),
+    'store_access_denied',
+    'TC-ISO-002: owner of shop A cannot change a price of shop B');
+...
+ROLLBACK;                            <span class="cm">-- không để lại dữ liệu</span></code></pre>
+<p><code>throws_as(email, sql, constraint, mô tả)</code> là hàm trợ giúp của Nova: đặt <code>nova.actor_user_id</code> thành user có email đó, chạy câu SQL và khẳng định nó lỗi đúng tên ràng buộc. Các hàm pgTAP gốc hay dùng: <code>ok</code>, <code>is</code>, <code>matches</code>, <code>throws_ok</code>, <code>lives_ok</code>, <code>has_table</code>.</p>
+
+<h2>Test đồng thời thật</h2>
+<p>Một kết nối không thể tự chờ khóa của chính nó. <code>99_concurrency.sql</code> dùng extension <code>dblink</code> mở hai kết nối <code>a</code> và <code>b</code>: A giữ khóa, B gửi câu lệnh bất đồng bộ, test kiểm <code>pg_stat_activity</code> để chứng minh B <b>đang bị chặn</b>, rồi A COMMIT và kiểm kết quả của B. File này commit dữ liệu thật vào <code>nova_test</code>, vì phiên kia phải nhìn thấy.</p>
+
+<h2>test-db.ps1 làm gì</h2>
+<ol class="steps">
+<li>Xóa và tạo lại <code>nova_test</code>, chạy cả 32 migration từ đầu (<code>TC-MIG-003</code>).</li>
+<li>Cài bộ mô phỏng, hàm trợ giúp, fixture; chạy <code>pg_prove</code> trên mọi file test.</li>
+<li>Kiểm Flyway: validate, chạy lại không làm gì, sửa file cũ bị phát hiện, migration lỗi được rollback.</li>
+<li>Chạy <code>consistency_checks.sql</code> trên <code>nova_test</code> và <b>chỉ đọc</b> trên <code>nova_dev</code>: 0 vi phạm.</li>
+<li>Ghi kết quả vào <code>database/tests/results/</code> và sinh <code>docs/database/test-report.md</code>.</li>
+</ol>
+<p>Mỗi test có mã <code>TC-XXX-nnn</code>; <code>requirements-traceability.md</code> nối từng quy tắc BR với test chứng minh nó (42/42 quy tắc có ít nhất một test PASS).</p>
+
+<h2>Thực hành</h2>
+<pre><code>.\scripts\test-db.ps1
+<span class="cm"># cuối output: Files=7, Tests=198 ... Result: PASS</span>
+code docs\database\test-report.md</code></pre>
+
+<details class="ex"><summary>Bài tập: viết một test pgTAP khẳng định không thể tạo listing variant với giá bằng 0.</summary>
+<pre><code>SELECT throws_ok(
+    $$INSERT INTO nova.listing_variants (store_id, listing_id, product_id, product_variant_id, seller_sku, price_vnd)
+      SELECT l.store_id, l.id, l.product_id, pv.id, 'ZERO-1', 0
+      FROM nova.product_listings l
+      JOIN nova.product_variants pv ON pv.product_id = l.product_id
+      LIMIT 1$$,
+    '23514',                    <span class="cm">-- check_violation</span>
+    NULL,
+    'TC-CAT-0xx: price_vnd must be positive');</code></pre>
+<p>Nhớ tăng số trong <code>plan(n)</code>, và thêm mã test vào ma trận truy vết.</p></details>
+
+<h2>Kiểm tra L11</h2>
+<div class="quiz" data-quiz="kiem-thu"></div>
+</section>
+
+<!-- ============================================================ L12 -->
+<section data-mod="van-hanh" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L12 · Vận hành</div>
+  <h1>Script, dữ liệu demo, sao lưu và khôi phục</h1>
+  <p>Mọi thao tác lặp lại đều được viết thành script. Bài này giúp bạn đọc hiểu và dùng chúng tự tin.</p>
+  <div class="meta"><span class="chip">60 phút</span></div>
+</div>
+
+<h2>Bản đồ script</h2>
+<div class="tbl"><table>
+<tr><th>Script</th><th>Việc làm</th></tr>
+<tr><td><code>setup-db.ps1</code></td><td>Build image, chạy container, chờ healthy, tạo role/database, migrate <code>nova_dev</code></td></tr>
+<tr><td><code>start-db.ps1</code> / <code>stop-db.ps1</code></td><td>Bật/tắt container, dữ liệu giữ nguyên</td></tr>
+<tr><td><code>migrate-db.ps1</code></td><td>Flyway migrate/info/validate</td></tr>
+<tr><td><code>seed-db.ps1 [-Reset]</code></td><td>Nạp dữ liệu demo; <code>-Reset</code> xóa và dựng lại toàn bộ lịch sử</td></tr>
+<tr><td><code>test-db.ps1</code></td><td>Toàn bộ kiểm thử (L11)</td></tr>
+<tr><td><code>backup-db.ps1</code> / <code>restore-db.ps1</code></td><td>Sao lưu và khôi phục có kiểm chứng</td></tr>
+<tr><td><code>upgrade-check.ps1</code></td><td>Diễn tập nâng cấp v2 → v3 trên bản sao</td></tr>
+<tr><td><code>health-check.ps1</code></td><td>Kiểm tra sức khỏe tổng quát</td></tr>
+<tr><td><code>perf-db.ps1</code></td><td>Dựng <code>nova_perf</code> và đo hiệu năng</td></tr>
+<tr><td><code>generate-docs.ps1</code>, <code>schema-diff.ps1</code></td><td>Gọi Python sinh tài liệu từ schema thật</td></tr>
+<tr><td><code>nova-db.sh</code></td><td>Bản Bash cho Linux/macOS</td></tr>
+</table></div>
+
+<h2>_common.ps1: bộ khung chung</h2>
+<pre><code><span class="file">scripts/_common.ps1 (trích)</span>$ErrorActionPreference = 'Stop'            <span class="cm"># lỗi là dừng, không chạy tiếp mù quáng</span>
+function Import-NovaEnv { ... }             <span class="cm"># đọc .env thành biến môi trường</span>
+function Assert-NovaContainer { ... }       <span class="cm"># container phải healthy</span>
+function Invoke-NovaPsql {
+    docker exec -i @envArgs $script:Container psql -X -q -v ON_ERROR_STOP=1 -U $User -d $Database @PsqlArgs
+    if ($LASTEXITCODE -ne 0) { throw "psql failed ..." }
+}
+function Invoke-NovaFlyway {
+    if ($Database -notin @('nova_dev','nova_test','nova_perf','nova_restore_check','nova_upgrade_check')) { throw ... }
+    docker compose --profile tools run --rm flyway migrate
+}</code></pre>
+<ul>
+<li><code>ON_ERROR_STOP=1</code>: psql dừng ở câu SQL lỗi đầu tiên và trả exit code khác 0.</li>
+<li><code>$LASTEXITCODE</code>: lệnh ngoài (docker, psql) không ném exception trong PowerShell; phải tự kiểm mã thoát.</li>
+<li>Danh sách trắng tên database: không thể lỡ tay migrate vào database lạ.</li>
+<li>Windows PowerShell 5.1 coi output stderr là lỗi khi chuyển hướng <code>2&gt;&amp;1</code>; helper xử lý riêng để thông báo NOTICE không làm hỏng script.</li>
+</ul>
+
+<h2>Dữ liệu demo</h2>
+<p><code>seed-db.ps1 -Reset</code> dựng lại đúng lịch sử: migrate tới V018 → nạp dữ liệu v2 (<code>seeds/legacy-v2/</code>) → nâng cấp V019+ → nạp demo marketplace (<code>seeds/00…03</code>). <code>00_guard.sql</code> từ chối chạy nếu dữ liệu đã có. Mật khẩu mọi tài khoản demo: <code>NovaDemo@2026</code>.</p>
+<div class="tbl"><table>
+<tr><th>Tài khoản</th><th>Vai trò</th></tr>
+<tr><td><code>an.nguyen@example.com</code></td><td>Khách hàng</td></tr>
+<tr><td><code>admin@nova.example.com</code></td><td>Quản trị nền tảng</td></tr>
+<tr><td><code>owner.lumio@shop.example.com</code></td><td>Chủ shop Lumio Official</td></tr>
+<tr><td><code>staff.lumio.cskh@shop.example.com</code></td><td>Nhân viên CSKH của Lumio</td></tr>
+</table></div>
+<p>Shop demo: Lumio Official, Deskly Studio, Kabo Cable House (ACTIVE), Tecca Hub Shop (SUSPENDED), Mochi Gift Corner (chờ duyệt), Nova Legacy Store (nền tảng vận hành, giữ lịch sử v2).</p>
+
+<h2>Sao lưu và khôi phục</h2>
+<div class="flow">
+  <div class="box"><b>pg_dump -Fc -Z 6</b>dữ liệu nén, định dạng custom</div>
+  <div class="box"><b>pg_dump --schema-only</b>cấu trúc dạng SQL đọc được</div>
+  <div class="box"><b>pg_dumpall --roles-only</b>role, không kèm mật khẩu</div>
+  <div class="box"><b>.sha256</b>dấu vân tay để phát hiện file hỏng</div>
+</div>
+<p><code>restore-db.ps1 -File … -Verify</code> khôi phục vào <code>nova_restore_check</code> (không đè <code>nova_dev</code>) và kiểm: checksum, restore trong một transaction, số dòng giống hệt, consistency 0 vi phạm, Flyway validate, quyền. Một bản sao lưu <b>chưa từng khôi phục thử</b> thì chưa chắc dùng được.</p>
+
+<h2>Thực hành</h2>
+<pre><code>.\scripts\health-check.ps1
+.\scripts\backup-db.ps1
+Get-ChildItem database\backup | Sort-Object LastWriteTime | Select-Object -Last 4
+.\scripts\restore-db.ps1 -File database\backup\&lt;tên file&gt;.dump -Verify</code></pre>
+
+<details class="ex"><summary>Bài tập: trước buổi demo bạn muốn thử một thay đổi lớn trên nova_dev. Viết quy trình an toàn.</summary>
+<ol><li><code>backup-db.ps1</code>, ghi lại tên file.</li>
+<li><code>restore-db.ps1 -File … -Verify</code> để chắc bản sao lưu dùng được.</li>
+<li>Thử thay đổi. Nếu là migration mới: chạy <code>test-db.ps1</code> trước (trên <code>nova_test</code>), rồi mới áp vào <code>nova_dev</code>.</li>
+<li>Hỏng thì khôi phục từ bản sao lưu, hoặc <code>seed-db.ps1 -Reset</code> để dựng lại dữ liệu demo chuẩn.</li></ol></details>
+
+<h2>Kiểm tra L12</h2>
+<div class="quiz" data-quiz="van-hanh"></div>
+</section>
+
+<!-- ============================================================ L13 -->
+<section data-mod="phase-02" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L13 · Bước tiếp theo</div>
+  <h1>Chuẩn bị cho Spring Boot và Flutter</h1>
+  <p>Database đã quyết định nhiều thứ thay cho backend. Bài này tóm tắt <code>docs/database/backend-handoff.md</code>: backend phải làm gì, không được làm gì.</p>
+  <div class="meta"><span class="chip">45 phút</span></div>
+</div>
+
+<h2>Backend được làm và không được làm</h2>
+<div class="tbl"><table>
+<tr><th>Backend làm</th><th>Database đã lo, backend không làm lại</th></tr>
+<tr><td>Kết nối bằng <code>nova_app</code> tới <code>127.0.0.1:55432/nova_dev</code></td><td>Tạo bảng (Flyway lo, không dùng <code>ddl-auto</code>)</td></tr>
+<tr><td>Mỗi use case một <code>@Transactional</code>, đầu transaction <code>SET LOCAL nova.actor_user_id</code></td><td>Ghi lịch sử trạng thái, <code>updated_at</code></td></tr>
+<tr><td>Lọc dữ liệu theo store của người dùng (lớp chính)</td><td>Chặn ghi sai shop (lưới an toàn)</td></tr>
+<tr><td>Gửi <code>Idempotency-Key</code>, tính request hash, gọi <code>find_checkout</code></td><td>Chặn đơn trùng</td></tr>
+<tr><td>Sắp xếp dòng theo <code>listing_variant_id</code> trước khi giữ hàng</td><td>Cập nhật tồn, chặn bán quá</td></tr>
+<tr><td>Quản lý <code>commission_rules</code>, đọc <code>store_finance_summary</code></td><td>Tính hoa hồng, ghi sổ công nợ</td></tr>
+<tr><td>Dịch lỗi SQL ra HTTP</td><td>Phát hiện vi phạm</td></tr>
+</table></div>
+
+<h2>Dịch lỗi database ra HTTP</h2>
+<div class="tbl"><table>
+<tr><th>SQLSTATE</th><th>Ràng buộc</th><th>HTTP</th><th>Mã API</th></tr>
+<tr><td>42501</td><td><code>store_access_denied</code></td><td>403</td><td>FORBIDDEN</td></tr>
+<tr><td>23505</td><td><code>orders_idempotency_conflict</code></td><td>409</td><td>IDEMPOTENCY_CONFLICT</td></tr>
+<tr><td>23505</td><td><code>users_email_uk</code></td><td>409</td><td>DUPLICATE</td></tr>
+<tr><td>23514</td><td><code>inventories_reserved_le_on_hand_ck</code></td><td>409</td><td>OUT_OF_STOCK</td></tr>
+<tr><td>23514</td><td><code>order_items_price_changed</code></td><td>409</td><td>PRICE_CHANGED</td></tr>
+<tr><td>23514</td><td><code>*_status_transition</code></td><td>409</td><td>INVALID_STATE</td></tr>
+<tr><td>23514</td><td><code>payment_allocations_refunded_ck</code></td><td>422</td><td>REFUND_EXCEEDS_COLLECTED</td></tr>
+<tr><td>23P01</td><td><code>commission_rules_no_overlap_ck</code></td><td>409</td><td>PERIOD_OVERLAP</td></tr>
+<tr><td>40P01 / 40001</td><td>deadlock / serialization</td><td>thử lại ≤ 3 lần, rồi 503</td><td>RETRY_LATER</td></tr>
+</table></div>
+
+<h2>Ánh xạ JPA</h2>
+<ul>
+<li><code>id bigint GENERATED ALWAYS AS IDENTITY</code> → <code>@GeneratedValue(strategy = IDENTITY)</code>.</li>
+<li>Cột <code>version</code> → <code>@Version</code> (khóa lạc quan, L07).</li>
+<li>API dùng <code>public_id</code> hoặc mã (<code>orderCode</code>, <code>storeCode</code>), không lộ <code>id</code>.</li>
+<li>FK kép (<code>seller_order_id, store_id</code>) → <code>@JoinColumns</code> hoặc giữ hai cột thô và để database kiểm.</li>
+<li>Cột do trigger ghi (trạng thái cha, số dư) → <code>insertable = false, updatable = false</code>.</li>
+</ul>
+
+<h2>Flutter với Provider</h2>
+<p>App gọi REST API, không bao giờ chạm database. State dùng <b>Provider</b> (<code>ChangeNotifier</code> + <code>ChangeNotifierProvider</code>), ví dụ <code>CartProvider</code> nhóm giỏ theo shop, <code>CheckoutProvider</code> giữ một <code>Idempotency-Key</code> cho mỗi lần bấm đặt hàng và dùng lại khi retry. Nhận <code>PRICE_CHANGED</code> thì tải lại giỏ; nhận <code>OUT_OF_STOCK</code> thì báo đúng món hết hàng.</p>
+
+<h2>Kiểm tra L13</h2>
+<div class="quiz" data-quiz="phase-02"></div>
+</section>
+
+<!-- ============================================================ L14 -->
+<section data-mod="thi-cuoi" hidden>
+<div class="lesson-head">
+  <div class="eyebrow">L14 · Tổng kết</div>
+  <h1>Bài thi cuối khóa</h1>
+  <p>15 câu tình huống trộn mọi bài. Đạt từ 12/15 là bạn đủ vững để bảo vệ phần database và bắt đầu Phase 02. Câu nào sai, quay lại bài được ghi trong phần giải thích.</p>
+  <div class="meta"><span class="chip">30 phút</span><span class="chip">Đạt ≥ 80%</span></div>
+</div>
+<div class="quiz" data-quiz="thi-cuoi"></div>
+
+<h2>Câu hỏi bảo vệ đồ án nên tự trả lời thành tiếng</h2>
+<ol>
+<li>Vì sao chọn PostgreSQL và vì sao chạy trong Docker?</li>
+<li>Tách catalog chuẩn và listing của shop giải quyết vấn đề gì?</li>
+<li>Làm sao bảo đảm không bán quá số hàng khi nhiều người mua cùng lúc?</li>
+<li>Vì sao trạng thái đơn cha không lưu trực tiếp mà dẫn xuất từ đơn con?</li>
+<li>Nếu backend có lỗi, dữ liệu tiền có thể sai không? Vì sao?</li>
+<li>Nâng cấp từ v2 lên v3 mà không mất dữ liệu cũ bằng cách nào?</li>
+<li>Bạn chứng minh hệ thống đúng bằng gì? (gợi ý: 219 test, ma trận truy vết)</li>
+</ol>
+</section>
+
+<div class="pager" id="pager"></div>
+</main>
+</div>
+
+<script>
+const MODS=[
+ {id:'ban-do',c:'L00',t:'Bản đồ đồ án',h:'45p',g:'Khởi động'},
+ {id:'git',c:'L01',t:'Git và GitHub',h:'60p',g:'Hạ tầng'},
+ {id:'docker',c:'L02',t:'Docker Compose',h:'75p'},
+ {id:'postgres',c:'L03',t:'PostgreSQL và role',h:'75p',g:'Cơ sở dữ liệu'},
+ {id:'mo-hinh',c:'L04',t:'Mô hình dữ liệu',h:'90p'},
+ {id:'rang-buoc',c:'L05',t:'Ràng buộc toàn vẹn',h:'75p'},
+ {id:'trigger',c:'L06',t:'Trigger, PL/pgSQL',h:'120p'},
+ {id:'giao-dich',c:'L07',t:'Giao dịch, đồng thời',h:'120p'},
+ {id:'flyway',c:'L08',t:'Flyway migration',h:'60p',g:'Quy trình'},
+ {id:'bao-mat',c:'L09',t:'Bảo mật nhiều lớp',h:'60p'},
+ {id:'hieu-nang',c:'L10',t:'Index, hiệu năng',h:'60p',g:'Chất lượng'},
+ {id:'kiem-thu',c:'L11',t:'Kiểm thử pgTAP',h:'75p'},
+ {id:'van-hanh',c:'L12',t:'Vận hành, backup',h:'60p'},
+ {id:'phase-02',c:'L13',t:'Chuẩn bị Phase 02',h:'45p',g:'Tiếp theo'},
+ {id:'thi-cuoi',c:'L14',t:'Thi cuối khóa',h:'30p'}
+];
+/* a = index of the correct option */
+const Q={
+'ban-do':[
+ {q:'Repo Nova hiện tại chứa phần nào của hệ thống?',o:['App Flutter và database','Chỉ tầng database: PostgreSQL, Flyway, test, tài liệu, script','Spring Boot và database','Đủ ba tầng Flutter, Spring Boot, PostgreSQL'],a:1,w:'README ghi rõ: Backend (Phase 02) và Flutter thuộc các phase sau, chưa được xây.'},
+ {q:'Giá bán của một sản phẩm nằm ở bảng nào?',o:['products.price','product_variants.price','listing_variants.price_vnd','order_items.unit_price'],a:2,w:'Catalog chuẩn không có giá. Mỗi shop đặt giá riêng ở listing_variants.price_vnd. order_items.unit_price là bản chụp giá lúc mua. product_variants.price là cột v2 đã DEPRECATED.'},
+ {q:'Một "đơn con" (seller_orders) là gì?',o:['Đơn bị tách vì quá nhiều sản phẩm','Phần của một lần checkout thuộc về đúng một shop','Đơn hàng trả lại','Đơn mà shop đặt hàng nhà cung cấp'],a:1,w:'Đơn cha = một lần checkout; mỗi shop trong đó có một đơn con với mã …-A, …-B và vòng đời riêng.'},
+ {q:'Commit 0eba971 chứa gì?',o:['Migration V001–V018 (v2 một nhà bán)','Migration V019–V032 (marketplace v3)','Mã nguồn Spring Boot','Thiết kế giao diện Flutter'],a:1,w:'a4783ce là Phase 01 v2 (V001–V018); 0eba971 là v3.0 marketplace (V019–V032).'},
+ {q:'Bạn cần thêm một bảng mới. File migration tiếp theo mang số mấy?',o:['V019','V032 (sửa thêm vào cuối file)','V033','V001 (thêm vào foundation)'],a:2,w:'V001–V032 đã chạy và không được sửa. Migration mới tiếp theo là V033.'},
+ {q:'"Nova Legacy Store" là gì?',o:['Một shop demo bị đình chỉ','Shop do nền tảng vận hành, chứa lịch sử đơn của bản v2 một nhà bán','Kho hàng cũ bị xóa','Tên của nhánh Git cũ'],a:1,w:'Khi nâng cấp lên marketplace, dữ liệu v2 được gắn vào seller nền tảng (is_platform_operated = true), không bịa ra người thật.'}
+],
+'git':[
+ {q:'Lệnh nào đưa thay đổi từ working tree vào staging?',o:['git commit','git add','git push','git stage --all-commit'],a:1,w:'git add đưa vào staging; git commit tạo ảnh chụp; git push đẩy lên GitHub.'},
+ {q:'Vì sao file .env không xuất hiện trên GitHub nhưng .env.example thì có?',o:['GitHub tự ẩn file bắt đầu bằng dấu chấm','.gitignore có ".env" và ".env.*", kèm ngoại lệ "!.env.example"','.env quá lớn','.env nằm trong .gitattributes'],a:1,w:'Dấu ! tạo ngoại lệ cho file mẫu không chứa mật khẩu thật.'},
+ {q:'Vì sao .gitattributes ép file SQL và .sh dùng LF?',o:['Để file nhỏ hơn','Vì chúng được đọc trong container Linux; CRLF làm bash và một số công cụ lỗi','GitHub chỉ nhận LF','Để Flyway đọc nhanh hơn'],a:1,w:'CRLF trong script bash gây lỗi kiểu "/bin/bash^M: bad interpreter". Riêng *.ps1 dùng CRLF cho Windows PowerShell.'},
+ {q:'Bạn lỡ push file chứa mật khẩu database. Việc đầu tiên nên làm?',o:['Xóa file và commit lại là đủ','Đổi mật khẩu đó ngay, rồi gỡ file khỏi Git','Xóa repo trên GitHub','Đổi tên file'],a:1,w:'Lịch sử Git vẫn giữ nội dung cũ, có thể đã bị sao chép. Bí mật đã lộ phải coi như mất: đổi trước, dọn sau.'},
+ {q:'Bạn bắt đầu Phase 02 và muốn main luôn ổn định. Lệnh nào phù hợp?',o:['git switch -c phase-02-backend','git reset --hard','git push --force','git clean -fdx'],a:0,w:'Tạo nhánh mới để làm việc, khi ổn mới gộp vào main. Ba lệnh còn lại đều có thể làm mất dữ liệu.'},
+ {q:'"origin" trong "git push origin main" là gì?',o:['Commit đầu tiên','Tên mặc định của remote, trỏ tới repo GitHub','Nhánh gốc','Thư mục gốc dự án'],a:1,w:'git remote -v cho thấy origin = https://github.com/Terence-0310/Nova.git.'},
+ {q:'Tại sao database/backup/ bị ignore?',o:['Vì Git không lưu được file nhị phân','Bản dump có thể chứa dữ liệu cá nhân, nặng, và tạo lại được bằng script','Vì Docker cần thư mục rỗng','Vì Flyway sẽ xóa nó'],a:1,w:'Không đưa dữ liệu lên repo công khai; sản phẩm sinh ra được thì không cần commit.'}
+],
+'docker':[
+ {q:'Phát biểu nào đúng về image và container?',o:['Container là khuôn, image là thể hiện đang chạy','Image là khuôn chỉ đọc; container là thể hiện chạy từ image','Hai khái niệm giống nhau','Image chỉ dùng cho Linux'],a:1,w:'Một image (nova-postgres:18.7-pgtap1.3.4) có thể tạo nhiều container.'},
+ {q:'"127.0.0.1:${NOVA_DB_PORT:-55432}:5432" có nghĩa là gì?',o:['Container nghe cổng 55432 cho mọi máy trong mạng','Cổng 55432 của riêng máy bạn nối tới cổng 5432 trong container; mặc định 55432 nếu không đặt biến','Postgres chạy hai cổng','Cổng 5432 trên máy bạn nối tới 55432 trong container'],a:1,w:'Thứ tự là host_ip:host_port:container_port. Chỉ nghe localhost để không lộ database ra mạng.'},
+ {q:'Dữ liệu PostgreSQL nằm ở đâu để xóa container rồi tạo lại vẫn còn?',o:['Trong image','Trong volume nova_pgdata','Trong thư mục database/migrations','Trong file .env'],a:1,w:'Named volume nova_pgdata mount vào /var/lib/postgresql, sống độc lập với vòng đời container.'},
+ {q:'Lệnh nào XÓA toàn bộ dữ liệu database?',o:['docker compose stop','docker compose down','docker compose down -v','.\\scripts\\stop-db.ps1'],a:2,w:'-v xóa luôn các volume khai báo trong compose, gồm nova_pgdata.'},
+ {q:'Service flyway có profiles: ["tools"]. Hệ quả?',o:['Flyway chạy liên tục cùng Postgres','Flyway không chạy khi "docker compose up"; chỉ chạy khi gọi "--profile tools run --rm flyway …"','Flyway chạy trước Postgres','Flyway chỉ chạy trên Linux'],a:1,w:'Flyway là công cụ chạy một lần; --rm xóa container sau khi xong.'},
+ {q:'Bên trong mạng nova-db, Flyway kết nối Postgres bằng địa chỉ nào?',o:['127.0.0.1:55432','localhost:5432','postgres:5432','nova-postgres:55432'],a:2,w:'Trong mạng Docker, container gọi nhau bằng tên service và cổng bên trong container. 55432 chỉ tồn tại phía máy host.'},
+ {q:'Cú pháp ${POSTGRES_SUPERUSER_PASSWORD:?Set … in .env} làm gì?',o:['Đặt mật khẩu mặc định','Compose dừng và báo lỗi nếu biến chưa được đặt','Hỏi mật khẩu khi chạy','Mã hóa mật khẩu'],a:1,w:'Fail fast: thà không chạy còn hơn chạy với mật khẩu rỗng.'}
+],
+'postgres':[
+ {q:'Thứ bậc nào đúng?',o:['Database → cluster → schema → bảng','Cluster → database → schema → bảng','Schema → database → cluster → bảng','Cluster → schema → database → bảng'],a:1,w:'Container nova-postgres là một cluster; trong đó có nova_dev, nova_test…; mỗi database có schema nova chứa bảng.'},
+ {q:'nova_owner là NOLOGIN. Điều đó nghĩa là gì?',o:['Role bị khóa vĩnh viễn','Không ai đăng nhập trực tiếp bằng role này; nó chỉ sở hữu schema và object','Role không có quyền gì','Role chỉ đọc'],a:1,w:'Chủ sở hữu có toàn quyền trên object nhưng không đăng nhập được, nên mật khẩu không thể bị lộ.'},
+ {q:'Flyway có quyền tạo bảng bằng cách nào?',o:['Đăng nhập bằng postgres','Đăng nhập nova_migrator, rồi afterConnect.sql chạy SET ROLE nova_owner','nova_migrator là superuser','Dùng nova_app'],a:1,w:'nova_migrator là NOINHERIT và được GRANT nova_owner WITH INHERIT FALSE, SET TRUE: chỉ có quyền khi SET ROLE.'},
+ {q:'Spring Boot (Phase 02) nên kết nối bằng role nào?',o:['postgres','nova_owner','nova_app','nova_migrator'],a:2,w:'nova_app chỉ có DML trên bảng/cột được liệt kê, có timeout, tối đa 50 kết nối.'},
+ {q:'Trong bootstrap-cluster.sql, \\gexec dùng để làm gì?',o:['Xuất kết quả ra file','Chạy kết quả của truy vấn như một câu SQL, giúp "tạo nếu chưa có"','Chạy file SQL khác','Thoát psql'],a:1,w:'SELECT format(\'CREATE ROLE …\') WHERE NOT EXISTS (…) \\gexec: chỉ khi chưa có mới sinh câu CREATE. Script chạy lại an toàn.'},
+ {q:'Vì sao mật khẩu được đọc bằng \\getenv thay vì ghi trong lệnh?',o:['Để chạy nhanh hơn','Để mật khẩu không nằm trong file SQL hay trên dòng lệnh (lịch sử shell, danh sách tiến trình)','Vì psql không nhận tham số','Để mã hóa mật khẩu'],a:1,w:'docker exec -e NOVA_APP_PASSWORD chỉ truyền tên biến, giá trị lấy từ môi trường.'},
+ {q:'nova_app có statement_timeout = 15s. Mục đích?',o:['Giới hạn số dòng trả về','Hủy truy vấn chạy quá lâu để không chiếm tài nguyên và giữ khóa','Đăng xuất sau 15 giây','Giới hạn tốc độ mạng'],a:1,w:'Cùng với lock_timeout 5s và idle_in_transaction 60s, đây là lưới an toàn khi backend có lỗi.'}
+],
+'mo-hinh':[
+ {q:'Kiểu dữ liệu cho số tiền trong Nova là gì?',o:['real','double precision','bigint đơn vị VND','varchar'],a:2,w:'ADR-002: số thực có sai số làm tròn. VND không có phần lẻ nên bigint là chính xác tuyệt đối.'},
+ {q:'Vì sao users có cả id (bigint), public_id (uuid) và orders có order_code?',o:['Dư thừa, nên bỏ bớt','id nhanh cho join nội bộ; public_id lộ ra API không đoán được; code dễ đọc cho người dùng','Để tương thích MySQL','Vì Flyway yêu cầu'],a:1,w:'ADR-001. Lộ id tuần tự ra API cho phép đoán được số lượng người dùng/đơn và dò dữ liệu.'},
+ {q:'Vì sao order_items lưu lại tên sản phẩm và đơn giá lúc mua?',o:['Để truy vấn nhanh hơn','Để đơn cũ giữ đúng sự thật dù shop đổi giá hay tên về sau','Vì không có FK tới sản phẩm','Bắt buộc theo chuẩn 3NF'],a:1,w:'BR-07 Historical Snapshot: phi chuẩn hóa có chủ đích.'},
+ {q:'Khách checkout giỏ có hàng của 2 shop. Có bao nhiêu dòng orders và seller_orders?',o:['2 orders, 2 seller_orders','1 orders, 1 seller_orders','1 orders, 2 seller_orders','2 orders, 1 seller_orders'],a:2,w:'Một đơn cha cho một lần checkout, mỗi shop một đơn con.'},
+ {q:'Cột version trên nhiều bảng dùng để làm gì?',o:['Phiên bản Flyway','Khóa lạc quan: phát hiện hai người cùng sửa một dòng','Đếm số lần xem','Phiên bản API'],a:1,w:'UPDATE … WHERE version = :v; 0 dòng ảnh hưởng = xung đột. JPA dùng @Version.'},
+ {q:'Vì sao trạng thái dùng varchar + CHECK thay vì kiểu ENUM?',o:['ENUM không có trong PostgreSQL','Thêm/bớt giá trị qua migration dễ hơn, nhất là bớt giá trị','varchar nhanh hơn','Để lưu tiếng Việt'],a:1,w:'ADR-002. Xóa một giá trị khỏi ENUM trong PostgreSQL rất phiền; đổi CHECK chỉ là một câu ALTER.'},
+ {q:'Cột available trong inventories được tính thế nào?',o:['Backend tính rồi ghi vào','Cột sinh tự động: on_hand − reserved','Trigger cập nhật mỗi đêm','Nhân viên kho nhập tay'],a:1,w:'GENERATED ALWAYS AS (on_hand - reserved) STORED: không ai ghi trực tiếp được.'}
+],
+'rang-buoc':[
+ {q:'Mỗi user chỉ được có một địa chỉ mặc định chưa bị xóa. Công cụ nào?',o:['CHECK (is_default = true)','UNIQUE (user_id)','Partial unique index trên (user_id) WHERE is_default AND deleted_at IS NULL','Trigger AFTER DELETE'],a:2,w:'UNIQUE thường sẽ cấm user có nhiều địa chỉ. Partial index chỉ áp dụng cho các dòng thỏa điều kiện.'},
+ {q:'FK kép (listing_variant_id, store_id) trên order_items bảo đảm gì?',o:['Dòng đơn chỉ trỏ tới SKU của đúng shop của đơn con đó','Tăng tốc truy vấn','Một shop chỉ bán một SKU','Không ai xóa được SKU'],a:0,w:'Cùng cột store_id tham gia cả FK tới seller_orders và FK tới listing_variants, nên hai bên buộc cùng shop.'},
+ {q:'Để tạo FK kép tới listing_variants (id, store_id), bảng listing_variants cần có gì?',o:['Index GIN','UNIQUE (id, store_id)','Trigger','Cột version'],a:1,w:'FK phải trỏ tới tập cột có ràng buộc PRIMARY KEY hoặc UNIQUE, dù id đã duy nhất.'},
+ {q:'Hai quy tắc hoa hồng ACTIVE cùng shop không được trùng khoảng thời gian. Công cụ nào?',o:['UNIQUE (store_id)','CHECK (effective_to > effective_from)','EXCLUDE USING gist với tstzrange … WITH &&','FK tới chính nó'],a:2,w:'EXCLUDE so sánh giữa các dòng với toán tử tùy ý; && là "giao nhau". Cần extension btree_gist để dùng = trên cột thường.'},
+ {q:'Vì sao kiểm "tổng đơn cha = Σ đơn con" phải để DEFERRABLE INITIALLY DEFERRED?',o:['Để nhanh hơn','Vì đơn cha được chèn trước đơn con; chỉ lúc COMMIT mới đủ dữ liệu để so','Vì PostgreSQL không hỗ trợ CHECK nhiều bảng nên phải dùng cái này cho đẹp','Để bỏ qua khi lỗi'],a:1,w:'Kiểm ngay khi chèn đơn cha thì luôn sai. Dời tới COMMIT; sai thì cả transaction rollback.'},
+ {q:'SQLSTATE 23514 là gì?',o:['unique_violation','foreign_key_violation','check_violation','deadlock_detected'],a:2,w:'23505 unique, 23503 FK, 23514 check, 23P01 exclusion, 40P01 deadlock, 42501 thiếu quyền.'},
+ {q:'CHECK ((status = \'CANCELLED\') = (cancelled_at IS NOT NULL AND cancel_reason_code IS NOT NULL)) có nghĩa gì?',o:['Đơn hủy phải có thời điểm và lý do; đơn chưa hủy thì không được có','Chỉ đơn hủy mới có cancelled_at','Đơn nào cũng phải có lý do hủy','Không cho hủy đơn'],a:0,w:'So sánh hai boolean bằng = là quan hệ "khi và chỉ khi", ràng buộc cả hai chiều.'}
+],
+'trigger':[
+ {q:'Trong trigger BEFORE UPDATE trg_set_updated_at, câu "NEW.updated_at := now(); RETURN NEW;" làm gì?',o:['Ghi một dòng mới','Sửa dòng sắp được ghi để updated_at là thời điểm hiện tại','Hủy câu UPDATE','Ghi log'],a:1,w:'BEFORE trigger có thể sửa NEW; trả NEW để PostgreSQL ghi bản đã sửa.'},
+ {q:'Bảng order_status_history chặn UPDATE và DELETE bằng cách nào?',o:['REVOKE quyền của mọi role','Trigger BEFORE UPDATE OR DELETE gọi trg_forbid_change() ném lỗi','Cột GENERATED','Bảng tạm'],a:1,w:'Append-only: ngay cả role có quyền cũng bị trigger chặn, kể cả superuser.'},
+ {q:'Hàm SECURITY DEFINER chạy với quyền của ai?',o:['Người gọi hàm','Chủ sở hữu hàm (nova_owner)','postgres','nova_readonly'],a:1,w:'Nhờ đó nova_app chỉ cần INSERT sổ kho; trigger dùng quyền owner để cập nhật inventories. Luôn kèm SET search_path để chống giả mạo.'},
+ {q:'Đơn con A = SHIPPING, B = CONFIRMED, C = CANCELLED. Trạng thái đơn cha?',o:['SHIPPING','CONFIRMED','CANCELLED','PENDING_CONFIRMATION'],a:1,w:'Không phải tất cả bị hủy, nên lấy trạng thái chậm nhất trong các đơn con chưa hủy: CONFIRMED.'},
+ {q:'Backend báo cho database biết ai đang thao tác bằng cách nào?',o:['Đăng nhập database bằng tài khoản của từng người dùng','SET LOCAL nova.actor_user_id = \'…\' đầu mỗi transaction','Ghi vào bảng audit trước','Truyền qua tên ứng dụng'],a:1,w:'nova.current_actor_id() đọc giá trị này; SET LOCAL chỉ sống trong transaction nên an toàn với connection pool.'},
+ {q:'base_amount = 1.234.567 VND, rate = 600 bps. fee_amount bằng bao nhiêu?',o:['74.074','74.075','7.407','740.740'],a:0,w:'1.234.567 × 600 / 10.000 = 74.074,02; chia nguyên làm tròn xuống → 74.074.'},
+ {q:'Nhân viên đổi đơn con từ PENDING_CONFIRMATION sang SHIPPING. Kết quả?',o:['Thành công','Bị trigger từ chối vì cặp chuyển trạng thái không có trong order_status_transitions','Tự động qua CONFIRMED, PACKING rồi SHIPPING','Đơn cha bị hủy'],a:1,w:'Máy trạng thái được định nghĩa bằng dữ liệu trong bảng; bước không có trong bảng bị chặn → INVALID_STATE.'}
+],
+'giao-dich':[
+ {q:'Hai khách cùng mua đơn vị cuối cùng của một SKU. Điều gì xảy ra?',o:['Cả hai thành công, tồn âm','Người thứ hai chờ khóa dòng tồn; sau khi người đầu COMMIT thì bị lỗi CHECK reserved ≤ on_hand','Cả hai bị lỗi','Người thứ hai được giữ hàng ở shop khác'],a:1,w:'Khóa dòng xếp hàng hai giao dịch; CHECK chặn bán quá. Backend trả 409 OUT_OF_STOCK.'},
+ {q:'App mất mạng và gửi lại checkout với cùng Idempotency-Key, cùng nội dung giỏ. Kết quả?',o:['Tạo đơn thứ hai','Trả lại đúng đơn đã tạo','Lỗi 500','Hủy đơn cũ, tạo đơn mới'],a:1,w:'UNIQUE (user_id, checkout_idempotency_key) + find_checkout.'},
+ {q:'Cùng Idempotency-Key nhưng nội dung giỏ khác. Kết quả?',o:['Cập nhật đơn cũ theo giỏ mới','Lỗi orders_idempotency_conflict → HTTP 409','Tạo đơn mới','Bỏ qua lặng lẽ'],a:1,w:'checkout_request_hash khác nhau cho thấy đây không phải "cùng một yêu cầu" dù cùng key.'},
+ {q:'Cách Nova phòng deadlock khi giữ hàng cho nhiều SKU?',o:['Dùng SERIALIZABLE cho mọi giao dịch','Luôn giữ hàng theo thứ tự listing_variant_id tăng dần','Khóa toàn bảng inventories','Tắt khóa dòng'],a:1,w:'Mọi giao dịch khóa theo cùng một thứ tự thì không thể có vòng chờ.'},
+ {q:'Backend nhận SQLSTATE 40P01. Nên làm gì?',o:['Báo lỗi 400 cho người dùng','Thử lại giao dịch (tối đa 3 lần), vẫn lỗi thì trả 503','Bỏ qua','Khởi động lại database'],a:1,w:'40P01 là deadlock_detected: PostgreSQL hủy một bên; giao dịch thử lại thường thành công.'},
+ {q:'UPDATE listing_variants … WHERE id = 17 AND version = 7 trả về 0 dòng. Ý nghĩa?',o:['Dòng không tồn tại hoặc đã có người sửa trước (version đã tăng)','Database lỗi','Thiếu quyền','Index hỏng'],a:0,w:'Khóa lạc quan: backend trả 409 để người dùng tải lại dữ liệu mới.'},
+ {q:'Việc nào KHÔNG nên làm khi đang trong transaction giữ khóa?',o:['INSERT dòng đơn','Gọi HTTP tới cổng thanh toán hoặc gửi email','Đọc bảng listing','SET LOCAL nova.actor_user_id'],a:1,w:'Gọi mạng ngoài làm giữ khóa lâu, người khác phải chờ và bị lock_timeout hủy.'}
+],
+'flyway':[
+ {q:'Tên file migration nào hợp lệ với cấu hình của Nova?',o:['V033_store_vouchers.sql','V033__store_vouchers.sql','v033-store-vouchers.sql','033__store_vouchers.sql'],a:1,w:'V + số phiên bản + hai dấu gạch dưới + mô tả + .sql.'},
+ {q:'Bạn sửa một chữ trong V020 đã chạy. flyway validate báo gì?',o:['Không báo gì','checksum mismatch','Tự áp lại V020','Xóa V020 khỏi lịch sử'],a:1,w:'Flyway lưu checksum từng file trong flyway_schema_history (test TC-MIG-006).'},
+ {q:'Migration mới tạo một bảng rồi lỗi ở câu sau. Trạng thái database?',o:['Bảng vẫn còn, lịch sử ghi lỗi','Mọi thứ của migration đó bị rollback; lịch sử không đổi','Database hỏng phải restore','Flyway bỏ qua câu lỗi'],a:1,w:'PostgreSQL hỗ trợ DDL trong transaction (test TC-MIG-007).'},
+ {q:'Thứ tự đúng của chiến lược expand → contract khi nâng v2 lên v3?',o:['Xóa cột cũ → thêm cột mới → chuyển dữ liệu','Thêm cấu trúc mới (cho phép NULL) → chuyển dữ liệu (V027) → siết ràng buộc (V028)','Siết ràng buộc → thêm cột → chuyển dữ liệu','Tạo database mới và chép tay'],a:1,w:'Không có bước nào làm dữ liệu cũ vi phạm ràng buộc; cột cũ được DEPRECATED thay vì xóa.'},
+ {q:'FLYWAY_CLEAN_DISABLED = true để làm gì?',o:['Không cho lệnh clean xóa sạch toàn bộ schema','Không cho tạo bảng','Tắt kiểm checksum','Tắt log'],a:0,w:'Một lệnh gõ nhầm có thể xóa toàn bộ dữ liệu; Nova tắt hẳn khả năng này.'},
+ {q:'Tạo bảng mới trong V033, điều gì dễ quên nhất mà phải có?',o:['COMMENT ON TABLE','GRANT tường minh cho nova_app và nova_readonly','Index GIN','Trigger audit'],a:1,w:'Quy tắc ghi trong V017: thiếu GRANT thì backend sẽ gặp permission denied.'}
+],
+'bao-mat':[
+ {q:'Đăng nhập nova_readonly và chạy SELECT tax_code FROM nova.sellers. Kết quả?',o:['Trả về mã số thuế','permission denied','Trả về NULL','Trả về dữ liệu đã che'],a:1,w:'V030 chỉ GRANT SELECT theo một số cột của sellers cho nova_readonly; tax_code không nằm trong đó.'},
+ {q:'Refresh token được lưu thế nào?',o:['Nguyên văn','Mã hóa AES','Chỉ hash SHA-256 (32 byte)','Không lưu'],a:2,w:'CHECK octet_length(token_hash) = 32. Lộ database cũng không có token dùng được.'},
+ {q:'Vì sao nova_app không có quyền UPDATE bảng inventories?',o:['Do quên GRANT','Tồn kho chỉ thay đổi qua sổ kho và giữ hàng, do trigger SECURITY DEFINER cập nhật, nên số dư luôn khớp lịch sử','Vì bảng quá lớn','Vì inventories là view'],a:1,w:'Một đường ghi duy nhất: không thể có số dư mà không có dòng sổ kho giải thích.'},
+ {q:'Nova cô lập dữ liệu giữa các shop bằng gì ở tầng database?',o:['Row Level Security','FK kép theo store_id + trigger gọi assert_store_access','Mỗi shop một database','Mỗi shop một schema'],a:1,w:'ADR-006. RLS là hướng mở rộng sau.'},
+ {q:'Cổng database chỉ bind 127.0.0.1. Ai không kết nối được?',o:['DBeaver trên chính máy bạn','Script PowerShell','Máy khác trong mạng LAN hoặc Internet','Flyway trong mạng Docker'],a:2,w:'Chỉ tiến trình trên máy bạn qua localhost và container trong mạng nova-db kết nối được.'},
+ {q:'CHECK users_password_hash_ck có tác dụng gì?',o:['Kiểm độ mạnh mật khẩu','Chỉ chấp nhận chuỗi dạng BCrypt/Argon2id, chặn lưu mật khẩu thô','Mã hóa mật khẩu','Bắt đổi mật khẩu định kỳ'],a:1,w:'Regex ^\\$(2[aby]|argon2id)\\$. Độ mạnh mật khẩu là việc của backend.'}
+],
+'hieu-nang':[
+ {q:'Index (store_id, status, placed_at) phục vụ tốt nhất truy vấn nào?',o:['WHERE status = \'PACKING\'','WHERE placed_at > …','WHERE store_id = 2 AND status = \'PENDING_CONFIRMATION\' ORDER BY placed_at','WHERE seller_order_code = …'],a:2,w:'Index nhiều cột dùng từ cột trái sang. Thiếu store_id thì gần như không dùng được.'},
+ {q:'Lợi ích của partial index seller_orders_store_queue_idx là gì?',o:['Chứa mọi dòng nên nhanh hơn','Chỉ chứa đơn đang xử lý nên nhỏ, nhanh, ít tốn chi phí ghi','Tự xóa dòng cũ','Không cần cập nhật'],a:1,w:'Đơn đã giao hoặc hủy chiếm đa số nhưng không cần cho hàng đợi.'},
+ {q:'Gõ "ban phim" vẫn tìm ra "Bàn phím" nhờ gì?',o:['ILIKE thường','f_search_key (lower + unaccent + đ→d) kèm index GIN pg_trgm','Full text search tiếng Anh','Backend tự sửa chính tả'],a:1,w:'Cùng một hàm chuẩn hóa ở cả index và câu truy vấn.'},
+ {q:'Vì sao phải viết hàm bọc f_unaccent khai báo IMMUTABLE?',o:['Cho nhanh hơn','Index trên biểu thức chỉ nhận hàm IMMUTABLE; unaccent gốc là STABLE vì phụ thuộc search_path','Vì unaccent không hỗ trợ tiếng Việt','Để đổi tên cho dễ nhớ'],a:1,w:'Ghim từ điển nova.unaccent làm kết quả không còn phụ thuộc search_path.'},
+ {q:'EXPLAIN ANALYZE khác EXPLAIN ở điểm nào?',o:['Không khác','Thực sự chạy câu lệnh và cho thời gian, số dòng thật','Chỉ dùng cho SELECT','Tự tạo index'],a:1,w:'Vì chạy thật, hãy bọc UPDATE/DELETE trong BEGIN … ROLLBACK.'},
+ {q:'Vì sao dữ liệu demo hay cho Seq Scan dù đã có index?',o:['Index bị hỏng','Bảng nhỏ, đọc cả bảng rẻ hơn dùng index; vì vậy cần nova_perf để đo thật','PostgreSQL không dùng index','Thiếu ANALYZE'],a:1,w:'Planner chọn theo chi phí ước tính. perf-db.ps1 dựng 200.000 đơn cha để đo có ý nghĩa.'}
+],
+'kiem-thu':[
+ {q:'SELECT plan(31); ở đầu file test nghĩa là gì?',o:['Chạy 31 lần','File cam kết chạy đúng 31 assertion; thiếu hoặc thừa đều bị báo','Tối đa 31 giây','31 bảng'],a:1,w:'Phát hiện được test bị bỏ qua giữa chừng.'},
+ {q:'Vì sao file 02_isolation_catalog.sql bắt đầu bằng BEGIN và kết thúc bằng ROLLBACK?',o:['Để chạy nhanh hơn','Để dữ liệu test không ở lại database','Vì pgTAP bắt buộc','Để khóa bảng'],a:1,w:'Mỗi file test độc lập, không làm bẩn dữ liệu cho file sau.'},
+ {q:'Muốn chứng minh "người thứ hai phải chờ khóa", test cần gì?',o:['Một kết nối và sleep','Hai kết nối thật (dblink) và kiểm pg_stat_activity','Chạy test hai lần','Tăng statement_timeout'],a:1,w:'Một phiên không thể tự chặn chính nó; 99_concurrency.sql mở kết nối a và b.'},
+ {q:'test-db.ps1 chạy test trên database nào?',o:['nova_dev, sửa trực tiếp','nova_test được xóa và tạo lại từ đầu; nova_dev chỉ được kiểm đọc','nova_perf','Database tạm trong RAM'],a:1,w:'Không bao giờ làm bẩn dữ liệu demo khi test.'},
+ {q:'TC-MIG-006 kiểm điều gì?',o:['Migration chạy nhanh','Sửa một migration đã chạy bị phát hiện (checksum mismatch)','Có đủ 32 migration','Tên file đúng'],a:1,w:'Script sao chép thư mục migrations, sửa V001, chạy validate và mong đợi lỗi.'},
+ {q:'requirements-traceability.md dùng để làm gì?',o:['Liệt kê commit','Nối mỗi quy tắc nghiệp vụ BR với test case chứng minh nó, kèm kết quả thật','Hướng dẫn cài đặt','Danh sách bảng'],a:1,w:'42/42 quy tắc có ít nhất một test PASS: bằng chứng khi bảo vệ.'}
+],
+'van-hanh':[
+ {q:'backup-db.ps1 tạo ra những gì?',o:['Chỉ một file SQL','Dump dữ liệu -Fc, schema dạng SQL, danh sách role không kèm mật khẩu, file .sha256','Bản sao volume Docker','File Excel'],a:1,w:'Mỗi phần phục vụ một mục đích: khôi phục, đọc cấu trúc, tạo lại role, kiểm toàn vẹn.'},
+ {q:'restore-db.ps1 -Verify khôi phục vào đâu?',o:['Đè lên nova_dev','nova_restore_check, để không đụng dữ liệu đang dùng','nova_test','Một container mới'],a:1,w:'Sau đó so số dòng, chạy consistency, Flyway validate và kiểm quyền.'},
+ {q:'seed-db.ps1 -Reset làm gì?',o:['Thêm dữ liệu vào nova_dev hiện có','Xóa database đích và dựng lại: V018 → dữ liệu v2 → nâng cấp V019+ → demo marketplace','Chỉ xóa dữ liệu demo','Reset mật khẩu'],a:1,w:'Không có -Reset, script từ chối nếu dữ liệu đã có (00_guard.sql).'},
+ {q:'psql được gọi với -v ON_ERROR_STOP=1. Tác dụng?',o:['Ẩn lỗi','Dừng ngay ở câu SQL lỗi đầu tiên và trả exit code khác 0 cho script biết','Tự sửa lỗi','Ghi log'],a:1,w:'Mặc định psql gặp lỗi vẫn chạy các câu sau: rất nguy hiểm cho script cài đặt.'},
+ {q:'Vì sao Invoke-NovaFlyway kiểm tên database theo danh sách cố định?',o:['Cho đẹp','Để không thể lỡ tay chạy migration vào database lạ','Vì Flyway yêu cầu','Để chạy nhanh'],a:1,w:'Chỉ nova_dev, nova_test, nova_perf, nova_restore_check, nova_upgrade_check.'},
+ {q:'Trước khi push một migration mới lên GitHub, nên chạy gì?',o:['Không cần gì','test-db.ps1; nếu chạm dữ liệu cũ thì thêm upgrade-check.ps1','seed-db.ps1 -Reset trên nova_dev','docker compose down -v'],a:1,w:'Quy tắc làm việc trong README mục 7.'}
+],
+'phase-02':[
+ {q:'Ai tính hoa hồng và ghi sổ công nợ cho shop?',o:['Backend Spring Boot','Trigger và hàm trong database; backend chỉ đọc','App Flutter','Nhân viên nhập tay'],a:1,w:'backend-handoff §11: backend không tính hoa hồng hay ghi ledger.'},
+ {q:'Backend nhận lỗi 23514 với constraint inventories_reserved_le_on_hand_ck. Trả HTTP gì?',o:['500','400','409 OUT_OF_STOCK','404'],a:2,w:'Bảng dịch lỗi trong backend-handoff §15.'},
+ {q:'Flutter dùng giải pháp quản lý state nào theo quyết định của đồ án?',o:['Riverpod','Bloc','Provider','GetX'],a:2,w:'Quyết định của đồ án thay cho Riverpod trong blueprint.'},
+ {q:'Spring Boot có nên dùng spring.jpa.hibernate.ddl-auto=update?',o:['Có, cho tiện','Không: schema chỉ thay đổi qua migration Flyway, và nova_app không có quyền DDL','Chỉ khi dev','Bắt buộc'],a:1,w:'ddl-auto sẽ cố sửa bảng; với nova_app nó sẽ lỗi, và nó phá nguyên tắc "chỉ migration".'},
+ {q:'Đầu mỗi transaction, backend nên chạy câu nào?',o:['SET ROLE nova_owner','SET LOCAL nova.actor_user_id = \'<id người dùng>\'','SET search_path = public','LOCK TABLE'],a:1,w:'Để trigger biết ai đang thao tác, kiểm quyền shop và ghi lịch sử.'}
+],
+'thi-cuoi':[
+ {q:'Bạn clone repo sang máy mới, chạy setup-db.ps1 và báo ".env not found". Bước đúng?',o:['Tạo .env rỗng','Copy-Item .env.example .env, đặt 4 mật khẩu thật, chạy lại','Commit .env từ máy cũ lên GitHub','Sửa docker-compose.yml ghi cứng mật khẩu'],a:1,w:'L01, L02: .env không bao giờ lên Git.'},
+ {q:'DBeaver kết nối localhost:5432 báo sai mật khẩu dù .env đúng. Nguyên nhân khả dĩ nhất?',o:['Docker hỏng','Đang kết nối vào PostgreSQL cài trên Windows; Nova dùng cổng 55432','Thiếu Flyway','Mật khẩu có dấu'],a:1,w:'L02: cổng host của Nova là 55432.'},
+ {q:'Bạn muốn dọn Docker và gõ "docker compose down -v". Hậu quả?',o:['Chỉ dừng container','Xóa volume nova_pgdata: mất toàn bộ dữ liệu','Xóa image','Không có gì'],a:1,w:'L02. Cần dữ liệu thì backup trước, hoặc dựng lại bằng setup + seed -Reset.'},
+ {q:'Shop Lumio muốn bán chuột M331 mà Deskly cũng đang bán. Cần tạo gì?',o:['Một product mới "M331 Lumio"','Một product_listings + listing_variants của Lumio trỏ tới cùng product/product_variant chuẩn','Sửa giá ở product_variants','Copy listing của Deskly'],a:1,w:'L04: catalog chuẩn dùng chung, listing riêng từng shop.'},
+ {q:'Một trigger cần cập nhật bảng mà nova_app không có quyền ghi. Giải pháp của Nova?',o:['GRANT UPDATE cho nova_app','Hàm trigger SECURITY DEFINER với SET search_path = nova, pg_temp','Cho app đăng nhập bằng nova_owner','Tắt trigger'],a:1,w:'L06, L09.'},
+ {q:'Đơn có đơn con A (Lumio) và B (Deskly). Khách hủy A khi đang PENDING_CONFIRMATION. B và đơn cha thế nào?',o:['B cũng bị hủy','B giữ nguyên; đơn cha lấy trạng thái của B (đơn con chưa hủy chậm nhất)','Đơn cha CANCELLED','Không hủy được'],a:1,w:'L04, L06: BR-06 xử lý độc lập từng shop.'},
+ {q:'App gửi đơn giá 1.000 VND cho món giá 250.000 VND. Điều gì ngăn gian lận?',o:['Không gì cả','Trigger trên order_items đặt/kiểm đơn giá theo listing_variants.price_vnd, không tin client','Flutter kiểm','Nhân viên duyệt'],a:1,w:'L07: "client prices are never trusted"; lệch giá → order_items_price_changed.'},
+ {q:'Muốn đổi kiểu một cột trong V024 đã chạy. Làm sao?',o:['Sửa V024 rồi migrate','Tạo V033 với ALTER TABLE, chạy test-db và upgrade-check','flyway clean rồi migrate lại','Sửa trực tiếp trong DBeaver'],a:1,w:'L08.'},
+ {q:'Hai request checkout cùng key tới cùng lúc. Kết quả đúng theo Nova?',o:['Hai đơn','Request sau chờ, nhận lỗi trùng, đọc lại bằng find_checkout và trả cùng đơn','Cả hai lỗi','Request sau bị bỏ qua không phản hồi'],a:1,w:'L07, TC-CON-004…006.'},
+ {q:'Quy tắc hoa hồng của shop đổi từ 6% sang 8% hôm nay. Đơn giao tuần trước tính phí thế nào?',o:['Tính lại 8%','Giữ 6% vì commission_records chụp tỷ lệ tại checkout','Trung bình 7%','Hủy và tính lại'],a:1,w:'L06: rate_bps_snapshot; ADR-010.'},
+ {q:'Backend trả lỗi permission denied khi INSERT vào bảng vừa thêm ở V033. Nguyên nhân?',o:['Sai mật khẩu','Migration thiếu GRANT cho nova_app','Thiếu index','Docker chưa chạy'],a:1,w:'L08, L09.'},
+ {q:'Báo cáo của nova_readonly cần cột cost_price_vnd. Cách đúng?',o:['Cho báo cáo dùng nova_app','Cân nhắc nghiệp vụ; nếu được phép thì thêm migration GRANT SELECT (cost_price_vnd) cho nova_readonly','Dùng postgres','Copy dữ liệu ra Excel'],a:1,w:'L09: giá vốn là dữ liệu riêng của shop, nên cố ý không cấp.'},
+ {q:'Truy vấn hàng đợi đơn của shop chậm trên nova_perf. Bước đầu tiên?',o:['Thêm index ở mọi cột','EXPLAIN (ANALYZE, BUFFERS) để xem plan thật','Tăng RAM','Viết lại bằng Java'],a:1,w:'L10: đo trước, sửa sau.'},
+ {q:'Bạn viết thêm quy tắc mới. Làm sao chứng minh nó hoạt động khi bảo vệ?',o:['Chụp màn hình','Viết test pgTAP mã TC-…, chạy test-db.ps1, cập nhật ma trận truy vết','Giải thích miệng','Chạy thử một lần bằng tay'],a:1,w:'L11.'},
+ {q:'Trước khi thử thay đổi lớn trên nova_dev cho buổi demo, cần làm gì?',o:['Không cần','backup-db.ps1 rồi restore-db.ps1 -Verify để chắc bản sao lưu dùng được','git push --force','Xóa volume cho sạch'],a:1,w:'L12: bản sao lưu chưa khôi phục thử thì chưa chắc dùng được.'}
+]
+};
+
+/* ---------- state (per-viewer convenience only) ---------- */
+const KEY='nova-academy-v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const PASS=0.8;
+
+/* ---------- nav ---------- */
+const nav=document.getElementById('nav');
+function renderNav(cur){
+  nav.innerHTML='';
+  MODS.forEach(m=>{
+    if(m.g){const g=document.createElement('li');g.className='grp';g.textContent=m.g;nav.appendChild(g)}
+    const li=document.createElement('li');const a=document.createElement('a');
+    a.href='#'+m.id;if(m.id===cur){a.className='on';a.setAttribute('aria-current','page')}
+    const best=S[m.id];const n=Q[m.id].length;
+    const st=best==null?m.h:(best+'/'+n);
+    const pass=best!=null&&best/n>=PASS;
+    a.innerHTML='<span class="c">'+m.c+'</span><span>'+m.t+'</span><span class="s'+(pass?' pass':'')+'">'+(pass?'✓ ':'')+st+'</span>';
+    li.appendChild(a);nav.appendChild(li);
+  });
+  const done=MODS.filter(m=>S[m.id]!=null&&S[m.id]/Q[m.id].length>=PASS).length;
+  document.getElementById('pbar').style.width=(done/MODS.length*100)+'%';
+  document.getElementById('ptext').textContent=done+'/'+MODS.length+' bài đạt từ 80%';
+}
+
+/* ---------- quiz ---------- */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function buildQuiz(el){
+  const id=el.dataset.quiz;el.innerHTML='';
+  /* shuffle options each attempt so the right answer is not always in the same slot */
+  const qs=Q[id].map(it=>{const ord=it.o.map((_,j)=>j);
+    for(let k=ord.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[ord[k],ord[r]]=[ord[r],ord[k]]}
+    return {q:it.q,w:it.w,o:ord.map(j=>it.o[j]),a:ord.indexOf(it.a)}});
+  qs.forEach((it,i)=>{
+    const d=document.createElement('fieldset');d.className='q';d.style.margin='0';
+    let h='<legend class="qt"><span>Câu '+(i+1)+'</span>'+esc(it.q)+'</legend>';
+    it.o.forEach((op,j)=>{const iid=id+'-q'+i+'-o'+j;
+      h+='<label for="'+iid+'"><input type="radio" id="'+iid+'" name="'+id+'-q'+i+'" value="'+j+'"><span>'+esc(op)+'</span></label>'});
+    h+='<p class="why" hidden></p>';d.innerHTML=h;el.appendChild(d);
+  });
+  const bar=document.createElement('div');bar.className='qbar';
+  bar.innerHTML='<button class="btn" type="button" id="'+id+'-submit">Nộp bài</button><button class="btn ghost" type="button" id="'+id+'-reset" hidden>Làm lại</button><span class="score" aria-live="polite"></span>';
+  el.appendChild(bar);
+  const sc=bar.querySelector('.score');
+  if(S[id]!=null){sc.textContent='Điểm cao nhất: '+S[id]+'/'+qs.length;}
+  bar.querySelector('#'+id+'-submit').onclick=()=>{
+    const cards=el.querySelectorAll('.q');let ok=0,missing=0;
+    cards.forEach((c,i)=>{if(!c.querySelector('input:checked'))missing++});
+    if(missing){sc.className='score fail';sc.textContent='Còn '+missing+' câu chưa chọn.';return}
+    cards.forEach((c,i)=>{
+      const pick=+c.querySelector('input:checked').value;const it=qs[i];
+      c.classList.add('done');
+      c.querySelectorAll('label').forEach((l,j)=>{l.querySelector('input').disabled=true;
+        if(j===it.a)l.classList.add('right');else if(j===pick)l.classList.add('wrong')});
+      if(pick===it.a)ok++;
+      const w=c.querySelector('.why');w.hidden=false;w.textContent=(pick===it.a?'Đúng. ':'Chưa đúng. ')+it.w;
+    });
+    const pass=ok/qs.length>=PASS;
+    sc.className='score '+(pass?'pass':'fail');
+    sc.textContent=ok+'/'+qs.length+(pass?' · Đạt. Chuyển sang bài tiếp.':' · Chưa đạt 80%. Đọc lại phần giải thích rồi làm lại.');
+    if(S[id]==null||ok>S[id]){S[id]=ok;save()}
+    renderNav(current());
+    bar.querySelector('#'+id+'-submit').hidden=true;bar.querySelector('#'+id+'-reset').hidden=false;
+  };
+  bar.querySelector('#'+id+'-reset').onclick=()=>{buildQuiz(el)};
+}
+document.querySelectorAll('.quiz').forEach(buildQuiz);
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll('pre').forEach(p=>{
+  const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Chép';
+  b.onclick=()=>{const code=p.querySelector('code').cloneNode(true);code.querySelectorAll('.file').forEach(f=>f.remove());
+    const t=code.textContent;
+    const done=()=>{b.textContent='Đã chép';setTimeout(()=>b.textContent='Chép',1400)};
+    try{navigator.clipboard.writeText(t).then(done).catch(()=>sel(p))}catch(e){sel(p)}};
+  p.appendChild(b);
+});
+function sel(p){const r=document.createRange();r.selectNodeContents(p.querySelector('code'));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+
+/* ---------- routing ---------- */
+function current(){const h=location.hash.slice(1);return MODS.some(m=>m.id===h)?h:'ban-do'}
+function show(){
+  const cur=current();
+  document.querySelectorAll('section[data-mod]').forEach(s=>s.hidden=s.dataset.mod!==cur);
+  const i=MODS.findIndex(m=>m.id===cur);const pg=document.getElementById('pager');
+  const prev=MODS[i-1],next=MODS[i+1];
+  pg.innerHTML=(prev?'<a href="#'+prev.id+'">← '+prev.c+' '+prev.t+'</a>':'<span></span>')+(next?'<a href="#'+next.id+'">'+next.c+' '+next.t+' →</a>':'');
+  renderNav(cur);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);
+show();
+</script>
+
+<!-- nova-export-button -->
+<script>
+/* Xuất toàn bộ tiến độ (localStorage) để nhập vào Nova Academy: Cài đặt → Nhập tiến độ cũ (/import). */
+(function(){
+  function exportNova(){
+    var keys={};
+    for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('nova')===0)keys[k]=localStorage.getItem(k);}
+    if(!Object.keys(keys).length){alert('Trình duyệt này chưa có tiến độ Nova nào để xuất.\nHãy mở trang bằng đúng trình duyệt và đúng vị trí file bạn đã dùng để học trước đây.');return;}
+    var blob=new Blob([JSON.stringify({format:'nova-legacy-export',version:1,exportedAt:new Date().toISOString(),page:location.pathname.split('/').pop(),keys:keys},null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nova-tien-do-cu.json';document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  }
+  var b=document.createElement('button');
+  b.type='button';b.textContent='⇪ Xuất sang Nova Academy';b.title='Tải file tiến độ để nhập vào Nova Academy (trang Nhập tiến độ cũ)';
+  b.setAttribute('style','position:fixed;right:16px;bottom:16px;z-index:99999;padding:10px 14px;border-radius:12px;border:2px solid #272343;background:#ffd803;color:#272343;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:3px 3px 0 #272343');
+  b.onclick=exportNova;
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(b);});
+  if(document.readyState!=='loading')document.body.appendChild(b);
+})();
+</script>

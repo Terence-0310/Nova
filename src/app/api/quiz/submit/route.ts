@@ -1,0 +1,120 @@
+import { prisma } from "@/lib/db";
+import { getUser } from "@/features/user";
+import { recordActivity, logActivity } from "@/features/activity";
+import { recomputeLessonStatus } from "@/features/progress";
+import { enrollLessonCards } from "@/features/flashcards";
+import { isCorrect, scorePercent } from "@/lib/grading";
+import { parseJson } from "@/lib/utils";
+import { fail, handle, ok, readJson } from "@/lib/api-server";
+
+interface Body {
+  quizId?: number;
+  mode?: "LESSON" | "MISTAKE_REVIEW";
+  answers: { questionId: number; given: string }[];
+  durationSec?: number;
+}
+
+function correctDisplay(q: { type: string; answer: string; options: string }) {
+  if (q.type === "FILL_BLANK") return parseJson<string[]>(q.answer, [q.answer])[0];
+  return parseJson<string[]>(q.options, [])[Number(q.answer)] ?? q.answer;
+}
+
+export const POST = handle(async (req: Request) => {
+  const b = await readJson<Body>(req);
+  const user = await getUser();
+  const mode = b.mode === "MISTAKE_REVIEW" ? "MISTAKE_REVIEW" : "LESSON";
+  if (!Array.isArray(b.answers) || b.answers.length === 0) return fail("Chưa có câu trả lời nào.");
+
+  let questions;
+  if (mode === "LESSON") {
+    if (!b.quizId) return fail("Thiếu quizId");
+    questions = await prisma.quizQuestion.findMany({ where: { quizId: b.quizId }, include: { quiz: true }, orderBy: { order: "asc" } });
+    if (!questions.length) return fail("Không tìm thấy bài kiểm tra", 404);
+  } else {
+    questions = await prisma.quizQuestion.findMany({ where: { id: { in: b.answers.map((a) => a.questionId) } }, include: { quiz: true } });
+  }
+  const givenMap = new Map(b.answers.map((a) => [a.questionId, String(a.given ?? "")]));
+
+  const results = questions.map((q) => {
+    const given = givenMap.get(q.id) ?? "";
+    return { q, given, correct: isCorrect(q, given) };
+  });
+  const correctCount = results.filter((r) => r.correct).length;
+  const score = scorePercent(correctCount, results.length);
+
+  const attempt = await prisma.quizAttempt.create({
+    data: {
+      userId: user.id,
+      quizId: mode === "LESSON" ? b.quizId : null,
+      kind: mode,
+      score,
+      correctCount,
+      total: results.length,
+      durationSec: Math.max(0, Math.min(7200, Number(b.durationSec) || 0)),
+      answers: { create: results.map((r) => ({ questionId: r.q.id, given: r.given, isCorrect: r.correct })) },
+    },
+  });
+
+  // Sổ lỗi sai: câu sai → lưu/ tăng đếm; câu đúng cho lỗi cũ → đánh dấu đã khắc phục
+  let fixed = 0;
+  for (const r of results) {
+    const existing = await prisma.mistakeRecord.findUnique({ where: { userId_questionId: { userId: user.id, questionId: r.q.id } } });
+    if (!r.correct) {
+      await prisma.mistakeRecord.upsert({
+        where: { userId_questionId: { userId: user.id, questionId: r.q.id } },
+        create: { userId: user.id, questionId: r.q.id, lessonId: r.q.quiz.lessonId, topic: r.q.topic, wrongAnswer: r.given },
+        update: { wrongCount: { increment: 1 }, wrongAnswer: r.given, resolved: false, resolvedAt: null, correctStreak: 0, lastWrongAt: new Date() },
+      });
+    } else if (existing && !existing.resolved) {
+      await prisma.mistakeRecord.update({ where: { id: existing.id }, data: { resolved: true, resolvedAt: new Date(), correctStreak: { increment: 1 } } });
+      fixed++;
+    }
+  }
+
+  let lessonResult: { status: string; becameDone: boolean; bestScore: number | null } | null = null;
+  const lessonIds = [...new Set(results.map((r) => r.q.quiz.lessonId))];
+
+  if (mode === "LESSON") {
+    const lessonId = questions[0].quiz.lessonId;
+    const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { title: true } });
+    const p =
+      (await prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId } } })) ??
+      (await prisma.lessonProgress.create({ data: { userId: user.id, lessonId, status: "IN_PROGRESS", startedAt: new Date(), lastVisitedAt: new Date() } }));
+    await prisma.lessonProgress.update({
+      where: { id: p.id },
+      data: { lastScore: score, bestScore: Math.max(p.bestScore ?? 0, score), attempts: { increment: 1 }, lastVisitedAt: new Date(), maxSection: Math.max(p.maxSection, 8), currentSection: 8 },
+    });
+    const r = await recomputeLessonStatus(user.id, lessonId);
+    lessonResult = { status: r?.progress.status ?? "IN_PROGRESS", becameDone: !!r?.becameDone, bestScore: r?.progress.bestScore ?? score };
+    if (r?.becameDone) {
+      await enrollLessonCards(user.id, lessonId);
+      await recordActivity(user.id, { lessonsCompleted: 1 });
+      await logActivity(user.id, "LESSON_PASSED", `Qua bài “${lesson?.title}” với ${score}%`, { lessonId, score });
+    } else {
+      await logActivity(user.id, "QUIZ", `Làm kiểm tra “${lesson?.title}”: ${score}%`, { lessonId, score });
+    }
+  } else {
+    for (const id of lessonIds) await recomputeLessonStatus(user.id, id);
+    await logActivity(user.id, "QUIZ", `Mini test lỗi sai: ${correctCount}/${results.length} câu đúng, khắc phục ${fixed} lỗi`);
+  }
+
+  const { unlocked } = await recordActivity(user.id, { quizzesTaken: 1 });
+
+  return ok({
+    attemptId: attempt.id,
+    score,
+    correctCount,
+    total: results.length,
+    fixed,
+    lesson: lessonResult,
+    unlocked,
+    results: results.map((r) => ({
+      questionId: r.q.id,
+      correct: r.correct,
+      given: r.given,
+      correctAnswer: r.q.answer,
+      correctDisplay: correctDisplay(r.q),
+      explanation: r.q.explanation,
+    })),
+  });
+});

@@ -1,0 +1,529 @@
+// Nova Academy – Prisma schema (PostgreSQL, nhiều người dùng)
+// Kết nối: biến môi trường DATABASE_URL (xem .env.example)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────── USER ───────────────────────────
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique                 // luôn lưu chữ thường
+  passwordHash String                           // scrypt$N$r$p$salt$hash
+  role         String   @default("USER")        // USER | ADMIN
+  lastLoginAt  DateTime?
+  name         String   @default("Bạn")
+  goal         String   @default("")          // mục tiêu học (onboarding)
+  level        String   @default("BEGINNER")  // ZERO | BEGINNER | REFRESH
+  focusAreas   String   @default("[]")        // JSON string[] – slug module ưu tiên
+  onboarded    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  settings          UserSettings?
+  authSessions      AuthSession[]
+  ownedFlashcards   Flashcard[]       @relation("CardOwner")
+  pathProgress      PathProgress[]
+  progress          LessonProgress[]
+  sessions          StudySession[]
+  attempts          QuizAttempt[]
+  flashcardStates   FlashcardState[]
+  flashcardReviews  FlashcardReview[]
+  mistakes          MistakeRecord[]
+  notes             Note[]
+  resources         Resource[]
+  bookmarks         Bookmark[]
+  dailyGoals        DailyGoal[]
+  reminders         Reminder[]
+  pushSubscriptions PushSubscription[]
+  resetTokens       PasswordResetToken[]
+  notifications     Notification[]
+  streakRecords     StreakRecord[]
+  activityLogs      ActivityLog[]
+  achievements      UserAchievement[]
+  searchHistory     SearchHistory[]
+}
+
+model UserSettings {
+  id                  Int     @id @default(autoincrement())
+  userId              Int     @unique
+  user                User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  theme               String  @default("light")   // light | dark
+  dailyGoalMinutes    Int     @default(20)
+  dailyGoalCards      Int     @default(10)
+  weeklyGoalLessons   Int     @default(4)
+  weeklyGoalDays      Int     @default(5)
+  remindersEnabled    Boolean @default(true)
+  emailReminders      Boolean @default(true)  // gửi kèm email khi máy chủ có cấu hình SMTP
+  browserNotifications Boolean @default(false)
+  maxRemindersPerDay  Int     @default(3)
+  pomodoroMinutes     Int     @default(25)
+  breakMinutes        Int     @default(5)
+  readingFontSize     String  @default("md")      // sm | md | lg
+  passScore           Int     @default(70)
+  activeTrack         String  @default("FOUNDATION") // FOUNDATION | NOVA | ALL – lộ trình đang theo
+  pathScope           String  @default("db")     // db | all – phạm vi lộ trình đồ án Nova
+  pathDays            Int     @default(21)       // số ngày muốn hoàn thành lộ trình
+  pathStart           String?                    // YYYY-MM-DD bắt đầu lộ trình
+}
+
+// Phiên đăng nhập: cookie chứa token ngẫu nhiên, DB chỉ lưu SHA-256 của token.
+model AuthSession {
+  id         String   @id                       // sha256(token) dạng hex
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+  userAgent  String   @default("")
+  ip         String   @default("")
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ─────────────────────────── CONTENT ───────────────────────────
+
+model Module {
+  id          Int       @id @default(autoincrement())
+  slug        String    @unique
+  title       String
+  description String
+  icon        String    @default("BookOpen")  // tên icon lucide
+  order       Int
+  level       String    @default("Cơ bản")
+  track       String    @default("FOUNDATION") // FOUNDATION (nền tảng lập trình) | NOVA (đồ án Nova)
+  chapters    Chapter[]
+}
+
+model Chapter {
+  id       Int      @id @default(autoincrement())
+  moduleId Int
+  module   Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  slug     String   @unique
+  title    String
+  order    Int
+  lessons  Lesson[]
+}
+
+model Lesson {
+  id            Int      @id @default(autoincrement())
+  slug          String   @unique
+  chapterId     Int
+  chapter       Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  title         String
+  order         Int
+  estMinutes    Int      @default(10)
+  difficulty    String   @default("EASY")  // EASY | MEDIUM | HARD
+  objectives    String   @default("[]")   // JSON string[]
+  keyPoints     String   @default("[]")   // JSON string[]
+  why           String   @default("")     // markdown
+  what          String   @default("")     // markdown
+  how           String   @default("")     // markdown
+  visualExample String   @default("")     // markdown
+  realExample   String   @default("")     // markdown
+  summary       String   @default("")     // markdown
+  checklist     String   @default("[]")   // JSON string[]
+  tags          String   @default("")     // "tag1,tag2"
+  kind          String   @default("CORE") // CORE | PROJECT (đồ án Nova) | DEEP (database chuyên sâu)
+  format        String   @default("md")   // md | html – định dạng các phần nội dung
+  source        String   @default("")     // file tham khảo trong repo đồ án
+
+  prerequisites LessonPrerequisite[] @relation("LessonPrereq")
+  requiredBy    LessonPrerequisite[] @relation("PrereqOf")
+  quiz          Quiz?
+  flashcards    Flashcard[]
+  progress      LessonProgress[]
+  notes         Note[]
+  resources     Resource[]
+  bookmarks     Bookmark[]
+  sessions      StudySession[]
+  mistakes      MistakeRecord[]
+}
+
+model LessonPrerequisite {
+  lessonId       Int
+  prerequisiteId Int
+  lesson         Lesson @relation("LessonPrereq", fields: [lessonId], references: [id], onDelete: Cascade)
+  prerequisite   Lesson @relation("PrereqOf", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@id([lessonId, prerequisiteId])
+}
+
+// ─────────────────────────── PROGRESS ───────────────────────────
+
+model LessonProgress {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  lessonId       Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson         Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  status         String    @default("NOT_STARTED") // NOT_STARTED | IN_PROGRESS | NEEDS_REVIEW | PASSED | MASTERED
+  currentSection Int       @default(0)
+  maxSection     Int       @default(0)
+  checklistState String    @default("[]")  // JSON boolean[]
+  bestScore      Int?
+  lastScore      Int?
+  attempts       Int       @default(0)
+  timeSpentSec   Int       @default(0)
+  startedAt      DateTime?
+  completedAt    DateTime?
+  lastVisitedAt  DateTime?
+
+  @@unique([userId, lessonId])
+}
+
+model StudySession {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    Int?
+  lesson      Lesson?   @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  type        String    // LESSON | QUIZ | FLASHCARD | FOCUS
+  date        String    // YYYY-MM-DD (giờ máy local)
+  startedAt   DateTime  @default(now())
+  endedAt     DateTime?
+  durationSec Int       @default(0)
+
+  @@index([userId, date])
+}
+
+// ─────────────────────────── QUIZ ───────────────────────────
+
+model Quiz {
+  id        Int            @id @default(autoincrement())
+  lessonId  Int            @unique
+  lesson    Lesson         @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  title     String
+  questions QuizQuestion[]
+  attempts  QuizAttempt[]
+}
+
+model QuizQuestion {
+  id          Int    @id @default(autoincrement())
+  quizId      Int
+  quiz        Quiz   @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  key         String @unique  // khóa ổn định để seed idempotent
+  type        String // MCQ | TRUE_FALSE | FILL_BLANK | PREDICT_OUTPUT | CODE_READING | SCENARIO
+  prompt      String
+  code        String?
+  options     String @default("[]") // JSON string[]
+  answer      String // MCQ/TF/...: index đáp án; FILL_BLANK: JSON string[] các đáp án chấp nhận
+  explanation String
+  order       Int
+  topic       String @default("")
+
+  answers  AttemptAnswer[]
+  mistakes MistakeRecord[]
+}
+
+model QuizAttempt {
+  id           Int             @id @default(autoincrement())
+  userId       Int
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId       Int?
+  quiz         Quiz?           @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  kind         String          @default("LESSON") // LESSON | MISTAKE_REVIEW
+  score        Int             // phần trăm 0-100
+  correctCount Int
+  total        Int
+  durationSec  Int             @default(0)
+  createdAt    DateTime        @default(now())
+  answers      AttemptAnswer[]
+}
+
+model AttemptAnswer {
+  id         Int          @id @default(autoincrement())
+  attemptId  Int
+  attempt    QuizAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId Int
+  question   QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  given      String
+  isCorrect  Boolean
+}
+
+// ─────────────────────────── FLASHCARDS (SRS) ───────────────────────────
+
+model Flashcard {
+  id          Int      @id @default(autoincrement())
+  key         String?  @unique // seed key; null cho thẻ do người dùng tạo
+  lessonId    Int?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  front       String
+  back        String
+  userCreated Boolean  @default(false)
+  ownerId     Int?     // chủ thẻ (thẻ do người dùng tự tạo); null = thẻ của bài học
+  owner       User?    @relation("CardOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([ownerId])
+
+  states  FlashcardState[]
+  reviews FlashcardReview[]
+}
+
+model FlashcardState {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  flashcardId    Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcard      Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+  ease           Float     @default(2.5)
+  intervalDays   Int       @default(0)
+  repetitions    Int       @default(0)
+  lapses         Int       @default(0)
+  dueAt          DateTime  @default(now())
+  lastReviewedAt DateTime?
+
+  @@unique([userId, flashcardId])
+  @@index([userId, dueAt])
+}
+
+model FlashcardReview {
+  id           Int       @id @default(autoincrement())
+  userId       Int
+  flashcardId  Int
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcard    Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+  rating       String    // AGAIN | HARD | GOOD | EASY
+  prevInterval Int
+  newInterval  Int
+  reviewedAt   DateTime  @default(now())
+}
+
+// ─────────────────────────── MISTAKES ───────────────────────────
+
+model MistakeRecord {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  questionId  Int
+  lessonId    Int
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question    QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  lesson      Lesson       @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  topic       String
+  wrongAnswer String
+  wrongCount  Int          @default(1)
+  correctStreak Int        @default(0) // trả lời đúng liên tiếp khi ôn lại
+  resolved    Boolean      @default(false)
+  lastWrongAt DateTime     @default(now())
+  resolvedAt  DateTime?
+
+  @@unique([userId, questionId])
+}
+
+// ─────────────────────────── KNOWLEDGE STORAGE ───────────────────────────
+
+model Note {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  Int?
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  type      String   @default("NOTE") // NOTE | SNIPPET | SUMMARY | REFLECTION | CHEATSHEET
+  title     String
+  content   String   // markdown (hoặc code với SNIPPET)
+  language  String?  // ngôn ngữ code cho SNIPPET
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Resource {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    Int?
+  lesson      Lesson?  @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title       String
+  url         String?
+  description String   @default("")
+  type        String   @default("LINK") // LINK | VIDEO | DOC | CHEATSHEET | FILE
+  tags        String   @default("")
+  createdAt   DateTime @default(now())
+}
+
+model Bookmark {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  lessonId  Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, lessonId])
+}
+
+// ─────────────────────────── MOTIVATION ───────────────────────────
+
+model DailyGoal {
+  id            Int       @id @default(autoincrement())
+  userId        Int
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date          String    // YYYY-MM-DD
+  targetMinutes Int
+  targetCards   Int
+  completedAt   DateTime?
+
+  @@unique([userId, date])
+}
+
+model StreakRecord {
+  id               Int    @id @default(autoincrement())
+  userId           Int
+  user             User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date             String // YYYY-MM-DD – mỗi ngày có hoạt động học = 1 bản ghi
+  minutes          Int    @default(0)
+  secondsBuffer    Int    @default(0) // giây lẻ chưa đủ 1 phút
+  lessonsCompleted Int    @default(0)
+  sectionsDone     Int    @default(0)
+  cardsReviewed    Int    @default(0)
+  quizzesTaken     Int    @default(0)
+
+  @@unique([userId, date])
+}
+
+model ActivityLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // LESSON_STARTED | SECTION_DONE | LESSON_PASSED | QUIZ | REVIEW | NOTE | ACHIEVEMENT | FOCUS ...
+  message   String
+  meta      String   @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Achievement {
+  id          Int               @id @default(autoincrement())
+  code        String            @unique
+  title       String
+  description String
+  icon        String
+  category    String            // STREAK | LESSON | QUIZ | REVIEW | STORAGE | TIME
+  threshold   Int
+  users       UserAchievement[]
+}
+
+model UserAchievement {
+  id            Int         @id @default(autoincrement())
+  userId        Int
+  achievementId Int
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  unlockedAt    DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+// ─────────────────────────── REMINDERS ───────────────────────────
+
+model Reminder {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          String   // STUDY_TIME | FLASHCARD_DUE | RESUME_LESSON | STREAK_KEEPER
+  label         String
+  time          String   // "HH:MM"
+  days          String   @default("0,1,2,3,4,5,6") // 0 = Chủ nhật
+  enabled       Boolean  @default(true)
+  lastFiredDate String?  // YYYY-MM-DD
+  createdAt     DateTime @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // REMINDER | ACHIEVEMENT | SYSTEM | GOAL
+  title     String
+  body      String
+  link      String?
+  read      Boolean  @default(false)
+  dedupeKey String?  @unique
+  pushedAt  DateTime? // đã gửi thông báo đẩy
+  emailedAt DateTime? // đã gửi email
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+model SearchHistory {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  query     String
+  createdAt DateTime @default(now())
+}
+
+// ─────────────────────────── LỘ TRÌNH ĐỒ ÁN NOVA ───────────────────────────
+
+/** Một chặng của lộ trình (V00–V10): các bước học, lab, boss và câu vấn đáp. Seed từ legacy/lo-trinh-hoc-nova.html. */
+model PathStage {
+  id     Int     @id @default(autoincrement())
+  code   String  @unique  // V00, V01…
+  order  Int
+  title  String
+  short  String
+  scope  String  @default("db") // db | all
+  group  String  @default("base") // base | db | core | ops | app
+  icon   String  @default("Flag")
+  hook   String  @default("")
+  hard   Boolean @default(false)
+  data   String  @default("{}") // JSON: { steps, boss, oral }
+}
+
+/** Tiến độ của người dùng với từng mục trong lộ trình (lab, boss) + ghi chú/tiêu chí đã tick. */
+model PathProgress {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemKey   String    // ví dụ "V01-5" (lab) hoặc "V01-boss"
+  done      Boolean   @default(false)
+  doneAt    DateTime?
+  data      String    @default("{}") // JSON: { crit: boolean[], note: string }
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, itemKey])
+}
+
+/// Đăng ký nhận thông báo đẩy (Web Push) – mỗi trình duyệt/thiết bị một bản ghi.
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String   @default("")
+  createdAt DateTime @default(now())
+  lastOkAt  DateTime?
+
+  @@index([userId])
+}
+
+/// Mã đặt lại mật khẩu gửi qua email – chỉ lưu sha256, dùng một lần, hết hạn sau 1 giờ.
+model PasswordResetToken {
+  id        String    @id // sha256(token)
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Cấu hình hệ thống tự sinh (ví dụ khóa VAPID cho Web Push).
+model AppConfig {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

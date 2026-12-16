@@ -1,0 +1,268 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, Sparkles, X, XCircle, Trophy } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api-client";
+import { QUESTION_TYPE_LABEL, scoreMessage, type QuestionType } from "@/lib/grading";
+import { cn } from "@/lib/utils";
+import { useToast } from "@/components/toast";
+import { useStudyTimer } from "./use-study-timer";
+
+export interface ClientQuestion {
+  id: number;
+  type: string;
+  prompt: string;
+  code: string | null;
+  options: string[];
+  topic: string;
+  lessonTitle?: string;
+}
+
+interface Result {
+  score: number;
+  correctCount: number;
+  total: number;
+  fixed: number;
+  lesson: { status: string; becameDone: boolean; bestScore: number | null } | null;
+  unlocked: string[];
+  results: { questionId: number; correct: boolean; given: string; correctAnswer: string; correctDisplay: string; explanation: string }[];
+}
+
+export function QuizRunner({
+  questions,
+  quizId,
+  mode = "LESSON",
+  lessonId,
+  passScore = 70,
+  nextLessonSlug,
+  onFinished,
+}: {
+  questions: ClientQuestion[];
+  quizId?: number;
+  mode?: "LESSON" | "MISTAKE_REVIEW";
+  lessonId?: number;
+  passScore?: number;
+  nextLessonSlug?: string | null;
+  onFinished?: (r: Result) => void;
+}) {
+  const [idx, setIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, string>>({});
+  const [result, setResult] = useState<Result | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const started = useRef(Date.now());
+  const router = useRouter();
+  const { toast } = useToast();
+  useStudyTimer("QUIZ", lessonId, !result);
+
+  const q = questions[idx];
+  const answeredCount = useMemo(() => questions.filter((x) => (answers[x.id] ?? "").trim() !== "").length, [answers, questions]);
+
+  const submit = async () => {
+    setSubmitting(true);
+    try {
+      const r = await api<Result>("/api/quiz/submit", "POST", {
+        quizId,
+        mode,
+        answers: questions.map((x) => ({ questionId: x.id, given: answers[x.id] ?? "" })),
+        durationSec: Math.round((Date.now() - started.current) / 1000),
+      });
+      setResult(r);
+      onFinished?.(r);
+      if (r.lesson?.becameDone) toast({ title: "Hoàn thành bài học! 🎉", body: "Flashcards của bài đã được thêm vào lịch ôn tập.", tone: "celebrate" });
+      r.unlocked.forEach((t) => toast({ title: `Huy hiệu mới: ${t}`, body: "Đã lưu vào thành tích của bạn.", tone: "celebrate" }));
+      router.refresh();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (e) {
+      toast({ title: "Chưa nộp được bài", body: (e as Error).message, tone: "error" });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const retry = () => {
+    setAnswers({});
+    setResult(null);
+    setIdx(0);
+    started.current = Date.now();
+  };
+
+  if (result) {
+    const msg = scoreMessage(result.score, passScore);
+    const passed = result.score >= passScore;
+    return (
+      <div className="space-y-5">
+        <div className={cn("animate-pop rounded-2xl border-2 border-stroke p-6 text-center", passed ? "bg-accent" : "bg-secondary")}>
+          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-stroke bg-surface">
+            {passed ? <Trophy className="h-6 w-6 text-headline" /> : <Sparkles className="h-6 w-6 text-headline" />}
+          </div>
+          <p className="font-display text-5xl font-bold text-[#272343]">{result.score}%</p>
+          <p className="mt-1 text-sm font-semibold text-[#272343]">
+            {result.correctCount}/{result.total} câu đúng
+            {result.lesson?.bestScore != null && ` · cao nhất ${result.lesson.bestScore}%`}
+          </p>
+          <h3 className="mt-3 font-display text-xl font-bold text-[#272343]">{msg.title}</h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-[#2d334a]">{msg.body}</p>
+          {mode === "MISTAKE_REVIEW" && result.fixed > 0 && <p className="mt-2 text-sm font-semibold text-[#272343]">Đã khắc phục {result.fixed} lỗi sai 💪</p>}
+        </div>
+
+        <div className="space-y-3">
+          {questions.map((x, i) => {
+            const r = result.results.find((y) => y.questionId === x.id)!;
+            const givenText = x.options.length ? x.options[Number(r.given)] ?? "(bỏ trống)" : r.given || "(bỏ trống)";
+            return (
+              <div key={x.id} className={cn("rounded-2xl border p-4", r.correct ? "border-tertiary bg-secondary/50" : "border-danger/30 bg-danger-soft/50")}>
+                <div className="flex items-start gap-3">
+                  {r.correct ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" /> : <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-danger" />}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-headline">
+                      Câu {i + 1}. {x.prompt}
+                    </p>
+                    {!r.correct && (
+                      <p className="mt-1 text-sm text-paragraph">
+                        Bạn chọn: <span className="font-medium line-through decoration-danger/60">{givenText}</span>
+                      </p>
+                    )}
+                    <p className="mt-1 text-sm text-paragraph">
+                      Đáp án đúng: <b className="text-headline">{r.correctDisplay}</b>
+                    </p>
+                    <p className="mt-2 rounded-xl bg-surface/80 p-2.5 text-sm text-paragraph">💡 {r.explanation}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" onClick={retry}>
+            <RotateCcw /> Làm lại
+          </Button>
+          {result.results.some((r) => !r.correct) && (
+            <Link href="/mistakes" className={buttonVariants({ variant: "secondary" })}>
+              Câu sai đã lưu vào Sổ lỗi sai
+            </Link>
+          )}
+          {passed && nextLessonSlug && (
+            <Link href={`/lessons/${nextLessonSlug}`} className={buttonVariants({})}>
+              Bài tiếp theo <ArrowRight />
+            </Link>
+          )}
+          {passed && !nextLessonSlug && mode === "LESSON" && (
+            <Link href="/roadmap" className={buttonVariants({})}>
+              Về lộ trình <ArrowRight />
+            </Link>
+          )}
+          {mode === "MISTAKE_REVIEW" && (
+            <Link href="/mistakes" className={buttonVariants({})}>
+              Về Sổ lỗi sai
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (!q) return null;
+  const value = answers[q.id] ?? "";
+  const setValue = (v: string) => setAnswers((s) => ({ ...s, [q.id]: v }));
+  const isLast = idx === questions.length - 1;
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <div className="mb-2 flex items-center justify-between text-sm">
+          <span className="font-semibold text-headline">
+            Câu {idx + 1}/{questions.length}
+          </span>
+          <span className="text-muted">Đã trả lời {answeredCount}/{questions.length}</span>
+        </div>
+        <Progress value={((idx + 1) / questions.length) * 100} size="sm" />
+        <div className="mt-2 flex gap-1.5" role="tablist" aria-label="Chọn câu hỏi">
+          {questions.map((x, i) => (
+            <button
+              key={x.id}
+              onClick={() => setIdx(i)}
+              aria-label={`Câu ${i + 1}`}
+              className={cn(
+                "h-7 w-7 rounded-lg border text-xs font-bold transition-colors",
+                i === idx ? "border-stroke bg-accent text-accent-ink" : answers[x.id] ? "border-tertiary bg-secondary text-headline" : "border-line text-muted",
+              )}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div key={q.id} className="animate-slide-up rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <div className="mb-3 flex flex-wrap gap-2">
+          <Badge tone="mint">{QUESTION_TYPE_LABEL[q.type as QuestionType] ?? q.type}</Badge>
+          {q.lessonTitle && <Badge tone="outline">{q.lessonTitle}</Badge>}
+        </div>
+        <p className="font-display text-lg font-semibold leading-snug text-headline">{q.prompt}</p>
+        {q.code && (
+          <pre className="mt-4 overflow-x-auto rounded-xl bg-[#272343] p-4 font-mono text-[13px] leading-relaxed text-[#fffffe]">
+            <code>{q.code}</code>
+          </pre>
+        )}
+
+        <div className="mt-5">
+          {q.type === "FILL_BLANK" ? (
+            <Input
+              autoFocus
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && (isLast ? submit() : setIdx(idx + 1))}
+              placeholder="Gõ câu trả lời của bạn…"
+              aria-label="Câu trả lời"
+              className="h-12 text-base"
+            />
+          ) : (
+            <div className={cn("grid gap-2.5", q.type === "TRUE_FALSE" && "grid-cols-2")}>
+              {q.options.map((opt, i) => {
+                const selected = value === String(i);
+                return (
+                  <button
+                    key={i}
+                    onClick={() => setValue(String(i))}
+                    aria-pressed={selected}
+                    className={cn(
+                      "flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-all",
+                      selected ? "border-stroke bg-accent-soft text-headline shadow-[3px_3px_0_0_var(--stroke)]" : "border-line text-paragraph hover:border-stroke/60",
+                    )}
+                  >
+                    <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-bold", selected ? "border-stroke bg-accent text-accent-ink" : "border-line")}>
+                      {q.type === "TRUE_FALSE" ? (i === 0 ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />) : String.fromCharCode(65 + i)}
+                    </span>
+                    <span className={cn(/[<>{}();=]/.test(opt) && "font-mono text-[13px]")}>{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <Button variant="ghost" onClick={() => setIdx(Math.max(0, idx - 1))} disabled={idx === 0}>
+          <ArrowLeft /> Câu trước
+        </Button>
+        {isLast ? (
+          <Button onClick={submit} disabled={submitting || answeredCount === 0} size="lg">
+            {submitting ? "Đang chấm…" : answeredCount < questions.length ? `Nộp bài (${questions.length - answeredCount} câu trống)` : "Nộp bài & xem kết quả"}
+          </Button>
+        ) : (
+          <Button onClick={() => setIdx(idx + 1)} variant={value ? "primary" : "outline"}>
+            {value ? "Câu tiếp" : "Bỏ qua"} <ArrowRight />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

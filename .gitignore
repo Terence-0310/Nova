@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+.next-e2e/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment / secrets (chỉ commit .env.example)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime data (database, PostgreSQL local, Cloudflare credentials, backups)
+data/*
+!data/backups/
+data/backups/*
+!data/backups/.gitkeep
+
+# Tests
+test-results/
+playwright-report/
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# AI assistant / editor / OS
+.claude/
+CLAUDE.md
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

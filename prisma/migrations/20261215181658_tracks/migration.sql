@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "Module" ADD COLUMN     "track" TEXT NOT NULL DEFAULT 'FOUNDATION';
+
+-- AlterTable
+ALTER TABLE "UserSettings" ADD COLUMN     "activeTrack" TEXT NOT NULL DEFAULT 'FOUNDATION';

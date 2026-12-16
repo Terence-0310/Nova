@@ -1,0 +1,164 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Eye, PartyPopper } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { EmptyState } from "@/components/ui/empty-state";
+import { FlipCard } from "@/components/learning/flip-card";
+import { useStudyTimer } from "@/components/learning/use-study-timer";
+import { api } from "@/lib/api-client";
+import { previewLabel, type Rating, type SrsState } from "@/lib/srs";
+import { useToast } from "@/components/toast";
+import { cn } from "@/lib/utils";
+
+interface Card {
+  id: number;
+  front: string;
+  back: string;
+  lesson: { title: string; slug: string } | null;
+  state: SrsState;
+}
+
+const BUTTONS: { rating: Rating; label: string; key: string; cls: string }[] = [
+  { rating: "AGAIN", label: "Again", key: "1", cls: "bg-danger-soft text-danger border-danger/40 hover:bg-danger hover:text-white" },
+  { rating: "HARD", label: "Hard", key: "2", cls: "bg-[#ffe9d6] text-[#8a4b12] border-[#c77a2b]/40 hover:bg-[#ffd9b5]" },
+  { rating: "GOOD", label: "Good", key: "3", cls: "bg-secondary text-headline border-tertiary hover:bg-tertiary" },
+  { rating: "EASY", label: "Easy", key: "4", cls: "bg-accent text-accent-ink border-stroke hover:brightness-95" },
+];
+
+export function ReviewSession({ cards: initial, dueTotal, mode }: { cards: Card[]; dueTotal: number; mode: string }) {
+  const [queue, setQueue] = useState<Card[]>(initial);
+  const [flipped, setFlipped] = useState(false);
+  const [done, setDone] = useState(0);
+  const [tally, setTally] = useState<Record<Rating, number>>({ AGAIN: 0, HARD: 0, GOOD: 0, EASY: 0 });
+  const [busy, setBusy] = useState(false);
+  const { toast } = useToast();
+  const router = useRouter();
+  const total = initial.length;
+  useStudyTimer("FLASHCARD", undefined, queue.length > 0);
+
+  const card = queue[0];
+
+  const rate = async (rating: Rating) => {
+    if (!card || busy) return;
+    setBusy(true);
+    try {
+      const r = await api<{ unlocked: string[] }>("/api/flashcards/review", "POST", { flashcardId: card.id, rating });
+      r.unlocked.forEach((t) => toast({ title: `Huy hiệu mới: ${t}`, tone: "celebrate" }));
+      setTally((t) => ({ ...t, [rating]: t[rating] + 1 }));
+      setFlipped(false);
+      setQueue((q) => {
+        const [first, ...rest] = q;
+        // Thẻ "Again" quay lại cuối phiên để thử lại ngay hôm nay
+        return rating === "AGAIN" ? [...rest, { ...first, state: { ...first.state, repetitions: 0, intervalDays: 0 } }] : rest;
+      });
+      if (rating !== "AGAIN") setDone((d) => d + 1);
+    } catch (e) {
+      toast({ title: "Chưa lưu được", body: (e as Error).message, tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.tagName === "TEXTAREA") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        setFlipped((f) => !f);
+      }
+      const b = BUTTONS.find((x) => x.key === e.key);
+      if (b && flipped) rate(b.rating);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    if (total > 0 && queue.length === 0) router.refresh();
+  }, [queue.length, total, router]);
+
+  if (total === 0)
+    return (
+      <EmptyState
+        icon="CalendarCheck"
+        title={mode === "forgotten" ? "Chưa có thẻ nào bị quên" : "Không có thẻ nào đến hạn 🎉"}
+        description={mode === "forgotten" ? "Tuyệt — trí nhớ của bạn đang rất ổn." : "Bạn đã ôn đủ cho hôm nay. Học bài mới để có thêm flashcards nhé."}
+        action={<Link href="/resume" className={buttonVariants({})}>Học tiếp bài đang dở</Link>}
+      />
+    );
+
+  if (!card)
+    return (
+      <div className="animate-pop rounded-2xl border-2 border-stroke bg-accent p-8 text-center">
+        <PartyPopper className="mx-auto h-10 w-10 text-[#272343]" />
+        <h2 className="mt-3 font-display text-2xl font-bold text-[#272343]">Xong phiên ôn tập!</h2>
+        <p className="mt-1 text-[#2d334a]">
+          Bạn vừa ôn {done} thẻ. Mỗi lần ôn đúng lúc là một lần trí nhớ được gia hạn lâu hơn.
+        </p>
+        <div className="mx-auto mt-4 flex max-w-sm justify-center gap-2 text-sm">
+          {BUTTONS.map((b) => (
+            <span key={b.rating} className="rounded-lg bg-surface px-2.5 py-1 font-semibold text-headline">
+              {b.label}: {tally[b.rating]}
+            </span>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap justify-center gap-3">
+          {dueTotal - done > 0 && (
+            <Link href="/review" className={buttonVariants({ variant: "dark" })}>
+              Ôn tiếp {dueTotal - done} thẻ còn lại
+            </Link>
+          )}
+          <Link href="/" className={buttonVariants({ variant: "outline" })}>
+            Về tổng quan
+          </Link>
+        </div>
+      </div>
+    );
+
+  return (
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-4 flex items-center gap-3">
+        <Progress value={(done / total) * 100} className="flex-1" label="Tiến độ phiên ôn" />
+        <span className="text-sm font-semibold text-headline">
+          {done}/{total}
+        </span>
+      </div>
+      {card.lesson && (
+        <p className="mb-2 text-sm text-muted">
+          Từ bài:{" "}
+          <Link href={`/lessons/${card.lesson.slug}`} className="underline">
+            {card.lesson.title}
+          </Link>
+        </p>
+      )}
+      <FlipCard key={card.id + "-" + queue.length} front={card.front} back={card.back} flipped={flipped} onFlip={() => setFlipped((f) => !f)} minH="min-h-64" />
+
+      <div className="mt-5">
+        {!flipped ? (
+          <Button size="lg" className="w-full" onClick={() => setFlipped(true)}>
+            <Eye /> Hiện đáp án <span className="hidden text-xs opacity-70 sm:inline">(Space)</span>
+          </Button>
+        ) : (
+          <div className="animate-slide-up grid grid-cols-4 gap-2">
+            {BUTTONS.map((b) => (
+              <button
+                key={b.rating}
+                disabled={busy}
+                onClick={() => rate(b.rating)}
+                className={cn("flex flex-col items-center rounded-xl border-2 px-2 py-2.5 font-semibold transition-colors disabled:opacity-60", b.cls)}
+              >
+                <span>{b.label}</span>
+                <span className="text-[11px] font-medium opacity-80">{previewLabel(card.state, b.rating)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        <p className="mt-3 text-center text-xs text-muted">Phím tắt: Space để lật · 1 Again · 2 Hard · 3 Good · 4 Easy</p>
+      </div>
+    </div>
+  );
+}

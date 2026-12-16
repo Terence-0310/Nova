@@ -1,0 +1,27 @@
+import { prisma } from "@/lib/db";
+import { getUser } from "@/features/user";
+import { OnboardingFlow } from "./onboarding-flow";
+
+export const metadata = { title: "Bắt đầu" };
+
+export default async function OnboardingPage() {
+  const user = await getUser();
+  const modules = await prisma.module.findMany({
+    orderBy: { order: "asc" },
+    include: { chapters: { include: { lessons: { select: { estMinutes: true } } } } },
+  });
+  return (
+    <OnboardingFlow
+      initialName={user.name === "Bạn" ? "" : user.name}
+      modules={modules.map((m) => ({
+        slug: m.slug,
+        title: m.title,
+        icon: m.icon,
+        track: m.track,
+        description: m.description,
+        minutes: m.chapters.flatMap((c) => c.lessons).reduce((s, l) => s + l.estMinutes, 0),
+        lessons: m.chapters.flatMap((c) => c.lessons).length,
+      }))}
+    />
+  );
+}
