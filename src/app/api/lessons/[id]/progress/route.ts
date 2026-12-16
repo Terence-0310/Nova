@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { recordActivity, logActivity } from "@/features/activity";
 import { recomputeLessonStatus, SECTION_COUNT } from "@/features/progress";
+import { enrollForLesson } from "@/features/enrollment";
 import { fail, handle, ok, readJson } from "@/lib/api-server";
 
 interface Body {
@@ -24,6 +25,7 @@ export const POST = handle(async (req: Request, ctx: { params: Promise<{ id: str
   if (!p) {
     p = await prisma.lessonProgress.create({ data: { userId: user.id, lessonId, status: "IN_PROGRESS", startedAt: now, lastVisitedAt: now } });
     await logActivity(user.id, "LESSON_STARTED", `Bắt đầu bài “${lesson.title}”`, { lessonId });
+    await enrollForLesson(user.id, lessonId);
   }
 
   let newSection = false;

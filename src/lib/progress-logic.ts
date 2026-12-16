@@ -4,10 +4,10 @@ export type LessonStatus = "NOT_STARTED" | "IN_PROGRESS" | "NEEDS_REVIEW" | "PAS
 
 export const STATUS_META: Record<LessonStatus, { label: string; tone: string }> = {
   NOT_STARTED: { label: "Chưa học", tone: "muted" },
-  IN_PROGRESS: { label: "Đang học", tone: "yellow" },
+  IN_PROGRESS: { label: "Đang học", tone: "brand" },
   NEEDS_REVIEW: { label: "Cần ôn", tone: "warn" },
   PASSED: { label: "Đã qua", tone: "teal" },
-  MASTERED: { label: "Đã vững", tone: "lavender" },
+  MASTERED: { label: "Đã vững", tone: "reward" },
 };
 
 /** Các bài được tính là "hoàn thành" trong progress tổng. */

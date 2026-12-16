@@ -19,15 +19,15 @@ export function Progress({ value, className, barClassName, size = "md", label }:
       aria-valuemax={100}
       aria-label={label ?? "Tiến độ"}
       aria-valuetext={`${v}%`}
-      className={cn("w-full overflow-hidden rounded-full bg-lavender-soft", h, className)}
+      className={cn("w-full overflow-hidden rounded-full bg-brand-soft", h, className)}
     >
-      <div className={cn("h-full rounded-full bg-lavender-ink transition-[width] duration-700 ease-[var(--ease-out)]", v >= 100 && "bg-state-completed", barClassName)} style={{ width: `${v}%` }} />
+      <div className={cn("h-full rounded-full bg-brand-ink transition-[width] duration-700 ease-[var(--ease-out)]", v >= 100 && "bg-state-completed", barClassName)} style={{ width: `${v}%` }} />
     </div>
   );
 }
 
 /** Vòng tiến độ SVG */
-export function ProgressRing({ value, size = 64, stroke = 7, children, className, color = "var(--lavender-ink)", track = "var(--lavender-soft)" }: { value: number; size?: number; stroke?: number; children?: React.ReactNode; className?: string; color?: string; track?: string }) {
+export function ProgressRing({ value, size = 64, stroke = 7, children, className, color = "var(--brand-ink)", track = "var(--brand-soft)" }: { value: number; size?: number; stroke?: number; children?: React.ReactNode; className?: string; color?: string; track?: string }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(100, value));

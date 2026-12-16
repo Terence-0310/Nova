@@ -22,6 +22,9 @@ const VIEWPORTS = [
   { name: "1366", width: 1366, height: 768 },
   { name: "1440", width: 1440, height: 900 },
   { name: "1920", width: 1920, height: 1080 },
+  // Tương đương phóng to trình duyệt trên màn 1440×900: zoom thu nhỏ viewport CSS theo cùng tỉ lệ
+  { name: "zoom125", width: 1152, height: 720 },
+  { name: "zoom150", width: 960, height: 600 },
 ];
 const PAGES = [
   { name: "dashboard", url: "/" },
@@ -41,6 +44,7 @@ const PAGES = [
   { name: "path", url: "/path", shot: false },
   { name: "method", url: "/method", shot: false },
   { name: "focus", url: "/focus", shot: false },
+  { name: "rewards", url: "/rewards", shot: false },
 ];
 const SHOT_VIEWPORTS = new Set(["390", "768", "1440"]);
 
@@ -50,6 +54,28 @@ async function login(page: Page) {
 }
 
 /** Độ rộng tràn ngang của tài liệu (px). 0 = không tràn. */
+/**
+ * Chờ mọi animation/transition hữu hạn kết thúc thật (bỏ qua hiệu ứng lặp vô hạn như node đang học "thở").
+ * Quá 5 giây mà vẫn còn hiệu ứng chưa xong → báo lỗi kèm danh sách (một hiệu ứng kẹt là lỗi thật, không chờ mù).
+ */
+async function settle(page: Page) {
+  // Nội dung thật thay skeleton loading.tsx (React có thể giữ fallback thêm ~300ms sau khi tải xong)
+  await expect(page.locator("[data-loading]")).toHaveCount(0);
+  const stuck = await page.evaluate(async () => {
+    const pending = document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity);
+    const done = Promise.all(pending.map((a) => a.finished.catch(() => undefined))).then(() => true);
+    if (await Promise.race([done, new Promise<false>((r) => setTimeout(() => r(false), 5000))])) return [];
+    return pending
+      .filter((a) => a.playState !== "finished" && a.playState !== "idle")
+      .map((a) => {
+        const el = (a.effect as KeyframeEffect | null)?.target as Element | null;
+        const name = "animationName" in a ? `animation ${(a as CSSAnimation).animationName}` : "transitionProperty" in a ? `transition ${(a as CSSTransition).transitionProperty}` : "waapi";
+        return `${name} · ${a.playState} · t=${Math.round(Number(a.currentTime))}/${Math.round(Number(a.effect?.getComputedTiming().endTime))} · <${el?.tagName.toLowerCase()} class="${el?.getAttribute("class")?.slice(0, 80)}">`;
+      });
+  });
+  expect(stuck, `hiệu ứng không kết thúc trên ${page.url()}`).toEqual([]);
+}
+
 async function overflowX(page: Page): Promise<number> {
   for (let i = 0; i < 3; i++) {
     try { return await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); }
@@ -80,10 +106,17 @@ test("các trang học viên: không tràn ngang, không lỗi console", async (
       await page.setViewportSize(vp);
       await page.goto(p.url);
       await page.waitForLoadState("load");
-      await page.waitForTimeout(400);
       const base = p.url.split("?")[0];
       const stillHere = () => new URL(page.url()).pathname.startsWith(base);
       if (!stillHere()) break; // bị chuyển hướng (không có quyền)
+      try {
+        await settle(page);
+      } catch (e) {
+        // Trang stream (vd. /admin với tài khoản thường) chuyển hướng muộn ở client trong lúc chờ → bỏ qua trang này
+        await page.waitForLoadState("load");
+        if (!stillHere()) break;
+        throw e;
+      }
       const ox = await overflowX(page);
       if (!stillHere()) break; // chuyển hướng muộn (client) → số đo thuộc trang khác, bỏ qua
       if (ox > 0) overflow.push(`${p.name}@${vp.name}: +${ox}px`);
@@ -93,4 +126,23 @@ test("các trang học viên: không tràn ngang, không lỗi console", async (
   fs.writeFileSync(path.join(SHOT_DIR, "_measurements.json"), JSON.stringify({ overflow, errors }, null, 2));
   expect(overflow, "tràn ngang").toEqual([]);
   expect(errors, "lỗi console").toEqual([]);
+});
+
+test("sidebar thu gọn (cookie như người dùng thật): không tràn ngang, ảnh đối chiếu V8", async ({ page, context, baseURL }) => {
+  await login(page);
+  await context.addCookies([{ name: "nova_sidebar", value: "collapsed", url: baseURL! }]);
+  const overflow: string[] = [];
+  for (const vp of VIEWPORTS.filter((v) => v.width >= 1024)) {
+    await page.setViewportSize(vp);
+    for (const p of [{ name: "dashboard", url: "/" }, { name: "roadmap", url: "/roadmap" }]) {
+      await page.goto(p.url);
+      await page.waitForLoadState("load");
+      await expect(page.locator("aside[data-chrome]")).toHaveClass(/\bw-16\b/);
+      await settle(page);
+      const ox = await overflowX(page);
+      if (ox > 0) overflow.push(`${p.name}-collapsed@${vp.name}: +${ox}px`);
+      if (vp.name === "1440") await page.screenshot({ path: path.join(SHOT_DIR, `${p.name}-collapsed-1440.png`), fullPage: false });
+    }
+  }
+  expect(overflow, "tràn ngang").toEqual([]);
 });

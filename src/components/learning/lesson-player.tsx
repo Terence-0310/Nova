@@ -183,14 +183,14 @@ export function LessonPlayer({
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border border-line bg-accent-soft p-5">
+            <div className="rounded-2xl border border-line bg-brand-soft p-5">
               <p className="mb-3 flex items-center gap-2 font-display font-semibold text-headline">
                 <Lightbulb className="h-5 w-5" /> Kiến thức trọng tâm
               </p>
               <ol className="space-y-2">
                 {lesson.keyPoints.map((k, i) => (
                   <li key={k} className="flex gap-3 text-headline">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-ink ring-2 ring-stroke">{i + 1}</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink ring-2 ring-stroke">{i + 1}</span>
                     <span className="font-medium">{k}</span>
                   </li>
                 ))}
@@ -250,9 +250,9 @@ export function LessonPlayer({
                     key={c}
                     onClick={() => toggleCheck(i)}
                     aria-pressed={checklist[i]}
-                    className={cn("flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm transition-colors", checklist[i] ? "border-stroke bg-accent-soft" : "border-line hover:border-stroke/50")}
+                    className={cn("flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm transition-colors", checklist[i] ? "border-stroke bg-brand-soft" : "border-line hover:border-stroke/50")}
                   >
-                    <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2", checklist[i] ? "border-stroke bg-accent text-accent-ink" : "border-line")}>
+                    <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2", checklist[i] ? "border-stroke bg-brand text-brand-ink" : "border-line")}>
                       {checklist[i] && <Check className="h-4 w-4" strokeWidth={3} />}
                     </span>
                     <span className={cn("font-medium", checklist[i] ? "text-headline" : "text-paragraph")}>{c}</span>
@@ -330,7 +330,7 @@ export function LessonPlayer({
               <Timer className="h-3.5 w-3.5" /> {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
             </span>
             <Button variant="ghost" size="icon" onClick={toggleBookmark} aria-label={bookmarked ? "Bỏ đánh dấu" : "Đánh dấu bài quan trọng"} title="Đánh dấu bài quan trọng">
-              <Bookmark className={cn(bookmarked && "fill-accent")} />
+              <Bookmark className={cn(bookmarked && "fill-reward")} />
             </Button>
             <Button variant={focus ? "primary" : "ghost"} size="icon" onClick={() => setFocus(!focus)} aria-label="Chế độ tập trung" title="Chế độ tập trung">
               <Focus />
@@ -362,7 +362,7 @@ export function LessonPlayer({
               aria-current={i === section ? "step" : undefined}
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                i === section ? "border-stroke bg-accent text-accent-ink" : done ? "border-tertiary bg-secondary text-headline" : reached ? "border-line text-headline" : "border-line text-muted",
+                i === section ? "border-stroke bg-brand text-brand-ink" : done ? "border-tertiary bg-secondary text-headline" : reached ? "border-line text-headline" : "border-line text-muted",
               )}
             >
               {done && i !== section ? <Check className="h-3 w-3" strokeWidth={3} /> : <span className="opacity-60">{n + 1}</span>}

@@ -57,7 +57,7 @@ export function NotificationBell({ unread, onUnreadChange }: { unread: number; o
         <Bell className="h-[18px] w-[18px]" aria-hidden />
         <span className="sr-only">{`Thông báo${unread ? ` (${unread} chưa đọc)` : ""}`}</span>
         {unread > 0 && (
-          <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg bg-accent px-1 text-[10px] font-bold text-accent-ink">
+          <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg bg-brand px-1 text-[10px] font-bold text-brand-ink">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -81,7 +81,7 @@ export function NotificationBell({ unread, onUnreadChange }: { unread: number; o
                   markOne(n);
                   setOpen(false);
                 }}
-                className={cn("flex gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-secondary/60", !n.read && "bg-accent-soft/60")}
+                className={cn("flex gap-3 border-b border-line px-4 py-3 last:border-0 hover:bg-secondary/60", !n.read && "bg-brand-soft/60")}
               >
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-headline">
                   <Icon name={TYPE_ICON[n.type] ?? "Bell"} className="h-4 w-4" />

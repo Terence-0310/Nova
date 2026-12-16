@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ArrowRight, CheckCircle2, Circle, Clock, Gauge, Info, ListChecks, X } from "lucide-react";
-import { STATE_LABEL, type JourneyNode } from "@/lib/journey";
+import { STATE_LABEL, isWalked, type JourneyNode } from "@/lib/journey";
 import { DIFFICULTY_LABEL } from "@/components/learning/status";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,7 @@ function primaryAction(n: JourneyNode): { label: string; href: string } | null {
     case "REVIEW_DUE":
       return { label: "Ôn lại bài này", href: `/lessons/${l.slug}` };
     case "COMPLETED":
+    case "MASTERED":
       return { label: "Xem lại bài", href: `/lessons/${l.slug}` };
     case "LOCKED":
       return { label: "Xem trước bài", href: `/lessons/${l.slug}` };
@@ -81,7 +82,7 @@ function Body({ node, onClose, titleId }: { node: JourneyNode; onClose: () => vo
               <ul className="space-y-1 text-sm text-paragraph">
                 {l.objectives.slice(0, 4).map((o) => (
                   <li key={o} className="flex gap-2">
-                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-lavender-ink" />
+                    <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-ink" />
                     <span className="min-w-0">{o}</span>
                   </li>
                 ))}
@@ -137,8 +138,8 @@ function Body({ node, onClose, titleId }: { node: JourneyNode; onClose: () => vo
                 {node.done}/{node.total}
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-lavender-soft">
-              <div className={cn("h-full rounded-full", node.state === "COMPLETED" ? "bg-state-completed" : "bg-lavender-ink")} style={{ width: `${node.progress}%` }} />
+            <div className="h-2 overflow-hidden rounded-full bg-brand-soft">
+              <div className={cn("h-full rounded-full", isWalked(node.state) ? "bg-state-completed" : "bg-brand-ink")} style={{ width: `${node.progress}%` }} />
             </div>
           </div>
         </>

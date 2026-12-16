@@ -56,7 +56,7 @@ export default async function KnowledgeDashboard() {
         <Card className="p-6 text-paragraph">Chưa có dữ liệu tri thức trong database. Chạy <code>npm run kb:all</code> (hoặc <code>npm run kb:import</code>) để nạp dataset từ thư mục <code>knowledge/</code>.</Card>
       ) : (
         <>
-          <div className="mb-4 rounded-xl border border-line bg-accent-soft/40 p-4 text-sm text-paragraph">
+          <div className="mb-4 rounded-xl border border-line bg-brand-soft/40 p-4 text-sm text-paragraph">
             <b>PREVIEW — chưa có chuyên gia phê duyệt.</b> Mức xác minh hiện có: {Object.entries(s.claimLevels).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"}.
             {" "}Bằng chứng do AI agent đối chiếu và máy kiểm tra trích đoạn khớp tài liệu gốc; trạng thái &quot;Đã duyệt&quot; chỉ xuất hiện khi admin ghi quyết định.
           </div>

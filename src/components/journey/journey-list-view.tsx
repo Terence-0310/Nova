@@ -42,7 +42,7 @@ export function JourneyListView({ nodes, chapters }: { nodes: JourneyNode[]; cha
                   <li key={x.key}>
                     <Link
                       href={`/lessons/${l.slug}`}
-                      className={cn("flex items-center gap-3 rounded-xl border border-line bg-surface p-3 transition-colors hover:border-lavender hover:bg-surface-2", x.state === "CURRENT" && "border-lavender-ink bg-lavender-soft")}
+                      className={cn("flex items-center gap-3 rounded-xl border border-line bg-surface p-3 transition-colors hover:border-brand hover:bg-surface-2", x.state === "CURRENT" && "border-brand-ink bg-brand-soft")}
                     >
                       <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-full", s.disc)}>
                         <I className="h-4 w-4" aria-hidden />

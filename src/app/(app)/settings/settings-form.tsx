@@ -120,7 +120,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
             <Label>Chế độ màu</Label>
             <div className="flex gap-2">
               {[{ v: "light", l: "Sáng", I: Sun }, { v: "dark", l: "Tối", I: Moon }].map(({ v, l, I }) => (
-                <button key={v} onClick={() => set("theme", v)} className={cn("flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-semibold", form.theme === v ? "border-stroke bg-accent text-accent-ink" : "border-line text-paragraph")}>
+                <button key={v} onClick={() => set("theme", v)} className={cn("flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 text-sm font-semibold", form.theme === v ? "border-stroke bg-brand text-brand-ink" : "border-line text-paragraph")}>
                   <I className="h-4 w-4" /> {l}
                 </button>
               ))}

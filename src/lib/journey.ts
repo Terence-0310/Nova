@@ -8,7 +8,10 @@
  */
 import type { LessonStatus } from "./progress-logic";
 
-export type JourneyNodeState = "COMPLETED" | "CURRENT" | "AVAILABLE" | "LOCKED" | "REVIEW_DUE" | "BOSS";
+export type JourneyNodeState = "COMPLETED" | "MASTERED" | "CURRENT" | "AVAILABLE" | "LOCKED" | "REVIEW_DUE" | "BOSS";
+
+/** Nút đã đi qua (đã qua bài hoặc đã thành thạo). */
+export const isWalked = (s: JourneyNodeState) => s === "COMPLETED" || s === "MASTERED";
 
 export interface JourneyLessonInput {
   id: number;
@@ -62,6 +65,7 @@ export interface JourneyChapterSummary {
 
 export const STATE_LABEL: Record<JourneyNodeState, string> = {
   COMPLETED: "Đã hoàn thành",
+  MASTERED: "Đã thành thạo",
   CURRENT: "Đang học",
   AVAILABLE: "Sẵn sàng",
   LOCKED: "Chưa đủ điều kiện",
@@ -71,8 +75,13 @@ export const STATE_LABEL: Record<JourneyNodeState, string> = {
 
 const DONE: LessonStatus[] = ["PASSED", "MASTERED"];
 
+/**
+ * Trạng thái nút. MASTERED chỉ khi server đã ghi trạng thái MASTERED (có bằng chứng: điểm cao + checklist),
+ * không bao giờ suy từ việc bấm vào nút.
+ */
 export function lessonState(l: Pick<JourneyLessonInput, "id" | "status" | "ready">, currentId: number | null): JourneyNodeState {
-  if (DONE.includes(l.status)) return "COMPLETED";
+  if (l.status === "MASTERED") return "MASTERED";
+  if (l.status === "PASSED") return "COMPLETED";
   if (l.id === currentId) return "CURRENT";
   if (l.status === "NEEDS_REVIEW") return "REVIEW_DUE";
   if (l.status === "IN_PROGRESS") return "CURRENT";
@@ -134,6 +143,6 @@ export function buildJourney(chapters: JourneyChapterInput[], currentId: number 
 export function currentNodeIndex(nodes: JourneyNode[]): number {
   const cur = nodes.findIndex((n) => n.state === "CURRENT");
   if (cur >= 0) return cur;
-  const firstOpen = nodes.findIndex((n) => n.kind === "lesson" && n.state !== "COMPLETED");
+  const firstOpen = nodes.findIndex((n) => n.kind === "lesson" && !isWalked(n.state));
   return firstOpen >= 0 ? firstOpen : 0;
 }

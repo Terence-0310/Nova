@@ -29,7 +29,7 @@ export default async function WelcomePage() {
   return (
     <div className="min-h-screen bg-bg">
       <header className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-ink">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-ink">
           <Sparkles className="h-5 w-5" />
         </span>
         <span className="font-display font-bold text-headline">Nova Academy</span>
@@ -48,7 +48,7 @@ export default async function WelcomePage() {
       <main className="mx-auto max-w-6xl px-5 pb-20">
         <section className="grid items-center gap-10 py-12 md:grid-cols-2">
           <div>
-            <p className="mb-3 inline-flex rounded-full bg-lavender-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-lavender-ink">Học lập trình · có lộ trình · có phương pháp</p>
+            <p className="mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-ink">Học lập trình · có lộ trình · có phương pháp</p>
             <h1 className="font-display text-4xl font-extrabold leading-tight text-headline sm:text-5xl">Mỗi ngày một bước nhỏ, đến khi tự làm được.</h1>
             <p className="mt-4 max-w-xl text-lg text-paragraph">
               Hai lộ trình rõ ràng, bài học 7–13 phút, quiz thật, flashcards ôn đúng lúc sắp quên và kế hoạch 7 ngày tự xếp theo thời gian của bạn. Tiến độ lưu trên máy chủ, đăng nhập ở đâu cũng học tiếp được.
@@ -60,12 +60,12 @@ export default async function WelcomePage() {
               <a href="#lo-trinh" className={buttonVariants({ size: "lg", variant: "outline" })}>Xem lộ trình</a>
             </div>
           </div>
-          <div className="rounded-[var(--radius-xl)] bg-lavender p-6 sm:p-8">
+          <div className="rounded-[var(--radius-xl)] bg-brand p-6 sm:p-8">
             <p className="mb-3 font-display font-bold text-headline">Một buổi học ~15 phút</p>
             <ol className="space-y-3">
             {["Ôn 5 flashcards đến hạn", "Học tiếp một phần bài – bắt đầu bằng câu đoán", "Làm quiz cuối bài, câu sai vào Sổ lỗi sai", "Viết 3 câu dạy lại bằng lời của bạn"].map((s, i) => (
               <li key={s} className="flex items-center gap-3 rounded-2xl bg-surface/70 p-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold text-lavender-ink shadow-[var(--shadow-card)]">{i + 1}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold text-brand-ink shadow-[var(--shadow-card)]">{i + 1}</span>
                 <span className="min-w-0 font-medium text-headline">{s}</span>
               </li>
             ))}
@@ -111,7 +111,7 @@ export default async function WelcomePage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {METHOD_STEPS.map((m, i) => (
               <div key={m.key} className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
-                <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", ["bg-lavender-soft text-lavender-ink", "bg-peach-soft text-peach-ink", "bg-pink-soft text-pink-ink", "bg-mint-soft text-mint-ink"][i % 4])}>
+                <span className={cn("flex h-10 w-10 items-center justify-center rounded-xl", ["bg-brand-soft text-brand-ink", "bg-peach-soft text-peach-ink", "bg-ocean-soft text-ocean-ink", "bg-mint-soft text-mint-ink"][i % 4])}>
                   <Icon name={m.icon} className="h-5 w-5" aria-hidden />
                 </span>
                 <p className="mt-2 font-semibold text-headline">{m.title}</p>
@@ -122,7 +122,7 @@ export default async function WelcomePage() {
         </section>
 
         <section className="py-10">
-          <div className={cn("rounded-[var(--radius-xl)] bg-lavender-soft p-8 text-center")}>
+          <div className={cn("rounded-[var(--radius-xl)] bg-brand-soft p-8 text-center")}>
             <h2 className="font-display text-2xl font-bold text-headline">Bắt đầu trong 1 phút</h2>
             <ul className="mx-auto mt-4 grid max-w-2xl gap-2 text-left text-sm text-paragraph sm:grid-cols-3">
               {["Chọn lộ trình & mục tiêu phút/ngày", "Nhận kế hoạch 7 ngày đầu tiên", "Nhập tiến độ cũ từ các trang HTML nếu có"].map((s) => (

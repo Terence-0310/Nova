@@ -101,7 +101,7 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
                           {m.wrongCount > 1 && <Badge tone="danger">sai {m.wrongCount} lần</Badge>}
                         </div>
                         <p className="font-medium text-headline">{m.question.prompt}</p>
-                        {m.question.code && <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-[#28243d] p-3 font-mono text-xs text-[#fffffe]">{m.question.code}</pre>}
+                        {m.question.code && <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-code-bg p-3 font-mono text-xs text-code-ink">{m.question.code}</pre>}
                         <div className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
                           <p className="text-paragraph">
                             Bạn đã chọn: <span className="text-danger line-through decoration-danger/50">{display(m.question, m.wrongAnswer)}</span>

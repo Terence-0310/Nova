@@ -56,7 +56,7 @@ export default async function UnitDetail({ params }: Props) {
               <ul className="mt-2 space-y-2">
                 {c.evidence.map((e) => (
                   <li key={e.evidenceId} className="rounded-lg border border-line p-3 text-sm">
-                    <blockquote className="border-l-2 border-accent pl-2 italic">“{e.excerpt}”</blockquote>
+                    <blockquote className="border-l-2 border-brand pl-2 italic">“{e.excerpt}”</blockquote>
                     <p className="mt-1 text-xs text-muted">
                       {e.evidenceId} · <a className="underline" href={e.anchorUrl} target="_blank" rel="noreferrer">{e.source.title}</a>{e.heading ? ` — ${e.heading}` : ""}
                       {" · "}giấy phép: {e.source.licenseCategory}{e.source.attribution ? " (cần ghi nguồn)" : ""}

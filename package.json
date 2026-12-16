@@ -16,6 +16,7 @@
     "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio",
     "backup": "node scripts/backup.mjs",
+    "rewards:backfill": "tsx scripts/rewards-backfill.ts",
     "restore": "node scripts/restore.mjs",
     "test": "vitest run",
     "test:watch": "vitest",

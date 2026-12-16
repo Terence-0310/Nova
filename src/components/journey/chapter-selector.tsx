@@ -20,7 +20,7 @@ export function ChapterSelector({ chapters, active, onSelect }: { chapters: Jour
             onClick={() => onSelect(c.index)}
             className={cn(
               "flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors",
-              sel ? "border-lavender-ink bg-lavender-soft text-lavender-ink" : "border-line bg-surface text-paragraph hover:border-lavender hover:text-headline",
+              sel ? "border-brand-ink bg-brand-soft text-brand-ink" : "border-line bg-surface text-paragraph hover:border-brand hover:text-headline",
             )}
           >
             <span className={cn("flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold", done ? "bg-mint text-mint-ink" : "bg-surface-2 text-muted")}>

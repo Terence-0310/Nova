@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const base =
-  "w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-headline placeholder:text-muted focus:border-lavender-ink focus:outline-none focus:ring-2 focus:ring-lavender disabled:opacity-60";
+  "w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm text-headline placeholder:text-muted focus:border-brand-ink focus:outline-none focus:ring-2 focus:ring-brand disabled:opacity-60";
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
   <input ref={ref} className={cn(base, "h-10", className)} {...props} />
@@ -32,7 +32,7 @@ export function Switch({ checked, onChange, label, id }: { checked: boolean; onC
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn("relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors", checked ? "bg-lavender-ink" : "bg-state-locked")}
+      className={cn("relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors", checked ? "bg-brand-ink" : "bg-state-locked")}
     >
       <span className={cn("inline-block h-4 w-4 rounded-full bg-white shadow transition-transform", checked ? "translate-x-6" : "translate-x-1")} />
     </button>

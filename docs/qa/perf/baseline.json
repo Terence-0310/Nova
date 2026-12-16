@@ -1,0 +1,160 @@
+{
+  "measuredAt": "2026-12-16T09:00:10.780Z",
+  "note": "Lab data, một máy, bản build production local, trung vị 3 lần",
+  "results": [
+    {
+      "profile": "desktop",
+      "page": "welcome",
+      "fcp": 212,
+      "lcp": 212,
+      "cls": 0.001,
+      "tbt": 0,
+      "longTaskCount": 0,
+      "jsKB": 120.499,
+      "interaction": null
+    },
+    {
+      "profile": "desktop",
+      "page": "login",
+      "fcp": 164,
+      "lcp": 164,
+      "cls": 0.003,
+      "tbt": 0,
+      "longTaskCount": 0,
+      "jsKB": 262.986,
+      "interaction": null
+    },
+    {
+      "profile": "desktop",
+      "page": "dashboard",
+      "fcp": 192,
+      "lcp": 528,
+      "cls": 0,
+      "tbt": 36,
+      "longTaskCount": 2,
+      "jsKB": 275.894,
+      "interaction": 40
+    },
+    {
+      "profile": "desktop",
+      "page": "roadmap",
+      "fcp": 176,
+      "lcp": 492,
+      "cls": 0.007,
+      "tbt": 0,
+      "longTaskCount": 0,
+      "jsKB": 151.385,
+      "interaction": null
+    },
+    {
+      "profile": "desktop",
+      "page": "modules",
+      "fcp": 180,
+      "lcp": 488,
+      "cls": 0.001,
+      "tbt": 0,
+      "longTaskCount": 1,
+      "jsKB": 280.871,
+      "interaction": null
+    },
+    {
+      "profile": "desktop",
+      "page": "module-detail",
+      "fcp": 176,
+      "lcp": 476,
+      "cls": 0.001,
+      "tbt": 0,
+      "longTaskCount": 0,
+      "jsKB": 149.121,
+      "interaction": null
+    },
+    {
+      "profile": "desktop",
+      "page": "lesson",
+      "fcp": 136,
+      "lcp": 764,
+      "cls": 0.001,
+      "tbt": 0,
+      "longTaskCount": 0,
+      "jsKB": 385.665,
+      "interaction": null
+    },
+    {
+      "profile": "mobile",
+      "page": "welcome",
+      "fcp": 356,
+      "lcp": 356,
+      "cls": 0.043,
+      "tbt": 64,
+      "longTaskCount": 1,
+      "jsKB": 120.499,
+      "interaction": null
+    },
+    {
+      "profile": "mobile",
+      "page": "login",
+      "fcp": 244,
+      "lcp": 244,
+      "cls": 0,
+      "tbt": 113,
+      "longTaskCount": 2,
+      "jsKB": 262.986,
+      "interaction": null
+    },
+    {
+      "profile": "mobile",
+      "page": "dashboard",
+      "fcp": 244,
+      "lcp": 868,
+      "cls": 0,
+      "tbt": 500,
+      "longTaskCount": 5,
+      "jsKB": 275.894,
+      "interaction": null
+    },
+    {
+      "profile": "mobile",
+      "page": "roadmap",
+      "fcp": 248,
+      "lcp": 660,
+      "cls": 0,
+      "tbt": 80,
+      "longTaskCount": 2,
+      "jsKB": 151.385,
+      "interaction": null
+    },
+    {
+      "profile": "mobile",
+      "page": "modules",
+      "fcp": 248,
+      "lcp": 772,
+      "cls": 0.002,
+      "tbt": 248,
+      "longTaskCount": 4,
+      "jsKB": 280.871,
+      "interaction": null
+    },
+    {
+      "profile": "mobile",
+      "page": "module-detail",
+      "fcp": 248,
+      "lcp": 664,
+      "cls": 0,
+      "tbt": 91,
+      "longTaskCount": 2,
+      "jsKB": 149.121,
+      "interaction": null
+    },
+    {
+      "profile": "mobile",
+      "page": "lesson",
+      "fcp": 240,
+      "lcp": 1220,
+      "cls": 0,
+      "tbt": 397,
+      "longTaskCount": 7,
+      "jsKB": 385.665,
+      "interaction": null
+    }
+  ]
+}

@@ -54,7 +54,30 @@ async function open(page: Page, url: string, dark: boolean) {
   await page.goto(url);
   await page.waitForLoadState("load");
   if (dark) await page.evaluate(() => document.documentElement.classList.add("dark"));
-  await page.waitForTimeout(400); // chờ transition màu
+  // Đo màu ở trạng thái cuối: chờ transition màu + hiệu ứng xuất hiện (opacity) kết thúc thật
+  await settle(page);
+}
+
+/**
+ * Chờ mọi animation/transition hữu hạn kết thúc thật (bỏ qua hiệu ứng lặp vô hạn như node đang học "thở").
+ * Quá 5 giây mà vẫn còn hiệu ứng chưa xong → báo lỗi kèm danh sách (một hiệu ứng kẹt là lỗi thật, không chờ mù).
+ */
+async function settle(page: Page) {
+  // Nội dung thật thay skeleton loading.tsx (React có thể giữ fallback thêm ~300ms sau khi tải xong)
+  await expect(page.locator("[data-loading]")).toHaveCount(0);
+  const stuck = await page.evaluate(async () => {
+    const pending = document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity);
+    const done = Promise.all(pending.map((a) => a.finished.catch(() => undefined))).then(() => true);
+    if (await Promise.race([done, new Promise<false>((r) => setTimeout(() => r(false), 5000))])) return [];
+    return pending
+      .filter((a) => a.playState !== "finished" && a.playState !== "idle")
+      .map((a) => {
+        const el = (a.effect as KeyframeEffect | null)?.target as Element | null;
+        const name = "animationName" in a ? `animation ${(a as CSSAnimation).animationName}` : "transitionProperty" in a ? `transition ${(a as CSSTransition).transitionProperty}` : "waapi";
+        return `${name} · ${a.playState} · t=${Math.round(Number(a.currentTime))}/${Math.round(Number(a.effect?.getComputedTiming().endTime))} · <${el?.tagName.toLowerCase()} class="${el?.getAttribute("class")?.slice(0, 80)}">`;
+      });
+  });
+  expect(stuck, `hiệu ứng không kết thúc trên ${page.url()}`).toEqual([]);
 }
 
 async function scan(page: Page, where: Omit<Finding, "id" | "impact" | "help" | "nodes" | "targets">): Promise<Finding[]> {

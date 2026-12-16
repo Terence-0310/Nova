@@ -26,15 +26,16 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={t.id}
+              data-toast
               className={cn(
                 "animate-slide-up pointer-events-auto flex gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-[var(--shadow-pop)]",
-                t.tone === "celebrate" && "bg-accent text-accent-ink",
+                t.tone === "celebrate" && "bg-reward text-reward-ink",
               )}
             >
               <I className={cn("mt-0.5 h-5 w-5 shrink-0", t.tone === "error" ? "text-danger" : t.tone === "success" ? "text-success" : "text-headline")} />
               <div className="min-w-0 flex-1">
-                <p className={cn("text-sm font-bold", t.tone === "celebrate" ? "text-accent-ink" : "text-headline")}>{t.title}</p>
-                {t.body && <p className={cn("mt-0.5 text-sm", t.tone === "celebrate" ? "text-accent-ink/80" : "text-paragraph")}>{t.body}</p>}
+                <p className={cn("text-sm font-bold", t.tone === "celebrate" ? "text-reward-ink" : "text-headline")}>{t.title}</p>
+                {t.body && <p className={cn("mt-0.5 text-sm", t.tone === "celebrate" ? "text-reward-ink/80" : "text-paragraph")}>{t.body}</p>}
               </div>
               <button aria-label="Đóng" onClick={() => setItems((s) => s.filter((x) => x.id !== t.id))} className="self-start opacity-60 hover:opacity-100">
                 <X className="h-4 w-4" />

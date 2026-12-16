@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Nền tảng học IT – học từ gốc, nhẹ nhàng, có tiến bộ rõ ràng. Lộ trình lập trình nền tảng và đồ án Nova.",
 };
 
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f8f7fb" }, { media: "(prefers-color-scheme: dark)", color: "#14121d" }], width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f3f7fc" }, { media: "(prefers-color-scheme: dark)", color: "#0e1622" }], width: "device-width", initialScale: 1 };
 
 export const dynamic = "force-dynamic";
 

@@ -71,19 +71,19 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
                 <p className="font-display text-2xl font-bold text-headline">{dueTotal}</p>
                 <p className="text-xs text-paragraph">đến hạn</p>
               </div>
-              <div className="rounded-xl bg-accent-soft p-3">
+              <div className="rounded-xl bg-brand-soft p-3">
                 <p className="font-display text-2xl font-bold text-headline">{todayReviews}</p>
                 <p className="text-xs text-paragraph">đã ôn</p>
               </div>
             </div>
             <div className="mt-3 flex flex-col gap-1.5 text-sm">
-              <Link href="/review" className={cn("rounded-lg px-3 py-2 font-medium", mode === "due" && !sp.limit ? "bg-accent text-accent-ink" : "hover:bg-secondary")}>
+              <Link href="/review" className={cn("rounded-lg px-3 py-2 font-medium", mode === "due" && !sp.limit ? "bg-brand text-brand-ink" : "hover:bg-secondary")}>
                 Ôn thẻ đến hạn ({dueTotal})
               </Link>
-              <Link href="/review?limit=5" className={cn("rounded-lg px-3 py-2 font-medium", sp.limit === "5" ? "bg-accent text-accent-ink" : "hover:bg-secondary")}>
+              <Link href="/review?limit=5" className={cn("rounded-lg px-3 py-2 font-medium", sp.limit === "5" ? "bg-brand text-brand-ink" : "hover:bg-secondary")}>
                 Chỉ 5 thẻ thôi
               </Link>
-              <Link href="/review?mode=forgotten" className={cn("rounded-lg px-3 py-2 font-medium", mode === "forgotten" ? "bg-accent text-accent-ink" : "hover:bg-secondary")}>
+              <Link href="/review?mode=forgotten" className={cn("rounded-lg px-3 py-2 font-medium", mode === "forgotten" ? "bg-brand text-brand-ink" : "hover:bg-secondary")}>
                 Phần đã quên ({forgotten})
               </Link>
             </div>
@@ -94,7 +94,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
               {upcoming.map((u) => (
                 <div key={u.key} className="flex flex-1 flex-col items-center gap-1" title={`${u.date}: ${u.count} thẻ`}>
                   <span className="text-[11px] font-semibold text-headline">{u.count || ""}</span>
-                  <div className={cn("w-full rounded-t-[4px]", u.label === "Hôm nay" ? "bg-accent ring-1 ring-stroke" : "bg-headline")} style={{ height: `${Math.max(4, (u.count / maxUp) * 88)}px`, opacity: u.count ? 1 : 0.15 }} />
+                  <div className={cn("w-full rounded-t-[4px]", u.label === "Hôm nay" ? "bg-brand ring-1 ring-stroke" : "bg-headline")} style={{ height: `${Math.max(4, (u.count / maxUp) * 88)}px`, opacity: u.count ? 1 : 0.15 }} />
                   <span className="text-[10px] text-muted">{u.label === "Hôm nay" ? "Nay" : u.label}</span>
                 </div>
               ))}

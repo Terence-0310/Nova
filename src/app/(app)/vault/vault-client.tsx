@@ -93,7 +93,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
               role="tab"
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
-              className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold", tab === t.key ? "bg-accent text-accent-ink" : "text-paragraph hover:bg-secondary")}
+              className={cn("flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold", tab === t.key ? "bg-brand text-brand-ink" : "text-paragraph hover:bg-secondary")}
             >
               <t.icon className="h-4 w-4" /> {t.label}
             </button>
@@ -210,7 +210,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
         <>
           <div className="mb-4 flex flex-wrap gap-1.5">
             {["ALL", ...Object.keys(NOTE_TYPES)].map((k) => (
-              <button key={k} onClick={() => setTypeFilter(k)} className={cn("rounded-full border px-3 py-1 text-xs font-semibold", typeFilter === k ? "border-stroke bg-accent text-accent-ink" : "border-line text-paragraph hover:border-stroke/50")}>
+              <button key={k} onClick={() => setTypeFilter(k)} className={cn("rounded-full border px-3 py-1 text-xs font-semibold", typeFilter === k ? "border-stroke bg-brand text-brand-ink" : "border-line text-paragraph hover:border-stroke/50")}>
                 {k === "ALL" ? `Tất cả (${allNotes.length})` : `${NOTE_TYPES[k].label} (${allNotes.filter((n) => n.type === k).length})`}
               </button>
             ))}
@@ -230,7 +230,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
                         <button onClick={() => setOpenNote(expanded ? null : n.id)} className="text-left font-semibold text-headline hover:underline">{n.title}</button>
                         <p className="text-xs text-muted">{T.label}{n.lesson && <> · <Link href={`/lessons/${n.lesson.slug}`} className="underline">{n.lesson.title}</Link></>}</p>
                       </div>
-                      <button onClick={() => run(() => api(`/api/notes/${n.id}`, "PATCH", { pinned: !n.pinned }), n.pinned ? "Đã bỏ ghim" : "Đã ghim")} aria-label="Ghim" className={cn("opacity-40 hover:opacity-100", n.pinned && "opacity-100")}><Pin className={cn("h-4 w-4", n.pinned && "fill-accent")} /></button>
+                      <button onClick={() => run(() => api(`/api/notes/${n.id}`, "PATCH", { pinned: !n.pinned }), n.pinned ? "Đã bỏ ghim" : "Đã ghim")} aria-label="Ghim" className={cn("opacity-40 hover:opacity-100", n.pinned && "opacity-100")}><Pin className={cn("h-4 w-4", n.pinned && "fill-reward")} /></button>
                     </div>
                     <div className={cn("mt-3 flex-1 overflow-hidden", !expanded && "max-h-40")}>
                       <Markdown className="text-sm">{n.type === "SNIPPET" ? "~~~" + (n.language ?? "js") + "\n" + n.content + "\n~~~" : n.content}</Markdown>
@@ -258,7 +258,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
           <div className="grid gap-3 md:grid-cols-2">
             {resources.map((r) => (
               <Card key={r.id} className="group flex gap-3 p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lavender text-lavender-ink"><Link2 className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-brand-ink"><Link2 className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold text-headline">{r.title}</p>
@@ -311,7 +311,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
             {bookmarks.map((b) => (
               <Link key={b.id} href={`/lessons/${b.lesson.slug}`}>
                 <Card className="flex items-center gap-3 p-4 hover:border-stroke">
-                  <Bookmark className="h-5 w-5 fill-accent text-headline" />
+                  <Bookmark className="h-5 w-5 fill-reward text-headline" />
                   <div className="flex-1">
                     <p className="font-semibold text-headline">{b.lesson.title}</p>
                     <p className="text-xs text-muted" suppressHydrationWarning>{b.lesson.module} · {b.lesson.estMinutes} phút · lưu {formatRelative(new Date(b.createdAt))}</p>

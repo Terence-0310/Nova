@@ -6,7 +6,7 @@ Ngày: 2026-12-16. Phạm vi: refactor giao diện trên codebase hiện có. Kh
 
 | Hạng mục | Kết quả | Tệp chính |
 |---|---|---|
-| Design system | Token pastel ngữ nghĩa (bộ ba nền / nền nhạt / mực), token trạng thái học, bóng mềm, motion token, giảm chuyển động. Chỉ một họ chữ là Be Vietnam Pro (đã gỡ Lexend). Không còn bóng cứng, `border-2 border-stroke` hay màu hex của giao diện cũ trong trang. | `src/app/globals.css`, `docs/design/design-system.md` |
+| Design system | Token pastel ngữ nghĩa (bộ ba nền / nền nhạt / mực), token trạng thái học, bóng mềm, motion token, giảm chuyển động. Chỉ một họ chữ là Be Vietnam Pro (đã gỡ Lexend). Không còn bóng cứng, `border-2 border-stroke` hay màu hex của giao diện cũ trong trang. | `src/app/globals.css`, `docs/design/sky-blue-design-system.md` |
 | Component nền | Button, Badge, Progress/Ring, StatusIcon, EmptyState, Input/Switch, PageHeader, Card, CodeBlock | `src/components/ui/*`, `src/components/code-copy.tsx` |
 | Sidebar | Nhóm Học tập / Luyện tập / Cá nhân / Quản trị (chỉ admin). Thu gọn 256↔76px, nhớ bằng cookie nên không nhảy layout. Tooltip khi thu gọn. Active route theo tiền tố khớp dài nhất. | `src/lib/nav.ts`, `src/components/layout/app-shell.tsx` |
 | Di động | Drawer (Esc, lớp phủ, đóng khi đổi route, khóa cuộn, trả focus) và thanh dưới 4 đích + Menu | `app-shell.tsx` |

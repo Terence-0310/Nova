@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
 import { computeStreak } from "@/lib/streak";
 import { evaluateAchievements } from "./achievements";
+import { syncRewards } from "./rewards";
 
 export interface ActivityDelta {
   seconds?: number;
@@ -40,7 +41,9 @@ export async function recordActivity(userId: number, delta: ActivityDelta) {
 
   await checkDailyGoal(userId, updated.minutes, updated.cardsReviewed);
   const unlocked = await evaluateAchievements(userId);
-  return { record: updated, unlocked };
+  // Sau huy hiệu: huy hiệu mới mở cũng là nguồn thưởng sao
+  const rewards = await syncRewards(userId);
+  return { record: updated, unlocked, rewards };
 }
 
 export async function ensureDailyGoal(userId: number) {

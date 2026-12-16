@@ -11,6 +11,6 @@ export default defineConfig({
     command: "node scripts/e2e-server.mjs",
     url: "http://localhost:3100",
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: process.env.E2E_PROD === "1" ? 600_000 : 180_000, // chế độ production phải build trước
   },
 });

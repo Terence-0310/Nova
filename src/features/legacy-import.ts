@@ -5,6 +5,7 @@ import { recomputeLessonStatus, SECTION_COUNT } from "./progress";
 import { enrollLessonCards } from "./flashcards";
 import { logActivity } from "./activity";
 import { evaluateAchievements } from "./achievements";
+import { enrollForLesson } from "./enrollment";
 
 /** Kế hoạch nhập cho từng bài – tính trước để xem trước (dry run) và để ghi. */
 interface LessonPlan {
@@ -213,6 +214,7 @@ export async function applyImport(userId: number, plan: ImportPlan) {
       await prisma.lessonProgress.update({ where: { id: existing.id }, data: { ...data, maxSection: Math.max(existing.maxSection, data.maxSection) } });
     } else {
       await prisma.lessonProgress.create({ data: { userId, lessonId: p.lessonId, status: "IN_PROGRESS", currentSection: 0, ...data } });
+      await enrollForLesson(userId, p.lessonId); // tiến độ nhập vào cũng là khóa đang học
     }
     lessonsUpdated++;
 

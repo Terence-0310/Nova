@@ -25,7 +25,7 @@ function fixtureLessons(n: number, statuses: LessonStatus[] = []): JourneyLesson
 const NUMS = /-?\d+(\.\d+)?/g;
 
 describe("computeJourneyLayout", () => {
-  const counts = [1, 5, 10, 30, 100];
+  const counts = [1, 3, 5, 10, 30, 100];
   const widths = [320, 360, 390, 600, 768, 900, 1024, 1280, 1440, 1600];
 
   for (const n of counts)
@@ -88,7 +88,8 @@ describe("computeJourneyLayout", () => {
 describe("trạng thái nút từ tiến độ thật", () => {
   it("map đúng status → state", () => {
     expect(lessonState({ id: 1, status: "PASSED", ready: true }, null)).toBe("COMPLETED");
-    expect(lessonState({ id: 1, status: "MASTERED", ready: true }, 1)).toBe("COMPLETED");
+    // V8: thành thạo là trạng thái riêng, chỉ từ status MASTERED do server ghi (kể cả khi trùng bài "đang học")
+    expect(lessonState({ id: 1, status: "MASTERED", ready: true }, 1)).toBe("MASTERED");
     expect(lessonState({ id: 2, status: "NOT_STARTED", ready: true }, 2)).toBe("CURRENT");
     expect(lessonState({ id: 3, status: "NEEDS_REVIEW", ready: true }, 2)).toBe("REVIEW_DUE");
     expect(lessonState({ id: 4, status: "IN_PROGRESS", ready: true }, 2)).toBe("CURRENT");
@@ -117,6 +118,15 @@ describe("trạng thái nút từ tiến độ thật", () => {
     expect(sum).toHaveLength(2); // chương rỗng bị bỏ
     expect(sum[1].firstNodeIndex).toBe(4);
     expect(currentNodeIndex(nodes)).toBe(4);
+  });
+
+  it("MASTERED chỉ đến từ tiến độ thật; bài thành thạo không bị coi là bài 'đang mở'", () => {
+    for (const status of ["NOT_STARTED", "IN_PROGRESS", "PASSED", "NEEDS_REVIEW"] as LessonStatus[])
+      expect(lessonState({ id: 1, status, ready: true }, 1)).not.toBe("MASTERED");
+    const { nodes } = buildJourney([{ id: 1, title: "A", lessons: fixtureLessons(3, ["MASTERED", "PASSED"]) }], null, 9);
+    expect(nodes.slice(0, 3).map((n) => n.state)).toEqual(["MASTERED", "COMPLETED", "AVAILABLE"]);
+    expect(nodes[3].state).toBe("BOSS"); // chương chưa xong hết
+    expect(currentNodeIndex(nodes)).toBe(2);
   });
 
   it("fixture 30+ bài vẫn dựng đủ nút", () => {

@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { computeJourneyLayout } from "@/lib/journey-layout";
-import type { JourneyNode as Node } from "@/lib/journey";
+import { isWalked, type JourneyNode as Node } from "@/lib/journey";
 import { JourneyNode } from "./journey-node";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -51,12 +51,13 @@ export function JourneyPath({ nodes, selectedKey, onSelect, registerNode, maxCol
         <>
           <svg data-journey-path width={layout.width} height={layout.height} className="pointer-events-none absolute inset-0" aria-hidden focusable="false">
             {layout.segments.map((d, i) => (
-              <path key={`bg-${i}`} d={d} fill="none" strokeWidth={14} strokeLinecap="round" className="stroke-lavender-soft" />
+              <path key={`bg-${i}`} d={d} fill="none" strokeWidth={20} strokeLinecap="round" className="stroke-brand-soft" />
             ))}
             {layout.segments.map((d, i) => {
-              const walked = nodes[i].state === "COMPLETED" && (nodes[i + 1].state === "COMPLETED" || nodes[i + 1].state === "CURRENT" || nodes[i + 1].state === "REVIEW_DUE");
+              const walked = isWalked(nodes[i].state) && (isWalked(nodes[i + 1].state) || nodes[i + 1].state === "CURRENT" || nodes[i + 1].state === "REVIEW_DUE");
               return walked ? (
-                <path key={`fg-${i}`} d={d} fill="none" strokeWidth={6} strokeLinecap="round" className="stroke-state-completed" />
+                // Đoạn đã đi: vẽ dần theo thứ tự (pathLength=1 → dash chuẩn hoá, không phải đo độ dài path)
+                <path key={`fg-${i}`} d={d} pathLength={1} fill="none" strokeWidth={10} strokeLinecap="round" className="animate-path-draw stroke-state-completed" style={{ "--i": i } as React.CSSProperties} />
               ) : (
                 <path key={`fg-${i}`} d={d} fill="none" strokeWidth={3} strokeLinecap="round" strokeDasharray="2 10" className="stroke-stroke" />
               );
@@ -67,6 +68,7 @@ export function JourneyPath({ nodes, selectedKey, onSelect, registerNode, maxCol
               key={n.key}
               ref={(el) => registerNode(n.key, el)}
               node={n}
+              index={i}
               number={numbers[i]}
               size={layout.nodeSize}
               x={layout.points[i].x}

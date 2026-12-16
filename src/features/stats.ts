@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { addDays, dayKey, lastNDays, shiftDayKey, startOfWeek, weekdayLabel } from "@/lib/dates";
+import { addDays, dayKey, lastNDays, shiftDayKey, startOfWeek } from "@/lib/dates";
 import { computeStreak, weeklyConsistency } from "@/lib/streak";
 import { isMature } from "@/lib/srs";
 import { ACHIEVEMENTS } from "@/lib/achievements-def";
@@ -36,34 +36,24 @@ export async function getWeekComparison(userId: number) {
 export async function getDashboardData(userId: number) {
   const now = new Date();
   const today = dayKey(now);
-  const fourteen = lastNDays(14, now);
 
-  const [roadmap, records, settings, goal, dueCards, lastAttempt, mistakes, notes, resourceCount, noteCount, bookmarkCount, cardsCount, activity, achievementsUnlocked, reflection, unreadCount, week] =
-    await Promise.all([
-      getRoadmap(userId),
-      prisma.streakRecord.findMany({ where: { userId }, orderBy: { date: "asc" } }),
-      prisma.userSettings.findUnique({ where: { userId } }),
-      ensureDailyGoal(userId),
-      prisma.flashcardState.count({ where: { userId, dueAt: { lte: now } } }),
-      prisma.quizAttempt.findFirst({ where: { userId }, orderBy: { createdAt: "desc" }, include: { quiz: { include: { lesson: { select: { title: true, slug: true } } } } } }),
-      prisma.mistakeRecord.findMany({ where: { userId, resolved: false }, include: { lesson: { select: { title: true, slug: true } } } }),
-      prisma.note.findMany({ where: { userId, type: { not: "REFLECTION" } }, orderBy: { updatedAt: "desc" }, take: 4, include: { lesson: { select: { title: true, slug: true } } } }),
-      prisma.resource.count({ where: { userId } }),
-      prisma.note.count({ where: { userId } }),
-      prisma.bookmark.count({ where: { userId } }),
-      prisma.flashcardState.count({ where: { userId } }),
-      prisma.activityLog.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 6 }),
-      prisma.userAchievement.count({ where: { userId } }),
-      prisma.note.findFirst({ where: { userId, type: "REFLECTION", createdAt: { gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } } }),
-      prisma.notification.count({ where: { userId, read: false } }),
-      getWeekComparison(userId),
-    ]);
+  const [roadmap, records, settings, goal, dueCards, mistakes, activity, achievementsUnlocked, reflection, enrollments] = await Promise.all([
+    getRoadmap(userId),
+    prisma.streakRecord.findMany({ where: { userId }, orderBy: { date: "asc" } }),
+    prisma.userSettings.findUnique({ where: { userId } }),
+    ensureDailyGoal(userId),
+    prisma.flashcardState.count({ where: { userId, dueAt: { lte: now } } }),
+    prisma.mistakeRecord.findMany({ where: { userId, resolved: false }, include: { lesson: { select: { title: true, slug: true } } } }),
+    prisma.activityLog.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.userAchievement.count({ where: { userId } }),
+    prisma.note.findFirst({ where: { userId, type: "REFLECTION", createdAt: { gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } } }),
+    prisma.enrollment.findMany({ where: { userId }, select: { moduleId: true, createdAt: true } }),
+  ]);
 
-  const activeDays = records.filter(isActive).map((r) => r.date);
-  const streak = computeStreak(activeDays, today);
+  const active = records.filter(isActive);
+  const streak = computeStreak(active.map((r) => r.date), today);
   const plan = await getWeekPlan(userId, roadmap, settings);
   const todayRec = records.find((r) => r.date === today);
-  const recMap = new Map(records.map((r) => [r.date, r]));
 
   // Chủ đề còn yếu: gom lỗi chưa khắc phục theo bài + bài NEEDS_REVIEW
   const weakMap = new Map<string, { slug: string; title: string; mistakes: number; status?: string; score?: number | null }>();
@@ -80,35 +70,44 @@ export async function getDashboardData(userId: number) {
   }
   const weakTopics = [...weakMap.values()].sort((a, b) => (b.status ? 1 : 0) - (a.status ? 1 : 0) || b.mistakes - a.mistakes).slice(0, 4);
 
+  // Khóa đã ghi danh, khóa vừa học gần nhất lên trước (lần mở bài cuối, rồi tới lúc ghi danh)
+  const enrolledAt = new Map(enrollments.map((e) => [e.moduleId, e.createdAt.getTime()]));
+  const lastSeen = (m: (typeof roadmap.modules)[number]) =>
+    Math.max(0, ...m.chapters.flatMap((c) => c.lessons.map((l) => l.lastVisitedAt?.getTime() ?? 0)));
+  const courses = roadmap.modules
+    .filter((m) => enrolledAt.has(m.id))
+    .map((m) => ({
+      slug: m.slug,
+      title: m.title,
+      icon: m.icon,
+      done: m.done,
+      total: m.total,
+      percent: m.percent,
+      mastered: m.chapters.reduce((s, c) => s + c.lessons.filter((l) => l.status === "MASTERED").length, 0),
+      seen: Math.max(lastSeen(m), enrolledAt.get(m.id)!),
+    }))
+    .sort((a, b) => b.seen - a.seen);
+
   return {
     roadmap,
     plan,
     streak,
-    weekly: weeklyConsistency(activeDays, today),
-    week,
     settings,
     goal,
     today: {
       minutes: todayRec?.minutes ?? 0,
       cards: todayRec?.cardsReviewed ?? 0,
       sections: todayRec?.sectionsDone ?? 0,
-      lessons: todayRec?.lessonsCompleted ?? 0,
-      quizzes: todayRec?.quizzesTaken ?? 0,
     },
-    chart: fourteen.map((d) => ({ date: d, label: `${weekdayLabel(d)} ${d.slice(8)}/${d.slice(5, 7)}`, minutes: recMap.get(d)?.minutes ?? 0, isToday: d === today })),
+    /** Ngày có hoạt động học thật → lịch học. */
+    days: Object.fromEntries(active.map((r) => [r.date, { minutes: r.minutes, cards: r.cardsReviewed, sections: r.sectionsDone }])),
     dueCards,
-    lastAttempt: lastAttempt
-      ? { score: lastAttempt.score, lesson: lastAttempt.quiz?.lesson ?? null, kind: lastAttempt.kind, createdAt: lastAttempt.createdAt }
-      : null,
     weakTopics,
-    reviewLessons: roadmap.lessons.filter((l) => l.status === "NEEDS_REVIEW").slice(0, 3),
-    recentNotes: notes,
-    vault: { notes: noteCount, resources: resourceCount, bookmarks: bookmarkCount, cards: cardsCount },
+    courses,
     activity,
     achievementsUnlocked,
     achievementsTotal: ACHIEVEMENTS.length,
     reflection,
-    unreadCount,
   };
 }
 

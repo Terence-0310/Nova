@@ -35,9 +35,11 @@ test.describe("tài khoản demo", () => {
 
 test("dashboard hiển thị tiến độ và nút tiếp tục học", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Hôm nay chỉ cần 1 bước nhỏ")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Tiếp tục bài đang học/ })).toBeVisible();
-  await expect(page.getByText("Chuỗi ngày học")).toBeVisible();
+  // Dashboard V8: CTA học tiếp, nhiệm vụ ngày từ sổ cái phần thưởng, lịch học, tiến độ khóa đã ghi danh
+  await expect(page.getByRole("link", { name: /Tiếp tục học/ })).toBeVisible();
+  await expect(page.getByText(/Nhiệm vụ hôm nay \d\/3/)).toBeVisible();
+  await expect(page.getByRole("group", { name: /Lịch tháng/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tiến độ của bạn" })).toBeVisible();
 });
 
 test("resume mở đúng bài và lưu bước học sau khi tải lại", async ({ page }) => {
@@ -95,7 +97,13 @@ test("ghi chú lưu vào kho và tìm được bằng từ khóa không dấu", 
   await expect(page.getByText("Mẹo vòng lặp E2E")).toBeVisible();
 });
 
+});
+
 test("bắt đầu lại → onboarding → vào dashboard", async ({ page }) => {
+  // Tài khoản riêng: thao tác này xóa dữ liệu học, không được chạm vào tài khoản demo mà các test song song đang dùng
+  const reg = await page.request.post("/api/auth/register", { data: { name: "Reset", email: `e2e-reset-${Date.now()}@nova.test`, password: "matkhau123" } });
+  expect(reg.ok()).toBe(true);
+  expect((await page.request.post("/api/onboarding", { data: { name: "Reset", level: "BEGINNER" } })).ok()).toBe(true);
   await page.goto("/settings");
   await page.waitForLoadState("networkidle"); // chờ hydrate trên dev server
   await page.getByLabel(/Gõ/).fill("BAT DAU LAI");
@@ -113,7 +121,6 @@ test("bắt đầu lại → onboarding → vào dashboard", async ({ page }) =>
   await expect(page).toHaveURL("http://localhost:3100/");
   await expect(page.getByText(/Tester/).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Bắt đầu học/ })).toBeVisible();
-});
 });
 
 test("đăng ký tài khoản mới: dữ liệu tách biệt hoàn toàn với tài khoản khác", async ({ page }) => {

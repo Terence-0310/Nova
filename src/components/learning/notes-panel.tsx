@@ -111,14 +111,14 @@ export function NotesPanel({ lessonId, initial }: { lessonId: number; initial: N
               {n.type === "SNIPPET" ? <Code2 className="mt-0.5 h-4 w-4 shrink-0 text-muted" /> : <NotebookPen className="mt-0.5 h-4 w-4 shrink-0 text-muted" />}
               <p className="flex-1 text-sm font-semibold text-headline">{n.title}</p>
               <button onClick={() => togglePin(n)} aria-label="Ghim" className={cn("opacity-50 hover:opacity-100", n.pinned && "text-headline opacity-100")}>
-                <Pin className={cn("h-3.5 w-3.5", n.pinned && "fill-accent")} />
+                <Pin className={cn("h-3.5 w-3.5", n.pinned && "fill-reward")} />
               </button>
               <button onClick={() => remove(n.id)} aria-label="Xóa" className="opacity-0 transition-opacity hover:text-danger group-hover:opacity-60">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>
             {n.type === "SNIPPET" ? (
-              <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-[#28243d] p-2.5 font-mono text-xs text-[#fffffe]">{n.content}</pre>
+              <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-code-bg p-2.5 font-mono text-xs text-code-ink">{n.content}</pre>
             ) : (
               <p className="mt-1 line-clamp-4 whitespace-pre-line text-sm text-paragraph">{n.content}</p>
             )}

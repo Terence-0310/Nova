@@ -26,7 +26,7 @@ const BUTTONS: { rating: Rating; label: string; key: string; cls: string }[] = [
   { rating: "AGAIN", label: "Again", key: "1", cls: "bg-danger-soft text-danger border-danger/40 hover:bg-danger hover:text-white" },
   { rating: "HARD", label: "Hard", key: "2", cls: "bg-peach-soft text-peach-ink border-peach-ink/30 hover:bg-peach" },
   { rating: "GOOD", label: "Good", key: "3", cls: "bg-secondary text-headline border-tertiary hover:bg-tertiary" },
-  { rating: "EASY", label: "Easy", key: "4", cls: "bg-accent text-accent-ink border-stroke hover:brightness-95" },
+  { rating: "EASY", label: "Easy", key: "4", cls: "bg-reward text-reward-ink border-stroke hover:brightness-95" },
 ];
 
 export function ReviewSession({ cards: initial, dueTotal, mode }: { cards: Card[]; dueTotal: number; mode: string }) {

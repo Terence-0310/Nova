@@ -5,7 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { getUser } from "@/features/user";
 import { getStreak } from "@/features/activity";
 import { prisma } from "@/lib/db";
-import { DONE_STATUSES, percent } from "@/lib/progress-logic";
+import { levelFromXp } from "@/lib/rewards";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
@@ -14,14 +14,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Trạng thái thu gọn sidebar đọc ở server → không nhảy layout khi tải trang
   const sidebarCollapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "collapsed";
   const now = new Date();
-  const [streak, dueCards, unread, mistakes, total, done] = await Promise.all([
+  const [streak, dueCards, unread, mistakes, rewards] = await Promise.all([
     getStreak(user.id),
     prisma.flashcardState.count({ where: { userId: user.id, dueAt: { lte: now } } }),
     prisma.notification.count({ where: { userId: user.id, read: false } }),
     prisma.mistakeRecord.count({ where: { userId: user.id, resolved: false } }),
-    prisma.lesson.count(),
-    prisma.lessonProgress.count({ where: { userId: user.id, status: { in: DONE_STATUSES } } }),
+    prisma.rewardEvent.aggregate({ where: { userId: user.id }, _sum: { xp: true } }),
   ]);
+  const xp = rewards._sum.xp ?? 0;
 
   return (
     <AppShell
@@ -34,7 +34,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         dueCards,
         unread,
         mistakes,
-        overallPercent: percent(done, total),
+        xp,
+        level: levelFromXp(xp).level,
         theme: user.settings.theme,
         browserNotifications: user.settings.browserNotifications,
         sidebarCollapsed,

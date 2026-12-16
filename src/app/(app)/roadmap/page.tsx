@@ -50,7 +50,7 @@ export default async function RoadmapPage() {
           <Progress value={scopePct} size="lg" className="mt-3" label="Tiến độ lộ trình" />
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {r.tracks.map((t) => (
-              <div key={t.id} className={cn("rounded-xl border p-3", t.active ? "border-lavender bg-lavender-soft/60" : "border-line")}>
+              <div key={t.id} className={cn("rounded-xl border p-3", t.active ? "border-brand bg-brand-soft/60" : "border-line")}>
                 <div className="flex items-center justify-between gap-2 text-sm">
                   <span className="min-w-0 truncate font-semibold text-headline">{t.title}</span>
                   <span className="shrink-0 tabular-nums text-muted">
@@ -66,8 +66,8 @@ export default async function RoadmapPage() {
           </div>
         </Card>
         {r.next && (
-          <Card className="flex flex-col border-lavender bg-lavender-soft p-5">
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-lavender-ink">
+          <Card className="flex flex-col border-brand bg-brand-soft p-5">
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-ink">
               <Sparkles className="h-4 w-4" aria-hidden /> Gợi ý học tiếp
             </p>
             <p className="mt-2 font-display text-lg font-bold leading-snug text-headline">{r.next.title}</p>
@@ -103,8 +103,8 @@ export default async function RoadmapPage() {
             <ul className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {g.modules.map((m) => (
                 <li key={m.slug}>
-                  <Link href={`/modules/${m.slug}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-lavender">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lavender-soft text-lavender-ink">
+                  <Link href={`/modules/${m.slug}`} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3 hover:border-brand">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-ink">
                       <Icon name={m.icon} className="h-5 w-5" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">

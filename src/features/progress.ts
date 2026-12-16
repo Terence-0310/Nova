@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { parseJson } from "@/lib/utils";
 import { TRACKS, inTrack, normalizeTrack, type ActiveTrack, type TrackId } from "@/lib/tracks";
 import { deriveStatus, isDone, percent, pickNextLesson, type LessonStatus } from "@/lib/progress-logic";
+import { syncRewards } from "./rewards";
 
 export const LESSON_SECTIONS = [
   { key: "intro", label: "Mục tiêu" },
@@ -183,6 +184,8 @@ export async function recomputeLessonStatus(userId: number, lessonId: number) {
     where: { id: p.id },
     data: { status, completedAt: becameDone ? new Date() : p.completedAt },
   });
+  // Vừa qua bài hoặc vừa lên MASTERED → ghi thưởng (idempotent, gọi thừa cũng không cộng trùng)
+  if (isDone(status) && status !== p.status) await syncRewards(userId);
   return { progress: updated, becameDone, previous: p.status };
 }
 

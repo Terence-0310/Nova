@@ -41,7 +41,7 @@ export function TrackSwitcher({ value, className }: { value: ActiveTrack; classN
           onClick={() => pick(t.id)}
           className={cn(
             "rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors",
-            current === t.id ? "bg-accent text-accent-ink ring-2 ring-stroke" : "text-paragraph hover:bg-secondary",
+            current === t.id ? "bg-brand text-brand-ink ring-2 ring-stroke" : "text-paragraph hover:bg-secondary",
           )}
         >
           {t.label}

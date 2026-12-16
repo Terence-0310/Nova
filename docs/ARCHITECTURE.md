@@ -125,6 +125,38 @@ Bài chưa đủ tiên quyết vẫn mở được (người học có quyền c
 ### 5.5 Huy hiệu
 `src/lib/achievements-def.ts` định nghĩa 17 huy hiệu. Mỗi huy hiệu gồm một *metric* và một *threshold*, ví dụ `streak ≥ 7` hoặc `cardsReviewed ≥ 50`. `evaluateAchievements` đếm metric từ DB (StreakRecord, LessonProgress, QuizAttempt, FlashcardReview, Note, Resource, MistakeRecord) mỗi khi có hoạt động. Huy hiệu nào vừa đạt ngưỡng sẽ được ghi vào `UserAchievement`, kèm notification và activity log. Trong code không có huy hiệu nào được "cấp sẵn".
 
+### 5.6 XP, Nova Stars và ghi danh
+
+**Sổ cái `RewardEvent`** (chỉ thêm). Mỗi phần thưởng có `sourceKey` duy nhất theo người dùng, có ràng buộc `unique(userId, sourceKey)`. `syncRewards` (src/features/rewards.ts) tính mọi phần thưởng đã đạt từ dữ liệu thật bằng `earnedRewards` (src/lib/rewards.ts), rồi ghi phần còn thiếu bằng `INSERT … ON CONFLICT DO NOTHING RETURNING`. Gọi lặp lại hoặc song song đều chỉ cộng một lần; `RETURNING` cho biết đúng request nào vừa ghi.
+
+| Nguồn | `sourceKey` | XP | Sao |
+|---|---|---|---|
+| Qua bài (PASSED/MASTERED) | `lesson-pass:{lessonId}` | 30 | 0 |
+| Thành thạo (MASTERED) | `lesson-master:{lessonId}` | 20 | 1 |
+| Lab lộ trình Nova | `path:{key}` | số phút của lab | 0 |
+| Boss lộ trình Nova | `path:{key}` | XP của boss | 3 |
+| Huy hiệu | `ach:{code}` | 0 | 1 |
+| Mốc streak 7/30/100 ngày | `streak:{n}:{ngày bắt đầu chuỗi}` | 0 | 2/5/10 |
+| Nhiệm vụ: một phần bài học / ôn một thẻ / tự giải thích (≥ 20 ký tự) | `quest:{ngày}:{id}` | 30 / 5 / 10 | 0 |
+| Xong cả 3 nhiệm vụ | `quest-all:{ngày}` | 0 | 1 |
+
+Quy tắc:
+
+- Không có thưởng cho đăng nhập hay tải trang: `GET /api/rewards` chỉ đọc.
+- Ghi thưởng xảy ra ở `recordActivity`, ở `recomputeLessonStatus` (khi vừa qua bài hoặc vừa lên MASTERED) và khi lưu ghi chú tự giải thích.
+- Phần thưởng đã ghi không bị thu hồi. Bỏ tick rồi tick lại không được cộng lần hai.
+- Ngày tính theo giờ server, nên đổi múi giờ ở máy người dùng không lấy thêm được ngày thưởng.
+- Cấp độ: cần 50·L·(L−1) XP để đạt cấp L.
+- XP ghi nhận hoạt động; thành thạo chỉ dựa trên trạng thái MASTERED (có bằng chứng).
+- Dữ liệu có từ trước khi có sổ cái: chạy `npm run rewards:backfill` một lần sau migration `rewards_enrollment`. Chạy lại an toàn.
+
+**Ghi danh `Enrollment`**: `unique(userId, moduleId)`.
+
+- Mở bài đầu tiên của một module thì tự ghi danh module đó. Ghi danh không bao giờ chặn việc học.
+- Rời khóa chỉ xóa bản ghi ghi danh, giữ nguyên tiến độ và phần thưởng.
+- Migration backfill ghi danh từ `LessonProgress` sẵn có.
+- API: `POST /api/enrollments {module}` trả 201 nếu tạo mới, 200 nếu đã có. `DELETE /api/enrollments?module=`.
+
 ## 6. Nhắc học và thông báo
 
 - **ReminderEngine** (client) gọi `POST /api/reminders/check` khi app mở và sau đó cứ 60 giây một lần.

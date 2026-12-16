@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronsLeft, ChevronsRight, Flame, Focus, LogOut, Menu, Moon, Search, Settings, Sparkles, Sun, X } from "lucide-react";
+import { Flame, Focus, LogOut, Menu, Moon, Search, Settings, Sun, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
-import { ADMIN_GROUP, MOBILE_NAV, NAV_GROUPS, SIDEBAR_COOKIE, activeHref, type NavGroup, type NavItem } from "@/lib/nav";
+import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SIDEBAR_COOKIE, activeHref, leaves, type NavBadge } from "@/lib/nav";
+import { Sidebar, type ShowTip } from "./sidebar";
 import { NotificationBell } from "./notification-bell";
 import { ReminderEngine } from "./reminder-engine";
 import { api } from "@/lib/api-client";
@@ -20,7 +21,8 @@ interface ShellData {
   dueCards: number;
   unread: number;
   mistakes: number;
-  overallPercent: number;
+  xp: number;
+  level: number;
   theme: string;
   browserNotifications: boolean;
   sidebarCollapsed?: boolean;
@@ -28,17 +30,6 @@ interface ShellData {
 
 const FocusCtx = createContext<{ focus: boolean; setFocus: (v: boolean) => void }>({ focus: false, setFocus: () => {} });
 export const useFocusMode = () => useContext(FocusCtx);
-
-function Logo({ compact }: { compact?: boolean }) {
-  return (
-    <span className="flex min-w-0 items-center gap-2.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-ink">
-        <Sparkles className="h-5 w-5" aria-hidden />
-      </span>
-      {!compact && <span className="truncate font-display text-[17px] font-extrabold tracking-tight text-headline">Nova Academy</span>}
-    </span>
-  );
-}
 
 export function AppShell({ data, children }: { data: ShellData; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -50,7 +41,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const [menu, setMenu] = useState(false);
   const [collapsed, setCollapsed] = useState(!!data.sidebarCollapsed);
   const [drawer, setDrawer] = useState(false);
-  const [tip, setTip] = useState<{ label: string; top: number } | null>(null);
+  const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -106,117 +97,36 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
     return () => window.removeEventListener("keydown", onKey);
   }, [menu]);
 
-  const groups: NavGroup[] = useMemo(() => [...NAV_GROUPS, ...(data.isAdmin ? [ADMIN_GROUP] : [])], [data.isAdmin]);
-  const current = useMemo(() => activeHref(pathname, groups.flatMap((g) => g.items)), [pathname, groups]);
+  const actions = useMemo(() => [...RAIL_ACTIONS, ...(data.isAdmin ? [ADMIN_ACTION] : [])], [data.isAdmin]);
+  const current = useMemo(() => activeHref(pathname, leaves([...PRIMARY_NAV, ...actions])), [pathname, actions]);
   const mobileCurrent = useMemo(() => activeHref(pathname, MOBILE_NAV), [pathname]);
-  const badges: Record<string, number> = { due: data.dueCards, unread, mistakes: data.mistakes };
-
-  const showTip = (label: string) => (e: React.SyntheticEvent<HTMLElement>) => {
-    if (!collapsed) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    setTip({ label, top: r.top + r.height / 2 });
+  const badges: Record<NavBadge, number> = { due: data.dueCards, unread, mistakes: data.mistakes };
+  const search = (text: string) => router.push(`/search?q=${encodeURIComponent(text)}`);
+  // Tooltip cho mục chỉ có icon (sidebar thu gọn, thanh dọc): đặt cạnh phải sidebar, position:fixed để không bị overflow cắt
+  const showTip: ShowTip = (label, el) => {
+    if (!label || !el) return setTip(null);
+    const r = el.getBoundingClientRect();
+    const aside = el.closest("aside")?.getBoundingClientRect();
+    setTip({ label, top: r.top + r.height / 2, left: Math.max(r.right, aside?.right ?? r.right) + 10 });
   };
-
-  const renderItem = (item: NavItem, opts: { compact: boolean }) => {
-    const active = current === item.href;
-    const count = item.badge ? badges[item.badge] : 0;
-    return (
-      <li key={item.href}>
-        <Link
-          href={item.href}
-          aria-current={active ? "page" : undefined}
-          aria-label={opts.compact ? (count > 0 ? `${item.label} (${count})` : item.label) : undefined}
-          onMouseEnter={showTip(item.label)}
-          onFocus={showTip(item.label)}
-          onMouseLeave={() => setTip(null)}
-          onBlur={() => setTip(null)}
-          className={cn(
-            "group relative flex h-11 min-w-0 items-center gap-3 rounded-xl text-sm font-medium transition-colors duration-150",
-            opts.compact ? "justify-center px-0" : "px-3",
-            active ? "bg-lavender-soft text-lavender-ink" : "text-muted hover:bg-surface-2 hover:text-headline",
-          )}
-        >
-          {active && <span aria-hidden className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-lavender-ink" />}
-          <Icon name={item.icon} className="h-5 w-5 shrink-0" strokeWidth={active ? 2.25 : 1.9} aria-hidden />
-          {!opts.compact && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
-          {count > 0 &&
-            (opts.compact ? (
-              <span aria-hidden className="absolute right-3 top-2 h-2 w-2 rounded-full bg-pink-ink" />
-            ) : (
-              <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums", active ? "bg-surface text-lavender-ink" : "bg-pink text-pink-ink")}>{count}</span>
-            ))}
-        </Link>
-      </li>
-    );
-  };
-
-  const renderNav = (compact: boolean, label: string) => (
-    <nav aria-label={label} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-4 no-scrollbar">
-      {groups.map((g) => (
-        <div key={g.id} className="mt-4 first:mt-1">
-          {compact ? (
-            <div aria-hidden className="mx-auto mb-2 h-px w-8 bg-line" />
-          ) : (
-            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{g.label}</p>
-          )}
-          <ul className="space-y-0.5" aria-label={compact ? g.label : undefined}>
-            {g.items.map((it) => renderItem(it, { compact }))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  );
+  const profile = { name: data.name, level: data.level, xp: data.xp };
 
   return (
     <FocusCtx.Provider value={{ focus, setFocus }}>
       <div className={cn("min-h-screen", focus && "focus-mode")}>
-        {/* Sidebar desktop (≥1024px): 256px ↔ 76px */}
+        {/* Sidebar desktop (≥1024px): khung nổi 296px ↔ 64px */}
         <aside
           data-chrome
           className={cn(
-            "fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-sidebar transition-[width] duration-200 ease-out lg:flex",
-            collapsed ? "w-[76px]" : "w-64",
+            "fixed bottom-3 left-3 top-3 z-30 hidden overflow-hidden rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] transition-[width] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)] lg:flex",
+            collapsed ? "w-16" : "w-[296px]",
           )}
         >
-          <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center px-2" : "px-5")}>
-            <Link href="/" aria-label="Nova Academy – Tổng quan" className="min-w-0 rounded-xl">
-              <Logo compact={collapsed} />
-            </Link>
-          </div>
-
-          {!collapsed && (
-            <div className="mx-4 mb-2 rounded-2xl bg-lavender-soft p-3.5">
-              <div className="flex items-center justify-between text-xs text-lavender-ink">
-                <span className="font-medium">Tiến độ tổng</span>
-                <span className="font-bold tabular-nums">{data.overallPercent}%</span>
-              </div>
-              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuenow={data.overallPercent} aria-valuemin={0} aria-valuemax={100} aria-label="Tiến độ tổng">
-                <div className="h-full rounded-full bg-lavender-ink" style={{ width: `${data.overallPercent}%` }} />
-              </div>
-            </div>
-          )}
-
-          {renderNav(collapsed, "Điều hướng chính")}
-
-          <div className={cn("shrink-0 border-t border-line p-3", collapsed && "flex justify-center")}>
-            <button
-              type="button"
-              onClick={toggleCollapsed}
-              aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
-              aria-expanded={!collapsed}
-              onMouseEnter={showTip("Mở rộng thanh bên")}
-              onMouseLeave={() => setTip(null)}
-              className={cn("flex h-10 items-center gap-3 rounded-xl text-sm font-medium text-muted hover:bg-surface-2 hover:text-headline", collapsed ? "w-10 justify-center" : "w-full px-3")}
-            >
-              {collapsed ? <ChevronsRight className="h-5 w-5" aria-hidden /> : <ChevronsLeft className="h-5 w-5" aria-hidden />}
-              {!collapsed && "Thu gọn"}
-            </button>
-          </div>
+          <Sidebar items={PRIMARY_NAV} actions={actions} current={current} badges={badges} variant="desktop" collapsed={collapsed} onToggleCollapsed={toggleCollapsed} onSearch={search} onTip={showTip} profile={profile} />
         </aside>
 
-        {/* Tooltip cho sidebar thu gọn: position:fixed để không bị overflow của nav cắt */}
-        {collapsed && tip && (
-          <div role="tooltip" className="pointer-events-none fixed left-[84px] z-50 -translate-y-1/2 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden" style={{ top: tip.top }}>
+        {tip && (
+          <div role="tooltip" className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden" style={{ top: tip.top, left: tip.left }}>
             {tip.label}
           </div>
         )}
@@ -225,30 +135,18 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
         {drawer && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu điều hướng">
             <button type="button" aria-label="Đóng menu" tabIndex={-1} className="absolute inset-0 bg-primary/40 animate-fade-in" onClick={closeDrawer} />
-            <div ref={drawerRef} className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-surface shadow-[var(--shadow-float)] animate-drawer-in">
-              <div className="flex h-16 shrink-0 items-center justify-between px-4">
-                <Link href="/" className="min-w-0 rounded-xl" onClick={closeDrawer}>
-                  <Logo />
-                </Link>
-                <button type="button" onClick={closeDrawer} aria-label="Đóng menu" className="flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-headline">
-                  <X className="h-5 w-5" aria-hidden />
-                </button>
-              </div>
-              <div className="mx-4 mb-2 flex items-center gap-3 rounded-2xl bg-lavender-soft p-3 text-xs text-lavender-ink">
-                <span className="font-medium">Tiến độ tổng</span>
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface">
-                  <div className="h-full rounded-full bg-lavender-ink" style={{ width: `${data.overallPercent}%` }} />
-                </div>
-                <span className="font-bold tabular-nums">{data.overallPercent}%</span>
-              </div>
-              {renderNav(false, "Điều hướng đầy đủ")}
+            <div ref={drawerRef} className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-float)] animate-drawer-in">
+              <button type="button" onClick={closeDrawer} aria-label="Đóng menu" className="absolute right-3 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-sidebar-item text-headline hover:bg-surface">
+                <X className="h-5 w-5" aria-hidden />
+              </button>
+              <Sidebar items={PRIMARY_NAV} actions={actions} current={current} badges={badges} variant="drawer" collapsed={false} onSearch={search} profile={profile} />
             </div>
           </div>
         )}
 
         {/* Cột chính */}
-        <div className={cn("flex min-h-screen min-w-0 flex-col transition-[padding] duration-200 ease-out", !focus && (collapsed ? "lg:pl-[76px]" : "lg:pl-64"))}>
-          <header data-chrome className="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-sm">
+        <div className={cn("flex min-h-screen min-w-0 flex-col transition-[padding] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)]", !focus && (collapsed ? "lg:pl-[88px]" : "lg:pl-[320px]"))}>
+          <header data-chrome className="sticky top-0 z-20 bg-bg/90 backdrop-blur-sm">
             <div className="flex h-16 min-w-0 items-center gap-2 px-3 sm:gap-3 sm:px-6">
               <button
                 ref={menuBtnRef}
@@ -256,7 +154,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                 onClick={() => setDrawer(true)}
                 aria-label="Mở menu điều hướng"
                 aria-expanded={drawer}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-headline hover:bg-lavender-soft lg:hidden"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-headline hover:bg-brand-soft lg:hidden"
               >
                 <Menu className="h-5 w-5" aria-hidden />
               </button>
@@ -275,7 +173,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                   placeholder="Tìm khóa học, bài học, ghi chú…"
                   aria-label="Tìm kiếm"
                   type="search"
-                  className="h-10 w-full min-w-0 rounded-xl border border-line bg-surface pl-10 pr-3 text-sm text-headline placeholder:text-muted focus:border-lavender-ink focus:outline-none focus:ring-2 focus:ring-lavender"
+                  className="h-11 w-full min-w-0 rounded-full border border-line bg-surface pl-10 pr-4 text-sm text-headline placeholder:text-muted focus:border-brand-ink focus:outline-none focus:ring-2 focus:ring-brand"
                 />
               </form>
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -283,19 +181,21 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                   href="/analytics"
                   title={data.studiedToday ? "Hôm nay đã học – chuỗi ngày an toàn" : "Học 1 bước nhỏ hôm nay để giữ chuỗi ngày"}
                   className={cn(
-                    "flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-bold tabular-nums",
-                    data.studiedToday ? "bg-accent text-accent-ink" : "bg-peach-soft text-peach-ink",
+                    "flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-bold tabular-nums",
+                    data.studiedToday ? "border-line bg-surface text-headline" : "border-peach bg-peach-soft text-peach-ink",
                   )}
                 >
-                  <Flame className="h-[18px] w-[18px]" aria-hidden />
+                  <Flame className={cn("h-[18px] w-[18px]", data.studiedToday && "text-peach-ink")} aria-hidden />
                   <span aria-hidden>{data.streak}</span>
                   <span aria-hidden className="hidden font-medium sm:inline">ngày</span>
                   <span className="sr-only">{`Chuỗi ${data.streak} ngày học${data.studiedToday ? ", hôm nay đã học" : ", hôm nay chưa học"}`}</span>
                 </Link>
-                <button onClick={() => setFocus(true)} className="hidden h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-headline hover:bg-lavender-soft md:flex" title="Bật chế độ tập trung">
-                  <Focus className="h-[18px] w-[18px]" aria-hidden /> <span className="hidden xl:inline">Tập trung</span>
-                </button>
-                <button onClick={toggleTheme} className="hidden h-10 w-10 items-center justify-center rounded-xl text-headline hover:bg-lavender-soft sm:flex" aria-label={dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}>
+                <Link href="/rewards" className="hidden h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-bold tabular-nums text-headline hover:border-brand-strong sm:flex">
+                  <Zap className="h-[18px] w-[18px] text-brand-ink" aria-hidden />
+                  <span aria-hidden>{data.xp} XP</span>
+                  <span className="sr-only">{`${data.xp} XP, cấp ${data.level}`}</span>
+                </Link>
+                <button onClick={toggleTheme} className="hidden h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-headline hover:border-brand-strong sm:flex" aria-label={dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}>
                   {dark ? <Sun className="h-[18px] w-[18px]" aria-hidden /> : <Moon className="h-[18px] w-[18px]" aria-hidden />}
                 </button>
                 <NotificationBell unread={unread} onUnreadChange={setUnread} />
@@ -305,7 +205,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                     aria-expanded={menu}
                     aria-haspopup="menu"
                     aria-label="Tài khoản"
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-lavender font-display text-sm font-bold text-lavender-ink ring-2 ring-surface"
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-mint font-display text-sm font-bold text-mint-ink"
                   >
                     {data.name.slice(0, 1).toUpperCase()}
                   </button>
@@ -318,13 +218,13 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                           <p className="truncate text-xs text-muted">{data.email}</p>
                         </div>
                         <div className="my-1 h-px bg-line" />
-                        <Link role="menuitem" href="/settings" onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-headline hover:bg-lavender-soft">
+                        <Link role="menuitem" href="/settings" onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-headline hover:bg-brand-soft">
                           <Settings className="h-4 w-4" aria-hidden /> Hồ sơ & cài đặt
                         </Link>
-                        <button role="menuitem" onClick={toggleTheme} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-headline hover:bg-lavender-soft sm:hidden">
+                        <button role="menuitem" onClick={toggleTheme} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-headline hover:bg-brand-soft sm:hidden">
                           {dark ? <Sun className="h-4 w-4" aria-hidden /> : <Moon className="h-4 w-4" aria-hidden />} {dark ? "Giao diện sáng" : "Giao diện tối"}
                         </button>
-                        <button role="menuitem" onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-headline hover:bg-lavender-soft">
+                        <button role="menuitem" onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-headline hover:bg-brand-soft">
                           <LogOut className="h-4 w-4" aria-hidden /> Đăng xuất
                         </button>
                       </div>
@@ -360,11 +260,11 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium", active ? "text-lavender-ink" : "text-muted")}
+                    className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium", active ? "text-brand-ink" : "text-muted")}
                   >
-                    <span className={cn("relative flex h-7 w-12 items-center justify-center rounded-full transition-colors", active && "bg-lavender-soft")}>
+                    <span className={cn("relative flex h-7 w-12 items-center justify-center rounded-full transition-colors", active && "bg-brand-soft")}>
                       <Icon name={item.icon} className="h-5 w-5" aria-hidden />
-                      {count > 0 && <span aria-hidden className="absolute right-2 top-0.5 h-2 w-2 rounded-full bg-pink-ink" />}
+                      {count > 0 && <span aria-hidden className="absolute right-2 top-0.5 h-2 w-2 rounded-full bg-peach-ink" />}
                     </span>
                     <span className="max-w-full truncate px-1">{item.label}</span>
                   </Link>

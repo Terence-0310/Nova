@@ -7,12 +7,13 @@ const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px-2.5 py
   variants: {
     tone: {
       muted: "bg-state-locked-soft text-muted",
-      yellow: "bg-accent text-accent-ink",
-      soft: "bg-accent-soft text-headline",
+      yellow: "bg-reward text-reward-ink",
+      soft: "bg-reward-soft text-headline",
       teal: "bg-mint text-mint-ink",
       mint: "bg-mint-soft text-mint-ink",
-      lavender: "bg-lavender-soft text-lavender-ink",
-      pink: "bg-pink-soft text-pink-ink",
+      brand: "bg-brand-soft text-brand-ink",
+      ocean: "bg-ocean-soft text-ocean-ink",
+      reward: "bg-reward-soft text-reward-text",
       navy: "bg-primary text-primary-ink",
       warn: "bg-peach text-peach-ink",
       danger: "bg-danger-soft text-danger",

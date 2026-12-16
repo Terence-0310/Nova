@@ -69,7 +69,10 @@ export async function evaluateAchievements(userId: number, { notify = true } = {
     const row = all.find((a) => a.code === def.code);
     if (!row || row.users.length) continue;
     if (metrics[def.metric] >= def.threshold) {
-      await prisma.userAchievement.create({ data: { userId, achievementId: row.id } });
+      // Request song song có thể cùng mở một huy hiệu: chỉ request chèn được dòng mới mới
+      // thông báo/ghi nhật ký; request còn lại bỏ qua thay vì lỗi unique (P2002 → 500).
+      const { count } = await prisma.userAchievement.createMany({ data: [{ userId, achievementId: row.id }], skipDuplicates: true });
+      if (count === 0) continue;
       unlocked.push(def.title);
       if (notify) {
         await prisma.notification.create({

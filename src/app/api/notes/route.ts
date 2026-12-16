@@ -2,9 +2,9 @@ import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { evaluateAchievements } from "@/features/achievements";
 import { logActivity } from "@/features/activity";
+import { syncRewards } from "@/features/rewards";
 import { fail, handle, ok, readJson } from "@/lib/api-server";
-
-const NOTE_TYPES = ["NOTE", "SNIPPET", "SUMMARY", "REFLECTION", "CHEATSHEET"];
+import { isNoteType } from "@/lib/notes";
 
 export const GET = handle(async (req: Request) => {
   const user = await getUser();
@@ -20,7 +20,7 @@ export const POST = handle(async (req: Request) => {
   const b = await readJson<{ title?: string; content?: string; type?: string; lessonId?: number | null; language?: string | null; pinned?: boolean }>(req);
   if (!b.content?.trim()) return fail("Ghi chú đang trống.");
   const user = await getUser();
-  const type = NOTE_TYPES.includes(b.type ?? "") ? b.type! : "NOTE";
+  const type = isNoteType(b.type) ? b.type : "NOTE";
   const note = await prisma.note.create({
     data: {
       userId: user.id,
@@ -34,5 +34,7 @@ export const POST = handle(async (req: Request) => {
   });
   await logActivity(user.id, "NOTE", `Lưu ${type === "SNIPPET" ? "đoạn code" : type === "REFLECTION" ? "nhìn lại trong ngày" : "ghi chú"} “${note.title}”`);
   const unlocked = await evaluateAchievements(user.id);
-  return ok({ note, unlocked }, 201);
+  // Tự giải thích là một nhiệm vụ ngày; huy hiệu kho kiến thức cũng có thể vừa mở
+  const rewards = await syncRewards(user.id);
+  return ok({ note, unlocked, rewards }, 201);
 });

@@ -72,7 +72,7 @@ export default async function AnalyticsPage() {
               <div className="flex justify-between text-sm"><span className="text-paragraph">Tuần trước (cùng kỳ)</span><b className="text-headline">{a.week.lastWeekMinutesToDate} phút</b></div>
               <Progress value={(a.week.lastWeekMinutesToDate / Math.max(1, a.week.thisWeekMinutes, a.week.lastWeekMinutesToDate)) * 100} className="mt-1.5" barClassName="bg-tertiary" />
             </div>
-            <p className={cn("rounded-xl p-3 text-sm font-medium", weekDiff >= 0 ? "bg-secondary text-headline" : "bg-accent-soft text-headline")}>
+            <p className={cn("rounded-xl p-3 text-sm font-medium", weekDiff >= 0 ? "bg-secondary text-headline" : "bg-reward-soft text-headline")}>
               {weekDiff >= 0 ? `Bạn đang tiến bộ hơn tuần trước +${weekDiff} phút 🎉` : `Kém ${-weekDiff} phút so với tuần trước — một phiên 15 phút là bắt kịp.`}
             </p>
             <p className="text-xs text-muted">Tuần này: {a.week.thisWeekLessons} bài hoàn thành · {a.week.thisWeekCards} lượt ôn thẻ · mục tiêu {s.weeklyGoalLessons} bài/tuần (còn {Math.max(0, s.weeklyGoalLessons - a.week.thisWeekLessons)})</p>
@@ -149,8 +149,8 @@ export default async function AnalyticsPage() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {a.achievements.map((x) => (
-            <Card key={x.code} className={cn("flex gap-3 p-4", x.unlockedAt ? "border-stroke bg-accent-soft" : "")}>
-              <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2", x.unlockedAt ? "border-stroke bg-accent text-accent-ink" : "border-line bg-secondary text-muted")}>
+            <Card key={x.code} className={cn("flex gap-3 p-4", x.unlockedAt ? "border-stroke bg-reward-soft" : "")}>
+              <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2", x.unlockedAt ? "border-stroke bg-reward text-reward-ink" : "border-line bg-secondary text-muted")}>
                 {x.unlockedAt ? <Icon name={x.icon} className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
               </span>
               <div className="min-w-0 flex-1">

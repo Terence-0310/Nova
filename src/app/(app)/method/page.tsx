@@ -16,7 +16,7 @@ export const metadata = { title: "Phương pháp học" };
 
 const LEVEL: Record<HabitLevel, { label: string; tone: "teal" | "yellow" | "warn"; dot: string }> = {
   good: { label: "Tốt", tone: "teal", dot: "bg-success" },
-  ok: { label: "Tạm ổn", tone: "yellow", dot: "bg-accent" },
+  ok: { label: "Tạm ổn", tone: "yellow", dot: "bg-reward" },
   low: { label: "Cần chú ý", tone: "warn", dot: "bg-danger" },
 };
 
@@ -77,7 +77,7 @@ export default async function MethodPage() {
         </CardContent>
         {weakest.length > 0 && (
           <CardContent>
-            <p className="rounded-xl bg-accent-soft/60 p-3 text-sm text-headline">
+            <p className="rounded-xl bg-brand-soft/60 p-3 text-sm text-headline">
               Tuần này chỉ cần cải thiện <b>một</b> thói quen: <b>{weakest[0].label.toLowerCase()}</b>. {weakest[0].tip}
             </p>
           </CardContent>
@@ -91,7 +91,7 @@ export default async function MethodPage() {
             <li key={s.title}>
               <Link href={s.href} className="flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-surface p-4 transition-colors hover:border-stroke">
                 <span className="flex items-center justify-between">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-ink ring-2 ring-stroke">{i + 1}</span>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-ink ring-2 ring-stroke">{i + 1}</span>
                   <span className="text-xs font-semibold text-muted">{s.min}</span>
                 </span>
                 <span className="mt-3 font-semibold text-headline">{s.title}</span>
@@ -106,7 +106,7 @@ export default async function MethodPage() {
         <h2 className="mb-3 font-display text-xl font-bold text-headline">8 nguyên tắc & nơi chúng xuất hiện trong ứng dụng</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {METHOD_STEPS.map((m) => (
-            <Card key={m.key} className="p-4">
+            <Card key={m.key} id={m.key} className="scroll-mt-24 p-4">
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-secondary text-headline">
                   <Icon name={m.icon} className="h-5 w-5" />
@@ -155,7 +155,7 @@ export default async function MethodPage() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             {roadmap.tracks.map((t) => (
-              <div key={t.id} className={cn("rounded-xl border p-3", t.active ? "border-stroke bg-accent-soft/40" : "border-line")}>
+              <div key={t.id} className={cn("rounded-xl border p-3", t.active ? "border-stroke bg-brand-soft/40" : "border-line")}>
                 <p className="flex items-center justify-between font-semibold text-headline">
                   {t.title} {t.active && <Badge tone="navy">Đang học</Badge>}
                 </p>

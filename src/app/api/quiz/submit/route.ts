@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { recordActivity, logActivity } from "@/features/activity";
 import { recomputeLessonStatus } from "@/features/progress";
+import { enrollForLesson } from "@/features/enrollment";
 import { enrollLessonCards } from "@/features/flashcards";
 import { isCorrect, scorePercent } from "@/lib/grading";
 import { parseJson } from "@/lib/utils";
@@ -77,9 +78,11 @@ export const POST = handle(async (req: Request) => {
   if (mode === "LESSON") {
     const lessonId = questions[0].quiz.lessonId;
     const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { title: true } });
-    const p =
-      (await prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId } } })) ??
-      (await prisma.lessonProgress.create({ data: { userId: user.id, lessonId, status: "IN_PROGRESS", startedAt: new Date(), lastVisitedAt: new Date() } }));
+    let p = await prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId } } });
+    if (!p) {
+      p = await prisma.lessonProgress.create({ data: { userId: user.id, lessonId, status: "IN_PROGRESS", startedAt: new Date(), lastVisitedAt: new Date() } });
+      await enrollForLesson(user.id, lessonId);
+    }
     await prisma.lessonProgress.update({
       where: { id: p.id },
       data: { lastScore: score, bestScore: Math.max(p.bestScore ?? 0, score), attempts: { increment: 1 }, lastVisitedAt: new Date(), maxSection: Math.max(p.maxSection, 8), currentSection: 8 },

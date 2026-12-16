@@ -45,14 +45,14 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
         <ArrowLeft className="h-4 w-4" aria-hidden /> Tất cả khóa học
       </Link>
 
-      <section className="mb-8 overflow-hidden rounded-[var(--radius-xl)] bg-lavender-soft">
+      <section className="mb-8 overflow-hidden rounded-[var(--radius-xl)] bg-brand-soft">
         <div className="flex flex-col gap-5 p-6 sm:p-8 lg:flex-row lg:items-center">
-          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-surface text-lavender-ink shadow-[var(--shadow-card)]">
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-surface text-brand-ink shadow-[var(--shadow-card)]">
             <Icon name={m.icon} className="h-8 w-8" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap gap-1.5">
-              <Badge tone="lavender">{TRACKS[m.track].title}</Badge>
+              <Badge tone="brand">{TRACKS[m.track].title}</Badge>
               <Badge tone="outline">{m.level}</Badge>
               {m.percent === 100 && <Badge tone="mint">Hoàn thành</Badge>}
             </div>
@@ -60,10 +60,10 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
             <p className="mt-1 max-w-3xl text-paragraph">{m.description}</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-paragraph">
               <span className="flex items-center gap-1.5">
-                <Layers3 className="h-4 w-4 text-lavender-ink" aria-hidden /> {m.chapters.length} chương · {m.total} bài
+                <Layers3 className="h-4 w-4 text-brand-ink" aria-hidden /> {m.chapters.length} chương · {m.total} bài
               </span>
               <span className="flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-lavender-ink" aria-hidden /> {formatMinutes(m.minutes)}
+                <Clock className="h-4 w-4 text-brand-ink" aria-hidden /> {formatMinutes(m.minutes)}
               </span>
             </div>
             <div className="mt-3 flex max-w-md items-center gap-3">
@@ -86,7 +86,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
           {objectives.length > 0 && (
             <section aria-labelledby="obj-h">
               <h2 id="obj-h" className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-headline">
-                <ListChecks className="h-5 w-5 text-lavender-ink" aria-hidden /> Bạn sẽ làm được
+                <ListChecks className="h-5 w-5 text-brand-ink" aria-hidden /> Bạn sẽ làm được
               </h2>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {objectives.map((o) => (
@@ -101,14 +101,14 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
 
           <section aria-labelledby="journey-h">
             <h2 id="journey-h" className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-headline">
-              <Route className="h-5 w-5 text-lavender-ink" aria-hidden /> Hành trình của khóa học
+              <Route className="h-5 w-5 text-brand-ink" aria-hidden /> Hành trình của khóa học
             </h2>
             <JourneyMap modules={[toJourneyModule(m)]} currentLessonId={currentId} sectionCount={SECTION_COUNT} selectable={false} maxColumns={5} detail="overlay" />
           </section>
 
           <section aria-labelledby="cur-h">
             <h2 id="cur-h" className="mb-3 flex items-center gap-2 font-display text-lg font-bold text-headline">
-              <Layers3 className="h-5 w-5 text-lavender-ink" aria-hidden /> Chương trình học
+              <Layers3 className="h-5 w-5 text-brand-ink" aria-hidden /> Chương trình học
             </h2>
             <div className="space-y-3">
               {m.chapters.map((c, ci) => {
@@ -117,7 +117,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
                 return (
                   <details key={c.id} open={open} className="group rounded-[var(--radius-card)] border border-line bg-surface">
                     <summary className="flex cursor-pointer list-none items-center gap-3 p-4 [&::-webkit-details-marker]:hidden">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lavender-soft text-sm font-bold text-lavender-ink">{ci + 1}</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand-ink">{ci + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-semibold text-headline">{c.title}</span>
                         <span className="text-xs text-muted">
@@ -180,7 +180,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
 
           <Card className="p-5">
             <h2 className="mb-1 flex items-center gap-2 font-display font-bold text-headline">
-              <BookMarked className="h-5 w-5 text-lavender-ink" aria-hidden /> Nguồn tham chiếu
+              <BookMarked className="h-5 w-5 text-brand-ink" aria-hidden /> Nguồn tham chiếu
             </h2>
             {sources.length === 0 ? (
               <p className="text-sm text-muted">Chưa có đơn vị tri thức nào của khóa học này được kiểm duyệt và xuất bản, nên chưa hiển thị nguồn. Nguồn sẽ xuất hiện sau khi quản trị viên duyệt.</p>
@@ -188,7 +188,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
               <ul className="mt-2 space-y-3 text-sm">
                 {sources.map((s) => (
                   <li key={s.sourceId}>
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 font-semibold text-lavender-ink hover:underline">
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 font-semibold text-brand-ink hover:underline">
                       {s.title} <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                     </a>
                     {s.publisher && <p className="text-xs text-muted">{s.publisher}</p>}

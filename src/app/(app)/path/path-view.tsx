@@ -19,9 +19,9 @@ import { BOSS_PASS } from "@/lib/path-logic";
 import type { PathData, PathItem, PathStageView } from "@/features/path";
 
 const GROUP_COLORS: Record<string, string> = {
-  base: "bg-lavender text-lavender-ink",
+  base: "bg-brand text-brand-ink",
   db: "bg-secondary text-headline",
-  core: "bg-accent text-accent-ink",
+  core: "bg-brand text-brand-ink",
   ops: "bg-peach-soft text-peach-ink",
   app: "bg-headline text-bg",
 };
@@ -54,16 +54,17 @@ export function PathView({ data }: { data: PathData }) {
         <Card className="p-5 lg:col-span-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm text-muted">Cấp độ hiện tại</p>
+              <p className="text-sm text-muted">Danh hiệu đồ án</p>
               <p className="font-display text-3xl font-bold text-headline">
-                {s.level.name} <span className="text-base font-medium text-muted">· {s.xp} XP</span>
+                {s.level.name} <span className="text-base font-medium text-muted">· {s.xp} điểm đồ án</span>
               </p>
             </div>
             <p className="text-sm text-muted">
-              {s.done}/{s.total} mục · {s.percent}%{s.level.next ? ` · còn ${s.level.next.min - s.xp} XP lên ${s.level.next.name}` : " · cấp cao nhất"}
+              {s.done}/{s.total} mục · {s.percent}%{s.level.next ? ` · còn ${s.level.next.min - s.xp} điểm lên ${s.level.next.name}` : " · danh hiệu cao nhất"}
             </p>
           </div>
           <Progress value={s.percent} size="lg" className="mt-3" label="Tiến độ lộ trình đồ án" />
+          <p className="mt-2 text-xs text-muted">Điểm đồ án cộng từ các mục đã xong trong lộ trình này: bài và lab tính theo số phút, boss theo điểm riêng. XP và cấp độ chung nằm ở trang Phần thưởng.</p>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">Phạm vi:</span>
             {[
@@ -73,7 +74,7 @@ export function PathView({ data }: { data: PathData }) {
               <button
                 key={o.v}
                 onClick={() => o.v !== data.settings.scope && patch({ scope: o.v }, "Đã đổi phạm vi lộ trình")}
-                className={cn("rounded-full border-2 px-3 py-1 font-semibold", data.settings.scope === o.v ? "border-stroke bg-accent text-accent-ink" : "border-line text-paragraph hover:border-stroke/50")}
+                className={cn("rounded-full border-2 px-3 py-1 font-semibold", data.settings.scope === o.v ? "border-stroke bg-brand text-brand-ink" : "border-line text-paragraph hover:border-stroke/50")}
               >
                 {o.l}
               </button>
@@ -94,7 +95,7 @@ export function PathView({ data }: { data: PathData }) {
           </div>
         </Card>
 
-        <Card className="border border-line bg-accent-soft p-5">
+        <Card className="border border-line bg-brand-soft p-5">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
             <CalendarDays className="h-3.5 w-3.5" /> Ngày {data.plan.today}/{data.settings.days} · ~{formatMinutes(data.plan.budget)}/ngày
           </p>
@@ -118,7 +119,7 @@ export function PathView({ data }: { data: PathData }) {
           ) : (
             <p className="mt-3 font-display text-lg font-bold text-headline">Bạn đã hoàn thành toàn bộ lộ trình 🎉</p>
           )}
-          {data.plan.overdue > 0 && <p className="mt-3 text-xs text-[#8a4b12] dark:text-[#ffcf9e]">Đang trễ {data.plan.overdue} mục so với lịch — không sao, cứ làm tiếp từng bước.</p>}
+          {data.plan.overdue > 0 && <p className="mt-3 text-xs text-peach-ink">Đang trễ {data.plan.overdue} mục so với lịch — không sao, cứ làm tiếp từng bước.</p>}
           <button onClick={() => patch({ restart: true }, "Lịch bắt đầu lại từ hôm nay")} className="mt-3 flex items-center gap-1 text-xs text-muted hover:text-headline">
             <RotateCcw className="h-3 w-3" /> Xếp lại lịch từ hôm nay
           </button>
@@ -203,7 +204,7 @@ function StageCard({ stage: st, open, onToggle }: { stage: PathStageView; open: 
 
       {open && (
         <div className="space-y-4 border-t border-line p-4 sm:p-5">
-          <div className="rounded-2xl bg-accent-soft p-4">
+          <div className="rounded-2xl bg-brand-soft p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-muted">Câu hỏi khởi động</p>
             <p className="mt-1 font-medium text-headline">{st.hook}</p>
           </div>
@@ -289,7 +290,7 @@ function LabRow({ item }: { item: PathItem }) {
       {expanded && (
         <div className="mt-3 space-y-3 pl-7 text-sm">
           <ol className="list-decimal space-y-1 pl-5 text-paragraph">{item.how?.map((h) => <li key={h}>{h}</li>)}</ol>
-          {item.code && <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-[#28243d] p-3 font-mono text-xs leading-relaxed text-[#fffffe]">{item.code}</pre>}
+          {item.code && <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-xs leading-relaxed text-code-ink">{item.code}</pre>}
           {item.check && (
             <details className="rounded-xl bg-secondary p-3">
               <summary className="cursor-pointer font-medium text-headline">Gặp lỗi? Xem gợi ý kiểm tra</summary>
@@ -332,7 +333,7 @@ function BossPanel({ stage }: { stage: PathStageView }) {
   };
 
   return (
-    <div className={cn("rounded-2xl border-2 p-4", item.done ? "border-stroke bg-accent-soft" : "border-stroke/40")}>
+    <div className={cn("rounded-2xl border-2 p-4", item.done ? "border-stroke bg-brand-soft" : "border-stroke/40")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 font-display font-semibold text-headline">
           <Trophy className="h-5 w-5" /> Boss: {stage.boss.title}
@@ -350,7 +351,7 @@ function BossPanel({ stage }: { stage: PathStageView }) {
             aria-pressed={crit[i]}
             className={cn("flex w-full items-center gap-3 rounded-xl border px-3 py-2 text-left text-sm", crit[i] ? "border-stroke bg-surface" : "border-line hover:border-stroke/50")}
           >
-            <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2", crit[i] ? "border-stroke bg-accent text-accent-ink" : "border-line")}>
+            <span className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2", crit[i] ? "border-stroke bg-brand text-brand-ink" : "border-line")}>
               {crit[i] && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
             </span>
             <span className={crit[i] ? "text-headline" : "text-paragraph"}>{c}</span>

@@ -8,6 +8,8 @@ import { STATE_STYLE, nodeIcon } from "./node-visual";
 
 interface Props {
   node: Node;
+  /** Vị trí trong chuỗi (thứ tự xuất hiện). */
+  index: number;
   /** Số thứ tự bài trong module (chỉ bài học). */
   number?: number;
   size: number;
@@ -19,7 +21,7 @@ interface Props {
   onKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
 }
 
-export const JourneyNode = forwardRef<HTMLButtonElement, Props>(function JourneyNode({ node, number, size, x, y, labelWidth, selected, onSelect, onKeyDown }, ref) {
+export const JourneyNode = forwardRef<HTMLButtonElement, Props>(function JourneyNode({ node, index, number, size, x, y, labelWidth, selected, onSelect, onKeyDown }, ref) {
   const style = STATE_STYLE[node.state];
   const I = nodeIcon(node);
   const big = node.kind === "milestone" && node.final;
@@ -31,7 +33,7 @@ export const JourneyNode = forwardRef<HTMLButtonElement, Props>(function Journey
       : `${node.title}. ${node.done}/${node.total} bài đã xong. ${node.state === "COMPLETED" ? "Đã đạt" : "Chưa đạt"}`;
 
   return (
-    <div className="absolute" style={{ left: x, top: y, width: 0, height: 0 }}>
+    <div className="rise absolute" style={{ left: x, top: y, width: 0, height: 0, "--i": index } as React.CSSProperties}>
       {node.state === "CURRENT" && (
         <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-2.5 py-0.5 text-[11px] font-bold text-primary-ink shadow-[var(--shadow-pop)]" style={{ top: -ring / 2 - 26 }} aria-hidden>
           Bạn đang ở đây
@@ -48,13 +50,13 @@ export const JourneyNode = forwardRef<HTMLButtonElement, Props>(function Journey
         className={cn("group absolute flex items-center justify-center rounded-full outline-offset-4 transition-transform duration-150 hover:-translate-y-0.5 focus-visible:-translate-y-0.5", style.ring)}
         style={{ width: ring, height: ring, left: -ring / 2, top: -ring / 2 }}
       >
-        {node.state === "CURRENT" && <span aria-hidden className="absolute inset-0 rounded-full bg-lavender/60 animate-node-pulse" />}
+        {node.state === "CURRENT" && <span aria-hidden className="absolute inset-0 rounded-full bg-brand/60 animate-node-pulse" />}
         <NodeProgressRing size={ring} value={node.progress} stroke={4} className="absolute inset-0" />
         <span
           className={cn(
             "relative flex items-center justify-center rounded-full shadow-[var(--shadow-card)] transition-shadow",
             style.disc,
-            selected && "ring-4 ring-lavender ring-offset-2 ring-offset-surface",
+            selected && "ring-4 ring-brand ring-offset-2 ring-offset-surface",
           )}
           style={{ width: disc, height: disc }}
         >

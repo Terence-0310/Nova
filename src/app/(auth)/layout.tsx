@@ -15,16 +15,16 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   const [lessons, modules] = await Promise.all([prisma.lesson.count(), prisma.module.count()]);
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <section className="relative hidden flex-col justify-between overflow-hidden bg-lavender p-12 text-headline lg:flex">
+      <section className="relative hidden flex-col justify-between overflow-hidden bg-brand p-12 text-headline lg:flex">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-accent-ink">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-brand-ink">
             <Sparkles className="h-5 w-5" />
           </span>
           <span className="font-display text-xl font-bold">Nova Academy</span>
         </div>
         <div className="max-w-lg">
           <h1 className="font-display text-4xl font-bold leading-tight text-headline">
-            Học từ gốc, <span className="text-lavender-ink">hiểu đến code.</span>
+            Học từ gốc, <span className="text-brand-ink">hiểu đến code.</span>
           </h1>
           <p className="mt-4 text-lg text-headline/80">
             {modules} module · {lessons} bài học. Tài khoản riêng cho bạn: tiến độ, ghi chú và lịch ôn được lưu trên máy chủ, học tiếp trên mọi thiết bị.
@@ -32,7 +32,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <ul className="mt-10 space-y-5">
             {POINTS.map(({ icon: I, t, d }) => (
               <li key={t} className="flex gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface/80 text-lavender-ink">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface/80 text-brand-ink">
                   <I className="h-5 w-5" />
                 </span>
                 <div>

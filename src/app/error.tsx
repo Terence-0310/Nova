@@ -5,7 +5,7 @@ import { RefreshCw, LifeBuoy } from "lucide-react";
 export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center px-6 text-center">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-lavender text-lavender-ink">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-brand text-brand-ink">
         <LifeBuoy className="h-7 w-7" />
       </div>
       <h1 className="font-display text-2xl font-bold">Ối, có gì đó trục trặc</h1>
@@ -13,7 +13,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
         Đây là lỗi của ứng dụng, không phải của bạn. Dữ liệu học vẫn được lưu an toàn trong database local.
       </p>
       <p className="mt-2 max-w-md font-mono text-xs text-muted">{error.message}</p>
-      <button onClick={reset} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-line bg-accent px-5 py-2.5 font-semibold text-accent-ink shadow-[var(--shadow-pop)]">
+      <button onClick={reset} className="mt-5 inline-flex items-center gap-2 rounded-xl border border-line bg-primary px-5 py-2.5 font-semibold text-primary-ink shadow-[var(--shadow-pop)]">
         <RefreshCw className="h-4 w-4" /> Thử lại
       </button>
     </div>

@@ -27,7 +27,8 @@ Bản đồ hành trình học, dựng từ **tiến độ thật** (`LessonProg
 
 | Trạng thái | Điều kiện (dữ liệu thật) | Hình thức (không chỉ dựa vào màu) |
 |---|---|---|
-| `COMPLETED` | `PASSED` hoặc `MASTERED` | nền mint, **dấu tick** (MASTERED: **ngôi sao**), vòng đầy |
+| `MASTERED` | `MASTERED` do server ghi (điểm cao + xong checklist); không bao giờ suy từ thao tác trên bản đồ | nền mint đậm, **viền vàng**, **ngôi sao**, vòng đầy |
+| `COMPLETED` | `PASSED` | nền mint, **dấu tick**, vòng đầy |
 | `CURRENT` | bài “học tiếp” của `pickNextLesson`, hoặc `IN_PROGRESS` | nền lavender đậm, **nút play**, nhãn “Bạn đang ở đây”, vòng sáng nhịp (tắt khi giảm chuyển động) |
 | `REVIEW_DUE` | `NEEDS_REVIEW` | nền peach, **mũi tên xoay vòng** |
 | `AVAILABLE` | `NOT_STARTED` và đã xong mọi bài tiên quyết | nền trắng, viền lavender, **sách mở** |
@@ -52,13 +53,17 @@ Cột mốc chương (cờ) đứng sau bài cuối mỗi chương: `COMPLETED` 
    - *Serpentine*: các hàng ngang đổi chiều luân phiên (trái→phải rồi phải→trái). Đoạn cùng hàng là đường thẳng. Đoạn chuyển hàng là cung bezier phình ra mép theo hướng đang đi.
    - *Zigzag*: mỗi hàng một nút, lệch theo mẫu `0, +a, 0, −a` quanh trục giữa, với `a = min(20% bề rộng, 96)`. Đoạn nối là bezier dọc.
 4. **Bề rộng nhãn** `≤ min(168, bước cột − 16, 2·padX − 4)`, nên nhãn không chồng nhau và không vượt mép.
-5. Mỗi đoạn `i → i+1` là một path riêng. Đoạn đã đi (nút đầu COMPLETED, nút sau COMPLETED, CURRENT hoặc REVIEW_DUE) vẽ **mint đặc**; đoạn chưa đi vẽ **chấm lavender**.
+5. Mỗi đoạn `i → i+1` là một path riêng.
+   - Nền đường dày 20px.
+   - Đoạn đã đi vẽ **mint đặc, dày 10px**: nút đầu `COMPLETED` hoặc `MASTERED`, nút sau đã đi, `CURRENT` hoặc `REVIEW_DUE`.
+   - Đoạn chưa đi vẽ **nét chấm**.
+   - Khi mở bản đồ, đoạn đã đi được **vẽ dần** nối tiếp nhau: `pathLength=1` và `stroke-dashoffset` 1→0 trong 500ms, mỗi đoạn trễ 40ms, tối đa 12 đoạn. Nút xuất hiện lần lượt bằng `.rise`. Cả hai tắt khi người dùng bật giảm chuyển động. Xem `motion-system.md`.
 
 SVG có `aria-hidden` và `pointer-events: none`, nên chỉ để trang trí. Các nút là `<button>` đặt tuyệt đối, theo **thứ tự DOM bằng thứ tự học**.
 
 ### Kiểm thử bố cục (fixture, không phải dữ liệu production)
 
-`tests/unit/journey.test.ts` chạy **5 × 10 tổ hợp**: n ∈ {1, 5, 10, 30, 100} × bề rộng ∈ {320, 360, 390, 600, 768, 900, 1024, 1280, 1440, 1600}. Mỗi tổ hợp kiểm:
+`tests/unit/journey.test.ts` chạy **6 × 10 tổ hợp**: n ∈ {1, 3, 5, 10, 30, 100} × bề rộng ∈ {320, 360, 390, 600, 768, 900, 1024, 1280, 1440, 1600}. Mỗi tổ hợp kiểm:
 
 - mọi nút nằm trong khung;
 - hai nút bất kỳ cách nhau ít nhất một đường kính;
@@ -66,7 +71,7 @@ SVG có `aria-hidden` và `pointer-events: none`, nên chỉ để trang trí. C
 - nhãn nằm trọn trong khung;
 - mọi toạ độ trong path nằm trong `[0, width]`, nên không gây cuộn ngang.
 
-Ngoài ra còn kiểm: đổi chiều serpentine, `n = 0`, ánh xạ trạng thái, vòng tiến độ, cột mốc và BOSS, chương rỗng bị bỏ, và fixture 32 bài.
+Ngoài ra còn kiểm: `MASTERED` chỉ đến từ status thật (và bài thành thạo không bị coi là "đang mở" khi tìm vị trí học), đổi chiều serpentine, `n = 0`, ánh xạ trạng thái, vòng tiến độ, cột mốc và BOSS, chương rỗng bị bỏ, và fixture 32 bài.
 
 Fixture được sinh trong test (`fixtureLessons`), **không seed vào DB**.
 
@@ -83,3 +88,12 @@ Fixture được sinh trong test (`fixtureLessons`), **không seed vào DB**.
 
 - `getRoadmap` được bổ sung `objectives` (parse từ `Lesson.objectives`) và `hasQuiz` (kiểm tra quan hệ `quiz`). Chỉ đọc thêm, **không đổi schema hay migration**.
 - Bài “hiện tại” lấy từ `pickNextLesson` (logic sẵn có). Trên trang chi tiết khóa học, nếu bài gợi ý toàn cục không thuộc khóa này thì dùng bài kế tiếp của chính khóa.
+
+## 6. Cập nhật V8
+
+- Trạng thái `MASTERED` riêng; chú giải có đủ 7 trạng thái.
+- Header:
+  - thêm số bài thành thạo, khi có;
+  - thanh tiến độ lấp đầy bằng `scaleX` mỗi lần đổi khóa;
+  - nút Bản đồ/Danh sách có nền trắng trượt giữa hai lựa chọn, chỉ dùng `transform`.
+- Trang Đồ án Nova (`/path`) trước đây ghi "XP" và "Cấp độ" cho **điểm tiến độ của lộ trình**. Số này cộng bài theo số phút, nên khác XP trong sổ cái (mỗi bài 30 XP). Nay đổi thành "**điểm đồ án**" / "**Danh hiệu đồ án**" và có dòng giải thích. Nhãn "+N XP" của lab và boss được giữ vì khớp đúng số sổ cái ghi.

@@ -37,7 +37,7 @@ export function AuthForm({ mode, signupOpen = true }: { mode: "login" | "registe
   return (
     <div>
       <div className="mb-8 flex items-center gap-2 lg:hidden">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-ink">
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-ink">
           <Sparkles className="h-5 w-5" />
         </span>
         <span className="font-display text-lg font-bold text-headline">Nova Academy</span>

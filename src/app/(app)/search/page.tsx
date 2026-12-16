@@ -56,12 +56,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <PageHeader eyebrow="Tìm kiếm" title={q ? `Kết quả cho “${q}”` : "Tìm trong Nova"} description={q ? `${total} kết quả trong khóa học, bài học, kiến thức đã xuất bản, ghi chú, flashcards và tài nguyên.` : "Gõ không dấu cũng được — ví dụ “vong lap”."} />
       <form className="relative mb-6" action="/search">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-        <input name="q" defaultValue={q} autoFocus placeholder="Tìm bài học, từ khóa, ghi chú…" aria-label="Từ khóa" className="h-14 w-full rounded-2xl border border-line bg-surface pl-12 pr-4 text-lg text-headline focus:border-lavender-ink focus:outline-none focus:ring-4 focus:ring-lavender" />
+        <input name="q" defaultValue={q} autoFocus placeholder="Tìm bài học, từ khóa, ghi chú…" aria-label="Từ khóa" className="h-14 w-full rounded-2xl border border-line bg-surface pl-12 pr-4 text-lg text-headline focus:border-brand-ink focus:outline-none focus:ring-4 focus:ring-brand" />
       </form>
       {recentUnique.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">Tìm gần đây:</span>
-          {recentUnique.map((r) => <Link key={r} href={`/search?q=${encodeURIComponent(r)}`} className="rounded-full bg-lavender-soft px-3 py-1 text-lavender-ink hover:bg-lavender">{r}</Link>)}
+          {recentUnique.map((r) => <Link key={r} href={`/search?q=${encodeURIComponent(r)}`} className="rounded-full bg-brand-soft px-3 py-1 text-brand-ink hover:bg-brand">{r}</Link>)}
         </div>
       )}
       {q && total === 0 && <EmptyState icon="SearchX" title="Chưa tìm thấy gì" description="Thử từ khóa ngắn hơn, hoặc kiểm tra chính tả. Bạn cũng có thể lưu ghi chú mới về chủ đề này." />}
@@ -69,7 +69,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {modules.length > 0 && (
         <section className="mb-6">
           <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><LibraryBig className="h-4 w-4" aria-hidden /> Khóa học ({modules.length})</h2>
-          {modules.map((m) => <Link key={m.slug} href={`/modules/${m.slug}`}><Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{m.title}</p><p className="mt-1 line-clamp-2 text-sm text-paragraph">{m.description}</p></Card></Link>)}
+          {modules.map((m) => <Link key={m.slug} href={`/modules/${m.slug}`}><Card className="mb-2 p-4 hover:border-brand"><p className="font-semibold text-headline">{m.title}</p><p className="mt-1 line-clamp-2 text-sm text-paragraph">{m.description}</p></Card></Link>)}
         </section>
       )}
       {lessons.length > 0 && (
@@ -77,7 +77,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><BookOpen className="h-4 w-4" /> Bài học ({lessons.length})</h2>
           <div className="space-y-2">
             {lessons.map((l) => (
-              <Link key={l.slug} href={`/lessons/${l.slug}`}><Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{l.title}</p><p className="text-xs text-muted">{l.module}</p><p className="mt-1 text-sm text-paragraph">{l.text}</p></Card></Link>
+              <Link key={l.slug} href={`/lessons/${l.slug}`}><Card className="mb-2 p-4 hover:border-brand"><p className="font-semibold text-headline">{l.title}</p><p className="text-xs text-muted">{l.module}</p><p className="mt-1 text-sm text-paragraph">{l.text}</p></Card></Link>
             ))}
           </div>
         </section>
@@ -86,7 +86,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <section className="mb-6">
           <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><BookMarked className="h-4 w-4" aria-hidden /> Kiến thức đã kiểm duyệt ({units.length})</h2>
           {units.map((u) => {
-            const body = <Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{u.title} <span className="font-normal text-muted">· {u.term}</span></p><p className="mt-1 text-sm text-paragraph">{snippetAround(u.definition, q)}</p></Card>;
+            const body = <Card className="mb-2 p-4 hover:border-brand"><p className="font-semibold text-headline">{u.title} <span className="font-normal text-muted">· {u.term}</span></p><p className="mt-1 text-sm text-paragraph">{snippetAround(u.definition, q)}</p></Card>;
             return u.lessonSlug ? <Link key={u.kuId} href={`/lessons/${u.lessonSlug}`}>{body}</Link> : <div key={u.kuId}>{body}</div>;
           })}
         </section>
@@ -94,7 +94,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       {notes.length > 0 && (
         <section className="mb-6">
           <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><NotebookText className="h-4 w-4" /> Ghi chú ({notes.length})</h2>
-          {notes.map((n) => <Link key={n.id} href={`/vault?tab=notes&note=${n.id}`}><Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{n.title}</p><p className="mt-1 text-sm text-paragraph">{snippetAround(n.content, q)}</p></Card></Link>)}
+          {notes.map((n) => <Link key={n.id} href={`/vault?tab=notes&note=${n.id}`}><Card className="mb-2 p-4 hover:border-brand"><p className="font-semibold text-headline">{n.title}</p><p className="mt-1 text-sm text-paragraph">{snippetAround(n.content, q)}</p></Card></Link>)}
         </section>
       )}
       {cards.length > 0 && (

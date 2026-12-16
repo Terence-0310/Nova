@@ -1,0 +1,183 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { addMonths, monthCells, monthOf, WEEK_HEAD, type YearMonth } from "@/lib/calendar";
+import { parseDayKey, shiftDayKey } from "@/lib/dates";
+import { cn } from "@/lib/utils";
+
+export interface CalendarDay {
+  minutes: number;
+  cards: number;
+  sections: number;
+}
+export interface CalendarPlan {
+  study: boolean;
+  minutes: number;
+  reviewCards: number;
+  lessons: { slug: string; title: string }[];
+}
+
+interface Props {
+  today: string;
+  /** Ngày có hoạt động học thật (StreakRecord). */
+  days: Record<string, CalendarDay>;
+  /** Kế hoạch 7 ngày tới (getWeekPlan). */
+  plan: Record<string, CalendarPlan>;
+  goalMinutes: number;
+}
+
+const dm = (key: string) => `${Number(key.slice(8))}/${Number(key.slice(5, 7))}`;
+
+/**
+ * Lịch học tháng: chấm mint = ngày có học, chấm sky = ngày đã lên kế hoạch.
+ * Chọn ngày: ô highlight dùng chung trượt bằng transform (vị trí tính từ chỉ số ô, không đo DOM).
+ * Bàn phím: ←/→ ±1 ngày, ↑/↓ ±1 tuần, Home/End đầu/cuối tuần, PageUp/PageDown đổi tháng.
+ */
+export function LearningCalendar({ today, days, plan, goalMinutes }: Props) {
+  const [view, setView] = useState<YearMonth>(() => monthOf(today));
+  const [selected, setSelected] = useState(today);
+  const [dir, setDir] = useState<-1 | 0 | 1>(0);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  const cells = monthCells(view);
+  const selIndex = cells.indexOf(selected);
+  const viewKey = `${view.year}-${view.month}`;
+
+  const go = (delta: -1 | 1) => {
+    setDir(delta);
+    setView((v) => addMonths(v, delta));
+  };
+
+  /** Chọn ngày; nếu ngày nằm ở tháng khác thì chuyển tháng theo, rồi đưa focus tới ô đó. */
+  const select = (key: string, focus = false) => {
+    const target = monthOf(key);
+    if (target.year !== view.year || target.month !== view.month) {
+      setDir(target.year * 12 + target.month > view.year * 12 + view.month ? 1 : -1);
+      setView(target);
+    }
+    setSelected(key);
+    if (focus) requestAnimationFrame(() => gridRef.current?.querySelector<HTMLButtonElement>(`[data-day="${key}"]`)?.focus());
+  };
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const col = (parseDayKey(selected).getDay() + 6) % 7;
+    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -col, End: 6 - col };
+    if (e.key in step) {
+      e.preventDefault();
+      select(shiftDayKey(selected, step[e.key]), true);
+    } else if (e.key === "PageUp" || e.key === "PageDown") {
+      e.preventDefault();
+      const ym = addMonths(monthOf(selected), e.key === "PageUp" ? -1 : 1);
+      const last = new Date(ym.year, ym.month + 1, 0).getDate();
+      const day = Math.min(Number(selected.slice(8)), last);
+      select(`${ym.year}-${String(ym.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`, true);
+    }
+  };
+
+  const info = days[selected];
+  const p = plan[selected];
+  const isPast = selected < today;
+
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <button type="button" onClick={() => go(-1)} aria-label="Tháng trước" className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-headline hover:bg-brand-soft">
+          <ChevronLeft className="h-4 w-4" aria-hidden />
+        </button>
+        <p className="font-display text-[15px] font-bold text-headline" aria-live="polite">
+          Tháng {view.month + 1}, {view.year}
+        </p>
+        <button type="button" onClick={() => go(1)} aria-label="Tháng sau" className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-headline hover:bg-brand-soft">
+          <ChevronRight className="h-4 w-4" aria-hidden />
+        </button>
+      </div>
+
+      <div className="mt-3 grid grid-cols-7 text-center text-[11px] font-semibold text-muted" aria-hidden>
+        {WEEK_HEAD.map((w) => (
+          <span key={w}>{w}</span>
+        ))}
+      </div>
+
+      <div
+        key={viewKey}
+        ref={gridRef}
+        role="group"
+        aria-label={`Lịch tháng ${view.month + 1} năm ${view.year}`}
+        onKeyDown={onKey}
+        className={cn("relative mt-1 grid grid-cols-7", dir === 1 && "animate-cal-next", dir === -1 && "animate-cal-prev")}
+      >
+        {selIndex >= 0 && (
+          <span
+            aria-hidden
+            data-cal-indicator
+            className="pointer-events-none absolute left-0 top-0 h-10 p-0.5 transition-transform duration-[var(--dur-interaction)] ease-[var(--ease-soft)]"
+            style={{ width: `${100 / 7}%`, transform: `translate3d(${(selIndex % 7) * 100}%, ${Math.floor(selIndex / 7) * 100}%, 0)` }}
+          >
+            <span className="block h-full w-full rounded-xl border border-brand-strong bg-brand" />
+          </span>
+        )}
+        {cells.map((key, i) => {
+          if (!key) return <span key={`e${i}`} className="h-10" />;
+          const studied = !!days[key];
+          const planned = key >= today && !!plan[key]?.study && (plan[key].lessons.length > 0 || plan[key].reviewCards > 0);
+          const isToday = key === today;
+          const on = key === selected;
+          const desc = studied ? `có học ${days[key].minutes} phút` : planned ? "đã lên kế hoạch" : "";
+          return (
+            <button
+              key={key}
+              type="button"
+              data-day={key}
+              tabIndex={on || (selIndex < 0 && key.endsWith("-01")) ? 0 : -1}
+              aria-pressed={on}
+              aria-label={`Ngày ${Number(key.slice(8))} tháng ${view.month + 1}${isToday ? " (hôm nay)" : ""}${desc ? `, ${desc}` : ""}`}
+              onClick={() => select(key)}
+              className={cn("relative flex h-10 flex-col items-center justify-center rounded-xl text-[13px] tabular-nums transition-colors duration-[var(--dur-fast)]", on ? "font-bold text-brand-ink" : "text-headline hover:bg-surface-2", isToday && "font-extrabold")}
+            >
+              <span className={cn(isToday && !on && "underline decoration-2 underline-offset-4")}>{Number(key.slice(8))}</span>
+              {(studied || planned) && <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full", studied ? "bg-state-completed" : "bg-brand-strong")} />}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Chi tiết ngày đang chọn — đổi nội dung có fade nhẹ */}
+      <div key={selected} aria-live="polite" className="mt-3 animate-fade-up border-t border-line pt-3 text-xs text-paragraph">
+        <p className="flex items-center gap-1.5 font-semibold text-headline">
+          <CalendarDays className="h-3.5 w-3.5 text-brand-ink" aria-hidden />
+          {dm(selected)}
+          {selected === today ? " · Hôm nay" : ""}
+          {selected !== today && (
+            <button type="button" onClick={() => select(today, true)} className="ml-auto font-semibold text-brand-ink hover:underline">
+              Về hôm nay
+            </button>
+          )}
+        </p>
+        {info ? (
+          <p className="mt-1">
+            {/* Chỉ liệt kê phần có số liệu (ngày chỉ ôn thẻ thì không ghi "0 phút") */}
+            {[info.minutes && `${info.minutes} phút`, info.sections && `${info.sections} phần bài`, info.cards && `${info.cards} thẻ đã ôn`].filter(Boolean).join(" · ") || "Có hoạt động học"}
+            {selected === today && info.minutes < goalMinutes ? ` · mục tiêu ${goalMinutes} phút` : ""}
+          </p>
+        ) : p?.study && (p.lessons.length > 0 || p.reviewCards > 0) ? (
+          <div className="mt-1 space-y-1">
+            <p>Kế hoạch ~{p.minutes} phút{p.reviewCards ? ` · ${p.reviewCards} thẻ ôn` : ""}</p>
+            {p.lessons.map((l) => (
+              <Link key={l.slug} href={`/lessons/${l.slug}`} className="block truncate font-medium text-headline hover:underline">
+                {l.title}
+              </Link>
+            ))}
+          </div>
+        ) : p && !p.study ? (
+          <p className="mt-1">Ngày nghỉ theo lịch · ôn nhẹ nếu muốn</p>
+        ) : isPast ? (
+          <p className="mt-1">Không có hoạt động học</p>
+        ) : (
+          <p className="mt-1">{selected === today ? `Chưa học hôm nay · mục tiêu ${goalMinutes} phút` : "Lên kế hoạch cho một bước nhỏ"}</p>
+        )}
+      </div>
+    </div>
+  );
+}

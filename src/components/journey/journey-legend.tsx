@@ -2,7 +2,7 @@ import { STATE_LABEL, type JourneyNodeState } from "@/lib/journey";
 import { cn } from "@/lib/utils";
 import { STATE_STYLE, nodeIcon } from "./node-visual";
 
-const ORDER: JourneyNodeState[] = ["COMPLETED", "CURRENT", "AVAILABLE", "REVIEW_DUE", "LOCKED", "BOSS"];
+const ORDER: JourneyNodeState[] = ["MASTERED", "COMPLETED", "CURRENT", "AVAILABLE", "REVIEW_DUE", "LOCKED", "BOSS"];
 
 export function JourneyLegend({ className }: { className?: string }) {
   return (

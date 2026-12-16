@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { CATEGORY_META, courseCategory } from "../../src/lib/course-category";
 
 // Kiểm thử điều hướng (sidebar/drawer) và NOVA Journey Map trên DB nova_e2e (tài khoản demo).
 test.describe.configure({ mode: "serial" });
@@ -12,26 +13,163 @@ async function login(page: Page) {
 test.describe("điều hướng", () => {
   test.beforeEach(async ({ page }) => login(page));
 
-  test("desktop: nhóm menu, active route lồng nhau, thu gọn được ghi nhớ", async ({ page }) => {
+  test("desktop V8: 8 mục chính, menu con (chuột + bàn phím), thanh dọc, thu gọn được ghi nhớ", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/modules/sql-database-basics");
     const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
-    for (const g of ["Học tập", "Luyện tập", "Cá nhân"]) await expect(nav.getByText(g, { exact: true })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Khám phá khóa học" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.locator(":scope > div > ul > li")).toHaveText(["Tổng quan", "Khóa học", "Hành trình", "Ôn tập", "Phần thưởng", "Thành tích", "Tập trung", "Cài đặt"].map((t) => new RegExp(`^${t}`)));
+    await expect(nav.getByRole("link", { name: "Khóa học" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Tổng quan" })).not.toHaveAttribute("aria-current", "page");
-    // Demo không phải admin → không có nhóm Quản trị
-    await expect(nav.getByText("Quản trị", { exact: true })).toHaveCount(0);
+
+    // Không nhãn nào trong sidebar mở rộng bị cắt (tên thương hiệu, mục chính, hồ sơ) ở desktop rộng và hẹp nhất
+    for (const width of [1440, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      const clipped = await page.locator("aside[data-chrome] .truncate").evaluateAll((els) =>
+        els.filter((e) => (e as HTMLElement).offsetParent && e.scrollWidth > e.clientWidth + 0.5 && !e.closest("[inert]")).map((e) => e.textContent),
+      );
+      expect(clipped, `${width}px`).toEqual([]);
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Menu con: đóng → mục con ẩn và không nhận focus (inert); mở bằng chuột, đóng bằng bàn phím
+    const journey = nav.getByRole("button", { name: "Hành trình" });
+    await expect(journey).toHaveAttribute("aria-expanded", "false");
+    await expect(nav.getByRole("link", { name: "Đồ án Nova" })).toBeHidden();
+    expect(await nav.getByRole("link", { name: "Đồ án Nova", includeHidden: true }).evaluate((el) => !!el.closest("[inert]"))).toBe(true);
+    await journey.click();
+    await expect(journey).toHaveAttribute("aria-expanded", "true");
+    await journey.focus();
+    await page.keyboard.press("Enter");
+    await expect(journey).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Enter");
+    await nav.getByRole("link", { name: "Đồ án Nova" }).click();
+    await expect(page).toHaveURL(/\/path$/);
+    await expect(nav.getByRole("link", { name: "Đồ án Nova" })).toHaveAttribute("aria-current", "page");
+    await expect(journey).toHaveAttribute("data-nav-active", "true");
+
+    // Thanh dọc: nút icon có tooltip, dẫn tới trang thật; demo không phải admin → không có Quản trị
+    const rail = page.locator("[data-nav-rail]");
+    await expect(rail.getByRole("link")).toHaveCount(3);
+    await expect(rail.getByRole("link", { name: "Quản trị" })).toHaveCount(0);
+    await rail.getByRole("link", { name: "Kho kiến thức" }).hover();
+    await expect(page.getByRole("tooltip")).toHaveText("Kho kiến thức");
+    await rail.getByRole("link", { name: "Kho kiến thức" }).click();
+    await expect(page).toHaveURL(/\/vault/);
+    await expect(rail.getByRole("link", { name: "Kho kiến thức" })).toHaveAttribute("aria-current", "page");
 
     await page.getByRole("button", { name: "Thu gọn thanh bên" }).click();
     const aside = page.locator("aside[data-chrome]");
-    await expect(aside).toHaveClass(/w-\[76px\]/);
+    await expect(aside).toHaveClass(/\bw-16\b/);
+    await expect(rail).toHaveCount(0);
     await page.reload();
-    await expect(page.locator("aside[data-chrome]")).toHaveClass(/w-\[76px\]/);
-    // Tooltip khi rê chuột vào mục đã thu gọn
-    await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: "Hành trình của tôi" }).hover();
-    await expect(page.getByRole("tooltip")).toHaveText("Hành trình của tôi");
+    await expect(page.locator("aside[data-chrome]")).toHaveClass(/\bw-16\b/);
+    // Thu gọn: mục chính và tiện ích vẫn dùng được, có tooltip
+    await nav.getByRole("link", { name: "Hành trình" }).hover();
+    await expect(page.getByRole("tooltip")).toHaveText("Hành trình");
+    await expect(nav.getByRole("link", { name: "Lịch học & nhắc nhở" })).toBeVisible();
     await page.getByRole("button", { name: "Mở rộng thanh bên" }).click();
-    await expect(page.locator("aside[data-chrome]")).toHaveClass(/w-64/);
+    await expect(page.locator("aside[data-chrome]")).toHaveClass(/w-\[296px\]/);
+  });
+
+  test("capsule nối thanh dọc bám đúng mục: click, click liên tục, Back/Forward, menu con, thu gọn khi đang trượt, đổi cỡ, màn thấp, giảm chuyển động", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
+    /**
+     * Sai lệch lớn nhất (px) giữa capsule và mục đang active.
+     * Mở rộng: mép phải capsule phải trùng mép trái thanh dọc (nối liền). Thu gọn: capsule trùng khung mục.
+     */
+    const offset = () =>
+      page.evaluate(() => {
+        const navEl = document.querySelector('nav[aria-label="Điều hướng chính"]');
+        const ind = navEl?.querySelector("[data-nav-indicator]")?.getBoundingClientRect();
+        const act = navEl?.querySelector("[data-nav-active]")?.getBoundingClientRect();
+        if (!ind || !act) return null;
+        const rail = document.querySelector("[data-nav-rail]")?.getBoundingClientRect();
+        const right = rail ? Math.abs(ind.right - rail.left) : Math.abs(ind.width - act.width);
+        return Math.max(Math.abs(ind.top - act.top), Math.abs(ind.left - act.left), Math.abs(ind.height - act.height), right);
+      });
+    const aligned = () => expect.poll(offset, { timeout: 5000 }).toBeLessThanOrEqual(1);
+
+    await page.goto("/");
+    await aligned();
+    await expect(nav.locator("[data-nav-indicator] .nav-notch")).toHaveCount(2);
+    await nav.getByRole("link", { name: "Phần thưởng" }).click();
+    await expect(page).toHaveURL(/\/rewards$/);
+    await aligned();
+    await nav.getByRole("link", { name: "Cài đặt" }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await aligned();
+
+    // Back / Forward: capsule theo route, không theo lần click cuối
+    await page.goBack();
+    await expect(page).toHaveURL(/\/rewards$/);
+    await expect(nav.getByRole("link", { name: "Phần thưởng" })).toHaveAttribute("aria-current", "page");
+    await aligned();
+    await page.goForward();
+    await expect(page).toHaveURL(/\/settings$/);
+    await aligned();
+
+    // Click liên tục: dừng ở mục cuối cùng
+    await nav.getByRole("link", { name: "Khóa học" }).click();
+    await nav.getByRole("link", { name: "Thành tích" }).click();
+    await nav.getByRole("link", { name: "Tập trung" }).click();
+    await expect(page).toHaveURL(/\/focus$/);
+    await aligned();
+
+    // Mục con: capsule nằm ở mục cha của nhóm
+    await nav.getByRole("button", { name: "Ôn tập" }).click();
+    await nav.getByRole("link", { name: /^Sổ lỗi sai/ }).click();
+    await expect(page).toHaveURL(/\/mistakes$/);
+    await expect(nav.getByRole("button", { name: "Ôn tập" })).toHaveAttribute("data-nav-active", "true");
+    await aligned();
+
+    // Thu gọn ngay khi capsule đang trượt
+    await nav.getByRole("link", { name: "Tổng quan" }).click();
+    await page.getByRole("button", { name: "Thu gọn thanh bên" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await aligned();
+    await page.getByRole("button", { name: "Mở rộng thanh bên" }).click();
+    await aligned();
+
+    // Đổi kích thước cửa sổ khi đang trượt
+    await nav.getByRole("link", { name: "Khóa học" }).click();
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect(page).toHaveURL(/\/modules$/);
+    await aligned();
+
+    // Màn hình thấp: menu cuộn được, có dải mờ báo còn mục bên dưới (không dùng thanh cuộn vì sẽ chèn giữa capsule và thanh dọc)
+    await page.setViewportSize({ width: 1280, height: 600 });
+    const navBox = () => page.evaluate(() => {
+      const n = document.querySelector('nav[aria-label="Điều hướng chính"]') as HTMLElement;
+      return { scrollable: n.scrollHeight > n.clientHeight };
+    });
+    await page.evaluate(() => (document.querySelector('nav[aria-label="Điều hướng chính"]') as HTMLElement).scrollTo(0, 0));
+    await nav.getByRole("button", { name: "Ôn tập" }).click(); // mở thêm nhóm để danh sách chắc chắn dài hơn khung
+    expect((await navBox()).scrollable).toBe(true);
+    await expect(nav.locator("[data-nav-more]")).toHaveCount(1);
+    await nav.getByRole("link", { name: "Cài đặt" }).click();
+    await expect(page).toHaveURL(/\/settings$/);
+    await aligned();
+    await page.evaluate(() => {
+      const n = document.querySelector('nav[aria-label="Điều hướng chính"]') as HTMLElement;
+      n.scrollTo(0, n.scrollHeight);
+    });
+    await expect(nav.locator("[data-nav-more]")).toHaveCount(0);
+    await aligned();
+
+    // Trang của thanh dọc (không thuộc menu chính): không có capsule trong danh sách chính
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator("[data-nav-rail]").getByRole("link", { name: "Phương pháp học" }).click();
+    await expect(page).toHaveURL(/\/method$/);
+    await expect(nav.locator("[data-nav-indicator]")).toHaveCount(0);
+
+    // Giảm chuyển động: capsule không có hiệu ứng
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await nav.getByRole("link", { name: "Tổng quan" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await aligned();
+    const dur = await nav.locator("[data-nav-indicator]").evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
+    expect(dur).toBeLessThanOrEqual(0.001);
   });
 
   test("di động: drawer mở/đóng bằng Esc, đóng sau khi chọn route; bottom nav", async ({ page }) => {
@@ -48,9 +186,118 @@ test.describe("điều hướng", () => {
 
     await mobile.getByRole("button", { name: "Mở menu đầy đủ" }).click();
     await expect(drawer).toBeVisible();
+    // Chụp sau khi hiệu ứng trượt vào kết thúc thật (không đoán bằng thời gian chờ)
+    await drawer.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+    const box = await drawer.locator("nav").boundingBox();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    await page.screenshot({ path: "docs/design/screenshots/latest/drawer-390.png" });
     await drawer.getByRole("link", { name: "Kho kiến thức" }).click();
     await expect(page).toHaveURL(/\/vault/);
     await expect(drawer).toHaveCount(0);
+  });
+});
+
+test.describe("dashboard & danh mục khóa học", () => {
+  test.beforeEach(async ({ page }) => login(page));
+
+  test("hero: minh họa không chồng lên chữ, ẩn trên di động; CTA chính ocean, CTA phụ nền trắng", async ({ page }) => {
+    for (const [width, height] of [[1440, 900], [1024, 768], [768, 1024]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const hero = page.getByTestId("dash-hero");
+      const art = page.getByTestId("hero-illustration");
+      await expect(art).toBeVisible();
+      const text = await hero.locator(":scope > div").first().boundingBox();
+      const pic = await art.boundingBox();
+      const heroBox = await hero.boundingBox();
+      expect(text && pic && heroBox, `${width}px`).toBeTruthy();
+      // Hai khung không giao nhau và minh họa nằm trọn trong hero
+      const overlap = Math.max(0, Math.min(text!.x + text!.width, pic!.x + pic!.width) - Math.max(text!.x, pic!.x)) * Math.max(0, Math.min(text!.y + text!.height, pic!.y + pic!.height) - Math.max(text!.y, pic!.y));
+      expect(overlap, `${width}px`).toBe(0);
+      expect(pic!.x + pic!.width, `${width}px`).toBeLessThanOrEqual(heroBox!.x + heroBox!.width + 0.5);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.getByTestId("hero-illustration")).toBeHidden();
+    const colors = await page.getByTestId("dash-hero").evaluate((el) => {
+      const [main, alt] = Array.from(el.querySelectorAll("a")).map((a) => getComputedStyle(a).backgroundColor);
+      return { main, alt };
+    });
+    expect(colors.main).toBe("rgb(35, 74, 118)"); // #234A76
+    expect(colors.alt).toBe("rgb(255, 255, 255)");
+  });
+
+  test("thẻ khóa học mang đúng nhãn danh mục theo slug (dashboard và catalog)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const check = async (cards: ReturnType<Page["locator"]>) => {
+      // count() không tự chờ: đợi danh sách render xong (trang có trạng thái "Đang tải")
+      await expect(cards.first()).toBeVisible();
+      const n = await cards.count();
+      for (let i = 0; i < n; i++) {
+        const href = (await cards.nth(i).getAttribute("href"))!;
+        const label = CATEGORY_META[courseCategory(href.split("/").pop()!)].label;
+        await expect(cards.nth(i), href).toContainText(label);
+      }
+    };
+    await page.goto("/");
+    await check(page.locator('section[aria-labelledby="dash-courses"] a[href^="/modules/"]'));
+    await page.goto("/modules");
+    await check(page.locator('main a[href^="/modules/"]'));
+  });
+
+  test("lịch học: ô chọn trượt khớp ngày, bàn phím, đổi tháng, chi tiết ngày", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    const cal = page.getByTestId("week-plan");
+    const grid = cal.getByRole("group", { name: /Lịch tháng/ });
+    const selected = grid.locator('button[aria-pressed="true"]');
+    // Độ lệch giữa khối highlight dùng chung và ô đang chọn (đo thật trên DOM)
+    const offset = () =>
+      grid.evaluate((g) => {
+        const ind = g.querySelector("[data-cal-indicator]")?.getBoundingClientRect();
+        const cell = g.querySelector('button[aria-pressed="true"]')?.getBoundingClientRect();
+        if (!ind || !cell) return 999;
+        return Math.max(Math.abs(ind.left - cell.left), Math.abs(ind.top - cell.top), Math.abs(ind.width - cell.width), Math.abs(ind.height - cell.height));
+      });
+    const aligned = () => expect.poll(offset, { timeout: 3000 }).toBeLessThanOrEqual(1);
+
+    // Mặc định chọn hôm nay
+    await expect(selected).toHaveCount(1);
+    await expect(selected).toHaveAttribute("aria-label", /hôm nay/);
+    await aligned();
+    await expect(cal).toContainText("Hôm nay");
+
+    // Click một ngày khác → highlight trượt theo, chi tiết đổi, có nút "Về hôm nay"
+    const first = grid.locator('button[data-day$="-01"]');
+    await first.click();
+    await expect(first).toHaveAttribute("aria-pressed", "true");
+    await aligned();
+    await expect(cal.getByRole("button", { name: "Về hôm nay" })).toBeVisible();
+
+    // Bàn phím: → sang ngày 2 (focus đi theo), ↓ sang ngày 9
+    await page.keyboard.press("ArrowRight");
+    await expect(grid.locator('button[data-day$="-02"]')).toBeFocused();
+    await expect(grid.locator('button[data-day$="-02"]')).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("ArrowDown");
+    await expect(grid.locator('button[data-day$="-09"]')).toHaveAttribute("aria-pressed", "true");
+    await aligned();
+    // ← từ ngày 1 sang tháng trước
+    await first.click();
+    const title = cal.getByText(/^Tháng \d+, \d{4}$/);
+    const before = await title.textContent();
+    await page.keyboard.press("ArrowLeft");
+    await expect(title).not.toHaveText(before!);
+    await expect(selected).toHaveCount(1);
+    await aligned();
+
+    // Nút tháng sau/trước, rồi quay về hôm nay
+    await cal.getByRole("button", { name: "Tháng sau" }).click();
+    await expect(title).toHaveText(before!);
+    await cal.getByRole("button", { name: "Tháng sau" }).click();
+    await expect(title).not.toHaveText(before!);
+    await cal.getByRole("button", { name: "Về hôm nay" }).click();
+    await expect(selected).toHaveAttribute("aria-label", /hôm nay/);
+    await aligned();
   });
 });
 

@@ -71,12 +71,12 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
 
   const canNext = [true, name.trim().length > 0, goal.length > 0, true, true, true, true][step];
 
-  const option = (active: boolean) => cn("flex w-full items-start gap-3 rounded-2xl border-2 p-4 text-left transition-all", active ? "border-stroke bg-accent-soft shadow-[var(--shadow-pop)]" : "border-line hover:border-stroke/50");
+  const option = (active: boolean) => cn("flex w-full items-start gap-3 rounded-2xl border-2 p-4 text-left transition-all", active ? "border-stroke bg-brand-soft shadow-[var(--shadow-pop)]" : "border-line hover:border-stroke/50");
 
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-5 pt-6">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-ink"><Sparkles className="h-5 w-5" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-ink"><Sparkles className="h-5 w-5" /></span>
         <span className="font-display font-bold text-headline">Nova Academy</span>
         {step > 0 && <span className="ml-auto text-sm text-muted">Bước {step}/{TOTAL - 1}</span>}
       </header>
@@ -88,7 +88,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
             <div className="pt-6 text-center">
               <div className="relative mx-auto mb-6 h-36 w-36">
                 <div className="absolute inset-0 rounded-full bg-tertiary" />
-                <div className="absolute left-6 top-4 h-24 w-24 rounded-full border border-line bg-accent" />
+                <div className="absolute left-6 top-4 h-24 w-24 rounded-full border border-line bg-brand" />
                 <div className="absolute bottom-3 right-2 h-14 w-14 rounded-2xl border border-line bg-secondary" />
               </div>
               <h1 className="font-display text-3xl font-bold sm:text-4xl">Học lại từ gốc, nhẹ nhàng thôi.</h1>
@@ -124,7 +124,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
               <div className="mt-6 space-y-3">
                 {LEVELS.map((l) => (
                   <button key={l.v} onClick={() => setLevel(l.v)} className={option(level === l.v)}>
-                    <span className={cn("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2", level === l.v ? "border-stroke bg-accent" : "border-line")}>{level === l.v && <Check className="h-3 w-3" />}</span>
+                    <span className={cn("mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2", level === l.v ? "border-stroke bg-brand" : "border-line")}>{level === l.v && <Check className="h-3 w-3" />}</span>
                     <span><span className="block font-semibold text-headline">{l.t}</span><span className="text-sm text-paragraph">{l.d}</span></span>
                   </button>
                 ))}
@@ -164,7 +164,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
                   const on = focus.includes(m.slug);
                   return (
                     <button key={m.slug} onClick={() => toggleFocus(m.slug)} className={cn(option(on), "items-center p-3")} aria-pressed={on}>
-                      <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", on ? "bg-accent text-accent-ink" : "bg-secondary text-headline")}><Icon name={m.icon} className="h-5 w-5" /></span>
+                      <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", on ? "bg-brand text-brand-ink" : "bg-secondary text-headline")}><Icon name={m.icon} className="h-5 w-5" /></span>
                       <span className="min-w-0"><span className="block truncate text-sm font-semibold text-headline">{m.title}</span><span className="text-xs text-muted">{m.lessons} bài · {m.minutes} phút</span></span>
                     </button>
                   );
@@ -186,7 +186,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
                 <ol className="mt-3 space-y-2">
                   {plan.map((m, i) => (
                     <li key={m.slug} className="flex items-center gap-3 text-sm">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-ink ring-2 ring-stroke">{i + 1}</span>
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink ring-2 ring-stroke">{i + 1}</span>
                       <span className="flex-1 font-medium text-headline">{m.title}</span>
                       <span className="text-muted">{m.lessons} bài</span>
                     </li>

@@ -37,7 +37,7 @@ export function MinutesBarChart({ data, goal, height = 200 }: { data: { label: s
           {goal ? <ReferenceLine y={goal} stroke="var(--muted)" strokeDasharray="4 4" label={{ value: `mục tiêu ${goal}′`, position: "insideTopRight", fill: "var(--muted)", fontSize: 10 }} /> : null}
           <Bar dataKey="minutes" radius={[4, 4, 0, 0]} maxBarSize={28}>
             {data.map((d, i) => (
-              <Cell key={i} fill={d.isToday ? "var(--accent)" : "var(--headline)"} stroke={d.isToday ? "var(--stroke)" : "none"} strokeWidth={d.isToday ? 1.5 : 0} />
+              <Cell key={i} fill={d.isToday ? "var(--primary)" : "var(--brand-strong)"} stroke={d.isToday ? "var(--brand-ink)" : "none"} strokeWidth={d.isToday ? 1.5 : 0} />
             ))}
           </Bar>
         </BarChart>
@@ -62,15 +62,15 @@ export function ScoreLineChart({ data, passScore = 70, height = 220 }: { data: {
               active && payload?.length ? <TipBox title={`Lượt #${payload[0].payload.n} · ${payload[0].payload.date}`} lines={[String(payload[0].payload.label), `Điểm: ${payload[0].value}%`]} /> : null
             }
           />
-          <Line type="monotone" dataKey="score" stroke="var(--headline)" strokeWidth={2} dot={{ r: 4, fill: "var(--accent)", stroke: "var(--headline)", strokeWidth: 2 }} activeDot={{ r: 6, fill: "var(--accent)", stroke: "var(--surface)", strokeWidth: 2 }} />
+          <Line type="monotone" dataKey="score" stroke="var(--headline)" strokeWidth={2} dot={{ r: 4, fill: "var(--brand)", stroke: "var(--headline)", strokeWidth: 2 }} activeDot={{ r: 6, fill: "var(--brand-strong)", stroke: "var(--surface)", strokeWidth: 2 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
   );
 }
 
-/** Heatmap 12 tuần – thang tuần tự một tông (teal nhạt → đậm). */
-const HEAT = ["var(--line)", "#bae8e8", "#7fcfcf", "#3fa3a3", "#1f6f73"];
+/** Heatmap 12 tuần – thang tuần tự một tông xanh (token --heat-1..4, có bản tối riêng). */
+const HEAT = ["var(--line)", "var(--heat-1)", "var(--heat-2)", "var(--heat-3)", "var(--heat-4)"];
 export function heatLevel(min: number) {
   if (min <= 0) return 0;
   if (min < 10) return 1;
