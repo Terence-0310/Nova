@@ -6,7 +6,7 @@ const axis = { stroke: "var(--muted)", fontSize: 11, tickLine: false, axisLine: 
 
 function TipBox({ title, lines }: { title: string; lines: string[] }) {
   return (
-    <div className="rounded-xl border-2 border-stroke bg-surface px-3 py-2 text-xs shadow-[var(--shadow-pop)]">
+    <div className="rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-[var(--shadow-pop)]">
       <p className="font-semibold text-headline">{title}</p>
       {lines.map((l) => (
         <p key={l} className="text-paragraph">

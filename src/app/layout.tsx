@@ -3,9 +3,7 @@ import "@fontsource/be-vietnam-pro/400.css";
 import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
-import "@fontsource/lexend/500.css";
-import "@fontsource/lexend/600.css";
-import "@fontsource/lexend/700.css";
+import "@fontsource/be-vietnam-pro/800.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "./globals.css";
 import { ToastProvider } from "@/components/toast";
@@ -16,7 +14,7 @@ export const metadata: Metadata = {
   description: "Nền tảng học IT – học từ gốc, nhẹ nhàng, có tiến bộ rõ ràng. Lộ trình lập trình nền tảng và đồ án Nova.",
 };
 
-export const viewport: Viewport = { themeColor: "#272343", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f8f7fb" }, { media: "(prefers-color-scheme: dark)", color: "#14121d" }], width: "device-width", initialScale: 1 };
 
 export const dynamic = "force-dynamic";
 

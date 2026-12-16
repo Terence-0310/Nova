@@ -34,6 +34,10 @@ export interface RoadmapLesson {
   moduleSlug: string;
   moduleTitle: string;
   track: TrackId;
+  /** Mục tiêu bài học (JSON string[] trong DB). */
+  objectives: string[];
+  /** Bài có quiz đánh giá hay không. */
+  hasQuiz: boolean;
 }
 
 export async function getRoadmap(userId: number) {
@@ -46,7 +50,7 @@ export async function getRoadmap(userId: number) {
           include: {
             lessons: {
               orderBy: { order: "asc" },
-              include: { prerequisites: { include: { prerequisite: { select: { id: true, slug: true, title: true } } } } },
+              include: { prerequisites: { include: { prerequisite: { select: { id: true, slug: true, title: true } } } }, quiz: { select: { id: true } } },
             },
           },
         },
@@ -85,6 +89,8 @@ export async function getRoadmap(userId: number) {
           moduleSlug: m.slug,
           moduleTitle: m.title,
           track: (m.track === "NOVA" ? "NOVA" : "FOUNDATION") as TrackId,
+          objectives: parseJson<string[]>(l.objectives, []),
+          hasQuiz: !!l.quiz,
         };
         flat.push(row);
         return row;

@@ -92,7 +92,7 @@ export function FocusRoom({ lesson, pomodoro, breakMin, todayMinutes, goal }: { 
       </Card>
 
       {lesson ? (
-        <Card className="border-2 border-stroke p-5">
+        <Card className="border border-line p-5">
           <p className="text-xs font-bold uppercase tracking-wider text-muted">Bài bạn đang học</p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
             <div className="min-w-0 flex-1">

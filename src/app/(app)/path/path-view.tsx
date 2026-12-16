@@ -19,10 +19,10 @@ import { BOSS_PASS } from "@/lib/path-logic";
 import type { PathData, PathItem, PathStageView } from "@/features/path";
 
 const GROUP_COLORS: Record<string, string> = {
-  base: "bg-tertiary text-[#272343]",
+  base: "bg-lavender text-lavender-ink",
   db: "bg-secondary text-headline",
   core: "bg-accent text-accent-ink",
-  ops: "bg-[#ffe9d6] text-[#8a4b12] dark:bg-[#4a3220] dark:text-[#ffcf9e]",
+  ops: "bg-peach-soft text-peach-ink",
   app: "bg-headline text-bg",
 };
 
@@ -94,7 +94,7 @@ export function PathView({ data }: { data: PathData }) {
           </div>
         </Card>
 
-        <Card className="border-2 border-stroke bg-accent-soft p-5">
+        <Card className="border border-line bg-accent-soft p-5">
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
             <CalendarDays className="h-3.5 w-3.5" /> Ngày {data.plan.today}/{data.settings.days} · ~{formatMinutes(data.plan.budget)}/ngày
           </p>
@@ -175,7 +175,7 @@ function StageCard({ stage: st, open, onToggle }: { stage: PathStageView; open: 
   const pct = Math.round((st.done / st.items.length) * 100);
   const bossDone = st.items.find((i) => i.type === "boss")?.done;
   return (
-    <Card className={cn("overflow-hidden", open && "border-2 border-stroke")}>
+    <Card className={cn("overflow-hidden", open && "border border-line")}>
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-4 p-4 text-left sm:p-5">
         <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", GROUP_COLORS[st.group] ?? GROUP_COLORS.base)}>
           <Icon name={st.icon} className="h-5 w-5" />
@@ -289,7 +289,7 @@ function LabRow({ item }: { item: PathItem }) {
       {expanded && (
         <div className="mt-3 space-y-3 pl-7 text-sm">
           <ol className="list-decimal space-y-1 pl-5 text-paragraph">{item.how?.map((h) => <li key={h}>{h}</li>)}</ol>
-          {item.code && <pre className="overflow-x-auto rounded-xl bg-[#272343] p-3 font-mono text-xs leading-relaxed text-[#fffffe]">{item.code}</pre>}
+          {item.code && <pre className="overflow-x-auto rounded-xl bg-[#28243d] p-3 font-mono text-xs leading-relaxed text-[#fffffe]">{item.code}</pre>}
           {item.check && (
             <details className="rounded-xl bg-secondary p-3">
               <summary className="cursor-pointer font-medium text-headline">Gặp lỗi? Xem gợi ý kiểm tra</summary>

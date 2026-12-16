@@ -112,7 +112,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
 
       {/* NOTE EDITOR */}
       {editing && (
-        <Card className="animate-pop mb-5 border-2 border-stroke p-5">
+        <Card className="animate-pop mb-5 border border-line p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-display font-semibold text-headline">{editing.id ? "Sửa ghi chú" : "Ghi chú mới"}</p>
             <button onClick={() => setEditing(null)} aria-label="Đóng"><X className="h-5 w-5 text-muted" /></button>
@@ -165,7 +165,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
 
       {/* RESOURCE FORM */}
       {resForm && (
-        <Card className="animate-pop mb-5 border-2 border-stroke p-5">
+        <Card className="animate-pop mb-5 border border-line p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-display font-semibold text-headline">Lưu tài nguyên mới</p>
             <button onClick={() => setResForm(null)} aria-label="Đóng"><X className="h-5 w-5 text-muted" /></button>
@@ -187,7 +187,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
 
       {/* CARD FORM */}
       {cardForm && (
-        <Card className="animate-pop mb-5 border-2 border-stroke p-5">
+        <Card className="animate-pop mb-5 border border-line p-5">
           <div className="mb-3 flex items-center justify-between">
             <p className="font-display font-semibold text-headline">Flashcard của riêng bạn</p>
             <button onClick={() => setCardForm(null)} aria-label="Đóng"><X className="h-5 w-5 text-muted" /></button>
@@ -258,7 +258,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
           <div className="grid gap-3 md:grid-cols-2">
             {resources.map((r) => (
               <Card key={r.id} className="group flex gap-3 p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-tertiary text-[#272343]"><Link2 className="h-5 w-5" /></span>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-lavender text-lavender-ink"><Link2 className="h-5 w-5" /></span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold text-headline">{r.title}</p>

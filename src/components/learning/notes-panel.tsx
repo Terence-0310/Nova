@@ -118,7 +118,7 @@ export function NotesPanel({ lessonId, initial }: { lessonId: number; initial: N
               </button>
             </div>
             {n.type === "SNIPPET" ? (
-              <pre className="mt-2 overflow-x-auto rounded-lg bg-[#272343] p-2.5 font-mono text-xs text-[#fffffe]">{n.content}</pre>
+              <pre className="mt-2 overflow-x-auto rounded-lg bg-[#28243d] p-2.5 font-mono text-xs text-[#fffffe]">{n.content}</pre>
             ) : (
               <p className="mt-1 line-clamp-4 whitespace-pre-line text-sm text-paragraph">{n.content}</p>
             )}

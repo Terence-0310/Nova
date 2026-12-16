@@ -134,6 +134,29 @@ export async function publishedUnitsForLesson(lessonSlug: string) {
 }
 
 /**
+ * Nguồn tham chiếu cho trang chi tiết khóa học: CHỈ lấy từ đơn vị tri thức đã PUBLISHED (admin duyệt).
+ * Không có bản PUBLISHED → trả mảng rỗng; giao diện hiển thị trạng thái trống trung thực.
+ */
+export async function publishedSourcesForLessons(lessonSlugs: string[]) {
+  if (!lessonSlugs.length) return [];
+  const units = await prisma.knowledgeUnit.findMany({
+    where: { retiredAt: null, reviewStatus: "PUBLISHED", lessonLinks: { some: { lessonSlug: { in: lessonSlugs } } } },
+    select: { kuId: true, titleVi: true, claims: { where: { retiredAt: null }, select: { evidence: { select: { source: { select: { sourceId: true, title: true, canonicalUrl: true, publisher: true } } } } } } },
+    orderBy: { kuId: "asc" },
+  });
+  const map = new Map<string, { sourceId: string; title: string; url: string; publisher: string | null; units: string[] }>();
+  for (const u of units)
+    for (const c of u.claims)
+      for (const e of c.evidence) {
+        const s = e.source;
+        const row = map.get(s.sourceId) ?? { sourceId: s.sourceId, title: s.title, url: s.canonicalUrl, publisher: s.publisher, units: [] };
+        if (!row.units.includes(u.titleVi)) row.units.push(u.titleVi);
+        map.set(s.sourceId, row);
+      }
+  return [...map.values()];
+}
+
+/**
  * Quyết định kiểm duyệt của admin. Ghi KnowledgeReview kèm contentHash hiện tại (đổi nội dung ⇒ quyết định hết hiệu lực khi import).
  * PUBLISHED chỉ khi đang APPROVED; UNPUBLISHED (quarantine) đưa về NEEDS_REVISION.
  */

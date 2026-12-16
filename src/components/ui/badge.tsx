@@ -2,16 +2,19 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-3", {
+/** Badge dùng cặp token pastel + "-ink" để chữ luôn đủ tương phản ở cả sáng/tối. */
+const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap [&_svg]:size-3 [&_svg]:shrink-0", {
   variants: {
     tone: {
-      muted: "bg-line/70 text-muted",
+      muted: "bg-state-locked-soft text-muted",
       yellow: "bg-accent text-accent-ink",
       soft: "bg-accent-soft text-headline",
-      teal: "bg-tertiary text-[#272343]",
-      mint: "bg-secondary text-headline",
-      navy: "bg-headline text-bg",
-      warn: "bg-[#ffe9d6] text-[#8a4b12] dark:bg-[#4a3220] dark:text-[#ffcf9e]",
+      teal: "bg-mint text-mint-ink",
+      mint: "bg-mint-soft text-mint-ink",
+      lavender: "bg-lavender-soft text-lavender-ink",
+      pink: "bg-pink-soft text-pink-ink",
+      navy: "bg-primary text-primary-ink",
+      warn: "bg-peach text-peach-ink",
       danger: "bg-danger-soft text-danger",
       outline: "border border-line text-paragraph",
     },

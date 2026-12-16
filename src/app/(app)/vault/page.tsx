@@ -32,7 +32,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
   return (
     <div>
       <PageHeader eyebrow="Resource Vault" title="Kho kiến thức cá nhân" description="Học xong không mất: mọi ghi chú, code, tài nguyên và thẻ nhớ của bạn đều tích lũy tại đây." />
-      <Card className="mb-6 overflow-hidden border-2 border-stroke">
+      <Card className="mb-6 overflow-hidden border border-line">
         <div className="grid gap-4 bg-accent-soft p-5 md:grid-cols-[220px_1fr] md:items-center">
           <div>
             <p className="text-sm text-muted">Tổng tài sản kiến thức</p>

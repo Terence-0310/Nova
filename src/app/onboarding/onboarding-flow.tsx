@@ -71,12 +71,12 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
 
   const canNext = [true, name.trim().length > 0, goal.length > 0, true, true, true, true][step];
 
-  const option = (active: boolean) => cn("flex w-full items-start gap-3 rounded-2xl border-2 p-4 text-left transition-all", active ? "border-stroke bg-accent-soft shadow-[3px_3px_0_0_var(--stroke)]" : "border-line hover:border-stroke/50");
+  const option = (active: boolean) => cn("flex w-full items-start gap-3 rounded-2xl border-2 p-4 text-left transition-all", active ? "border-stroke bg-accent-soft shadow-[var(--shadow-pop)]" : "border-line hover:border-stroke/50");
 
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-5 pt-6">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-stroke bg-accent text-accent-ink"><Sparkles className="h-5 w-5" /></span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-ink"><Sparkles className="h-5 w-5" /></span>
         <span className="font-display font-bold text-headline">Nova Academy</span>
         {step > 0 && <span className="ml-auto text-sm text-muted">Bước {step}/{TOTAL - 1}</span>}
       </header>
@@ -88,8 +88,8 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
             <div className="pt-6 text-center">
               <div className="relative mx-auto mb-6 h-36 w-36">
                 <div className="absolute inset-0 rounded-full bg-tertiary" />
-                <div className="absolute left-6 top-4 h-24 w-24 rounded-full border-2 border-stroke bg-accent" />
-                <div className="absolute bottom-3 right-2 h-14 w-14 rounded-2xl border-2 border-stroke bg-secondary" />
+                <div className="absolute left-6 top-4 h-24 w-24 rounded-full border border-line bg-accent" />
+                <div className="absolute bottom-3 right-2 h-14 w-14 rounded-2xl border border-line bg-secondary" />
               </div>
               <h1 className="font-display text-3xl font-bold sm:text-4xl">Học lại từ gốc, nhẹ nhàng thôi.</h1>
               <p className="mx-auto mt-3 max-w-md text-lg text-paragraph">Mỗi ngày chỉ một bước nhỏ. Nova lo phần nhắc nhở, ôn tập và ghi nhớ tiến độ cho bạn.</p>
@@ -181,7 +181,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
                   <button key={t} onClick={() => setTime(t)} className={cn(option(time === t), "justify-center font-display text-lg font-bold text-headline")}>{t}</button>
                 ))}
               </div>
-              <div className="mt-8 rounded-2xl border-2 border-stroke bg-secondary p-5">
+              <div className="mt-8 rounded-2xl border border-line bg-secondary p-5">
                 <p className="flex items-center gap-2 font-display font-bold text-headline"><Sparkles className="h-4 w-4" /> Lộ trình đề xuất cho {name || "bạn"}</p>
                 <ol className="mt-3 space-y-2">
                   {plan.map((m, i) => (

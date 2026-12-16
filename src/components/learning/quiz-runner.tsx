@@ -97,18 +97,18 @@ export function QuizRunner({
     const passed = result.score >= passScore;
     return (
       <div className="space-y-5">
-        <div className={cn("animate-pop rounded-2xl border-2 border-stroke p-6 text-center", passed ? "bg-accent" : "bg-secondary")}>
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full border-2 border-stroke bg-surface">
-            {passed ? <Trophy className="h-6 w-6 text-headline" /> : <Sparkles className="h-6 w-6 text-headline" />}
+        <div className={cn("animate-pop rounded-2xl p-6 text-center", passed ? "bg-mint text-mint-ink" : "bg-lavender-soft text-lavender-ink")}>
+          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-surface">
+            {passed ? <Trophy className="h-6 w-6" aria-hidden /> : <Sparkles className="h-6 w-6" aria-hidden />}
           </div>
-          <p className="font-display text-5xl font-bold text-[#272343]">{result.score}%</p>
-          <p className="mt-1 text-sm font-semibold text-[#272343]">
+          <p className="font-display text-5xl font-bold">{result.score}%</p>
+          <p className="mt-1 text-sm font-semibold">
             {result.correctCount}/{result.total} câu đúng
             {result.lesson?.bestScore != null && ` · cao nhất ${result.lesson.bestScore}%`}
           </p>
-          <h3 className="mt-3 font-display text-xl font-bold text-[#272343]">{msg.title}</h3>
-          <p className="mx-auto mt-1 max-w-md text-sm text-[#2d334a]">{msg.body}</p>
-          {mode === "MISTAKE_REVIEW" && result.fixed > 0 && <p className="mt-2 text-sm font-semibold text-[#272343]">Đã khắc phục {result.fixed} lỗi sai 💪</p>}
+          <h3 className="mt-3 font-display text-xl font-bold">{msg.title}</h3>
+          <p className="mx-auto mt-1 max-w-md text-sm">{msg.body}</p>
+          {mode === "MISTAKE_REVIEW" && result.fixed > 0 && <p className="mt-2 text-sm font-semibold">Đã khắc phục {result.fixed} lỗi sai</p>}
         </div>
 
         <div className="space-y-3">
@@ -207,7 +207,7 @@ export function QuizRunner({
         </div>
         <p className="font-display text-lg font-semibold leading-snug text-headline">{q.prompt}</p>
         {q.code && (
-          <pre className="mt-4 overflow-x-auto rounded-xl bg-[#272343] p-4 font-mono text-[13px] leading-relaxed text-[#fffffe]">
+          <pre className="mt-4 overflow-x-auto rounded-xl bg-[#28243d] p-4 font-mono text-[13px] leading-relaxed text-[#fffffe]">
             <code>{q.code}</code>
           </pre>
         )}
@@ -234,10 +234,10 @@ export function QuizRunner({
                     aria-pressed={selected}
                     className={cn(
                       "flex items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-all",
-                      selected ? "border-stroke bg-accent-soft text-headline shadow-[3px_3px_0_0_var(--stroke)]" : "border-line text-paragraph hover:border-stroke/60",
+                      selected ? "border-lavender-ink bg-lavender-soft text-headline" : "border-line text-paragraph hover:border-lavender",
                     )}
                   >
-                    <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-bold", selected ? "border-stroke bg-accent text-accent-ink" : "border-line")}>
+                    <span className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border text-xs font-bold", selected ? "border-lavender-ink bg-lavender-ink text-primary-ink" : "border-line")}>
                       {q.type === "TRUE_FALSE" ? (i === 0 ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />) : String.fromCharCode(65 + i)}
                     </span>
                     <span className={cn(/[<>{}();=]/.test(opt) && "font-mono text-[13px]")}>{opt}</span>

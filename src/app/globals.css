@@ -3,52 +3,149 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ───────── Design tokens – bảng màu bắt buộc ─────────
-   Background #fffffe · Headline #272343 · Paragraph #2d334a
-   Button #ffd803 / text #272343 · Secondary #e3f6f5 · Tertiary #bae8e8 */
+/* ───────── NOVA Pastel Edition – design tokens ─────────
+   Tài liệu: docs/design/design-system.md. Chỉ dùng token, không hardcode mã màu trong component.
+   Bảng gốc: Lavender #D1C3F6 · Peach #FFE0BD · Pink #F5C9E6 · Mint #D7EEE6 · Nova Yellow #FFDB58
+             Deep Purple #28243D · Background #F8F7FB · Surface #FFFFFF
+   Mỗi màu pastel (bề mặt) đi kèm một màu "-ink" đủ tương phản (≥ 4.5:1) để đặt chữ/icon lên trên. */
 :root {
-  --bg: #fffffe;
+  /* Nền & chữ */
+  --bg: #f8f7fb;
   --surface: #ffffff;
-  --headline: #272343;
-  --paragraph: #2d334a;
-  --muted: #5d6380;
-  --accent: #ffd803;
-  --accent-ink: #272343;
-  --accent-soft: #fff7c2;
-  --secondary: #e3f6f5;
-  --tertiary: #bae8e8;
-  --stroke: #272343;
-  --line: #e6e8ef;
-  --danger: #d94a4a;
-  --danger-soft: #fdecec;
-  --success: #2f8f83;
-  --success-soft: #e3f6f5;
-  --sidebar: #272343;
-  --sidebar-ink: #fffffe;
+  --surface-2: #fbfaff;
+  --headline: #28243d;
+  --paragraph: #3b3654;
+  --muted: #6b6684;
+  --line: #e9e6f2;
+
+  /* Hành động chính: tím than (CTA quan trọng) */
+  --primary: #28243d;
+  --primary-ink: #ffffff;
+  --primary-hover: #3a3456;
+
+  /* Pastel bề mặt + mực tương ứng */
+  --lavender: #d1c3f6;
+  --lavender-soft: #f1ecfd;
+  --lavender-ink: #4f3fa3;
+  --peach: #ffe0bd;
+  --peach-soft: #fff3e6;
+  --peach-ink: #8a4b12;
+  --pink: #f5c9e6;
+  --pink-soft: #fcedf6;
+  --pink-ink: #8c2f6b;
+  --mint: #d7eee6;
+  --mint-soft: #edf8f4;
+  --mint-ink: #22695a;
+
+  /* Nova Yellow: logo, phần thưởng, một số hành động nổi bật */
+  --accent: #ffdb58;
+  --accent-ink: #28243d;
+  --accent-soft: #fff6d1;
+
+  /* Tên cũ giữ lại để toàn bộ component đổi màu đồng loạt */
+  --secondary: var(--lavender-soft);
+  --tertiary: var(--lavender);
+  --stroke: #c4b6ef;           /* viền nhấn (trang trí) */
+  --ring: #4f3fa3;             /* focus ring – luôn đủ tương phản */
+
+  /* Ngữ nghĩa */
+  --success: #22695a;
+  --success-soft: var(--mint);
+  --warning: #8a4b12;
+  --warning-soft: var(--peach);
+  --danger: #b4233c;
+  --danger-soft: #fde8ec;
+  --info: #2f5ea8;
+  --info-soft: #e5eefc;
+
+  /* Trạng thái học (Journey Map, badge) */
+  --state-locked: #a8a3bb;
+  --state-locked-soft: #f1f0f5;
+  --state-available: var(--lavender-ink);
+  --state-progress: var(--accent);
+  --state-completed: #3f9b84;
+  --state-completed-soft: var(--mint);
+  --state-mastered: var(--lavender-ink);
+  --state-review: var(--peach-ink);
+  --state-review-soft: var(--peach);
+
+  --sidebar: var(--surface);
+  --sidebar-ink: var(--headline);
 }
 
 .dark {
-  --bg: #16142b;
-  --surface: #1f1c3a;
-  --headline: #fffffe;
-  --paragraph: #d9dcea;
-  --muted: #a3a7c2;
-  --accent: #ffd803;
-  --accent-ink: #272343;
-  --accent-soft: #3a3520;
-  --secondary: #1f3340;
-  --tertiary: #2b5560;
-  --stroke: #fffffe;
-  --line: #2f2b50;
-  --danger: #ff7a7a;
-  --danger-soft: #3b2030;
-  --success: #7fd6cc;
-  --success-soft: #1f3340;
-  --sidebar: #110f24;
-  --sidebar-ink: #fffffe;
+  --bg: #14121d;
+  --surface: #1d1a29;
+  --surface-2: #221f31;
+  --headline: #f3f0ff;
+  --paragraph: #d6d2e6;
+  --muted: #a39eb9;
+  --line: #2e2a40;
+
+  --primary: #d1c3f6;
+  --primary-ink: #1d1a29;
+  --primary-hover: #e0d6fa;
+
+  --lavender: #3b3263;
+  --lavender-soft: #262039;
+  --lavender-ink: #cbbefa;
+  --peach: #3d2c1c;
+  --peach-soft: #2b221b;
+  --peach-ink: #ffc98f;
+  --pink: #3b2236;
+  --pink-soft: #2a1d28;
+  --pink-ink: #f3a9d6;
+  --mint: #1d3a33;
+  --mint-soft: #182a26;
+  --mint-ink: #8fe0c6;
+
+  --accent: #ffdb58;
+  --accent-ink: #28243d;
+  --accent-soft: #3a3320;
+
+  --stroke: #4b4270;
+  --ring: #cbbefa;
+
+  --success: #8fe0c6;
+  --warning: #ffc98f;
+  --danger: #ff8fa0;
+  --danger-soft: #3b1f28;
+  --info: #9cc0ff;
+  --info-soft: #1d2a40;
+
+  --state-locked: #6d6884;
+  --state-locked-soft: #24212f;
+  --state-completed: #6fcfb2;
+
+  --sidebar: var(--surface);
+  --sidebar-ink: var(--headline);
 }
 
 @theme inline {
+  --color-surface-2: var(--surface-2);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-hover: var(--primary-hover);
+  --color-lavender: var(--lavender);
+  --color-lavender-soft: var(--lavender-soft);
+  --color-lavender-ink: var(--lavender-ink);
+  --color-peach: var(--peach);
+  --color-peach-soft: var(--peach-soft);
+  --color-peach-ink: var(--peach-ink);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-pink-ink: var(--pink-ink);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-mint-ink: var(--mint-ink);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-state-locked: var(--state-locked);
+  --color-state-locked-soft: var(--state-locked-soft);
+  --color-state-completed: var(--state-completed);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-headline: var(--headline);
@@ -69,17 +166,30 @@
   --color-sidebar-ink: var(--sidebar-ink);
 
   --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Lexend", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-display: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 
-  --radius-card: 1rem;
-  --shadow-card: 0 1px 0 rgba(39, 35, 67, 0.04), 0 2px 10px -4px rgba(39, 35, 67, 0.08);
-  --shadow-pop: 4px 4px 0 0 var(--stroke);
+  /* Bo góc · bóng (mềm, không dùng bóng cứng) · chuyển động */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-xl: 1.75rem;
+  --shadow-card: 0 1px 2px rgba(40, 36, 61, 0.04), 0 4px 16px -8px rgba(40, 36, 61, 0.10);
+  --shadow-pop: 0 10px 30px -12px rgba(40, 36, 61, 0.22);
+  --shadow-float: 0 18px 40px -16px rgba(40, 36, 61, 0.28);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
 }
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+  }
+  /* Mục trong grid mặc định min-width:auto → nội dung dài (code, bảng, chữ không ngắt) đẩy vỡ khung trên di động */
+  .grid > * {
+    min-width: 0;
   }
   body {
     background: var(--bg);
@@ -93,11 +203,11 @@
     letter-spacing: -0.01em;
   }
   ::selection {
-    background: var(--accent);
-    color: var(--accent-ink);
+    background: var(--lavender);
+    color: var(--headline);
   }
   :focus-visible {
-    outline: 2px solid var(--stroke);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
     border-radius: 6px;
   }
@@ -131,8 +241,8 @@
   content: none;
 }
 .lesson-prose pre {
-  background: #272343;
-  color: #fffffe;
+  background: #28243d;
+  color: #f3f0ff;
   border-radius: 0.9rem;
   font-size: 0.86em;
   line-height: 1.6;
@@ -161,11 +271,12 @@
 .text-size-lg .lesson-prose { font-size: 1.2rem; }
 
 /* highlight.js – theme tối giản hợp bảng màu */
-.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #ffd803; }
-.hljs-string, .hljs-attr, .hljs-template-variable { color: #bae8e8; }
-.hljs-number, .hljs-literal { color: #ffb4a2; }
-.hljs-comment { color: #9aa0c0; font-style: italic; }
-.hljs-title, .hljs-function .hljs-title { color: #e3f6f5; font-weight: 600; }
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: #ffdb58; }
+.hljs-string, .hljs-attr, .hljs-template-variable { color: #b6ead8; }
+.hljs-number, .hljs-literal { color: #ffc9a3; }
+.hljs-comment { color: #a39eb9; font-style: italic; }
+.hljs-title, .hljs-function .hljs-title { color: #d9cdfb; font-weight: 600; }
+.hljs-type, .hljs-params { color: #f5c9e6; }
 
 /* Flashcard flip */
 .flip { perspective: 1200px; }
@@ -186,8 +297,31 @@
 }
 .animate-slide-up { animation: slide-up 0.3s ease-out; }
 
+/* Journey Map: node "đang học" thở nhẹ */
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 219, 88, 0.55); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 219, 88, 0); }
+}
+.animate-node-pulse { animation: node-pulse 2.4s var(--ease-out) infinite; }
+
+@keyframes sheet-up {
+  0% { transform: translateY(24px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.animate-sheet-up { animation: sheet-up var(--duration-slow) var(--ease-out); }
+
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.animate-fade-in { animation: fade-in var(--duration-base) ease-out; }
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+.animate-drawer-in { animation: drawer-in var(--duration-base) var(--ease-out); }
+
+/* Ẩn thanh cuộn nhưng vẫn cuộn được (chapter selector) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  .flip-inner, .animate-pop, .animate-slide-up { transition: none; animation: none; }
+  .flip-inner, .animate-pop, .animate-slide-up, .animate-node-pulse, .animate-sheet-up, .animate-fade-in, .animate-drawer-in { transition: none; animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 /* Focus mode: ẩn chrome */
@@ -197,7 +331,7 @@
 .rich .eyebrow { font-family: var(--font-mono, ui-monospace); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.25rem; }
 .rich .chip { display: inline-block; border-radius: 999px; background: var(--secondary); color: var(--headline); padding: 0.15rem 0.65rem; font-size: 0.8rem; font-weight: 600; margin-right: 0.25rem; }
 .rich pre .cm { color: #9aa0c0; }
-.rich pre .kw { color: #ffd803; }
+.rich pre .kw { color: #ffdb58; }
 .rich pre .file { display: block; font-size: 0.72rem; color: #9aa0c0; margin-bottom: 0.5rem; }
 .rich .tbl { overflow-x: auto; margin: 0.9rem 0; }
 .rich .note { border: 1px solid var(--line); border-left: 4px solid var(--tertiary); background: var(--surface); padding: 0.75rem 1rem; border-radius: 0.75rem; margin: 1rem 0; }
@@ -222,3 +356,12 @@
 .rich .roadmap .day { display: grid; grid-template-columns: 78px minmax(0, 1fr) 64px; gap: 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.6rem 0.75rem; font-size: 0.9em; }
 .rich .roadmap .day b { font-family: var(--font-mono, ui-monospace); font-size: 0.8em; color: var(--headline); }
 .rich .roadmap .day span:last-child { font-family: var(--font-mono, ui-monospace); font-size: 0.8em; color: var(--muted); text-align: right; }
+
+/* Nút sao chép code trong nội dung HTML của bài (thêm bởi CodeCopyEnhancer) */
+.code-copy-btn {
+  position: absolute; top: 0.5rem; right: 0.5rem;
+  height: 2rem; padding: 0 0.6rem; border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.85);
+  font: 600 0.75rem/1 var(--font-sans, inherit); cursor: pointer;
+}
+.code-copy-btn:hover { background: rgb(255 255 255 / 0.2); color: #fff; }

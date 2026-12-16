@@ -63,7 +63,7 @@ export function NotificationBell({ unread, onUnreadChange }: { unread: number; o
         )}
       </button>
       {open && (
-        <div className="animate-pop absolute right-0 top-11 z-50 w-[min(92vw,380px)] overflow-hidden rounded-2xl border-2 border-stroke bg-surface shadow-[var(--shadow-pop)]">
+        <div className="animate-pop absolute right-0 top-11 z-50 w-[min(92vw,380px)] overflow-hidden rounded-2xl border border-line bg-surface shadow-[var(--shadow-pop)]">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <p className="font-display font-semibold text-headline">Thông báo</p>
             <button onClick={markAll} className="flex items-center gap-1 text-xs font-semibold text-muted hover:text-headline">

@@ -24,7 +24,7 @@ interface Card {
 
 const BUTTONS: { rating: Rating; label: string; key: string; cls: string }[] = [
   { rating: "AGAIN", label: "Again", key: "1", cls: "bg-danger-soft text-danger border-danger/40 hover:bg-danger hover:text-white" },
-  { rating: "HARD", label: "Hard", key: "2", cls: "bg-[#ffe9d6] text-[#8a4b12] border-[#c77a2b]/40 hover:bg-[#ffd9b5]" },
+  { rating: "HARD", label: "Hard", key: "2", cls: "bg-peach-soft text-peach-ink border-peach-ink/30 hover:bg-peach" },
   { rating: "GOOD", label: "Good", key: "3", cls: "bg-secondary text-headline border-tertiary hover:bg-tertiary" },
   { rating: "EASY", label: "Easy", key: "4", cls: "bg-accent text-accent-ink border-stroke hover:brightness-95" },
 ];
@@ -93,10 +93,10 @@ export function ReviewSession({ cards: initial, dueTotal, mode }: { cards: Card[
 
   if (!card)
     return (
-      <div className="animate-pop rounded-2xl border-2 border-stroke bg-accent p-8 text-center">
-        <PartyPopper className="mx-auto h-10 w-10 text-[#272343]" />
-        <h2 className="mt-3 font-display text-2xl font-bold text-[#272343]">Xong phiên ôn tập!</h2>
-        <p className="mt-1 text-[#2d334a]">
+      <div className="animate-pop rounded-2xl bg-mint p-8 text-center text-mint-ink">
+        <PartyPopper className="mx-auto h-10 w-10" aria-hidden />
+        <h2 className="mt-3 font-display text-2xl font-bold">Xong phiên ôn tập!</h2>
+        <p className="mt-1">
           Bạn vừa ôn {done} thẻ. Mỗi lần ôn đúng lúc là một lần trí nhớ được gia hạn lâu hơn.
         </p>
         <div className="mx-auto mt-4 flex max-w-sm justify-center gap-2 text-sm">

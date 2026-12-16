@@ -7,13 +7,13 @@ export function StatusIcon({ status, className }: { status: LessonStatus; classN
   const base = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2";
   switch (status) {
     case "MASTERED":
-      return <span className={cn(base, "border-stroke bg-headline text-accent", className)}><Star className="h-4 w-4 fill-accent" /></span>;
+      return <span className={cn(base, "border-lavender-ink bg-lavender text-lavender-ink", className)}><Star className="h-4 w-4 fill-current" /></span>;
     case "PASSED":
-      return <span className={cn(base, "border-stroke bg-tertiary text-[#272343]", className)}><CheckCircle2 className="h-4 w-4" /></span>;
+      return <span className={cn(base, "border-state-completed bg-mint text-mint-ink", className)}><CheckCircle2 className="h-4 w-4" /></span>;
     case "NEEDS_REVIEW":
-      return <span className={cn(base, "border-[#c77a2b] bg-[#ffe9d6] text-[#8a4b12]", className)}><RotateCcw className="h-4 w-4" /></span>;
+      return <span className={cn(base, "border-peach-ink/50 bg-peach text-peach-ink", className)}><RotateCcw className="h-4 w-4" /></span>;
     case "IN_PROGRESS":
-      return <span className={cn(base, "border-stroke bg-accent text-accent-ink", className)}><CircleDot className="h-4 w-4" /></span>;
+      return <span className={cn(base, "border-accent-ink/30 bg-accent text-accent-ink", className)}><CircleDot className="h-4 w-4" /></span>;
     default:
       return <span className={cn(base, "border-line bg-surface text-muted", className)}><Circle className="h-4 w-4" /></span>;
   }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, Layers, Link2, NotebookText, Search } from "lucide-react";
+import { BookMarked, BookOpen, Layers, LibraryBig, Link2, NotebookText, Search } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,15 +20,22 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   let notes: { id: number; title: string; content: string }[] = [];
   let cards: { id: number; front: string; back: string; lesson: string | null }[] = [];
   let resources: { id: number; title: string; url: string | null; description: string }[] = [];
+  let modules: { slug: string; title: string; description: string }[] = [];
+  let units: { kuId: string; title: string; term: string; definition: string; lessonSlug: string | null }[] = [];
 
   if (q) {
     // Dữ liệu nhỏ → lọc trong bộ nhớ để hỗ trợ tìm không dấu ("bien" khớp "biến")
-    const [L, N, C, R] = await Promise.all([
+    const [L, N, C, R, M, K] = await Promise.all([
       prisma.lesson.findMany({ include: { chapter: { include: { module: true } } } }),
       prisma.note.findMany({ where: { userId: user.id } }),
       prisma.flashcard.findMany({ where: { OR: [{ userCreated: false }, { ownerId: user.id }] }, include: { lesson: { select: { title: true } } } }),
       prisma.resource.findMany({ where: { userId: user.id } }),
+      prisma.module.findMany({ orderBy: { order: "asc" }, select: { slug: true, title: true, description: true } }),
+      // Chỉ đơn vị tri thức đã được admin XUẤT BẢN; mọi trạng thái khác không bao giờ hiện cho học viên
+      prisma.knowledgeUnit.findMany({ where: { reviewStatus: "PUBLISHED", retiredAt: null }, select: { kuId: true, titleVi: true, termEn: true, definitionVi: true, lessonLinks: { select: { lessonSlug: true }, take: 1 } } }),
     ]);
+    modules = M.filter((m) => has(m.title, m.description));
+    units = K.filter((k) => has(k.titleVi, k.termEn, k.definitionVi)).map((k) => ({ kuId: k.kuId, title: k.titleVi, term: k.termEn, definition: k.definitionVi, lessonSlug: k.lessonLinks[0]?.lessonSlug ?? null }));
     lessons = L.filter((l) => has(l.title, l.tags, l.keyPoints, l.summary, l.why, l.what, l.how, l.chapter.module.title)).map((l) => ({
       slug: l.slug,
       title: l.title,
@@ -42,44 +49,59 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   }
   const recent = await prisma.searchHistory.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 30 });
   const recentUnique = [...new Set(recent.map((r) => r.query))].slice(0, 8);
-  const total = lessons.length + notes.length + cards.length + resources.length;
+  const total = modules.length + lessons.length + units.length + notes.length + cards.length + resources.length;
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader eyebrow="Tìm kiếm" title={q ? `Kết quả cho “${q}”` : "Tìm trong Nova"} description={q ? `${total} kết quả trong bài học, ghi chú, flashcards và tài nguyên.` : "Gõ không dấu cũng được — ví dụ “vong lap”."} />
+      <PageHeader eyebrow="Tìm kiếm" title={q ? `Kết quả cho “${q}”` : "Tìm trong Nova"} description={q ? `${total} kết quả trong khóa học, bài học, kiến thức đã xuất bản, ghi chú, flashcards và tài nguyên.` : "Gõ không dấu cũng được — ví dụ “vong lap”."} />
       <form className="relative mb-6" action="/search">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
-        <input name="q" defaultValue={q} autoFocus placeholder="Tìm bài học, từ khóa, ghi chú…" aria-label="Từ khóa" className="h-14 w-full rounded-2xl border-2 border-stroke bg-surface pl-12 pr-4 text-lg text-headline focus:outline-none focus:ring-4 focus:ring-accent/50" />
+        <input name="q" defaultValue={q} autoFocus placeholder="Tìm bài học, từ khóa, ghi chú…" aria-label="Từ khóa" className="h-14 w-full rounded-2xl border border-line bg-surface pl-12 pr-4 text-lg text-headline focus:border-lavender-ink focus:outline-none focus:ring-4 focus:ring-lavender" />
       </form>
       {recentUnique.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
           <span className="text-muted">Tìm gần đây:</span>
-          {recentUnique.map((r) => <Link key={r} href={`/search?q=${encodeURIComponent(r)}`} className="rounded-full bg-secondary px-3 py-1 text-headline hover:bg-tertiary">{r}</Link>)}
+          {recentUnique.map((r) => <Link key={r} href={`/search?q=${encodeURIComponent(r)}`} className="rounded-full bg-lavender-soft px-3 py-1 text-lavender-ink hover:bg-lavender">{r}</Link>)}
         </div>
       )}
       {q && total === 0 && <EmptyState icon="SearchX" title="Chưa tìm thấy gì" description="Thử từ khóa ngắn hơn, hoặc kiểm tra chính tả. Bạn cũng có thể lưu ghi chú mới về chủ đề này." />}
 
+      {modules.length > 0 && (
+        <section className="mb-6">
+          <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><LibraryBig className="h-4 w-4" aria-hidden /> Khóa học ({modules.length})</h2>
+          {modules.map((m) => <Link key={m.slug} href={`/modules/${m.slug}`}><Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{m.title}</p><p className="mt-1 line-clamp-2 text-sm text-paragraph">{m.description}</p></Card></Link>)}
+        </section>
+      )}
       {lessons.length > 0 && (
         <section className="mb-6">
           <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><BookOpen className="h-4 w-4" /> Bài học ({lessons.length})</h2>
           <div className="space-y-2">
             {lessons.map((l) => (
-              <Link key={l.slug} href={`/lessons/${l.slug}`}><Card className="mb-2 p-4 hover:border-stroke"><p className="font-semibold text-headline">{l.title}</p><p className="text-xs text-muted">{l.module}</p><p className="mt-1 text-sm text-paragraph">{l.text}</p></Card></Link>
+              <Link key={l.slug} href={`/lessons/${l.slug}`}><Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{l.title}</p><p className="text-xs text-muted">{l.module}</p><p className="mt-1 text-sm text-paragraph">{l.text}</p></Card></Link>
             ))}
           </div>
+        </section>
+      )}
+      {units.length > 0 && (
+        <section className="mb-6">
+          <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><BookMarked className="h-4 w-4" aria-hidden /> Kiến thức đã kiểm duyệt ({units.length})</h2>
+          {units.map((u) => {
+            const body = <Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{u.title} <span className="font-normal text-muted">· {u.term}</span></p><p className="mt-1 text-sm text-paragraph">{snippetAround(u.definition, q)}</p></Card>;
+            return u.lessonSlug ? <Link key={u.kuId} href={`/lessons/${u.lessonSlug}`}>{body}</Link> : <div key={u.kuId}>{body}</div>;
+          })}
         </section>
       )}
       {notes.length > 0 && (
         <section className="mb-6">
           <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><NotebookText className="h-4 w-4" /> Ghi chú ({notes.length})</h2>
-          {notes.map((n) => <Link key={n.id} href={`/vault?tab=notes&note=${n.id}`}><Card className="mb-2 p-4 hover:border-stroke"><p className="font-semibold text-headline">{n.title}</p><p className="mt-1 text-sm text-paragraph">{snippetAround(n.content, q)}</p></Card></Link>)}
+          {notes.map((n) => <Link key={n.id} href={`/vault?tab=notes&note=${n.id}`}><Card className="mb-2 p-4 hover:border-lavender"><p className="font-semibold text-headline">{n.title}</p><p className="mt-1 text-sm text-paragraph">{snippetAround(n.content, q)}</p></Card></Link>)}
         </section>
       )}
       {cards.length > 0 && (
         <section className="mb-6">
           <h2 className="mb-2 flex items-center gap-2 font-display font-semibold"><Layers className="h-4 w-4" /> Flashcards ({cards.length})</h2>
-          <div className="grid gap-2 md:grid-cols-2">
-            {cards.map((c) => <Card key={c.id} className="p-4"><p className="font-semibold text-headline">{c.front}</p><p className="mt-1 text-sm text-paragraph">{c.back}</p>{c.lesson && <Badge tone="outline" className="mt-2">{c.lesson}</Badge>}</Card>)}
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-2 [&>*]:min-w-0">
+            {cards.map((c) => <Card key={c.id} className="p-4 [overflow-wrap:anywhere]"><p className="font-semibold text-headline">{c.front}</p><p className="mt-1 text-sm text-paragraph">{c.back}</p>{c.lesson && <Badge tone="outline" className="mt-2">{c.lesson}</Badge>}</Card>)}
           </div>
         </section>
       )}

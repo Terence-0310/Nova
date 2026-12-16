@@ -27,7 +27,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <div
               key={t.id}
               className={cn(
-                "animate-slide-up pointer-events-auto flex gap-3 rounded-2xl border-2 border-stroke bg-surface p-3.5 shadow-[var(--shadow-pop)]",
+                "animate-slide-up pointer-events-auto flex gap-3 rounded-2xl border border-line bg-surface p-3.5 shadow-[var(--shadow-pop)]",
                 t.tone === "celebrate" && "bg-accent text-accent-ink",
               )}
             >

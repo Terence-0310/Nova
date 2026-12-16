@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Học lập trình có lộ trình và phương pháp rõ ràng.",
     start_url: "/",
     display: "standalone",
-    background_color: "#fffffe",
-    theme_color: "#272343",
+    background_color: "#f8f7fb",
+    theme_color: "#28243d",
     lang: "vi",
     icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
   };

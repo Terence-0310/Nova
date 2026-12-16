@@ -183,7 +183,7 @@ export function LessonPlayer({
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border-2 border-stroke bg-accent-soft p-5">
+            <div className="rounded-2xl border border-line bg-accent-soft p-5">
               <p className="mb-3 flex items-center gap-2 font-display font-semibold text-headline">
                 <Lightbulb className="h-5 w-5" /> Kiến thức trọng tâm
               </p>

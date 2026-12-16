@@ -108,7 +108,7 @@ export default async function MethodPage() {
           {METHOD_STEPS.map((m) => (
             <Card key={m.key} className="p-4">
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-stroke bg-secondary text-headline">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-secondary text-headline">
                   <Icon name={m.icon} className="h-5 w-5" />
                 </span>
                 <div className="space-y-1 text-sm">

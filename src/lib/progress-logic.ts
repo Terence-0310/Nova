@@ -7,7 +7,7 @@ export const STATUS_META: Record<LessonStatus, { label: string; tone: string }> 
   IN_PROGRESS: { label: "Đang học", tone: "yellow" },
   NEEDS_REVIEW: { label: "Cần ôn", tone: "warn" },
   PASSED: { label: "Đã qua", tone: "teal" },
-  MASTERED: { label: "Đã vững", tone: "navy" },
+  MASTERED: { label: "Đã vững", tone: "lavender" },
 };
 
 /** Các bài được tính là "hoàn thành" trong progress tổng. */

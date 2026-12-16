@@ -165,7 +165,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
-            <a href="/api/export" className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-stroke/80 px-4 text-sm font-semibold text-headline hover:bg-secondary"><FileJson className="h-4 w-4" /> Tải toàn bộ dữ liệu của tôi (JSON)</a>
+            <a href="/api/export" className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-headline hover:bg-secondary"><FileJson className="h-4 w-4" /> Tải toàn bộ dữ liệu của tôi (JSON)</a>
             <p className="text-xs text-muted">Bản xuất gồm tiến độ, điểm, ghi chú, flashcards và lịch sử học.</p>
           </div>
         </CardContent>

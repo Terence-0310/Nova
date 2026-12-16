@@ -17,14 +17,14 @@ export function FlipCard({ front, back, flipped: controlled, onFlip, className, 
       className={cn("flip block w-full text-left", flipped && "flipped", className)}
     >
       <div className={cn("flip-inner relative", minH)}>
-        <div className={cn("flip-face absolute inset-0 flex flex-col rounded-2xl border-2 border-stroke bg-surface p-6 shadow-[var(--shadow-pop)]")}>
+        <div className={cn("flip-face absolute inset-0 flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-pop)]")}>
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Câu hỏi</span>
           <p className="my-auto py-4 text-center font-display text-xl font-semibold leading-snug text-headline">{front}</p>
           <span className="flex items-center justify-center gap-1 text-xs text-muted">
             <RotateCw className="h-3 w-3" /> Tự nhớ trước, rồi bấm để lật
           </span>
         </div>
-        <div className="flip-face flip-back absolute inset-0 flex flex-col rounded-2xl border-2 border-stroke bg-secondary p-6 shadow-[var(--shadow-pop)]">
+        <div className="flip-face flip-back absolute inset-0 flex flex-col rounded-2xl border border-line bg-secondary p-6 shadow-[var(--shadow-pop)]">
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Đáp án</span>
           <p className="my-auto whitespace-pre-line py-4 text-center text-lg leading-relaxed text-headline">{back}</p>
         </div>

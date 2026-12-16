@@ -207,6 +207,15 @@ test("nhập tiến độ cũ từ localStorage: xem trước rồi gộp vào t
 
   // Bài 1 đạt 100% → hiện điểm trên lộ trình
   await page.goto("/roadmap");
+  // Hành trình mặc định là bản đồ; điểm hiện ở chế độ Danh sách (và trong panel chi tiết nút)
+  // Bản đồ mở ở khóa học chứa bài "học tiếp" → duyệt các khóa trong bộ chọn để tìm bài đã có điểm
+  await page.getByRole("button", { name: "Danh sách" }).first().click();
+  const courseSelect = page.getByLabel("Khóa học").first();
+  const values = await courseSelect.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
+  for (const v of values) {
+    await courseSelect.selectOption(v);
+    if (await page.getByText("Điểm cao nhất 100%").count()) break;
+  }
   await expect(page.getByText("Điểm cao nhất 100%").first()).toBeVisible();
   // Nhập lại lần nữa không nhân đôi ghi chú
   const again = await page.request.post("/api/import/legacy", { data: { payload } });

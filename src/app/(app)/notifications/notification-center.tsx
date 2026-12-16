@@ -93,7 +93,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
                 onClick={() => !n.read && api(`/api/notifications/${n.id}`, "PATCH", { read: true })}
                 className={cn("flex gap-3 p-4 hover:bg-secondary/50", !n.read && "bg-accent-soft/50")}
               >
-                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", n.read ? "bg-secondary text-headline" : "border-2 border-stroke bg-accent text-accent-ink")}>
+                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", n.read ? "bg-secondary text-headline" : "bg-accent text-accent-ink")}>
                   <Icon name={TYPE_ICON[n.type] ?? "Bell"} className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -152,7 +152,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
           </CardHeader>
           <CardContent className="space-y-3">
             {adding && (
-              <div className="animate-pop space-y-2 rounded-xl border-2 border-stroke p-3">
+              <div className="animate-pop space-y-2 rounded-xl border border-line p-3">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <Label htmlFor="ra-type">Loại</Label>

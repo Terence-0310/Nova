@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { SIDEBAR_COOKIE } from "@/lib/nav";
 import { AppShell } from "@/components/layout/app-shell";
 import { getUser } from "@/features/user";
 import { getStreak } from "@/features/activity";
@@ -9,6 +11,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const user = await getUser();
   if (!user.onboarded) redirect("/onboarding");
 
+  // Trạng thái thu gọn sidebar đọc ở server → không nhảy layout khi tải trang
+  const sidebarCollapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "collapsed";
   const now = new Date();
   const [streak, dueCards, unread, mistakes, total, done] = await Promise.all([
     getStreak(user.id),
@@ -33,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         overallPercent: percent(done, total),
         theme: user.settings.theme,
         browserNotifications: user.settings.browserNotifications,
+        sidebarCollapsed,
       }}
     >
       {children}
