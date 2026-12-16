@@ -1,20 +1,21 @@
 {
   "dataset_id": "nova-knowledge",
-  "dataset_version": "0.1.2",
+  "dataset_version": "0.1.4",
   "schema_version": "1.0.0",
   "created_at": "2026-12-16T06:27:55.215Z",
-  "updated_at": "2026-12-16T06:40:20.174Z",
+  "updated_at": "2026-12-16T06:53:14.257Z",
   "scope_note": "Batch 0 — lát cắt SQL Transactions (PostgreSQL 18, SQLite 3). Không có bản ghi nào được chuyên gia phê duyệt; mọi nội dung là PREVIEW.",
-  "source_count": 17,
+  "source_count": 29,
   "sources_by_access_status": {
     "CONTENT_INSPECTED": 4,
     "METADATA_VERIFIED": 1,
-    "EVIDENCE_EXTRACTED": 12
+    "EVIDENCE_EXTRACTED": 22,
+    "ACCESSIBLE": 2
   },
-  "sources_read": 16,
-  "sources_commercial_reuse": 14,
+  "sources_read": 26,
+  "sources_commercial_reuse": 26,
   "license_summary": {
-    "COMMERCIAL_REUSE_ALLOWED": 14,
+    "COMMERCIAL_REUSE_ALLOWED": 26,
     "UNKNOWN_LICENSE": 3
   },
   "taxonomy": {
@@ -23,28 +24,28 @@
     "SUBJECT:ACTIVE": 1,
     "DOMAIN:PLANNED": 2,
     "MODULE:ACTIVE": 1,
-    "TOPIC:PLANNED": 4,
-    "TOPIC:ACTIVE": 1
+    "TOPIC:ACTIVE": 4,
+    "TOPIC:PLANNED": 1
   },
   "record_count": {
-    "knowledge_units": 5,
-    "claims": 31,
-    "evidence": 43,
-    "relationships": 9,
-    "test_cases": 29,
-    "assessments": 27,
-    "exercises": 4
+    "knowledge_units": 14,
+    "claims": 59,
+    "evidence": 85,
+    "relationships": 22,
+    "test_cases": 59,
+    "assessments": 56,
+    "exercises": 7
   },
   "verified_count": {
-    "claims_primary_source_supported": 31,
-    "claims_multiple_sources_supported": 0,
-    "claims_technically_tested": 25,
+    "claims_primary_source_supported": 59,
+    "claims_multiple_sources_supported": 8,
+    "claims_technically_tested": 51,
     "claims_human_reviewed": 0,
-    "evidence_snapshot_matched": 43
+    "evidence_snapshot_matched": 85
   },
   "technical_tests": {
-    "executed": 29,
-    "pass": 29,
+    "executed": 59,
+    "pass": 59,
     "fail": 0,
     "env_unavailable": 0,
     "engines": [
@@ -54,13 +55,13 @@
   },
   "review_status": {
     "knowledge_units": {
-      "PENDING_REVIEW": 5
+      "PENDING_REVIEW": 14
     },
     "assessments": {
-      "PENDING_REVIEW": 27
+      "PENDING_REVIEW": 56
     },
     "exercises": {
-      "PENDING_REVIEW": 4
+      "PENDING_REVIEW": 7
     }
   },
   "approved_count": 0,
@@ -69,54 +70,54 @@
   "files": [
     {
       "path": "config/taxonomy.json",
-      "sha256": "1f5eb413d1d39ea27944ae23eeab02c0193188978ecbb3cf6af30d577be99e74",
-      "bytes": 66552
+      "sha256": "0937333012f9f489cb7c0e4fccd36072030b98e0efd94dca377adbc5b02ad344",
+      "bytes": 67082
     },
     {
       "path": "catalog/sources.jsonl",
-      "sha256": "37a66d8b136a9362d4d61c81563abe744cee8bfca57cc867c4dece5207b1dc99",
-      "bytes": 21941
+      "sha256": "dbd1440dacbdbed3eea092ff93ba9ede5f4c3f67d1ba707c2b9416f1b14bec77",
+      "bytes": 38075
     },
     {
       "path": "staging/knowledge-units.jsonl",
-      "sha256": "066a59e843480dee42d41c15bb86955ff807b130fd9c58842b654695c9b30d5c",
-      "bytes": 16287
+      "sha256": "312e7114ce2fddfbf9483493698b64e51ea5fa7411f0282c2cfc8765373a6c0f",
+      "bytes": 41483
     },
     {
       "path": "staging/claims.jsonl",
-      "sha256": "2f54eff78cd743854812798197487b989879ccd0a9cf3dd52ccb9b69d106f47e",
-      "bytes": 17861
+      "sha256": "b8406d7097c45cbe2d073c939e42bcb918aaa563ce910d90ce37d9156c1c8d2b",
+      "bytes": 35489
     },
     {
       "path": "evidence/evidence.jsonl",
-      "sha256": "fa259daa41d5610288f192f418530ba20b71cc3c8f4d0f8e07de53761bc1b5a7",
-      "bytes": 32485
+      "sha256": "3996b0000b5f20b4ddf296195a7584e0b0b76d4bbcf2de5ce1aee1270edc0b96",
+      "bytes": 64035
     },
     {
       "path": "graph/relationships.jsonl",
-      "sha256": "0dcbe2a663e642b7235c15cc25641d42ff1adc6c8fa6d7969cea257b630b174a",
-      "bytes": 2104
+      "sha256": "450a86a3060449990fb7abed116e81f9e50743c4c75f3489d2e70bc5f9da41b2",
+      "bytes": 4898
     },
     {
       "path": "tests/test-cases.jsonl",
-      "sha256": "c81e8dd35efd5b6662c8ae5ab6a2986171acef3f3bc5a5dfaf660b2a70fa8967",
-      "bytes": 14079
+      "sha256": "aabdc7176b374b16483dda72c2f3ce6f4710f2c1a9da04636b6939221d89aa65",
+      "bytes": 31231
     },
     {
       "path": "reports/technical-results.jsonl",
-      "sha256": "29f798dd63a2fea06ecac9287ea2d67473861b58a57a541ab4863cf6a97bf03d",
-      "bytes": 4021
+      "sha256": "b7884ac3195ddacd250935ef7750173ba0338495c1b3ecbba65f44b5444b50c7",
+      "bytes": 8171
     },
     {
       "path": "assessments/assessments.jsonl",
-      "sha256": "f23c6b20f300ecee26e36e3a93f50b835400f6d156604eadd12b49ff767b28cc",
-      "bytes": 21735
+      "sha256": "19966ee2394f3910dc465d8e4f445cba4b8896245da3d11c67a732feb3183c27",
+      "bytes": 44731
     },
     {
       "path": "exercises/exercises.jsonl",
-      "sha256": "a7dd7e14aeb805c1e500257f924fba4fd1fb5de4bd1db4c3650b505f8c17ec58",
-      "bytes": 3571
+      "sha256": "aff1849a5090ef67a5f7b42425427802ef6616d988eb1aebf2bbaca9c8d514d2",
+      "bytes": 6337
     }
   ],
-  "checksum": "1fc73947e5cf92e5e7a887f71cf7c4ce1f7316b70af1c537d806861b40f594e1"
+  "checksum": "e4cb68ab83edd6ce50a1da450834b50efc1eccb3b190540f24160c74672b3096"
 }

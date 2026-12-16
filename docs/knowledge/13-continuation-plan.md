@@ -22,16 +22,16 @@ Mỗi batch: tìm nguồn → kiểm giấy phép → taxonomy → claim/evidenc
 
 ## Mục tiêu B — Bộ dữ liệu cho vòng sơ loại (≈ 6 ngày)
 
-1. **Người có chuyên môn duyệt** 5 KU SQL Transactions trên `/admin/knowledge`. Đây là việc quan trọng nhất để chuyển từ PREVIEW sang APPROVED.
-2. Mở rộng cùng chất lượng sang 3–4 topic SQL Foundation (SELECT/WHERE, constraint, JOIN), dùng lại đúng các nguồn PostgreSQL và SQLite.
+1. **Người có chuyên môn duyệt** 14 KU (Transactions, SELECT, JOIN, Constraint) trên `/admin/knowledge`. Đây là việc quan trọng nhất để chuyển từ PREVIEW sang APPROVED.
+2. ~~Mở rộng sang SELECT/WHERE, constraint, JOIN~~ — đã xong (9 KU). Tiếp theo: `T-SQL-DML` (INSERT/UPDATE/DELETE, RETURNING, UPSERT) và gộp nhóm (GROUP BY/HAVING).
 3. Thêm nguồn độc lập thứ hai (một giáo trình mở có giấy phép rõ) để có `MULTIPLE_SOURCES_SUPPORTED`.
 4. Bước publish: câu hỏi APPROVED → `QuizQuestion` (seed idempotent theo `question_id`); hiển thị "Nguồn tham chiếu" trên trang bài học qua `publishedUnitsForLesson`.
 5. Demo kịch bản: dashboard → KU → claim → trích đoạn → mở tài liệu gốc → test PASS trên PostgreSQL/SQLite → lộ trình tô-pô → câu hỏi gắn LO.
 
 ## Việc cần người có chuyên môn xác minh
 
-- Mức độ hỗ trợ của 43 trích đoạn đối với 31 claim.
-- Rationale của 9 quan hệ graph (đặc biệt các cạnh REQUIRES).
-- 27 câu hỏi (độ khó, tính mơ hồ, lựa chọn nhiễu) và 4 bài thực hành.
+- Mức độ hỗ trợ của 85 trích đoạn đối với 59 claim.
+- Rationale của 22 quan hệ graph (đặc biệt các cạnh REQUIRES).
+- 56 câu hỏi (độ khó, tính mơ hồ, lựa chọn nhiễu) và 7 bài thực hành.
 - Ánh xạ CS2023 của 15 domain.
 - Chính sách giấy phép (`licensing-policy.md`): nên có người am hiểu pháp lý xem trước khi thương mại hóa.

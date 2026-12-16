@@ -3417,8 +3417,17 @@
     "DM"
    ],
    "priority_batch": 1,
-   "status": "PLANNED",
-   "source_ids": []
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-POSTGRESQL-TUTORIAL-SELECT",
+    "SRC-POSTGRESQL-QUERIES-SELECT-LISTS",
+    "SRC-POSTGRESQL-QUERIES-TABLE-EXPRESSIONS",
+    "SRC-POSTGRESQL-QUERIES-ORDER",
+    "SRC-POSTGRESQL-QUERIES-LIMIT",
+    "SRC-POSTGRESQL-FUNCTIONS-COMPARISON",
+    "SRC-POSTGRESQL-SQL-SELECT",
+    "SRC-SQLITE-LANG-SELECT"
+   ]
   },
   {
    "id": "T-SQL-DML",
@@ -3445,8 +3454,12 @@
     "DM"
    ],
    "priority_batch": 1,
-   "status": "PLANNED",
-   "source_ids": []
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-POSTGRESQL-DDL-CONSTRAINTS",
+    "SRC-SQLITE-LANG-CREATETABLE",
+    "SRC-SQLITE-FOREIGNKEYS"
+   ]
   },
   {
    "id": "T-SQL-JOIN",
@@ -3459,8 +3472,12 @@
     "DM"
    ],
    "priority_batch": 1,
-   "status": "PLANNED",
-   "source_ids": []
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-POSTGRESQL-TUTORIAL-JOIN",
+    "SRC-POSTGRESQL-QUERIES-TABLE-EXPRESSIONS",
+    "SRC-SQLITE-LANG-SELECT"
+   ]
   },
   {
    "id": "T-SQL-TXN",

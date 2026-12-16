@@ -1,15 +1,16 @@
 # 02 — Source Registry
 
-> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.2, checksum `1fc73947e5cf92e5…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
+> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.4, checksum `e4cb68ab83edd6ce…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
 
 Tệp dữ liệu: `knowledge/catalog/sources.jsonl` (một nguồn một dòng; schema `SourceRecord` trong `knowledge/lib/schema.ts`). Nhật ký tải: `knowledge/catalog/fetch-log.jsonl`.
 
 ## Tổng quan
 
-- Tổng nguồn: **17**
+- Tổng nguồn: **29**
 - CONTENT_INSPECTED: 4
 - METADATA_VERIFIED: 1
-- EVIDENCE_EXTRACTED: 12
+- EVIDENCE_EXTRACTED: 22
+- ACCESSIBLE: 2
 
 Ý nghĩa trạng thái: DISCOVERED (mới tìm thấy) · METADATA_VERIFIED (đã kiểm metadata, chưa đọc nội dung) · ACCESSIBLE (pipeline đã tải được) · CONTENT_INSPECTED (người/agent đã đọc nội dung) · EVIDENCE_EXTRACTED (đã trích bằng chứng và máy xác nhận trích đoạn có trong snapshot).
 
@@ -34,6 +35,18 @@ Tệp dữ liệu: `knowledge/catalog/sources.jsonl` (một nguồn một dòng;
 | `SRC-SQLITE-ISOLATION` | [SQLite — Isolation In SQLite](https://www.sqlite.org/isolation.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 | `SRC-SQLITE-LANG-SAVEPOINT` | [SQLite — SAVEPOINT (SQL language)](https://www.sqlite.org/lang_savepoint.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 | `SRC-SQLITE-LANG-CONFLICT` | [SQLite — The ON CONFLICT Clause](https://www.sqlite.org/lang_conflict.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-TUTORIAL-SELECT` | [PostgreSQL Documentation — Querying a Table (Tutorial)](https://www.postgresql.org/docs/18/tutorial-select.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | ACCESSIBLE | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-TUTORIAL-JOIN` | [PostgreSQL Documentation — Joins Between Tables (Tutorial)](https://www.postgresql.org/docs/18/tutorial-join.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-QUERIES-TABLE-EXPRESSIONS` | [PostgreSQL Documentation — Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-QUERIES-SELECT-LISTS` | [PostgreSQL Documentation — Select Lists](https://www.postgresql.org/docs/18/queries-select-lists.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | ACCESSIBLE | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-QUERIES-ORDER` | [PostgreSQL Documentation — Sorting Rows (ORDER BY)](https://www.postgresql.org/docs/18/queries-order.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-QUERIES-LIMIT` | [PostgreSQL Documentation — LIMIT and OFFSET](https://www.postgresql.org/docs/18/queries-limit.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-FUNCTIONS-COMPARISON` | [PostgreSQL Documentation — Comparison Functions and Operators](https://www.postgresql.org/docs/18/functions-comparison.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-DDL-CONSTRAINTS` | [PostgreSQL Documentation — Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-SQL-SELECT` | [PostgreSQL Documentation — SELECT](https://www.postgresql.org/docs/18/sql-select.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-SELECT` | [SQLite — SELECT (SQL language)](https://www.sqlite.org/lang_select.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-CREATETABLE` | [SQLite — CREATE TABLE (SQL language)](https://www.sqlite.org/lang_createtable.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-FOREIGNKEYS` | [SQLite Foreign Key Support](https://www.sqlite.org/foreignkeys.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 
 ## Ghi chú xác minh
 

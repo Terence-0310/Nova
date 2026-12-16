@@ -7,3 +7,16 @@
 {"rel_id":"REL-0007","from_id":"KU-SQL-TXN-005","to_id":"KU-SQL-TXN-004","type":"CONTRASTS_WITH","rationale_vi":"SQLite dùng mô hình một writer và SERIALIZABLE giữa các kết nối, khác các isolation level cấu hình được của PostgreSQL.","review_status":"PENDING_REVIEW"}
 {"rel_id":"REL-0008","from_id":"KU-SQL-TXN-003","to_id":"KU-SQL-TXN-005","type":"RELATED_TO","rationale_vi":"Cả PostgreSQL và SQLite đều có SAVEPOINT nhưng hành vi khác nhau.","review_status":"PENDING_REVIEW"}
 {"rel_id":"REL-0009","from_id":"KU-SQL-TXN-001","to_id":"LESSON:where-orderby-join","type":"RECOMMENDS","rationale_vi":"Ví dụ transaction dùng UPDATE … WHERE; biết WHERE giúp đọc ví dụ dễ hơn.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0010","from_id":"KU-SQL-QUERY-001","to_id":"LESSON:bang-va-select","type":"REQUIRES","rationale_vi":"Cần biết bảng và câu SELECT cơ bản trước khi học thứ tự xử lý.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0011","from_id":"KU-SQL-QUERY-002","to_id":"KU-SQL-QUERY-001","type":"REQUIRES","rationale_vi":"Hiểu WHERE lọc hàng trước khi học cách WHERE xử lý NULL.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0012","from_id":"KU-SQL-QUERY-003","to_id":"KU-SQL-QUERY-001","type":"REQUIRES","rationale_vi":"ORDER BY là bước sau cùng trong thứ tự xử lý.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0013","from_id":"KU-SQL-JOIN-001","to_id":"KU-SQL-QUERY-001","type":"REQUIRES","rationale_vi":"JOIN mở rộng mệnh đề FROM của câu SELECT.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0014","from_id":"KU-SQL-JOIN-001","to_id":"LESSON:where-orderby-join","type":"RELATED_TO","rationale_vi":"Bài học NOVA hiện có giới thiệu JOIN.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0015","from_id":"KU-SQL-JOIN-002","to_id":"KU-SQL-JOIN-001","type":"REQUIRES","rationale_vi":"OUTER JOIN là INNER JOIN cộng thêm hàng không khớp.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0016","from_id":"KU-SQL-JOIN-002","to_id":"KU-SQL-QUERY-002","type":"REQUIRES","rationale_vi":"Bẫy ON/WHERE xuất phát từ cách WHERE loại hàng có NULL.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0017","from_id":"KU-SQL-JOIN-003","to_id":"KU-SQL-JOIN-001","type":"RELATED_TO","rationale_vi":"CROSS JOIN là INNER JOIN với điều kiện luôn đúng.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0018","from_id":"KU-SQL-CONSTRAINT-001","to_id":"KU-SQL-QUERY-002","type":"REQUIRES","rationale_vi":"CHECK nhận NULL vì cùng logic ba giá trị như WHERE.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0019","from_id":"KU-SQL-CONSTRAINT-002","to_id":"KU-SQL-CONSTRAINT-001","type":"REQUIRES","rationale_vi":"PRIMARY KEY kéo theo NOT NULL.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0020","from_id":"KU-SQL-CONSTRAINT-003","to_id":"KU-SQL-CONSTRAINT-002","type":"REQUIRES","rationale_vi":"Khóa ngoại phải tham chiếu tới khóa chính hoặc cột UNIQUE.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0021","from_id":"KU-SQL-CONSTRAINT-003","to_id":"KU-SQL-JOIN-001","type":"RECOMMENDS","rationale_vi":"Cặp khóa ngoại–khóa chính chính là điều kiện nối thường dùng.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0022","from_id":"KU-SQL-TXN-002","to_id":"KU-SQL-CONSTRAINT-001","type":"RELATED_TO","rationale_vi":"Lệnh vi phạm ràng buộc làm transaction PostgreSQL chuyển sang trạng thái lỗi.","review_status":"PENDING_REVIEW"}
