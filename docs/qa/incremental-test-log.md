@@ -251,3 +251,27 @@ Prompt V8 thay thế V6 ở phần UI/UX. Chủ dự án đã gửi 4 ảnh tham
 - **Test đã chạy:** vitest 187/187 (journey 68/68). Toàn bộ E2E production **34/34**.
 - **Kiểm tra bằng mắt:** `roadmap-1440`: đường mint dày, chú giải 7 trạng thái, nút trượt.
 - **Trạng thái:** PASS.
+
+---
+
+## Batch 8 — Danh mục khóa học và nút ghi danh
+
+- **Phạm vi:** nút ghi danh trên từng thẻ khóa; bộ lọc "Đã ghi danh (n)" và lọc theo danh mục; nút "Xóa bộ lọc"; trang chi tiết có nút ghi danh và rời khóa (bấm xác nhận ngay tại chỗ).
+- **File mới:** `src/components/learning/enroll-button.tsx`.
+- **File sửa:** `src/components/learning/course-catalog.tsx`, `src/app/(app)/modules/page.tsx`, `src/app/(app)/modules/[slug]/page.tsx`, `tests/e2e/ui-shell.spec.ts`.
+- **Dependency, API, migration mới:** không. Dùng `/api/enrollments` sẵn có.
+- **Thiết kế:**
+  - Thẻ khóa chia hai phần. Phần trên là link sang trang khóa học. Phần dưới là nút ghi danh. Không lồng nút trong link.
+  - **Không cập nhật lạc quan:** "Đã ghi danh" chỉ hiện khi server trả về thành công. Nếu lỗi, trạng thái giữ nguyên và có toast báo lỗi.
+  - Rời khóa phải xác nhận lần hai. Toast ghi rõ tiến độ, điểm và phần thưởng được giữ nguyên, đúng với cách server xử lý.
+  - `aria-label` có tên khóa (20 nút không trùng tên). Khi đang gửi thì bỏ nhãn để không lệch với chữ hiển thị.
+- **Lỗi phát hiện và sửa:**
+  1. Ở 1440px, nhóm lọc trạng thái bị co và cắt mất chữ "Đã hoàn thành". Nay trạng thái và danh mục nằm trên hai hàng riêng. Có test `scrollWidth ≤ clientWidth`.
+  2. Test mới lần 1 và 2 sai locator do lỗi của test, không phải lỗi app: lần 1 lọc thẻ theo nút đã biến mất; lần 2 `has:` kết hợp `.first()` khớp mọi thẻ.
+- **Test đã chạy (production build):**
+  - `tsc`: không lỗi. Vitest: 187/187.
+  - `ui-shell` + `rewards`: 15/15. Toàn bộ E2E: **35/35** (2.9 phút).
+  - Sau sửa lỗi 1: `ui-shell` + `visual` + `a11y` 16/16. `_measurements.json` sạch.
+  - Test E2E mới đi theo luồng tài khoản demo, cuối test trả về trạng thái ban đầu: ghi danh (POST 201) → toast → lọc "Đã ghi danh" → khóa xuất hiện ở dashboard → trang chi tiết → Hủy (không gọi API) → rời khóa (DELETE) → ghi danh lại được.
+- **Kiểm tra bằng mắt:** `modules-1440`, `module-detail-1440`.
+- **Trạng thái:** PASS.

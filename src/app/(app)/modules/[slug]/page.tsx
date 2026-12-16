@@ -11,6 +11,8 @@ import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { StatusIcon, StatusBadge, DIFFICULTY_LABEL } from "@/components/learning/status";
 import { JourneyMap } from "@/components/journey/journey-map";
+import { EnrollButton } from "@/components/learning/enroll-button";
+import { prisma } from "@/lib/db";
 import { toJourneyModule } from "@/components/journey/to-journey";
 import { formatMinutes } from "@/lib/dates";
 import { TRACKS } from "@/lib/tracks";
@@ -26,6 +28,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
   const r = await getRoadmap(user.id);
   const m = r.modules.find((x) => x.slug === slug);
   if (!m) notFound();
+  const enrolled = !!(await prisma.enrollment.findUnique({ where: { userId_moduleId: { userId: user.id, moduleId: m.id } }, select: { id: true } }));
   const lessons = m.chapters.flatMap((c) => c.lessons);
   const own = new Set(lessons.map((l) => l.slug));
   const next = lessons.find((l) => l.status === "IN_PROGRESS") ?? lessons.find((l) => l.status === "NOT_STARTED") ?? lessons.find((l) => l.status === "NEEDS_REVIEW");
@@ -73,11 +76,14 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
               </span>
             </div>
           </div>
-          {next && (
-            <Link href={`/lessons/${next.slug}`} className={cn(buttonVariants({ size: "lg" }), "shrink-0")}>
-              {next.status === "IN_PROGRESS" ? "Tiếp tục" : next.status === "NEEDS_REVIEW" ? "Ôn lại" : m.done ? "Học tiếp" : "Bắt đầu"} <ArrowRight aria-hidden />
-            </Link>
-          )}
+          <div className="flex shrink-0 flex-col items-stretch gap-2 lg:items-end">
+            {next && (
+              <Link href={`/lessons/${next.slug}`} className={buttonVariants({ size: "lg" })}>
+                {next.status === "IN_PROGRESS" ? "Tiếp tục" : next.status === "NEEDS_REVIEW" ? "Ôn lại" : m.done ? "Học tiếp" : "Bắt đầu"} <ArrowRight aria-hidden />
+              </Link>
+            )}
+            <EnrollButton key={String(enrolled)} slug={m.slug} title={m.title} enrolled={enrolled} allowLeave variant={next ? "outline" : "primary"} className="lg:justify-end" />
+          </div>
         </div>
       </section>
 

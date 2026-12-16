@@ -245,6 +245,52 @@ test.describe("dashboard & danh mục khóa học", () => {
     await check(page.locator('main a[href^="/modules/"]'));
   });
 
+  test("danh mục: ghi danh chỉ hiện sau khi server xác nhận, lọc 'Đã ghi danh', rời khóa có xác nhận", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/modules");
+    // Bộ lọc trạng thái hiện đủ chữ ở 1440px (không phải cuộn ngang mới thấy "Đã hoàn thành")
+    const statusGroup = page.getByRole("group", { name: "Lọc theo trạng thái" });
+    expect(await statusGroup.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    // Chọn một khóa demo chưa ghi danh (đọc từ trang, không đoán)
+    const btn = page.getByRole("button", { name: /^Ghi danh khóa / }).first();
+    await expect(btn).toBeVisible();
+    const title = (await btn.getAttribute("aria-label"))!.replace(/^Ghi danh khóa /, "");
+    const slug = (await btn.locator("xpath=ancestor::article[1]").getAttribute("data-course"))!;
+    const card = page.locator(`article[data-course="${slug}"]`); // theo slug: nút "Ghi danh" sẽ biến mất sau khi ghi danh
+
+    // Bấm ghi danh: chờ đúng phản hồi POST rồi mới thấy "Đã ghi danh"
+    const posted = page.waitForResponse((r) => r.url().endsWith("/api/enrollments") && r.request().method() === "POST");
+    await btn.click();
+    expect((await posted).status()).toBe(201);
+    await expect(card.getByText("Đã ghi danh")).toBeVisible();
+    await expect(page.locator("[data-toast]", { hasText: `Đã ghi danh “${title}”` })).toBeVisible();
+
+    // Bộ lọc "Đã ghi danh" có khóa này; bộ lọc danh mục + xóa bộ lọc hoạt động
+    await page.getByRole("group", { name: "Lọc theo trạng thái" }).getByRole("button", { name: /Đã ghi danh/ }).click();
+    await expect(page.locator(`article[data-course="${slug}"]`)).toBeVisible();
+    await page.getByRole("button", { name: "Xóa bộ lọc" }).click();
+    await expect(page.getByRole("button", { name: "Xóa bộ lọc" })).toHaveCount(0);
+
+    // Dashboard: khóa vừa ghi danh nằm trong "Tiến độ của bạn" (sắp xếp mới nhất trước)
+    await page.goto("/");
+    await expect(page.locator(`section[aria-labelledby="dash-courses"] a[href="/modules/${slug}"]`)).toBeVisible();
+
+    // Trang chi tiết: rời khóa cần xác nhận; Hủy thì không gọi API
+    await page.goto(`/modules/${slug}`);
+    await page.getByRole("button", { name: `Rời khóa ${title}` }).click();
+    const confirm = page.getByRole("group", { name: "Xác nhận rời khóa" });
+    await confirm.getByRole("button", { name: "Hủy" }).click();
+    await expect(confirm).toHaveCount(0);
+    await page.getByRole("button", { name: `Rời khóa ${title}` }).click();
+    const deleted = page.waitForResponse((r) => r.url().includes("/api/enrollments?module=") && r.request().method() === "DELETE");
+    await confirm.getByRole("button", { name: "Rời khóa" }).click();
+    expect((await deleted).ok()).toBe(true);
+    await expect(page.getByRole("button", { name: `Ghi danh khóa ${title}` })).toBeVisible();
+    // Ghi danh lại được ngay (201 = bản ghi mới), rồi dọn về trạng thái ban đầu
+    expect((await page.request.post("/api/enrollments", { data: { module: slug } })).status()).toBe(201);
+    expect((await page.request.delete(`/api/enrollments?module=${slug}`)).ok()).toBe(true);
+  });
+
   test("lịch học: ô chọn trượt khớp ngày, bàn phím, đổi tháng, chi tiết ngày", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/");
