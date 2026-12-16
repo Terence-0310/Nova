@@ -20,3 +20,17 @@
 {"rel_id":"REL-0020","from_id":"KU-SQL-CONSTRAINT-003","to_id":"KU-SQL-CONSTRAINT-002","type":"REQUIRES","rationale_vi":"Khóa ngoại phải tham chiếu tới khóa chính hoặc cột UNIQUE.","review_status":"PENDING_REVIEW"}
 {"rel_id":"REL-0021","from_id":"KU-SQL-CONSTRAINT-003","to_id":"KU-SQL-JOIN-001","type":"RECOMMENDS","rationale_vi":"Cặp khóa ngoại–khóa chính chính là điều kiện nối thường dùng.","review_status":"PENDING_REVIEW"}
 {"rel_id":"REL-0022","from_id":"KU-SQL-TXN-002","to_id":"KU-SQL-CONSTRAINT-001","type":"RELATED_TO","rationale_vi":"Lệnh vi phạm ràng buộc làm transaction PostgreSQL chuyển sang trạng thái lỗi.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0023","from_id":"KU-SQL-DML-001","to_id":"LESSON:bang-va-select","type":"REQUIRES","rationale_vi":"Cần biết bảng, cột và kiểu dữ liệu trước khi thêm dữ liệu.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0024","from_id":"KU-SQL-DML-001","to_id":"KU-SQL-CONSTRAINT-001","type":"RECOMMENDS","rationale_vi":"Hiểu DEFAULT, NOT NULL và CHECK giúp dự đoán INSERT nào thành công.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0025","from_id":"KU-SQL-DML-002","to_id":"KU-SQL-DML-001","type":"REQUIRES","rationale_vi":"Sửa và xóa dữ liệu sau khi biết cách thêm dữ liệu.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0026","from_id":"KU-SQL-DML-002","to_id":"KU-SQL-QUERY-002","type":"REQUIRES","rationale_vi":"UPDATE/DELETE chọn hàng bằng WHERE với cùng logic ba giá trị.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0027","from_id":"KU-SQL-DML-002","to_id":"KU-SQL-TXN-001","type":"RELATED_TO","rationale_vi":"Thay đổi hàng loạt nên đặt trong transaction để có thể hoàn tác.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0028","from_id":"KU-SQL-DML-003","to_id":"KU-SQL-DML-002","type":"REQUIRES","rationale_vi":"RETURNING gắn vào INSERT/UPDATE/DELETE.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0029","from_id":"KU-SQL-DML-004","to_id":"KU-SQL-DML-001","type":"REQUIRES","rationale_vi":"UPSERT là INSERT có xử lý xung đột.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0030","from_id":"KU-SQL-DML-004","to_id":"KU-SQL-CONSTRAINT-002","type":"REQUIRES","rationale_vi":"ON CONFLICT dựa trên ràng buộc UNIQUE/PRIMARY KEY.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0031","from_id":"KU-SQL-DML-004","to_id":"KU-SQL-DML-003","type":"RECOMMENDS","rationale_vi":"Kết hợp RETURNING để biết hàng nào được thêm hay cập nhật.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0032","from_id":"KU-SQL-AGG-001","to_id":"KU-SQL-QUERY-002","type":"REQUIRES","rationale_vi":"Cách hàm gộp bỏ qua NULL dựa trên hiểu biết về NULL.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0033","from_id":"KU-SQL-AGG-002","to_id":"KU-SQL-AGG-001","type":"REQUIRES","rationale_vi":"GROUP BY tính hàm gộp theo từng nhóm.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0034","from_id":"KU-SQL-AGG-002","to_id":"KU-SQL-JOIN-001","type":"RECOMMENDS","rationale_vi":"Thống kê thường gộp trên kết quả JOIN (ví dụ phụ thuộc hàm vào khóa chính).","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0035","from_id":"KU-SQL-AGG-003","to_id":"KU-SQL-AGG-002","type":"REQUIRES","rationale_vi":"HAVING lọc các nhóm do GROUP BY tạo ra.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0036","from_id":"KU-SQL-AGG-003","to_id":"KU-SQL-QUERY-001","type":"REQUIRES","rationale_vi":"Phân biệt WHERE/HAVING dựa trên thứ tự xử lý logic của SELECT.","review_status":"PENDING_REVIEW"}

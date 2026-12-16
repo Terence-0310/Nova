@@ -29,6 +29,7 @@ Kiểm tra trên toàn dataset:
 - Toàn vẹn tham chiếu: taxonomy cha–con đúng cấp; KU → topic; claim ↔ KU; evidence ↔ claim/source; câu hỏi → LO/KU/evidence/test (không kiểm tra kiến thức nằm ngoài learning objective); bài học NOVA được liên kết phải tồn tại (khi import).
 - Evidence NOT_FOUND hoặc chưa có `snapshot_hash` → lỗi.
 - Câu dự đoán output: `expected_output` phải khớp kỳ vọng của một test case thật.
+- Bộ đáp án được đối chiếu bằng máy (`knowledge/lib/answer-key.ts`): `expected_output` và từng lựa chọn được đưa về dạng bảng (hàng × ô; ô rỗng ≡ `NULL`; hàng nối bằng `, ` hoặc ` và `) rồi so đúng thứ tự hàng. Gate báo **lỗi** khi đáp án được đánh dấu không khớp output thật (`WRONG_KEY`) hoặc khi có hơn một lựa chọn khớp (`AMBIGUOUS`); báo cảnh báo khi không lựa chọn nào biểu diễn được output (`UNCHECKABLE`).
 - Câu hỏi: đáp án nằm trong phạm vi lựa chọn, không có lựa chọn trùng, MULTIPLE_SELECT không trùng index, có bằng chứng hoặc test.
 - Graph: tự tham chiếu, cạnh trùng, node không tồn tại, chu trình REQUIRES, REQUIRES thiếu rationale.
 - Gần trùng (Jaccard 3-gram ≥ 0,8) giữa câu hỏi, claim, KU → cảnh báo.

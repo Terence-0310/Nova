@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-16T06:53:12.774Z",
-  "evidence_total": 85,
-  "evidence_matched": 85,
+  "generated_at": "2026-12-16T07:20:00.651Z",
+  "evidence_total": 152,
+  "evidence_matched": 152,
   "evidence_kept_without_local_snapshot": [],
   "evidence_problems": [],
-  "claims_total": 59,
+  "claims_total": 101,
   "claim_verification_levels": {
-    "PRIMARY_SOURCE_SUPPORTED": 59,
-    "TECHNICALLY_TESTED": 51,
-    "MULTIPLE_SOURCES_SUPPORTED": 8
+    "PRIMARY_SOURCE_SUPPORTED": 101,
+    "TECHNICALLY_TESTED": 89,
+    "MULTIPLE_SOURCES_SUPPORTED": 22
   },
   "note": "Khớp trích đoạn chứng minh bằng chứng tồn tại trong tài liệu gốc đã tải; mức độ hỗ trợ claim là đánh giá của AI_AGENT, cần chuyên gia duyệt."
 }

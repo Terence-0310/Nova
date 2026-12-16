@@ -1,16 +1,16 @@
 # 02 — Source Registry
 
-> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.4, checksum `e4cb68ab83edd6ce…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
+> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.8, checksum `1d0cbd3fa890ebb3…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
 
 Tệp dữ liệu: `knowledge/catalog/sources.jsonl` (một nguồn một dòng; schema `SourceRecord` trong `knowledge/lib/schema.ts`). Nhật ký tải: `knowledge/catalog/fetch-log.jsonl`.
 
 ## Tổng quan
 
-- Tổng nguồn: **29**
+- Tổng nguồn: **44**
 - CONTENT_INSPECTED: 4
 - METADATA_VERIFIED: 1
-- EVIDENCE_EXTRACTED: 22
-- ACCESSIBLE: 2
+- EVIDENCE_EXTRACTED: 35
+- ACCESSIBLE: 4
 
 Ý nghĩa trạng thái: DISCOVERED (mới tìm thấy) · METADATA_VERIFIED (đã kiểm metadata, chưa đọc nội dung) · ACCESSIBLE (pipeline đã tải được) · CONTENT_INSPECTED (người/agent đã đọc nội dung) · EVIDENCE_EXTRACTED (đã trích bằng chứng và máy xác nhận trích đoạn có trong snapshot).
 
@@ -47,6 +47,21 @@ Tệp dữ liệu: `knowledge/catalog/sources.jsonl` (một nguồn một dòng;
 | `SRC-SQLITE-LANG-SELECT` | [SQLite — SELECT (SQL language)](https://www.sqlite.org/lang_select.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 | `SRC-SQLITE-LANG-CREATETABLE` | [SQLite — CREATE TABLE (SQL language)](https://www.sqlite.org/lang_createtable.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 | `SRC-SQLITE-FOREIGNKEYS` | [SQLite Foreign Key Support](https://www.sqlite.org/foreignkeys.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-DML-INSERT` | [PostgreSQL Documentation — Inserting Data](https://www.postgresql.org/docs/18/dml-insert.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-DML-UPDATE` | [PostgreSQL Documentation — Updating Data](https://www.postgresql.org/docs/18/dml-update.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-DML-DELETE` | [PostgreSQL Documentation — Deleting Data](https://www.postgresql.org/docs/18/dml-delete.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-DML-RETURNING` | [PostgreSQL Documentation — Returning Data from Modified Rows](https://www.postgresql.org/docs/18/dml-returning.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-SQL-INSERT` | [PostgreSQL Documentation — INSERT](https://www.postgresql.org/docs/18/sql-insert.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-SQL-UPDATE` | [PostgreSQL Documentation — UPDATE](https://www.postgresql.org/docs/18/sql-update.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | ACCESSIBLE | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-SQL-DELETE` | [PostgreSQL Documentation — DELETE](https://www.postgresql.org/docs/18/sql-delete.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | ACCESSIBLE | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-TUTORIAL-AGG` | [PostgreSQL Documentation — Aggregate Functions (tutorial)](https://www.postgresql.org/docs/18/tutorial-agg.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-FUNCTIONS-AGGREGATE` | [PostgreSQL Documentation — Aggregate Functions](https://www.postgresql.org/docs/18/functions-aggregate.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-INSERT` | [SQLite — INSERT](https://www.sqlite.org/lang_insert.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-UPSERT` | [SQLite — UPSERT](https://www.sqlite.org/lang_upsert.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-RETURNING` | [SQLite — RETURNING](https://www.sqlite.org/lang_returning.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-UPDATE` | [SQLite — UPDATE](https://www.sqlite.org/lang_update.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-DELETE` | [SQLite — DELETE](https://www.sqlite.org/lang_delete.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-SQLITE-LANG-AGGFUNC` | [SQLite — Built-in Aggregate Functions](https://www.sqlite.org/lang_aggfunc.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 
 ## Ghi chú xác minh
 

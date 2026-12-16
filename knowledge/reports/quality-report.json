@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-16T06:53:13.583Z",
+  "generated_at": "2026-12-16T07:20:01.495Z",
   "schema_version": "1.0.0",
   "totals": {
     "errors": 0,
     "warnings": 0
   },
   "tests": {
-    "total": 59,
-    "executed": 59,
-    "pass": 59,
+    "total": 98,
+    "executed": 98,
+    "pass": 98,
     "fail": 0,
     "env_unavailable": 0,
     "not_run": []
@@ -162,6 +162,83 @@
       "source_checked": true,
       "tests_total": 4,
       "tests_passed": 4,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-DML-001",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 5,
+      "tests_passed": 5,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-DML-002",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 6,
+      "tests_passed": 6,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-DML-002-06"
+      ],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-DML-003",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 3,
+      "tests_passed": 3,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-DML-003-06",
+        "CL-SQL-DML-003-07"
+      ],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-DML-004",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 5,
+      "tests_passed": 5,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-DML-004-06"
+      ],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-AGG-001",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 6,
+      "tests_passed": 6,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-AGG-002",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 5,
+      "tests_passed": 5,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-AGG-003",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 5,
+      "tests_passed": 5,
       "license_ok": true,
       "untested_claims": [],
       "errors": 0

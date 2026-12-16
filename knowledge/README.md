@@ -27,7 +27,7 @@ knowledge/
 3. Không tự ghi `HUMAN_REVIEWED`, `HUMAN_EXPERT`, `APPROVED`, `PUBLISHED`; validator và import sẽ từ chối.
 4. Văn bản, ví dụ và câu hỏi do NOVA tự viết; gate chặn chuỗi 10 từ trùng nguyên văn với nguồn.
 5. Mỗi claim một phạm vi (`scope`): không gộp chuẩn SQL với hành vi riêng của từng engine.
-6. Câu dự đoán output phải có test case thật với cùng kỳ vọng.
+6. Câu dự đoán output phải có test case thật với cùng kỳ vọng, và đáp án được đánh dấu phải là lựa chọn duy nhất biểu diễn đúng output đó (gate kiểm bằng `knowledge/lib/answer-key.ts`).
 7. Không commit `raw-authorized/`, PDF lớn, dữ liệu bí mật hay dữ liệu cá nhân.
 
 ## Lệnh

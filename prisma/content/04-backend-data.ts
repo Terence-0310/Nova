@@ -201,6 +201,224 @@ prisma.note.findMany({ include: { lesson: true }, orderBy: { updatedAt: "desc" }
         },
       ],
     },
+    {
+      slug: "sql-c2",
+      title: "Thay đổi & tổng hợp dữ liệu",
+      lessons: [
+        {
+          slug: "them-sua-xoa-du-lieu",
+          title: "INSERT, UPDATE, DELETE, RETURNING & UPSERT",
+          estMinutes: 15,
+          difficulty: "MEDIUM",
+          prerequisites: ["where-orderby-join"],
+          objectives: [
+            "Thêm dữ liệu bằng INSERT có danh sách cột",
+            "Sửa và xóa đúng hàng bằng UPDATE/DELETE có WHERE",
+            "Lấy lại dữ liệu vừa thay đổi bằng RETURNING",
+            "Thêm-hoặc-cập-nhật bằng INSERT … ON CONFLICT (UPSERT)",
+          ],
+          keyPoints: [
+            "Cột bị bỏ qua khi INSERT nhận DEFAULT, không có DEFAULT thì là NULL",
+            "UPDATE/DELETE thiếu WHERE tác động lên CẢ bảng",
+            "Không khớp hàng nào không phải lỗi — 0 hàng bị ảnh hưởng",
+            "RETURNING trả về hàng vừa thay đổi; excluded là hàng định thêm trong UPSERT",
+          ],
+          why: `Đọc dữ liệu mới là một nửa công việc. Mỗi lần bạn đăng ký tài khoản, đánh dấu hoàn thành bài học hay lưu ghi chú, ứng dụng phải **ghi** vào database. Ghi sai nguy hiểm hơn đọc sai: một câu \`UPDATE\` quên \`WHERE\` có thể sửa toàn bộ bảng chỉ trong một giây.`,
+          what: `Bốn nhóm lệnh thay đổi dữ liệu (DML):
+
+| Lệnh | Việc làm | Chọn hàng bằng |
+|---|---|---|
+| \`INSERT\` | thêm hàng mới | — |
+| \`UPDATE\` | sửa giá trị hàng đang có | \`WHERE\` |
+| \`DELETE\` | xóa hàng | \`WHERE\` |
+| \`INSERT … ON CONFLICT\` | thêm, hoặc xử lý khi trùng khóa (UPSERT) | ràng buộc UNIQUE / PRIMARY KEY |
+
+- Cột không được ghi trong \`INSERT\` nhận giá trị **DEFAULT**; không có DEFAULT thì là **NULL**.
+- \`UPDATE\`/\`DELETE\` chỉ tác động lên hàng có điều kiện \`WHERE\` là **TRUE** — hàng có điều kiện NULL không bị đụng tới.
+- \`RETURNING\` (PostgreSQL, SQLite ≥ 3.35) trả về dữ liệu của chính các hàng vừa thay đổi.
+- \`ON CONFLICT\` chỉ xử lý **trùng khóa**; vi phạm \`NOT NULL\`, \`CHECK\`, khóa ngoại vẫn báo lỗi.`,
+          how: `~~~sql
+-- Bảng kho: stock(sku PRIMARY KEY, name NOT NULL, qty NOT NULL DEFAULT 0 CHECK (qty >= 0), price)
+
+-- 1) INSERT: luôn ghi rõ cột; qty lấy DEFAULT 0, price là NULL
+INSERT INTO stock(sku, name) VALUES ('A1', 'Bút');
+
+-- 2) UPDATE: SET dùng được giá trị cũ; WHERE chọn hàng
+UPDATE stock SET qty = qty + 10 WHERE sku = 'A1';
+
+-- 3) DELETE: chạy thử điều kiện bằng SELECT trước khi xóa
+SELECT * FROM stock WHERE qty = 0;
+DELETE FROM stock WHERE qty = 0;
+
+-- 4) RETURNING: lấy id vừa sinh (bảng notes có id serial)
+INSERT INTO notes(body) VALUES ('Ôn lại JOIN') RETURNING id;
+
+-- 5) UPSERT: có rồi thì cộng dồn, chưa có thì thêm
+INSERT INTO stock(sku, name, qty) VALUES ('A1', 'Bút', 5), ('A9', 'Ghim', 7)
+ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + excluded.qty;
+~~~
+
+Trong \`DO UPDATE\`: \`excluded.qty\` là số lượng **định thêm**, \`stock.qty\` là số lượng **đang có**. PostgreSQL bắt buộc ghi conflict target \`(sku)\` khi dùng \`DO UPDATE\`.`,
+          visualExample: `~~~text
+ UPSERT  INSERT … VALUES ('A1',5), ('A9',7) ON CONFLICT (sku) DO UPDATE …
+
+   hàng định thêm        đã có sku này?        kết quả
+   ('A1', 5)      ──►    có  (qty = 10)  ──►   UPDATE: 10 + 5 = 15
+   ('A9', 7)      ──►    chưa            ──►   INSERT: 7
+
+ UPDATE stock SET price = price * 2 WHERE price < 10;
+   A1  price 5     → 5 < 10 là TRUE   → sửa thành 10
+   A2  price 12    → FALSE            → giữ 12
+   A3  price NULL  → NULL (không biết) → giữ NULL
+~~~`,
+          realExample: `Bảng \`LessonProgress\` của Nova có ràng buộc duy nhất \`(userId, lessonId)\`. Khi bạn mở một bài, ứng dụng cần "**có rồi thì cập nhật, chưa có thì tạo**" — đúng ý tưởng UPSERT. Với Prisma có thể viết:
+
+~~~ts
+prisma.lessonProgress.upsert({
+  where: { userId_lessonId: { userId, lessonId } },
+  create: { userId, lessonId, status: "IN_PROGRESS" },
+  update: { lastVisitedAt: new Date() },
+});
+~~~
+
+Viết bằng SQL thuần, ý tưởng này tương ứng với \`INSERT … ON CONFLICT (user_id, lesson_id) DO UPDATE\` — một câu lệnh thay vì "SELECT kiểm tra rồi mới INSERT" (hai câu, dễ đụng độ khi nhiều yêu cầu đến cùng lúc).`,
+          summary: `- \`INSERT INTO t(c1, c2) VALUES (…)\` — luôn ghi cột; cột bỏ qua nhận DEFAULT hoặc NULL.
+- \`UPDATE … SET … WHERE …\`, \`DELETE FROM … WHERE …\` — thiếu WHERE là cả bảng; điều kiện NULL không chọn hàng.
+- Không khớp hàng nào không phải lỗi: tự kiểm tra số hàng nếu nghiệp vụ cần.
+- \`RETURNING\` lấy lại hàng vừa thay đổi (id vừa sinh, giá trị trước khi xóa).
+- \`ON CONFLICT DO NOTHING / DO UPDATE\` chỉ xử lý trùng khóa; dùng \`excluded.cot\` cho giá trị định thêm.`,
+          checklist: [
+            "Mình luôn ghi danh sách cột khi INSERT",
+            "Mình chạy thử điều kiện bằng SELECT trước khi UPDATE/DELETE",
+            "Mình lấy được id vừa tạo bằng RETURNING",
+            "Mình viết được UPSERT cộng dồn bằng excluded",
+          ],
+          tags: ["sql", "dml", "database"],
+          flashcards: [
+            ["Cột không được ghi trong INSERT nhận giá trị gì?", "Giá trị DEFAULT đã khai báo; nếu không có DEFAULT thì là NULL."],
+            ["UPDATE không có WHERE thì sao?", "Sửa TẤT CẢ các hàng trong bảng."],
+            ["UPDATE không khớp hàng nào có báo lỗi không?", "Không. Lệnh thành công với 0 hàng bị ảnh hưởng."],
+            ["Lấy id vừa INSERT trong PostgreSQL?", "INSERT … RETURNING id;"],
+            ["Trong ON CONFLICT DO UPDATE, excluded là gì?", "Hàng định thêm vào (bị gạt ra vì trùng khóa); tên bảng trỏ tới hàng đang có."],
+            ["ON CONFLICT DO NOTHING có bỏ qua lỗi CHECK không?", "Không. ON CONFLICT chỉ xử lý xung đột khóa duy nhất."],
+          ],
+          quiz: [
+            { type: "PREDICT_OUTPUT", prompt: "stock có qty NOT NULL DEFAULT 0 và price không có DEFAULT. Kết quả trên PostgreSQL?", code: "INSERT INTO stock(sku, name) VALUES ('A1','Bút');\nSELECT sku, qty, price IS NULL FROM stock;", options: ["A1|0|t", "A1|NULL|t", "A1|0|f", "Lỗi vì thiếu qty"], answer: 0, explanation: "qty nhận DEFAULT 0; price không có DEFAULT nên là NULL.", topic: "INSERT" },
+            { type: "PREDICT_OUTPUT", prompt: "Kho có A1 giá 5, A2 giá 12, A3 chưa có giá (NULL). Kết quả sau lệnh UPDATE?", code: "UPDATE stock SET price = price * 2 WHERE price < 10;\nSELECT sku, price FROM stock ORDER BY sku;", options: ["A1|10, A2|12, A3|NULL", "A1|10, A2|12, A3|0", "A1|10, A2|24, A3|NULL", "A1|5, A2|12, A3|NULL"], answer: 0, explanation: "Chỉ A1 có điều kiện TRUE. A3 có price NULL nên điều kiện là NULL, không bị sửa.", topic: "UPDATE" },
+            { type: "TRUE_FALSE", prompt: "Câu UPDATE có WHERE không khớp hàng nào sẽ bị database báo lỗi.", answer: 1, explanation: "Sai. Lệnh vẫn thành công, chỉ là 0 hàng bị ảnh hưởng.", topic: "UPDATE" },
+            { type: "SCENARIO", prompt: "Bạn định giảm giá một sản phẩm nhưng lỡ chạy UPDATE stock SET price = 1; (không có WHERE). Điều gì xảy ra?", options: ["Chỉ hàng đầu tiên bị sửa", "Mọi hàng trong bảng bị đổi giá thành 1", "Database báo lỗi vì thiếu WHERE", "Không hàng nào bị sửa"], answer: 1, explanation: "Thiếu WHERE thì UPDATE áp dụng cho toàn bộ bảng. Hãy chạy thử điều kiện bằng SELECT và đặt thay đổi lớn trong transaction.", topic: "UPDATE" },
+            { type: "PREDICT_OUTPUT", prompt: "Kho đang có A1 tồn 10, chưa có A9. Kết quả sau câu UPSERT?", code: "INSERT INTO stock(sku, name, qty) VALUES ('A1','Bút',5), ('A9','Ghim',7)\nON CONFLICT (sku) DO UPDATE SET qty = stock.qty + excluded.qty;\nSELECT sku, qty FROM stock WHERE sku IN ('A1','A9') ORDER BY sku;", options: ["A1|15, A9|7", "A1|5, A9|7", "A1|10, A9|7", "Lỗi duplicate key"], answer: 0, explanation: "A1 trùng khóa nên cộng 10 + 5; A9 chưa có nên được thêm.", topic: "UPSERT" },
+            { type: "MCQ", prompt: "Ứng dụng tạo đơn hàng và cần ngay id của đơn để thêm chi tiết. Nhiều người đặt hàng cùng lúc. Cách lấy id đúng?", options: ["SELECT max(id) FROM orders sau khi INSERT", "INSERT … RETURNING id", "SELECT count(*) FROM orders", "Tự đoán id ở phía ứng dụng"], answer: 1, explanation: "RETURNING trả đúng id của hàng vừa thêm; max(id) có thể là đơn của người khác.", topic: "RETURNING" },
+            { type: "FILL_BLANK", prompt: "INSERT … ON CONFLICT (sku) DO UPDATE SET qty = stock.qty + ____.qty; (giá trị định thêm)", answer: ["excluded"], explanation: "Bảng đặc biệt excluded chứa hàng định thêm vào.", topic: "UPSERT" },
+          ],
+        },
+        {
+          slug: "gom-nhom-group-by",
+          title: "Hàm gộp, GROUP BY & HAVING",
+          estMinutes: 14,
+          difficulty: "MEDIUM",
+          prerequisites: ["where-orderby-join"],
+          objectives: [
+            "Dùng count, sum, avg, max, min và hiểu cách chúng xử lý NULL",
+            "Thống kê theo nhóm bằng GROUP BY",
+            "Lọc nhóm bằng HAVING và phân biệt với WHERE",
+          ],
+          keyPoints: [
+            "count(*) đếm hàng, count(cot) bỏ qua NULL",
+            "sum/avg chỉ tính giá trị khác NULL; sum của tập rỗng là NULL",
+            "Cột trong SELECT phải nằm trong GROUP BY hoặc trong hàm gộp",
+            "WHERE lọc hàng TRƯỚC khi gộp, HAVING lọc nhóm SAU khi gộp",
+          ],
+          why: `Dashboard nào cũng có những con số tổng hợp: "đã học bao nhiêu bài", "điểm trung bình", "số câu sai theo chủ đề". Thay vì tải hết dữ liệu về rồi tự cộng, bạn để database **gộp** — nhanh hơn và ít lỗi hơn. Nhưng gộp có vài cái bẫy với NULL mà người mới hay vấp.`,
+          what: `**Hàm gộp** biến nhiều hàng thành một giá trị:
+
+| Hàm | Ý nghĩa | Với NULL |
+|---|---|---|
+| \`count(*)\` | đếm hàng | đếm cả hàng có NULL |
+| \`count(cot)\` | đếm giá trị | bỏ qua NULL |
+| \`sum\`, \`avg\` | tổng, trung bình | bỏ qua NULL; tập rỗng → NULL |
+| \`max\`, \`min\` | lớn nhất, nhỏ nhất | bỏ qua NULL |
+
+- **GROUP BY** chia hàng thành nhóm theo giá trị cột; hàm gộp tính riêng cho từng nhóm. Các hàng NULL ở cột nhóm rơi vào cùng một nhóm.
+- **HAVING** lọc các nhóm sau khi gộp (được dùng hàm gộp). **WHERE** lọc từng hàng trước khi gộp (không được dùng hàm gộp).
+- Thứ tự xử lý: \`FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY\`.`,
+          how: `~~~sql
+-- sales(id, region, rep, amount)
+-- Bắc: 100, 50, NULL · Nam: 70, 30 · chưa rõ vùng (NULL): 20, NULL
+
+SELECT count(*), count(amount), sum(amount) FROM sales;
+-- 7 | 5 | 270   (2 đơn chưa có giá trị không được đếm, không được cộng)
+
+SELECT region, count(*), sum(amount)
+FROM sales
+GROUP BY region
+ORDER BY region NULLS LAST;
+-- Bắc | 3 | 150
+-- Nam | 2 | 100
+-- NULL| 2 | 20
+
+SELECT region, sum(amount)
+FROM sales
+WHERE region IS NOT NULL      -- lọc HÀNG trước khi gộp
+GROUP BY region
+HAVING sum(amount) >= 100     -- lọc NHÓM sau khi gộp
+ORDER BY sum(amount) DESC;
+
+-- Tập rỗng: dùng COALESCE để hiện 0
+SELECT coalesce(sum(amount), 0) FROM sales WHERE amount > 1000;  -- 0
+~~~`,
+          visualExample: `~~~text
+ sales (7 hàng)                 GROUP BY region            HAVING sum > 90
+ ┌───────┬────────┐            ┌───────┬─────┬─────┐     ┌───────┬─────┐
+ │ Bắc   │ 100    │──┐         │ vùng  │ cnt │ sum │     │ Bắc   │ 150 │
+ │ Bắc   │ 50     │──┼──►      │ Bắc   │  3  │ 150 │ ──► │ Nam   │ 100 │
+ │ Bắc   │ NULL   │──┘         │ Nam   │  2  │ 100 │     └───────┴─────┘
+ │ Nam   │ 70,30  │─────►      │ NULL  │  2  │  20 │  ✗ bị loại (20 ≤ 90)
+ │ NULL  │ 20,NULL│─────►      └───────┴─────┴─────┘
+ └───────┴────────┘
+~~~`,
+          realExample: `Muốn biết bạn có bao nhiêu bài ở mỗi trạng thái (đang học, đã qua, cần ôn…) trong bảng \`LessonProgress\`, với Prisma có thể viết:
+
+~~~ts
+prisma.lessonProgress.groupBy({
+  by: ["status"],
+  where: { userId },
+  _count: { _all: true },
+});
+~~~
+
+Về mặt SQL, đây là một truy vấn \`SELECT status, count(*) … WHERE user_id = … GROUP BY status\`: \`WHERE\` chọn tiến độ của bạn trước, rồi mới gom theo trạng thái.`,
+          summary: `- \`count(*)\` đếm hàng; \`count(cot)\`, \`sum\`, \`avg\`, \`max\`, \`min\` bỏ qua NULL.
+- Tập rỗng: \`count\` = 0 nhưng \`sum\` = NULL → \`COALESCE(sum(x), 0)\`.
+- Không dùng hàm gộp trong \`WHERE\`; dùng \`HAVING\` hoặc subquery.
+- Cột trong \`SELECT\` phải nằm trong \`GROUP BY\` hoặc trong hàm gộp (PostgreSQL báo lỗi; SQLite cho chạy nhưng lấy giá trị từ hàng tùy ý).
+- Điều kiện trên từng hàng → \`WHERE\`; điều kiện trên tổng nhóm → \`HAVING\`.`,
+          checklist: [
+            "Mình phân biệt được count(*) và count(cot)",
+            "Mình biết sum của tập rỗng là NULL và dùng COALESCE",
+            "Mình viết được thống kê theo nhóm bằng GROUP BY",
+            "Mình chọn đúng WHERE hay HAVING cho một điều kiện",
+          ],
+          tags: ["sql", "group-by", "aggregate", "database"],
+          flashcards: [
+            ["count(*) khác count(cot) thế nào?", "count(*) đếm mọi hàng; count(cot) chỉ đếm các hàng mà cột đó khác NULL."],
+            ["sum của tập không có hàng nào?", "NULL (không phải 0). Dùng COALESCE(sum(x), 0)."],
+            ["avg có tính hàng NULL là 0 không?", "Không. avg chỉ chia cho số giá trị khác NULL."],
+            ["WHERE khác HAVING?", "WHERE lọc hàng trước khi gộp; HAVING lọc nhóm sau khi gộp và được dùng hàm gộp."],
+            ["Vì sao WHERE amount = max(amount) bị lỗi?", "WHERE chạy trước khi tính hàm gộp. Dùng subquery: WHERE amount = (SELECT max(amount) FROM …)."],
+          ],
+          quiz: [
+            { type: "PREDICT_OUTPUT", prompt: "Cột amount của 7 hàng gồm 100, 50, NULL, 70, 30, 20, NULL. Kết quả?", code: "SELECT count(*), count(amount), sum(amount) FROM sales;", options: ["7|7|270", "7|5|270", "5|5|270", "7|5|NULL"], answer: 1, explanation: "count(*) đếm 7 hàng; count(amount) bỏ 2 NULL; sum cộng các giá trị khác NULL = 270.", topic: "Hàm gộp" },
+            { type: "MCQ", prompt: "Cùng dữ liệu trên (5 giá trị khác NULL, tổng 270). avg(amount) bằng?", options: ["270 / 7 ≈ 38.6", "270 / 5 = 54", "NULL vì có NULL", "0"], answer: 1, explanation: "avg chỉ tính trên giá trị khác NULL: 270 / 5 = 54.", topic: "Hàm gộp" },
+            { type: "PREDICT_OUTPUT", prompt: "Không có đơn nào trên 1000. Kết quả trên PostgreSQL?", code: "SELECT count(*), sum(amount) IS NULL, coalesce(sum(amount), 0)\nFROM sales WHERE amount > 1000;", options: ["0|t|0", "0|f|0", "NULL|t|0", "Không có hàng nào"], answer: 0, explanation: "Truy vấn gộp không GROUP BY vẫn trả một hàng: count = 0, sum = NULL, COALESCE đổi thành 0.", topic: "Hàm gộp" },
+            { type: "PREDICT_OUTPUT", prompt: "Bắc có các đơn 100, 50, NULL; Nam 70, 30; vùng NULL có 20 và NULL. Kết quả trên PostgreSQL?", code: "SELECT region, count(*), sum(amount) FROM sales\nGROUP BY region ORDER BY region NULLS LAST;", options: ["Bắc|3|150, Nam|2|100, NULL|2|20", "Bắc|2|150, Nam|2|100, NULL|1|20", "Bắc|3|150, Nam|2|100", "Bắc|150, Nam|100, NULL|20"], answer: 0, explanation: "Mỗi vùng thành một nhóm; hai hàng vùng NULL gom chung một nhóm; count(*) đếm cả hàng amount NULL.", topic: "GROUP BY" },
+            { type: "CODE_READING", prompt: "Câu sau chạy được trên SQLite nhưng lỗi trên PostgreSQL. Vì sao?", code: "SELECT region, rep, sum(amount) FROM sales GROUP BY region;", options: ["sum không dùng được với GROUP BY", "rep không nằm trong GROUP BY và không nằm trong hàm gộp", "Phải có ORDER BY", "region phải là khóa chính"], answer: 1, explanation: "Mỗi vùng có nhiều rep nên không có một giá trị duy nhất. PostgreSQL báo lỗi; SQLite lấy rep từ một hàng tùy ý.", topic: "GROUP BY" },
+            { type: "PREDICT_OUTPUT", prompt: "Lọc từng đơn trên 60 bằng WHERE trước khi gộp (Bắc: 100, 50; Nam: 70, 30; vùng NULL: 20). Kết quả?", code: "SELECT region, sum(amount) FROM sales WHERE amount > 60\nGROUP BY region ORDER BY region;", options: ["Bắc|150, Nam|100", "Bắc|100, Nam|70", "Bắc|100", "Nam|70"], answer: 1, explanation: "WHERE bỏ các đơn ≤ 60 trước khi cộng. So sánh: HAVING sum(amount) > 90 sẽ cho Bắc|150, Nam|100.", topic: "HAVING" },
+            { type: "FILL_BLANK", prompt: "Điều kiện dùng hàm gộp như sum(amount) > 90 phải đặt trong mệnh đề ____.", answer: ["having"], explanation: "WHERE chạy trước khi gộp; HAVING lọc nhóm sau khi gộp.", topic: "HAVING" },
+          ],
+        },
+      ],
+    },
   ],
 };
 

@@ -5,6 +5,7 @@ import { validateAssessment, validateClaim, validateSource, validateEvidence, ty
 import { checkEvidence, deriveVerification } from "../../knowledge/scripts/verify-evidence";
 import { advance, runGate } from "../../knowledge/scripts/quality-gate";
 import { parseRobots } from "../../knowledge/scripts/fetch-sources";
+import { checkAnswerKey, parseExpected, parseOption, sameTable } from "../../knowledge/lib/answer-key";
 
 const rel = (from: string, to: string, type: Relationship["type"] = "REQUIRES", id = `REL-${Math.random().toString().slice(2, 6)}`): Relationship =>
   ({ rel_id: id, from_id: from, to_id: to, type, rationale_vi: "lý do", review_status: "DRAFT" });
@@ -74,6 +75,26 @@ describe("validator câu hỏi", () => {
   it("MULTIPLE_SELECT cần mảng index không trùng", () => {
     expect(validateAssessment({ ...baseQ, question_type: "MULTIPLE_SELECT", correct_answer: [0, 0] }).length).toBeGreaterThan(0);
     expect(validateAssessment({ ...baseQ, question_type: "MULTIPLE_SELECT", correct_answer: [0, 2] })).toEqual([]);
+  });
+});
+
+describe("đối chiếu bộ đáp án PREDICT_OUTPUT", () => {
+  const opts = ["A1|10, A2|12, A3|NULL", "A1|10, A2|24, A3|NULL", "Lỗi cú pháp"];
+  const expected = "A1|10\nA2|12\nA3|";
+  it("ô rỗng của output tương ứng NULL trong lựa chọn; 'và' cũng là dấu tách hàng", () => {
+    expect(sameTable(parseOption("Alice|500.00 và Bob|100.00"), parseExpected("Alice|500.00\nBob|100.00"))).toBe(true);
+    expect(checkAnswerKey(opts, 0, expected)).toEqual({ status: "OK" });
+  });
+  it("đáp án đánh dấu sai bị phát hiện", () => expect(checkAnswerKey(opts, 1, expected)).toEqual({ status: "WRONG_KEY", matching: [0] }));
+  it("thứ tự hàng là một phần của đáp án", () => expect(checkAnswerKey(["A2|12, A1|10"], 0, "A1|10\nA2|12").status).toBe("UNCHECKABLE"));
+  it("hai lựa chọn cùng khớp output là câu mơ hồ", () => expect(checkAnswerKey(["7|12", "7 | 12", "12|7"], 0, "7|12").status).toBe("AMBIGUOUS"));
+  it("dấu phẩy trong ngoặc không tách hàng", () => expect(parseOption("Tẩy, Bút (Thước, Vở bị loại)").length).toBe(2));
+  it("gate chặn câu có bộ đáp án sai", () => {
+    const d = loadAll();
+    const q = d.assessments.find((x) => x.question_type === "PREDICT_OUTPUT" && x.expected_output && typeof x.correct_answer === "number" && x.options.length)!;
+    const wrong = { ...q, correct_answer: ((q.correct_answer as number) + 1) % q.options.length };
+    const { issues } = runGate({ ...d, assessments: d.assessments.map((x) => (x.question_id === q.question_id ? wrong : x)) });
+    expect(issues.some((i) => i.id === q.question_id && i.field === "correct_answer" && i.severity === "ERROR")).toBe(true);
   });
 });
 

@@ -26,8 +26,9 @@ Danh sách 17 Knowledge Area lấy từ trang chính thức https://csed.acm.org
 
 Số lượng chính xác nằm ở `09-dataset-manifest.md` (trường `taxonomy`). Lúc viết tài liệu:
 
-- 15 domain, 206 subject (nhóm A–M cộng phần bổ sung), 1 module, 5 topic.
-- 4 topic đã có dữ liệu (ACTIVE): `T-SQL-TXN` (Transactions, 5 KU), `T-SQL-QUERY` (SELECT/WHERE/ORDER BY, 3 KU), `T-SQL-JOIN` (3 KU), `T-SQL-CONSTRAINT` (3 KU). `T-SQL-DML` vẫn là PLANNED.
+- 15 domain, 206 subject (nhóm A–M cộng phần bổ sung), 1 module, 6 topic.
+- Cả 6 topic của `M-SQL-FOUNDATION` đã có dữ liệu (ACTIVE): `T-SQL-QUERY` (SELECT/WHERE/ORDER BY, 3 KU), `T-SQL-JOIN` (3 KU), `T-SQL-AGGREGATE` (hàm gộp, GROUP BY, HAVING — 3 KU), `T-SQL-DML` (INSERT, UPDATE/DELETE, RETURNING, UPSERT — 4 KU), `T-SQL-CONSTRAINT` (3 KU), `T-SQL-TXN` (Transactions, 5 KU).
+- `T-SQL-AGGREGATE` được thêm khi mở rộng; ID topic cũ giữ nguyên.
 - Không tạo topic hay subtopic giả để đạt chỉ tiêu "500+ topics". Topic chỉ được thêm khi có nguồn đã kiểm tra.
 
 ## Quy ước ID

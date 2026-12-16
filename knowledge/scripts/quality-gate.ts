@@ -13,6 +13,7 @@ import {
   validateSource, validateTaxonomy, validateUnit, validateClaim, validateEvidence, validateRelationship, validateTestCase,
   validateAssessment, validateExercise, type Issue, type ReviewStatus, SCHEMA_VERSION,
 } from "../lib/schema";
+import { checkAnswerKey } from "../lib/answer-key";
 import { checkGraph } from "../lib/graph";
 import { snapshotText } from "./verify-evidence";
 
@@ -113,6 +114,13 @@ export function runGate(d: Dataset, opts: { lessonSlugs?: Set<string> } = {}) {
     if (q.expected_output !== null && q.test_case_ids.length) {
       const expects = q.test_case_ids.flatMap((t) => tests.get(t)?.steps.map((s) => s.expect?.trim()) ?? []);
       if (!expects.includes(q.expected_output.trim())) err("assessments/assessments", q.question_id, "expected_output", "không khớp kỳ vọng của test case nào");
+    }
+    // Bộ đáp án phải chỉ đúng lựa chọn biểu diễn output thật, và chỉ một lựa chọn như vậy
+    if (q.expected_output !== null && typeof q.correct_answer === "number" && q.options.length) {
+      const k = checkAnswerKey(q.options, q.correct_answer, q.expected_output);
+      if (k.status === "WRONG_KEY") err("assessments/assessments", q.question_id, "correct_answer", `output thật khớp lựa chọn ${k.matching.join(", ")}, không khớp đáp án ${q.correct_answer}`);
+      if (k.status === "AMBIGUOUS") err("assessments/assessments", q.question_id, "options", `nhiều lựa chọn cùng khớp output thật: ${k.matching.join(", ")}`);
+      if (k.status === "UNCHECKABLE") warn("assessments/assessments", q.question_id, "options", "không lựa chọn nào biểu diễn đúng expected_output — kiểm tra lại cách ghi lựa chọn");
     }
     if (q.question_type === "PREDICT_OUTPUT" && q.test_case_ids.length === 0) warn("assessments/assessments", q.question_id, "test_case_ids", "câu dự đoán output chưa có test kiểm chứng");
   }
