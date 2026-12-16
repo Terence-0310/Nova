@@ -183,12 +183,13 @@ export function QuizRunner({
           <span className="text-muted">Đã trả lời {answeredCount}/{questions.length}</span>
         </div>
         <Progress value={((idx + 1) / questions.length) * 100} size="sm" />
-        <div className="mt-2 flex gap-1.5" role="tablist" aria-label="Chọn câu hỏi">
+        <div className="mt-2 flex gap-1.5" role="group" aria-label="Chọn câu hỏi">
           {questions.map((x, i) => (
             <button
               key={x.id}
               onClick={() => setIdx(i)}
               aria-label={`Câu ${i + 1}`}
+              aria-current={i === idx ? "step" : undefined}
               className={cn(
                 "h-7 w-7 rounded-lg border text-xs font-bold transition-colors",
                 i === idx ? "border-stroke bg-accent text-accent-ink" : answers[x.id] ? "border-tertiary bg-secondary text-headline" : "border-line text-muted",
@@ -207,7 +208,7 @@ export function QuizRunner({
         </div>
         <p className="font-display text-lg font-semibold leading-snug text-headline">{q.prompt}</p>
         {q.code && (
-          <pre className="mt-4 overflow-x-auto rounded-xl bg-[#28243d] p-4 font-mono text-[13px] leading-relaxed text-[#fffffe]">
+          <pre tabIndex={0} className="mt-4 overflow-x-auto rounded-xl bg-[#28243d] p-4 font-mono text-[13px] leading-relaxed text-[#fffffe]">
             <code>{q.code}</code>
           </pre>
         )}

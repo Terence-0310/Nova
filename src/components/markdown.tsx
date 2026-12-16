@@ -33,7 +33,7 @@ export function Markdown({ children, className }: { children: string; className?
           ),
           pre: ({ children, node: _node, ...rest }) => <CodeBlock {...rest}>{children}</CodeBlock>,
           table: ({ children }) => (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Bảng">
               <table>{children}</table>
             </div>
           ),

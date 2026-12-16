@@ -47,19 +47,21 @@ Không có testimonial, thống kê người dùng hay tính năng giả. Fixtur
 ## 4. Hạn chế còn lại
 
 1. **Không có tệp V4** (`NOVA_Academy_Pastel_V4.html` và ảnh tham chiếu không có trên máy). Thiết kế dựng từ bảng màu và mô tả trong brief, nên có thể lệch chi tiết so với V4.
-2. **Chưa audit WCAG đầy đủ.** Đã có: tương phản token đo bằng công thức, điều khiển bằng bàn phím cho điều hướng và Journey Map, `aria-current` / `aria-pressed` / `aria-label`, giảm chuyển động. Chưa có: kiểm tra bằng trình đọc màn hình thật, axe-core tự động, kiểm tra từng trang ở chế độ tối.
+2. **Chưa audit WCAG đầy đủ.** Đã có: tương phản token đo bằng công thức, điều khiển bằng bàn phím cho điều hướng và Journey Map, `aria-current` / `aria-pressed` / `aria-label`, giảm chuyển động. Đã có thêm: axe-core tự động ở chế độ sáng và tối, 0 vi phạm (`ui-ux-test-report.md`). Chưa có: kiểm tra bằng trình đọc màn hình thật.
 3. Các trang chưa được thiết kế lại sâu (chỉ đổi token và bỏ bóng cứng): Lộ trình đồ án Nova (`/path`), Phương pháp, Kho kiến thức, Thống kê, Thông báo, Cài đặt, Onboarding, Admin. Chúng nhận bảng màu mới tự động qua token.
-4. Ảnh chụp “sau” chỉ ở chế độ sáng. Chế độ tối được kiểm bằng token, chưa có ảnh.
+4. Ảnh chế độ tối có ở `screenshots/after-dark/`. Thanh tiến độ trống trên thẻ tối có track khá mờ, nên chỉnh thêm.
 5. `next lint` chưa được cấu hình trong repo (lệnh mở trình thiết lập tương tác), nên chưa chạy lint.
 6. Tìm kiếm vẫn là trang `/search` (submit form), chưa có gợi ý tức thời (command palette).
 
 ## 5. Đề xuất bước tiếp
 
-- Thêm `@axe-core/playwright` vào `tests/e2e/visual.spec.ts` để đo lỗi a11y tự động.
-- Chụp ảnh chế độ tối (đặt `theme = dark` qua `PATCH /api/settings` trước khi chụp).
+- Kiểm tra bằng trình đọc màn hình thật (NVDA/VoiceOver) — axe chỉ bắt được một phần lỗi.
 - Khi admin xuất bản KU đầu tiên: kiểm tra lại mục “Nguồn tham chiếu” và kết quả tìm kiếm tri thức.
 - Thiết kế lại `/path` cho đồng bộ với Journey Map (hiện là danh sách chặng).
 
 ## 6. Kết quả kiểm thử cuối (2026-12-16)
 
 `tsc` không lỗi · Vitest 154/154 · `next build` thành công · Playwright 23/23 (Chromium) · tràn ngang và lỗi console: không có ở 8 viewport × 16 trang đã đo (`/admin` chuyển hướng với tài khoản demo nên không tính). Chi tiết: `ui-ux-test-report.md`, `responsive-audit.md`.
+
+
+Cập nhật: thêm kiểm tra axe-core (0 vi phạm A/AA ở 64 lượt quét) và ảnh chế độ tối; Playwright 25 test (xem `ui-ux-test-report.md` về một lỗi thoáng qua đã chạy lại).

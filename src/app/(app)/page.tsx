@@ -212,7 +212,7 @@ export default async function DashboardPage() {
             <CardContent>
               <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:grid-cols-7">
                 {d.plan.days.map((day, i) => (
-                  <li key={day.date} className={cn("min-w-0 rounded-xl border p-2.5 text-xs", i === 0 ? "border-lavender bg-lavender-soft" : "border-line", !day.study && "opacity-60")}>
+                  <li key={day.date} className={cn("min-w-0 rounded-xl border p-2.5 text-xs", i === 0 ? "border-lavender bg-lavender-soft" : "border-line", !day.study && "border-dashed")}>
                     <p className="font-bold text-headline">
                       {i === 0 ? "Hôm nay" : weekdayLabel(day.date)} <span className="font-normal text-muted">{day.date.slice(8)}/{day.date.slice(5, 7)}</span>
                     </p>

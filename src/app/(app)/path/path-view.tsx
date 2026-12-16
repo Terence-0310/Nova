@@ -289,7 +289,7 @@ function LabRow({ item }: { item: PathItem }) {
       {expanded && (
         <div className="mt-3 space-y-3 pl-7 text-sm">
           <ol className="list-decimal space-y-1 pl-5 text-paragraph">{item.how?.map((h) => <li key={h}>{h}</li>)}</ol>
-          {item.code && <pre className="overflow-x-auto rounded-xl bg-[#28243d] p-3 font-mono text-xs leading-relaxed text-[#fffffe]">{item.code}</pre>}
+          {item.code && <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-[#28243d] p-3 font-mono text-xs leading-relaxed text-[#fffffe]">{item.code}</pre>}
           {item.check && (
             <details className="rounded-xl bg-secondary p-3">
               <summary className="cursor-pointer font-medium text-headline">Gặp lỗi? Xem gợi ý kiểm tra</summary>

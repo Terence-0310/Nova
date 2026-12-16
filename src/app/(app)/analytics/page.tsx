@@ -149,7 +149,7 @@ export default async function AnalyticsPage() {
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {a.achievements.map((x) => (
-            <Card key={x.code} className={cn("flex gap-3 p-4", x.unlockedAt ? "border-stroke bg-accent-soft" : "opacity-90")}>
+            <Card key={x.code} className={cn("flex gap-3 p-4", x.unlockedAt ? "border-stroke bg-accent-soft" : "")}>
               <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2", x.unlockedAt ? "border-stroke bg-accent text-accent-ink" : "border-line bg-secondary text-muted")}>
                 {x.unlockedAt ? <Icon name={x.icon} className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
               </span>

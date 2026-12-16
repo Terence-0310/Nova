@@ -13,18 +13,19 @@ export function FlipCard({ front, back, flipped: controlled, onFlip, className, 
     <button
       type="button"
       onClick={toggle}
-      aria-label={flipped ? "Xem mặt trước" : "Lật thẻ để xem đáp án"}
+      aria-pressed={flipped}
       className={cn("flip block w-full text-left", flipped && "flipped", className)}
     >
       <div className={cn("flip-inner relative", minH)}>
-        <div className={cn("flip-face absolute inset-0 flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-pop)]")}>
+        {/* Tên của nút lấy từ mặt đang hiện; mặt bị úp ẩn khỏi trình đọc màn hình để không lộ đáp án trước khi lật. */}
+        <div aria-hidden={flipped} className={cn("flip-face absolute inset-0 flex flex-col rounded-2xl border border-line bg-surface p-6 shadow-[var(--shadow-pop)]")}>
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Câu hỏi</span>
           <p className="my-auto py-4 text-center font-display text-xl font-semibold leading-snug text-headline">{front}</p>
           <span className="flex items-center justify-center gap-1 text-xs text-muted">
-            <RotateCw className="h-3 w-3" /> Tự nhớ trước, rồi bấm để lật
+            <RotateCw className="h-3 w-3" aria-hidden /> Tự nhớ trước, rồi bấm để lật
           </span>
         </div>
-        <div className="flip-face flip-back absolute inset-0 flex flex-col rounded-2xl border border-line bg-secondary p-6 shadow-[var(--shadow-pop)]">
+        <div aria-hidden={!flipped} className="flip-face flip-back absolute inset-0 flex flex-col rounded-2xl border border-line bg-secondary p-6 shadow-[var(--shadow-pop)]">
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Đáp án</span>
           <p className="my-auto whitespace-pre-line py-4 text-center text-lg leading-relaxed text-headline">{back}</p>
         </div>

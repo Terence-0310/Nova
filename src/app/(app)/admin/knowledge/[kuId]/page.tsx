@@ -98,7 +98,7 @@ export default async function UnitDetail({ params }: Props) {
             return (
               <Card key={e.example_id} className="p-4">
                 <div className="mb-1 flex items-center gap-2"><span className="font-semibold text-headline">{e.title_vi}</span>{e.engine && <Badge tone="outline">{e.engine}</Badge>}{r ? <TestBadge result={r.result} /> : <TestBadge result="NOT_TESTED" />}</div>
-                <pre className="overflow-x-auto rounded-lg bg-headline/5 p-3 text-xs"><code>{e.code}</code></pre>
+                <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-headline/5 p-3 text-xs"><code>{e.code}</code></pre>
                 <p className="mt-2 text-sm">{e.explanation_vi}</p>
                 {r && <p className="mt-1 text-xs text-muted">{r.testCaseId} · {r.engine} {r.engineVersion} · {r.ranAt.toLocaleString("vi-VN")}</p>}
               </Card>

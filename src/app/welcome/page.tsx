@@ -60,15 +60,17 @@ export default async function WelcomePage() {
               <a href="#lo-trinh" className={buttonVariants({ size: "lg", variant: "outline" })}>Xem lộ trình</a>
             </div>
           </div>
-          <ol className="space-y-3 rounded-[var(--radius-xl)] bg-lavender p-6 sm:p-8">
-            <p className="font-display font-bold text-headline">Một buổi học ~15 phút</p>
+          <div className="rounded-[var(--radius-xl)] bg-lavender p-6 sm:p-8">
+            <p className="mb-3 font-display font-bold text-headline">Một buổi học ~15 phút</p>
+            <ol className="space-y-3">
             {["Ôn 5 flashcards đến hạn", "Học tiếp một phần bài – bắt đầu bằng câu đoán", "Làm quiz cuối bài, câu sai vào Sổ lỗi sai", "Viết 3 câu dạy lại bằng lời của bạn"].map((s, i) => (
               <li key={s} className="flex items-center gap-3 rounded-2xl bg-surface/70 p-3">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface text-sm font-bold text-lavender-ink shadow-[var(--shadow-card)]">{i + 1}</span>
                 <span className="min-w-0 font-medium text-headline">{s}</span>
               </li>
             ))}
-          </ol>
+            </ol>
+          </div>
         </section>
 
         <section id="lo-trinh" className="py-10">

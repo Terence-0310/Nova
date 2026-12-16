@@ -236,11 +236,11 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
                       <Markdown className="text-sm">{n.type === "SNIPPET" ? "~~~" + (n.language ?? "js") + "\n" + n.content + "\n~~~" : n.content}</Markdown>
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-line pt-2 text-xs text-muted">
-                      <span>{formatRelative(new Date(n.updatedAt))}</span>
-                      <span className="flex gap-3 opacity-70 group-hover:opacity-100">
+                      <span suppressHydrationWarning>{formatRelative(new Date(n.updatedAt))}</span>
+                      <span className="flex gap-3">
                         <button onClick={() => setOpenNote(expanded ? null : n.id)} className="hover:text-headline">{expanded ? "Thu gọn" : "Mở"}</button>
                         <button onClick={() => { setEditing(n); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="hover:text-headline">Sửa</button>
-                        <button onClick={() => confirm("Xóa ghi chú này?") && run(() => api(`/api/notes/${n.id}`, "DELETE"), "Đã xóa").then((ok) => ok && setAllNotes((xs) => xs.filter((x) => x.id !== n.id)))} className="hover:text-danger"><Trash2 className="h-3.5 w-3.5" /></button>
+                        <button onClick={() => confirm("Xóa ghi chú này?") && run(() => api(`/api/notes/${n.id}`, "DELETE"), "Đã xóa").then((ok) => ok && setAllNotes((xs) => xs.filter((x) => x.id !== n.id)))} aria-label="Xóa ghi chú" className="hover:text-danger"><Trash2 className="h-3.5 w-3.5" /></button>
                       </span>
                     </div>
                   </Card>
@@ -314,7 +314,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
                   <Bookmark className="h-5 w-5 fill-accent text-headline" />
                   <div className="flex-1">
                     <p className="font-semibold text-headline">{b.lesson.title}</p>
-                    <p className="text-xs text-muted">{b.lesson.module} · {b.lesson.estMinutes} phút · lưu {formatRelative(new Date(b.createdAt))}</p>
+                    <p className="text-xs text-muted" suppressHydrationWarning>{b.lesson.module} · {b.lesson.estMinutes} phút · lưu {formatRelative(new Date(b.createdAt))}</p>
                   </div>
                 </Card>
               </Link>

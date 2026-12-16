@@ -157,7 +157,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
           {compact ? (
             <div aria-hidden className="mx-auto mb-2 h-px w-8 bg-line" />
           ) : (
-            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-muted/80">{g.label}</p>
+            <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-muted">{g.label}</p>
           )}
           <ul className="space-y-0.5" aria-label={compact ? g.label : undefined}>
             {g.items.map((it) => renderItem(it, { compact }))}
@@ -282,15 +282,15 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                 <Link
                   href="/analytics"
                   title={data.studiedToday ? "Hôm nay đã học – chuỗi ngày an toàn" : "Học 1 bước nhỏ hôm nay để giữ chuỗi ngày"}
-                  aria-label={`Chuỗi ${data.streak} ngày học${data.studiedToday ? ", hôm nay đã học" : ", hôm nay chưa học"}`}
                   className={cn(
                     "flex h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-bold tabular-nums",
                     data.studiedToday ? "bg-accent text-accent-ink" : "bg-peach-soft text-peach-ink",
                   )}
                 >
                   <Flame className="h-[18px] w-[18px]" aria-hidden />
-                  <span>{data.streak}</span>
-                  <span className="hidden font-medium sm:inline">ngày</span>
+                  <span aria-hidden>{data.streak}</span>
+                  <span aria-hidden className="hidden font-medium sm:inline">ngày</span>
+                  <span className="sr-only">{`Chuỗi ${data.streak} ngày học${data.studiedToday ? ", hôm nay đã học" : ", hôm nay chưa học"}`}</span>
                 </Link>
                 <button onClick={() => setFocus(true)} className="hidden h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-headline hover:bg-lavender-soft md:flex" title="Bật chế độ tập trung">
                   <Focus className="h-[18px] w-[18px]" aria-hidden /> <span className="hidden xl:inline">Tập trung</span>

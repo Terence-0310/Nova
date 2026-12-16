@@ -52,12 +52,12 @@ export function NotificationBell({ unread, onUnreadChange }: { unread: number; o
       <button
         onClick={() => setOpen((o) => !o)}
         className="relative flex h-9 w-9 items-center justify-center rounded-xl text-headline hover:bg-secondary"
-        aria-label={`Thông báo${unread ? ` (${unread} chưa đọc)` : ""}`}
         aria-expanded={open}
       >
-        <Bell className="h-[18px] w-[18px]" />
+        <Bell className="h-[18px] w-[18px]" aria-hidden />
+        <span className="sr-only">{`Thông báo${unread ? ` (${unread} chưa đọc)` : ""}`}</span>
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg bg-accent px-1 text-[10px] font-bold text-accent-ink">
+          <span aria-hidden className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-bg bg-accent px-1 text-[10px] font-bold text-accent-ink">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

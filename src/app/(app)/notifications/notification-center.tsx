@@ -102,7 +102,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
                     {!n.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-headline" aria-label="Chưa đọc" />}
                   </div>
                   <p className="text-sm text-paragraph">{n.body}</p>
-                  <p className="mt-1 text-xs text-muted">{formatRelative(new Date(n.createdAt))}</p>
+                  <p className="mt-1 text-xs text-muted" suppressHydrationWarning>{formatRelative(new Date(n.createdAt))}</p>
                 </div>
               </Link>
             ))}

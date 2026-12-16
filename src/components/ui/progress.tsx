@@ -17,7 +17,8 @@ export function Progress({ value, className, barClassName, size = "md", label }:
       aria-valuenow={v}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={label}
+      aria-label={label ?? "Tiến độ"}
+      aria-valuetext={`${v}%`}
       className={cn("w-full overflow-hidden rounded-full bg-lavender-soft", h, className)}
     >
       <div className={cn("h-full rounded-full bg-lavender-ink transition-[width] duration-700 ease-[var(--ease-out)]", v >= 100 && "bg-state-completed", barClassName)} style={{ width: `${v}%` }} />

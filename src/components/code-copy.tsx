@@ -24,7 +24,7 @@ export function CodeBlock({ children, ...rest }: React.HTMLAttributes<HTMLPreEle
   };
   return (
     <div className="group/code relative">
-      <pre ref={ref} {...rest}>
+      <pre ref={ref} tabIndex={0} {...rest}>
         {children}
       </pre>
       <button
@@ -55,6 +55,7 @@ export function CodeCopyEnhancer({ targetId }: { targetId: string }) {
     root.querySelectorAll("pre").forEach((pre) => {
       if (pre.dataset.copy) return;
       pre.dataset.copy = "1";
+      pre.tabIndex = 0; // khối cuộn ngang phải nhận focus bàn phím (axe: scrollable-region-focusable)
       pre.style.position = "relative";
       const btn = document.createElement("button");
       btn.type = "button";
