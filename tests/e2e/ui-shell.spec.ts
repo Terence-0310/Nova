@@ -47,28 +47,54 @@ test.describe("điều hướng", () => {
     await expect(nav.getByRole("link", { name: "Đồ án Nova" })).toHaveAttribute("aria-current", "page");
     await expect(journey).toHaveAttribute("data-nav-active", "true");
 
-    // Thanh dọc: nút icon có tooltip, dẫn tới trang thật; demo không phải admin → không có Quản trị
+    // Thanh dọc: nút icon dẫn tới trang thật; demo không phải admin → không có Quản trị
     const rail = page.locator("[data-nav-rail]");
     await expect(rail.getByRole("link")).toHaveCount(3);
     await expect(rail.getByRole("link", { name: "Quản trị" })).toHaveCount(0);
-    await rail.getByRole("link", { name: "Kho kiến thức" }).hover();
-    await expect(page.getByRole("tooltip")).toHaveText("Kho kiến thức");
     await rail.getByRole("link", { name: "Kho kiến thức" }).click();
     await expect(page).toHaveURL(/\/vault/);
     await expect(rail.getByRole("link", { name: "Kho kiến thức" })).toHaveAttribute("aria-current", "page");
 
+    // Thu gọn: vừa bấm xong, chuột còn trên thanh nhưng thanh KHÔNG bung lại
     await page.getByRole("button", { name: "Thu gọn thanh bên" }).click();
     const aside = page.locator("aside[data-chrome]");
     await expect(aside).toHaveClass(/\bw-16\b/);
+    await page.waitForTimeout(400);
+    await expect(aside).toHaveClass(/\bw-16\b/);
     await expect(rail).toHaveCount(0);
     await page.reload();
-    await expect(page.locator("aside[data-chrome]")).toHaveClass(/\bw-16\b/);
-    // Thu gọn: mục chính và tiện ích vẫn dùng được, có tooltip
-    await nav.getByRole("link", { name: "Hành trình" }).hover();
-    await expect(page.getByRole("tooltip")).toHaveText("Hành trình");
+    await expect(aside).toHaveClass(/\bw-16\b/);
     await expect(nav.getByRole("link", { name: "Lịch học & nhắc nhở" })).toBeVisible();
-    await page.getByRole("button", { name: "Mở rộng thanh bên" }).click();
-    await expect(page.locator("aside[data-chrome]")).toHaveClass(/w-\[296px\]/);
+    const main = page.locator("main").first();
+    const mainX = (await main.boundingBox())!.x;
+
+    // Rê chuột vào → mở rộng dạng nổi (thấy nhãn), nội dung trang không bị đẩy; rời chuột → thu lại
+    await nav.getByRole("link", { name: "Hành trình" }).hover();
+    await expect(aside).toHaveAttribute("data-peek", "true");
+    await expect(aside).toHaveClass(/w-\[296px\]/);
+    await expect(nav.getByRole("button", { name: "Hành trình" })).toBeVisible();
+    expect((await main.boundingBox())!.x).toBe(mainX);
+    await page.mouse.move(900, 500);
+    await expect(aside).not.toHaveAttribute("data-peek", "true");
+    await expect(aside).toHaveClass(/\bw-16\b/);
+
+    // Bàn phím: Tab vào thanh cũng mở, Esc đóng
+    await page.locator("body").click({ position: { x: 900, y: 500 } });
+    await nav.getByRole("link", { name: "Khóa học" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(aside).toHaveAttribute("data-peek", "true");
+    await page.keyboard.press("Escape");
+    await expect(aside).toHaveClass(/\bw-16\b/);
+
+    // Ghim: đang mở tạm mà bấm Ghim → luôn mở, rời chuột vẫn mở
+    await aside.hover();
+    await expect(aside).toHaveAttribute("data-peek", "true");
+    await page.getByRole("button", { name: "Ghim mở thanh bên" }).click();
+    await page.mouse.move(900, 500);
+    await page.waitForTimeout(400);
+    await expect(aside).toHaveClass(/w-\[296px\]/);
+    await expect(aside).not.toHaveAttribute("data-peek", "true");
   });
 
   test("capsule nối thanh dọc bám đúng mục: click, click liên tục, Back/Forward, menu con, thu gọn khi đang trượt, đổi cỡ, màn thấp, giảm chuyển động", async ({ page }) => {
@@ -128,7 +154,7 @@ test.describe("điều hướng", () => {
     await page.getByRole("button", { name: "Thu gọn thanh bên" }).click();
     await expect(page).toHaveURL(/\/$/);
     await aligned();
-    await page.getByRole("button", { name: "Mở rộng thanh bên" }).click();
+    await page.getByRole("button", { name: "Ghim mở thanh bên" }).click();
     await aligned();
 
     // Đổi kích thước cửa sổ khi đang trượt

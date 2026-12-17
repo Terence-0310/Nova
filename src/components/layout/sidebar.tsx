@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Search, WandSparkles } from "lucide-react";
+import { ChevronDown, PanelLeftClose, Pin, Search, WandSparkles } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { isTopActive, type NavBadge, type NavItem } from "@/lib/nav";
@@ -17,6 +17,8 @@ interface Props {
   /** desktop: khung nổi có thanh dọc; drawer: menu đầy đủ trên di động/tablet. */
   variant: "desktop" | "drawer";
   collapsed: boolean;
+  /** Desktop: thanh đang được ghim mở (false = thu gọn, có thể đang mở tạm khi rê chuột). */
+  pinned?: boolean;
   onToggleCollapsed?: () => void;
   onSearch: (q: string) => void;
   onTip?: ShowTip;
@@ -77,7 +79,7 @@ function useIndicator(rootRef: React.RefObject<HTMLDivElement | null>, activeKey
   return box;
 }
 
-export function Sidebar({ items, actions, current, badges, variant, collapsed, onToggleCollapsed, onSearch, onTip, profile }: Props) {
+export function Sidebar({ items, actions, current, badges, variant, collapsed, pinned = true, onToggleCollapsed, onSearch, onTip, profile }: Props) {
   const compact = variant === "desktop" && collapsed;
   const connected = variant === "desktop" && !collapsed;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -130,7 +132,11 @@ export function Sidebar({ items, actions, current, badges, variant, collapsed, o
       "relative flex h-11 min-w-0 items-center rounded-full text-sm transition-colors duration-[var(--dur-fast)]",
       compact ? "mx-auto w-11 justify-center" : "gap-3 pl-3.5 pr-3",
       connected && "mr-3",
-      active ? cn("font-bold text-headline", !box && "bg-surface") : "border border-sidebar-item-border bg-sidebar-item font-semibold text-headline hover:bg-surface/70",
+      active
+        ? cn("font-bold text-headline", !box && "bg-surface")
+        : compact
+          ? "font-semibold text-paragraph hover:bg-surface/70 hover:text-headline"
+          : "border border-sidebar-item-border bg-sidebar-item font-semibold text-headline hover:bg-surface/70",
     );
 
   const renderTop = (it: NavItem) => {
@@ -215,7 +221,10 @@ export function Sidebar({ items, actions, current, badges, variant, collapsed, o
           href={it.href}
           aria-label={label}
           aria-current={active ? "page" : undefined}
-          className={cn("relative flex h-10 w-10 items-center justify-center rounded-[14px] transition-colors duration-[var(--dur-fast)]", active ? "bg-primary text-primary-ink" : "bg-brand-soft/60 text-headline hover:bg-brand-soft")}
+          className={cn(
+            "relative flex h-10 w-10 items-center justify-center rounded-[14px] transition-colors duration-[var(--dur-fast)]",
+            active ? "bg-primary text-primary-ink" : compact ? "text-paragraph hover:bg-surface/70 hover:text-headline" : "bg-brand-soft/60 text-headline hover:bg-brand-soft",
+          )}
           {...tip(it.label)}
         >
           <Icon name={it.icon} className="h-[18px] w-[18px]" aria-hidden />
@@ -252,12 +261,16 @@ export function Sidebar({ items, actions, current, badges, variant, collapsed, o
             <button
               type="button"
               onClick={onToggleCollapsed}
-              aria-label={collapsed ? "Mở rộng thanh bên" : "Thu gọn thanh bên"}
-              aria-expanded={!collapsed}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sidebar-item text-headline hover:bg-surface"
-              {...(compact ? tip("Mở rộng thanh bên") : {})}
+              aria-label={pinned ? "Thu gọn thanh bên" : "Ghim mở thanh bên"}
+              aria-pressed={pinned}
+              title={pinned ? "Thu gọn — rê chuột vào để mở lại" : "Ghim để thanh bên luôn mở"}
+              className={cn(
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-headline transition-colors hover:bg-surface",
+                pinned ? "bg-sidebar-item" : "bg-brand-soft text-brand-ink",
+              )}
+              {...(compact ? tip("Ghim mở thanh bên") : {})}
             >
-              {collapsed ? <ChevronRight className="h-4 w-4" aria-hidden /> : <ChevronLeft className="h-4 w-4" aria-hidden />}
+              {pinned ? <PanelLeftClose className="h-4 w-4" aria-hidden /> : <Pin className="h-4 w-4" aria-hidden />}
             </button>
           )}
         </div>
@@ -265,7 +278,7 @@ export function Sidebar({ items, actions, current, badges, variant, collapsed, o
         {/* Tìm kiếm */}
         <div className={cn("shrink-0 pt-3", compact ? "px-0" : "pl-3", connected && "pr-3", variant === "drawer" && "pr-3")}>
           {compact ? (
-            <Link href="/search" aria-label="Tìm kiếm" className="mx-auto flex h-10 w-11 items-center justify-center rounded-full border border-sidebar-item-border bg-sidebar-item text-headline hover:bg-surface/70" {...tip("Tìm kiếm")}>
+            <Link href="/search" aria-label="Tìm kiếm" className="mx-auto flex h-10 w-11 items-center justify-center rounded-full text-paragraph hover:bg-surface/70 hover:text-headline" {...tip("Tìm kiếm")}>
               <Search className="h-4 w-4" aria-hidden />
             </Link>
           ) : (

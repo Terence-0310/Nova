@@ -45,6 +45,11 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const [collapsed, setCollapsed] = useState(!!data.sidebarCollapsed);
   const [drawer, setDrawer] = useState(false);
   const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
+  // Thu gọn + rê chuột (hoặc Tab bàn phím) vào → "peek": mở rộng dạng nổi đè lên nội dung, không đẩy trang
+  const [peek, setPeek] = useState(false);
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Vừa bấm thu gọn mà chuột còn trên thanh → không bung lại cho tới khi chuột rời đi. */
+  const holdPeek = useRef(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -61,8 +66,45 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
     localStorage.setItem("nova:focus", v ? "1" : "0");
   };
 
+  // Hỏi trực tiếp lúc có sự kiện, KHÔNG lưu state: một setState ngay sau hydrate sẽ buộc React render lại
+  // phần trang đang stream (Suspense) ở client → nội dung bị nhân đôi trong chốc lát.
+  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const schedulePeek = (open: boolean, delay: number) => {
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    peekTimer.current = setTimeout(() => setPeek(open), delay);
+  };
+  useEffect(() => () => void (peekTimer.current && clearTimeout(peekTimer.current)), []);
+  useEffect(() => {
+    if (!peek) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPeek(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [peek]);
+  const peekHandlers = collapsed
+    ? {
+        onMouseEnter: () => {
+          if (canHover() && !holdPeek.current) schedulePeek(true, 140);
+        },
+        onMouseLeave: () => {
+          holdPeek.current = false;
+          schedulePeek(false, 220);
+        },
+        onFocus: (e: React.FocusEvent<HTMLElement>) => {
+          if (e.target.matches(":focus-visible")) schedulePeek(true, 0);
+        },
+        onBlur: (e: React.FocusEvent<HTMLElement>) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) schedulePeek(false, 0);
+        },
+      }
+    : {};
+  const expanded = !collapsed || peek;
+
   const toggleCollapsed = () => {
-    const next = !collapsed;
+    // Đang peek mà bấm → ghim mở; đang ghim mà bấm → thu gọn (và không bung lại ngay dưới con trỏ)
+    const next = peek ? false : !collapsed;
+    if (peekTimer.current) clearTimeout(peekTimer.current);
+    setPeek(false);
+    holdPeek.current = next;
     setCollapsed(next);
     setTip(null);
     // Cookie (không phải localStorage) để server render đúng độ rộng ngay lần tải đầu
@@ -107,7 +149,8 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const search = (text: string) => router.push(`/search?q=${encodeURIComponent(text)}`);
   // Tooltip cho mục chỉ có icon (sidebar thu gọn, thanh dọc): đặt cạnh phải sidebar, position:fixed để không bị overflow cắt
   const showTip: ShowTip = (label, el) => {
-    if (!label || !el) return setTip(null);
+    // Máy có chuột: rê vào là thanh mở rộng, thấy nhãn → không cần tooltip; màn cảm ứng vẫn có tooltip
+    if (!label || !el || canHover()) return setTip(null);
     const r = el.getBoundingClientRect();
     const aside = el.closest("aside")?.getBoundingClientRect();
     setTip({ label, top: r.top + r.height / 2, left: Math.max(r.right, aside?.right ?? r.right) + 10 });
@@ -121,11 +164,26 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
         <aside
           data-chrome
           className={cn(
-            "fixed bottom-3 left-3 top-3 z-30 hidden overflow-hidden rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] transition-[width] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)] lg:flex",
-            collapsed ? "w-16" : "w-[296px]",
+            "fixed bottom-3 left-3 top-3 z-30 hidden overflow-hidden rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] transition-[width,box-shadow] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)] lg:flex",
+            expanded ? "w-[296px]" : "w-16",
+            peek && "z-40 shadow-[var(--shadow-float)]",
           )}
+          data-peek={peek || undefined}
+          {...peekHandlers}
         >
-          <Sidebar items={PRIMARY_NAV} actions={actions} current={current} badges={badges} variant="desktop" collapsed={collapsed} onToggleCollapsed={toggleCollapsed} onSearch={search} onTip={showTip} profile={profile} />
+          <Sidebar
+            items={PRIMARY_NAV}
+            actions={actions}
+            current={current}
+            badges={badges}
+            variant="desktop"
+            collapsed={!expanded}
+            pinned={!collapsed}
+            onToggleCollapsed={toggleCollapsed}
+            onSearch={search}
+            onTip={showTip}
+            profile={profile}
+          />
         </aside>
 
         {tip && (
