@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { safeNextPath } from "@/lib/auth/permissions";
-import { ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { LogoBadge } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
@@ -37,9 +38,7 @@ export function AuthForm({ mode, signupOpen = true }: { mode: "login" | "registe
   return (
     <div>
       <div className="mb-8 flex items-center gap-2 lg:hidden">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-ink">
-          <Sparkles className="h-5 w-5" />
-        </span>
+        <LogoBadge />
         <span className="font-display text-lg font-bold text-headline">Nova Academy</span>
       </div>
       <h2 className="font-display text-3xl font-bold text-headline">{isLogin ? "Chào mừng quay lại" : "Tạo tài khoản"}</h2>

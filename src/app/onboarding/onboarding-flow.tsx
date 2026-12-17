@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { LogoBadge } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -76,7 +77,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="mx-auto flex w-full max-w-2xl items-center gap-3 px-5 pt-6">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-ink"><Sparkles className="h-5 w-5" /></span>
+        <LogoBadge />
         <span className="font-display font-bold text-headline">Nova Academy</span>
         {step > 0 && <span className="ml-auto text-sm text-muted">Bước {step}/{TOTAL - 1}</span>}
       </header>

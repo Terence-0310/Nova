@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { BookOpenCheck, Brain, Flame, Map, Sparkles } from "lucide-react";
+import { BookOpenCheck, Brain, Flame, Map } from "lucide-react";
+import { LogoBadge } from "@/components/brand/logo";
 import { getOptionalUser } from "@/features/user";
 import { prisma } from "@/lib/db";
 
@@ -17,9 +18,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <section className="relative hidden flex-col justify-between overflow-hidden bg-brand p-12 text-headline lg:flex">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-brand-ink">
-            <Sparkles className="h-5 w-5" />
-          </span>
+          <LogoBadge size="lg" />
           <span className="font-display text-xl font-bold">Nova Academy</span>
         </div>
         <div className="max-w-lg">

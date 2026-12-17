@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { LogoBadge } from "@/components/brand/logo";
 import { prisma } from "@/lib/db";
 import { getOptionalUser } from "@/features/user";
 import { METHOD_STEPS } from "@/lib/method";
@@ -29,9 +30,7 @@ export default async function WelcomePage() {
   return (
     <div className="min-h-screen bg-bg">
       <header className="mx-auto flex max-w-6xl items-center gap-3 px-5 py-5">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-brand-ink">
-          <Sparkles className="h-5 w-5" />
-        </span>
+        <LogoBadge />
         <span className="font-display font-bold text-headline">Nova Academy</span>
         <nav className="ml-auto flex items-center gap-2">
           {user ? (

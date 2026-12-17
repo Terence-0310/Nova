@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, PanelLeftClose, Pin, Search, WandSparkles } from "lucide-react";
+import { ChevronDown, PanelLeftClose, Pin, Search } from "lucide-react";
+import { LogoBadge } from "@/components/brand/logo";
 import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 import { isTopActive, type NavBadge, type NavItem } from "@/lib/nav";
@@ -247,9 +248,7 @@ export function Sidebar({ items, actions, current, badges, variant, collapsed, p
         <div className={cn("flex shrink-0 items-center gap-2 pt-4", compact ? "flex-col px-0" : "pl-3.5 pr-3")}>
           {/* Mở rộng: tên = chữ hiển thị (WCAG 2.5.3 label-in-name); thu gọn: không có chữ → aria-label */}
           <Link href="/" aria-label={compact ? "NOVA Academy – Tổng quan" : undefined} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full" {...(compact ? tip("Tổng quan") : {})}>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-headline shadow-[var(--shadow-card)]">
-              <WandSparkles className="h-[18px] w-[18px]" aria-hidden />
-            </span>
+            <LogoBadge className="rounded-full" />
             {!compact && (
               <span className="min-w-0 whitespace-nowrap">
                 <span className="block truncate font-display text-[14px] font-extrabold text-headline">NOVA Academy</span>
