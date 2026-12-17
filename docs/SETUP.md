@@ -155,5 +155,6 @@ Test E2E tự tạo lại database `nova_e2e` trên cùng cụm PostgreSQL của
 | `npm run db:local` báo không tìm thấy `pg_ctl` | Cài PostgreSQL hoặc đặt `PG_BIN` |
 | Đăng nhập xong vẫn bị đưa về `/login` khi chạy `npm start` qua http trên IP/LAN | Cookie `Secure` chỉ gửi qua HTTPS → dùng HTTPS, hoặc đặt `COOKIE_SECURE="false"` |
 | `Sai quá nhiều lần` khi đăng nhập | Bị giới hạn 8 lần / 15 phút theo IP + email. Đợi, hoặc khởi động lại server |
-| Quên mật khẩu quản trị | Đặt `ADMIN_EMAIL` sang một email mới, chạy `npm run db:seed` để tạo quản trị viên mới, rồi đăng nhập bằng tài khoản đó |
+| Quên mật khẩu quản trị | Nếu đã cấu hình email: dùng “Quên mật khẩu”. Nếu không: một quản trị viên khác thu quyền rồi đặt lại mật khẩu ở `/admin`; hoặc trên máy chủ chạy `npm run role -- <email-khác> ADMIN` cho một tài khoản bạn đăng nhập được |
+| Bản cài chưa có quản trị viên | `npm run role -- <email> ADMIN` (xem vai trò: `npm run role -- <email>`). Chỉ tài khoản đầu tiên của bản cài trống tự thành quản trị viên khi đăng ký |
 | Muốn xóa sạch và làm lại | `npm run db:reset` (xóa **mọi** tài khoản), sau đó `npm run db:seed` |

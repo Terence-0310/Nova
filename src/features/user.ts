@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { readSessionUser } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
+import { can, toRole, type Permission, type Role } from "@/lib/auth/permissions";
 
 export const DEFAULT_REMINDERS = [
   { type: "STUDY_TIME", label: "Giờ học buổi tối", time: "20:00" },
@@ -35,20 +36,31 @@ export const getUser = cache(async (): Promise<AppUser> => {
   return user;
 });
 
-export async function requireAdmin() {
+/**
+ * Chặn theo quyền (xem src/lib/auth/permissions.ts). Không đủ quyền:
+ *  - trong trang → /forbidden (trang 403 giải thích rõ, không lặng lẽ đưa về trang chủ)
+ *  - trong API (bọc bởi handle()) → 403
+ */
+export async function requirePermission(permission: Permission) {
   const user = await getUser();
-  if (user.role !== "ADMIN") redirect("/");
+  if (!can(user.role, permission)) redirect("/forbidden");
   return user;
 }
 
-/** Tạo tài khoản mới kèm cài đặt và lịch nhắc mặc định. */
-export async function createAccount(input: { email: string; password: string; name?: string; role?: "USER" | "ADMIN"; onboarded?: boolean }) {
-  return prisma.user.create({
+/** Khu vực Quản trị. */
+export const requireAdmin = () => requirePermission("admin.access");
+
+/** Tạo tài khoản mới kèm cài đặt và lịch nhắc mặc định. `db` cho phép gọi trong transaction. */
+export async function createAccount(
+  input: { email: string; password?: string; passwordHash?: string; name?: string; role?: Role; onboarded?: boolean },
+  db: Pick<typeof prisma, "user"> = prisma,
+) {
+  return db.user.create({
     data: {
       email: input.email,
-      passwordHash: await hashPassword(input.password),
+      passwordHash: input.passwordHash ?? (await hashPassword(input.password ?? "")),
       name: input.name?.trim().slice(0, 40) || "Bạn",
-      role: input.role ?? "USER",
+      role: toRole(input.role),
       onboarded: input.onboarded ?? false,
       settings: { create: {} },
       reminders: { create: DEFAULT_REMINDERS },

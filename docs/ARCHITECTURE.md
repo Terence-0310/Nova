@@ -44,7 +44,14 @@ Prisma Client → PostgreSQL (DATABASE_URL)
   - `getUser()` (`src/features/user.ts`) mới thật sự kiểm tra phiên: băm SHA-256 token trong cookie, tìm `AuthSession`, kiểm tra hạn và gia hạn trượt 30 ngày. Không có phiên thì gọi `redirect("/login")`; trong API, wrapper `handle()` đổi thành 401.
   - Mọi truy vấn dữ liệu cá nhân đều lọc theo `userId` của phiên. Route có `[id]` kiểm tra quyền sở hữu, ví dụ `findFirst({ id, userId })` hoặc `ownerId` với flashcard tự tạo.
   - Mật khẩu: scrypt (N=2^17, r=8, p=1, salt 16 byte) trong `src/lib/auth/password.ts`. Đăng nhập sai bị giới hạn 8 lần / 15 phút theo IP + email; email không tồn tại vẫn tốn thời gian băm như thường để không dò được email.
-  - Vai trò: `USER` hoặc `ADMIN`. `requireAdmin()` bảo vệ `/admin` và `/api/admin/*`.
+  - **Phân quyền (RBAC)** – một nguồn sự thật duy nhất ở `src/lib/auth/permissions.ts` (logic thuần, có unit test):
+    - Vai trò: `USER` (Học viên) và `ADMIN` (Quản trị viên). Cột `User.role` có CHECK ở DB chỉ nhận hai giá trị này; giá trị lạ trong code luôn bị coi là `USER` (fail closed).
+    - Quyền: `admin.access`, `users.read`, `users.role`, `users.password`, `users.delete`, `knowledge.read`, `knowledge.review`. Học viên không có quyền nào trong số này; quản trị viên có tất cả. Code hỏi "có quyền X không" (`can()`), không hỏi "có phải ADMIN không".
+    - Server: `requirePermission(p)` (`src/features/user.ts`). Trong trang, không đủ quyền → `/forbidden` (trang 403 giải thích vai trò hiện tại); trong API (`handle()`) → 403. `requireAdmin()` = `requirePermission("admin.access")`.
+    - Thao tác lên tài khoản khác đi qua `decideUserAction()` trong transaction có khóa (`src/features/user-admin.ts`): không thao tác lên chính mình; tài khoản quản trị phải được thu quyền trước khi đặt lại mật khẩu hoặc xóa; luôn còn ít nhất một quản trị viên. Mỗi thao tác ghi `ActivityLog` type `ADMIN` của người thao tác và báo cho người bị tác động.
+    - Vai trò đọc lại từ DB ở mỗi request nên cấp/thu quyền có hiệu lực ngay, không cần đăng xuất.
+    - Đăng ký: chỉ tài khoản **đầu tiên** của bản cài trống thành quản trị viên (khóa advisory chống hai người cùng lúc). `ADMIN_EMAIL` **không** cấp quyền khi đăng ký (đăng ký không xác minh email); chỉ seed (cần cả `ADMIN_PASSWORD`) hoặc `npm run role -- <email> ADMIN` mới cấp từ phía máy chủ.
+    - Dữ liệu học cá nhân không thuộc ma trận này: luôn lọc theo `userId` của phiên, quản trị viên cũng chỉ thấy số liệu tổng hợp.
 - `localStorage` chỉ giữ một tùy chọn phụ của thiết bị là bật/tắt chế độ Focus (`nova:focus`). Mọi dữ liệu học đều nằm trong PostgreSQL theo tài khoản, gồm cả theme và cỡ chữ.
 - **Tách logic thuần ra `src/lib`** để test được mà không cần DB. Phần `src/features` chỉ đọc và ghi rồi gọi sang logic đó.
 - Seed (`prisma/seed.ts`) dùng **chính** các service này (`recordActivity`, `schedule`, `isCorrect`, `recomputeLessonStatus`, `evaluateAchievements`). Vì vậy dữ liệu demo được tạo ra theo đúng con đường mà dữ liệu thật đi qua.

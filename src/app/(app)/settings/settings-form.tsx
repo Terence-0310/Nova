@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
+import { ROLE_INFO, toRole } from "@/lib/auth/permissions";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
 import { ACTIVE_TRACKS } from "@/lib/tracks";
@@ -148,7 +149,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
             <div>
               <p className="font-semibold text-headline">{account.email}</p>
               <p className="text-xs text-muted">
-                {account.role === "ADMIN" ? "Quản trị viên · " : ""}Tham gia {new Date(account.createdAt).toLocaleDateString("vi-VN")} · {account.sessions} thiết bị đang đăng nhập
+                {ROLE_INFO[toRole(account.role)].label} · Tham gia {new Date(account.createdAt).toLocaleDateString("vi-VN")} · {account.sessions} thiết bị đang đăng nhập
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -172,7 +173,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
       </Card>
 
       <Card className="border-danger/40">
-        <CardHeader><div><CardTitle className="flex items-center gap-2"><TriangleAlert className="h-4 w-4 text-danger" /> Bắt đầu lại từ đầu</CardTitle><CardDescription>Xóa toàn bộ tiến độ, ghi chú, lịch sử của tài khoản này. Tài khoản và nội dung bài học được giữ lại. Nên tải bản xuất JSON trước.</CardDescription></div></CardHeader>
+        <CardHeader><div><CardTitle className="flex items-center gap-2"><TriangleAlert className="h-4 w-4 text-danger" /> Bắt đầu lại từ đầu</CardTitle><CardDescription>Xóa toàn bộ tiến độ, ghi chú, lịch sử của tài khoản này. Tài khoản, nội dung bài học, khóa đã ghi danh cùng XP, Nova Stars và Khiên đã nhận được giữ lại (học lại không cộng thưởng lần hai). Nên tải bản xuất JSON trước.</CardDescription></div></CardHeader>
         <CardContent className="flex flex-wrap items-end gap-2">
           <div className="flex-1">
             <Label htmlFor="confirm">Gõ <b>BAT DAU LAI</b> để xác nhận</Label>

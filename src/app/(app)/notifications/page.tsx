@@ -2,7 +2,6 @@ import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { PageHeader } from "@/components/ui/page-header";
 import { NotificationCenter } from "./notification-center";
-import { DeliveryChannels } from "./delivery-channels";
 import { mailEnabled } from "@/server/mail";
 
 export const metadata = { title: "Nhắc nhở & thông báo" };
@@ -21,7 +20,7 @@ export default async function NotificationsPage() {
         items={items.map((n) => ({ ...n, createdAt: n.createdAt.toISOString() }))}
         reminders={reminders}
         settings={{ remindersEnabled: user.settings.remindersEnabled, maxRemindersPerDay: user.settings.maxRemindersPerDay, browserNotifications: user.settings.browserNotifications }}
-        channels={<DeliveryChannels devices={devices} mail={mailEnabled()} emailReminders={user.settings.emailReminders} />}
+        channels={{ devices, mail: mailEnabled(), emailReminders: user.settings.emailReminders }}
       />
     </div>
   );

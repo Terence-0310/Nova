@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideReminders, isDue, type ReminderContext, type ReminderRow } from "@/lib/reminder-logic";
+import { decideReminders, isDue, validDays, type ReminderContext, type ReminderRow } from "@/lib/reminder-logic";
 
 const now = new Date(2026, 11, 3, 20, 30); // Thứ Năm 20:30
 const today = "2026-12-03";
@@ -41,5 +41,12 @@ describe("decideReminders", () => {
   });
   it("giữ streak chỉ khi hôm nay chưa học", () => {
     expect(decideReminders([r(1, "STREAK_KEEPER", "20:00")], { ...ctx, studiedToday: true })[0].fire).toBe(false);
+  });
+});
+
+describe("validDays", () => {
+  it("nhận danh sách ngày 0–6 không trùng hoặc chuỗi rỗng", () => {
+    for (const ok of ["", "0", "1,2,3", "0,1,2,3,4,5,6", "6,0"]) expect(validDays(ok)).toBe(true);
+    for (const bad of ["7", "1,1", "a", "1,,2", "1, 2", "0,1,2,3,4,5,6,0", null, 3, ["1"]]) expect(validDays(bad)).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAdmin } from "@/features/user";
+import { requirePermission } from "@/features/user";
 import { getKnowledgeStats, listUnits } from "@/features/knowledge";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** Data Quality Dashboard (§19): mọi số liệu đếm trực tiếp từ các bảng Knowledge* — không hardcode. */
 export default async function KnowledgeDashboard() {
-  await requireAdmin();
+  await requirePermission("knowledge.read");
   const [s, units] = await Promise.all([getKnowledgeStats(), listUnits()]);
   const empty = s.records.units === 0 && s.sources.total === 0;
 

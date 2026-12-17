@@ -1,26 +1,49 @@
-import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/features/user";
+import { requirePermission } from "@/features/user";
+import { runUserAction } from "@/features/user-admin";
+import { ROLE_INFO, isRole } from "@/lib/auth/permissions";
 import { fail, handle, ok, readJson } from "@/lib/api-server";
 
 type Ctx = { params: Promise<{ id: string }> };
 
-/** Quản trị viên đổi vai trò người dùng (USER ↔ ADMIN). */
+/** Cấp / thu quyền quản trị. Body: { role: "ADMIN" | "USER" }. */
 export const PATCH = handle(async (req: Request, ctx: Ctx) => {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("users.role");
   const id = Number((await ctx.params).id);
-  const { role } = await readJson<{ role?: string }>(req);
-  if (role !== "USER" && role !== "ADMIN") return fail("Vai trò không hợp lệ");
-  if (id === admin.id && role === "USER") return fail("Không thể tự bỏ quyền quản trị của chính mình.");
-  const user = await prisma.user.update({ where: { id }, data: { role } }).catch(() => null);
-  if (!user) return fail("Không tìm thấy người dùng", 404);
-  return ok({ id: user.id, role: user.role });
+  const { role } = await readJson<{ role?: unknown }>(req);
+  if (!isRole(role)) return fail("Vai trò không hợp lệ");
+  const r = await runUserAction(
+    admin,
+    id,
+    role === "ADMIN" ? "promote" : "demote",
+    async (tx, target) => {
+      await tx.user.update({ where: { id: target.id }, data: { role } });
+      await tx.notification.create({
+        data: {
+          userId: target.id,
+          type: "SYSTEM",
+          title: role === "ADMIN" ? "Bạn được cấp quyền quản trị" : "Quyền quản trị của bạn đã được thu lại",
+          body: `Vai trò hiện tại: ${ROLE_INFO[role].label}.`,
+          link: role === "ADMIN" ? "/admin" : "/",
+        },
+      });
+    },
+    (t) => `${role === "ADMIN" ? "Cấp" : "Thu"} quyền quản trị: ${t.email}`,
+  );
+  if (!r.ok) return fail(r.message, r.status);
+  return ok({ id, role });
 });
 
-/** Quản trị viên xóa tài khoản người dùng khác (kèm toàn bộ dữ liệu). */
+/** Xóa tài khoản học viên khác (kèm toàn bộ dữ liệu). Tài khoản quản trị phải được thu quyền trước. */
 export const DELETE = handle(async (_req: Request, ctx: Ctx) => {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("users.delete");
   const id = Number((await ctx.params).id);
-  if (id === admin.id) return fail("Muốn xóa tài khoản của mình, hãy vào Cài đặt.");
-  await prisma.user.deleteMany({ where: { id } });
+  const r = await runUserAction(
+    admin,
+    id,
+    "delete",
+    (tx, target) => tx.user.delete({ where: { id: target.id } }),
+    (t) => `Xóa tài khoản ${t.email}`,
+  );
+  if (!r.ok) return fail(r.message, r.status);
   return ok();
 });

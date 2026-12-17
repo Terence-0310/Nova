@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/features/user";
+import { requirePermission } from "@/features/user";
+import { PERMISSIONS, can } from "@/lib/auth/permissions";
 import { getUnitDetail } from "@/features/knowledge";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
@@ -17,7 +18,8 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function UnitDetail({ params }: Props) {
-  await requireAdmin();
+  const me = await requirePermission("knowledge.read");
+  const canReview = can(me.role, "knowledge.review");
   const { kuId } = await params;
   const d = await getUnitDetail(decodeURIComponent(kuId));
   if (!d) notFound();
@@ -125,7 +127,7 @@ export default async function UnitDetail({ params }: Props) {
       <section>
         <h2 className="mb-2 font-display text-lg font-bold text-headline">Kiểm duyệt</h2>
         <Card className="space-y-3 p-4">
-          <ReviewActions kuId={unit.kuId} status={unit.reviewStatus} />
+          {canReview ? <ReviewActions kuId={unit.kuId} status={unit.reviewStatus} /> : <p className="text-sm text-muted">Bạn chỉ có quyền xem; việc kiểm duyệt cần quyền “{PERMISSIONS["knowledge.review"]}”.</p>}
           <ul className="text-sm">
             {d.reviews.map((r) => <li key={r.id}>{r.createdAt.toLocaleString("vi-VN")} · <b>{r.decision}</b> bởi {r.reviewer?.name ?? "(tài khoản đã xóa)"}{r.note ? ` — ${r.note}` : ""}{r.contentHash !== unit.contentHash ? " (đã hết hiệu lực do nội dung thay đổi)" : ""}</li>)}
             {d.reviews.length === 0 && <li className="text-muted">Chưa có quyết định kiểm duyệt nào của người.</li>}

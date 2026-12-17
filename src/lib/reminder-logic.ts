@@ -123,3 +123,11 @@ export function reminderMessage(type: string, ctx: ReminderContext): { title: st
       return { title: "Nhắc học", body: "Hãy dành vài phút cho bản thân hôm nay.", link: "/" };
   }
 }
+
+/** Danh sách ngày nhắc hợp lệ: "" (tạm không nhắc ngày nào) hoặc các số 0–6 (CN=0) không trùng, ngăn bởi dấu phẩy. */
+export function validDays(v: unknown): v is string {
+  if (typeof v !== "string") return false;
+  if (v === "") return true;
+  const parts = v.split(",");
+  return parts.length <= 7 && parts.every((p) => /^[0-6]$/.test(p)) && new Set(parts).size === parts.length;
+}

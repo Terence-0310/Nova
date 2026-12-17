@@ -196,3 +196,26 @@ export async function getResumeTarget(userId: number) {
   if (!next) return null;
   return { lesson: next, section: next.status === "NOT_STARTED" ? 0 : next.currentSection };
 }
+
+/** Bài học có tồn tại không (dùng để kiểm tra lessonId từ client trước khi ghi). */
+export async function lessonExists(id: number) {
+  return (await prisma.lesson.count({ where: { id } })) > 0;
+}
+
+/**
+ * Lấy tiến độ của bài, tạo mới nếu chưa có — an toàn khi hai request đến cùng lúc
+ * (vd. "visit" và "section" của lần mở bài đầu tiên): bên thua cuộc đua đọc lại bản ghi thay vì lỗi unique (500).
+ * `created` chỉ true ở đúng request đã tạo, để việc ghi nhật ký/ghi danh không bị lặp.
+ */
+export async function ensureLessonProgress(userId: number, lessonId: number, now = new Date()) {
+  const where = { userId_lessonId: { userId, lessonId } };
+  const existing = await prisma.lessonProgress.findUnique({ where });
+  if (existing) return { progress: existing, created: false };
+  try {
+    const progress = await prisma.lessonProgress.create({ data: { userId, lessonId, status: "IN_PROGRESS", startedAt: now, lastVisitedAt: now } });
+    return { progress, created: true };
+  } catch (e) {
+    if ((e as { code?: string })?.code !== "P2002") throw e;
+    return { progress: (await prisma.lessonProgress.findUnique({ where }))!, created: false };
+  }
+}

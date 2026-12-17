@@ -6,6 +6,7 @@ import { getUser } from "@/features/user";
 import { getStreakView } from "@/features/streak-shield";
 import { prisma } from "@/lib/db";
 import { levelFromXp } from "@/lib/rewards";
+import { can } from "@/lib/auth/permissions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getUser();
@@ -28,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       data={{
         name: user.name,
         email: user.email,
-        isAdmin: user.role === "ADMIN",
+        isAdmin: can(user.role, "admin.access"),
         streak: streak.current,
         studiedToday: streak.studiedToday,
         shields: shields.owned,

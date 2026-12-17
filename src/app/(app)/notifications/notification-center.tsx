@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DeliveryChannels } from "./delivery-channels";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BellOff, BellRing, CheckCheck, Plus, RefreshCw, Trash2 } from "lucide-react";
@@ -24,7 +25,7 @@ const DAYS = [
 ];
 const TYPE_ICON: Record<string, string> = { REMINDER: "AlarmClock", ACHIEVEMENT: "Award", GOAL: "Target", SYSTEM: "Sparkles" };
 
-export function NotificationCenter({ items, reminders: initR, settings: initS, channels }: { items: N[]; reminders: R[]; settings: { remindersEnabled: boolean; maxRemindersPerDay: number; browserNotifications: boolean }; channels?: React.ReactNode }) {
+export function NotificationCenter({ items, reminders: initR, settings: initS, channels }: { items: N[]; reminders: R[]; settings: { remindersEnabled: boolean; maxRemindersPerDay: number; browserNotifications: boolean }; channels?: { devices: number; mail: boolean; emailReminders: boolean } }) {
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [reminders, setReminders] = useState(initR);
   const [settings, setSettings] = useState(initS);
@@ -62,11 +63,21 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
     }
   };
 
-  const checkNow = async () => {
-    const r = await api<{ created: N[] }>("/api/reminders/check", "POST");
-    toast({ title: r.created.length ? `Tạo ${r.created.length} nhắc nhở mới` : "Không có nhắc nhở nào cần gửi lúc này", body: r.created.length ? undefined : "Nhắc chỉ gửi khi tới giờ và điều kiện thỏa (vd: chưa đạt mục tiêu).", tone: "info" });
-    router.refresh();
+  /** Bọc thao tác: lỗi mạng/máy chủ hiện thành toast thay vì im lặng. */
+  const attempt = async (fn: () => Promise<void>) => {
+    try {
+      await fn();
+    } catch (e) {
+      toast({ title: "Chưa thực hiện được", body: (e as Error).message, tone: "error" });
+    }
   };
+
+  const checkNow = () =>
+    attempt(async () => {
+      const r = await api<{ created: N[] }>("/api/reminders/check", "POST");
+      toast({ title: r.created.length ? `Tạo ${r.created.length} nhắc nhở mới` : "Không có nhắc nhở nào cần gửi lúc này", body: r.created.length ? undefined : "Nhắc chỉ gửi khi tới giờ và điều kiện thỏa (vd: chưa đạt mục tiêu).", tone: "info" });
+      router.refresh();
+    });
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
@@ -78,8 +89,8 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
             <Button size="sm" variant={filter === "unread" ? "secondary" : "ghost"} onClick={() => setFilter("unread")}>Chưa đọc ({items.filter((n) => !n.read).length})</Button>
           </div>
           <div className="flex gap-1">
-            <Button size="sm" variant="ghost" onClick={async () => { await api("/api/notifications", "PATCH", { all: true }); router.refresh(); }}><CheckCheck /> Đọc hết</Button>
-            <Button size="sm" variant="ghost" onClick={async () => { const r = await api<{ deleted: number }>("/api/notifications", "DELETE"); toast({ title: `Đã dọn ${r.deleted} thông báo đã đọc`, tone: "success" }); router.refresh(); }}><Trash2 /> Dọn đã đọc</Button>
+            <Button size="sm" variant="ghost" onClick={() => attempt(async () => { await api("/api/notifications", "PATCH", { all: true }); router.refresh(); })}><CheckCheck /> Đọc hết</Button>
+            <Button size="sm" variant="ghost" onClick={() => attempt(async () => { const r = await api<{ deleted: number }>("/api/notifications", "DELETE"); toast({ title: `Đã dọn ${r.deleted} thông báo đã đọc`, tone: "success" }); router.refresh(); })}><Trash2 /> Dọn đã đọc</Button>
           </div>
         </div>
         {list.length === 0 ? (
@@ -143,7 +154,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
           </CardContent>
         </Card>
 
-        {channels}
+        {channels && <DeliveryChannels {...channels} />}
 
         <Card>
           <CardHeader>

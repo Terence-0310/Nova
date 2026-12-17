@@ -44,3 +44,21 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
 export function clientIp(req: Request) {
   return (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? req.headers.get("x-real-ip") ?? "local").trim();
 }
+
+/**
+ * Chuẩn hóa lessonId tùy chọn từ body: undefined → giữ nguyên (không đổi), null/0/"" → null (bỏ liên kết),
+ * số nguyên dương của bài có thật → id, còn lại → false (yêu cầu sai, trả 400 thay vì lỗi khóa ngoại 500).
+ */
+export async function optionalLessonId(v: unknown, exists: (id: number) => Promise<boolean>): Promise<number | null | undefined | false> {
+  if (v === undefined) return undefined;
+  if (v === null || v === 0 || v === "") return null;
+  const id = Number(v);
+  if (!Number.isInteger(id) || id <= 0) return false;
+  return (await exists(id)) ? id : false;
+}
+
+/** Chuỗi tùy chọn: undefined → undefined, chuỗi → cắt độ dài, kiểu khác → false. */
+export function optionalString(v: unknown, max: number): string | undefined | false {
+  if (v === undefined) return undefined;
+  return typeof v === "string" ? v.slice(0, max) : false;
+}

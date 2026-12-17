@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { recordActivity, logActivity } from "@/features/activity";
-import { recomputeLessonStatus } from "@/features/progress";
+import { ensureLessonProgress, recomputeLessonStatus } from "@/features/progress";
 import { enrollForLesson } from "@/features/enrollment";
 import { enrollLessonCards } from "@/features/flashcards";
 import { isCorrect, scorePercent } from "@/lib/grading";
@@ -25,16 +25,27 @@ export const POST = handle(async (req: Request) => {
   const user = await getUser();
   const mode = b.mode === "MISTAKE_REVIEW" ? "MISTAKE_REVIEW" : "LESSON";
   if (!Array.isArray(b.answers) || b.answers.length === 0) return fail("Chưa có câu trả lời nào.");
+  if (b.answers.length > 200) return fail("Quá nhiều câu trả lời.");
+  const answers = b.answers
+    .filter((a): a is { questionId: number; given: string } => !!a && typeof a === "object" && Number.isInteger(Number((a as { questionId?: unknown }).questionId)))
+    .map((a) => ({ questionId: Number(a.questionId), given: typeof a.given === "string" ? a.given.slice(0, 2000) : String(a.given ?? "").slice(0, 2000) }));
+  if (!answers.length) return fail("Câu trả lời không hợp lệ.");
+  const quizId = Number(b.quizId);
 
   let questions;
   if (mode === "LESSON") {
-    if (!b.quizId) return fail("Thiếu quizId");
-    questions = await prisma.quizQuestion.findMany({ where: { quizId: b.quizId }, include: { quiz: true }, orderBy: { order: "asc" } });
+    if (!Number.isInteger(quizId) || quizId <= 0) return fail("Thiếu quizId");
+    questions = await prisma.quizQuestion.findMany({ where: { quizId }, include: { quiz: true }, orderBy: { order: "asc" } });
     if (!questions.length) return fail("Không tìm thấy bài kiểm tra", 404);
   } else {
-    questions = await prisma.quizQuestion.findMany({ where: { id: { in: b.answers.map((a) => a.questionId) } }, include: { quiz: true } });
+    // Chỉ chấm những câu nằm trong sổ lỗi sai của CHÍNH người học
+    questions = await prisma.quizQuestion.findMany({
+      where: { id: { in: answers.map((a) => a.questionId) }, mistakes: { some: { userId: user.id } } },
+      include: { quiz: true },
+    });
+    if (!questions.length) return fail("Không có câu nào trong sổ lỗi sai của bạn để chấm.", 404);
   }
-  const givenMap = new Map(b.answers.map((a) => [a.questionId, String(a.given ?? "")]));
+  const givenMap = new Map(answers.map((a) => [a.questionId, a.given]));
 
   const results = questions.map((q) => {
     const given = givenMap.get(q.id) ?? "";
@@ -46,7 +57,7 @@ export const POST = handle(async (req: Request) => {
   const attempt = await prisma.quizAttempt.create({
     data: {
       userId: user.id,
-      quizId: mode === "LESSON" ? b.quizId : null,
+      quizId: mode === "LESSON" ? quizId : null,
       kind: mode,
       score,
       correctCount,
@@ -78,11 +89,8 @@ export const POST = handle(async (req: Request) => {
   if (mode === "LESSON") {
     const lessonId = questions[0].quiz.lessonId;
     const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { title: true } });
-    let p = await prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId } } });
-    if (!p) {
-      p = await prisma.lessonProgress.create({ data: { userId: user.id, lessonId, status: "IN_PROGRESS", startedAt: new Date(), lastVisitedAt: new Date() } });
-      await enrollForLesson(user.id, lessonId);
-    }
+    const { progress: p, created } = await ensureLessonProgress(user.id, lessonId);
+    if (created) await enrollForLesson(user.id, lessonId);
     await prisma.lessonProgress.update({
       where: { id: p.id },
       data: { lastScore: score, bestScore: Math.max(p.bestScore ?? 0, score), attempts: { increment: 1 }, lastVisitedAt: new Date(), maxSection: Math.max(p.maxSection, 8), currentSection: 8 },

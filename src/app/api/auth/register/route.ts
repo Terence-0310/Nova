@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
 import { createAccount } from "@/features/user";
 import { createSession } from "@/lib/auth/session";
-import { normalizeEmail, passwordProblem } from "@/lib/auth/password";
+import { hashPassword, normalizeEmail, passwordProblem } from "@/lib/auth/password";
+import { roleForSignup } from "@/lib/auth/permissions";
 import { rateLimit } from "@/lib/auth/rate-limit";
 import { clientIp, fail, handle, ok, readJson } from "@/lib/api-server";
 
@@ -20,12 +21,22 @@ export const POST = handle(async (req: Request) => {
 
   if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) return fail("Email này đã có tài khoản. Hãy đăng nhập.", 409);
 
-  // Người đăng ký đầu tiên (khi chưa có quản trị viên) hoặc trùng ADMIN_EMAIL → quản trị viên
-  const adminEmail = normalizeEmail(process.env.ADMIN_EMAIL);
-  const hasAdmin = (await prisma.user.count({ where: { role: "ADMIN" } })) > 0;
-  const role = email === adminEmail || !hasAdmin ? "ADMIN" : "USER";
-
-  const user = await createAccount({ email, password: b.password!, name, role });
+  // Vai trò: chỉ tài khoản ĐẦU TIÊN của một bản cài mới là quản trị viên (roleForSignup).
+  // Không cấp ADMIN theo ADMIN_EMAIL ở đây: đăng ký không xác minh email, nên ai gõ đúng địa chỉ đó cũng chiếm được quyền.
+  // Quản trị viên khác: cấp ở /admin, qua seed (ADMIN_EMAIL + ADMIN_PASSWORD) hoặc `npm run role -- <email> ADMIN`.
+  const passwordHash = await hashPassword(b.password!);
+  const user = await prisma
+    .$transaction(async (tx) => {
+      // Khóa để hai người đăng ký cùng lúc trên bản cài trống không cùng thành quản trị viên
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(7202)`;
+      const role = roleForSignup(await tx.user.count());
+      return createAccount({ email, passwordHash, name, role }, tx);
+    })
+    .catch((e: { code?: string }) => {
+      if (e?.code === "P2002") return null; // trùng email do gửi đồng thời
+      throw e;
+    });
+  if (!user) return fail("Email này đã có tài khoản. Hãy đăng nhập.", 409);
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await createSession(user.id);
   return ok({ ok: true, next: "/onboarding" }, 201);

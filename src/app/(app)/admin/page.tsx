@@ -1,4 +1,5 @@
-import { requireAdmin } from "@/features/user";
+import { requirePermission } from "@/features/user";
+import { PERMISSIONS, ROLES, ROLE_INFO, can, permissionsOf, type Permission } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { addDays, dayKey } from "@/lib/dates";
 import { DONE_STATUSES } from "@/lib/progress-logic";
@@ -10,7 +11,7 @@ import { UserTable } from "./user-table";
 export const metadata = { title: "Quản trị" };
 
 export default async function AdminPage() {
-  const me = await requireAdmin();
+  const me = await requirePermission("users.read");
   const since7 = dayKey(addDays(new Date(), -6));
   const [users, totalLessons, active7, sessions, attempts] = await Promise.all([
     prisma.user.findMany({
@@ -33,6 +34,7 @@ export default async function AdminPage() {
     prisma.quizAttempt.count(),
   ]);
   const minutes = await prisma.streakRecord.aggregate({ _sum: { minutes: true } });
+  const counts = Object.fromEntries(ROLES.map((r) => [r, users.filter((u) => u.role === r).length])) as Record<(typeof ROLES)[number], number>;
 
   const stats = [
     { l: "Người dùng", v: users.length },
@@ -53,8 +55,38 @@ export default async function AdminPage() {
           </Card>
         ))}
       </div>
+      <Card className="mb-6 p-4">
+        <h2 className="font-display text-lg font-bold text-headline">Phân quyền</h2>
+        <p className="mb-3 text-sm text-muted">
+          Dữ liệu học (tiến độ, ghi chú, thẻ…) luôn chỉ thuộc về chủ tài khoản — quản trị viên chỉ thấy số liệu tổng hợp bên dưới. Tài khoản quản trị được bảo vệ: phải thu quyền trước khi đặt lại mật khẩu hoặc xóa, và hệ thống luôn giữ ít nhất một quản trị viên.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase tracking-wider text-muted">
+              <tr>
+                <th className="py-1 pr-4">Quyền</th>
+                {ROLES.map((r) => (
+                  <th key={r} className="px-3 py-1 text-center">{ROLE_INFO[r].label}<span className="sr-only"> ({counts[r]} tài khoản)</span><span aria-hidden className="block font-normal normal-case">{counts[r]} tài khoản</span></th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {(Object.keys(PERMISSIONS) as Permission[]).map((p) => (
+                <tr key={p}>
+                  <td className="py-1.5 pr-4 text-paragraph">{PERMISSIONS[p]}</td>
+                  {ROLES.map((r) => (
+                    <td key={r} className="px-3 py-1.5 text-center">{can(r, p) ? <span aria-label="Có">✓</span> : <span className="text-muted" aria-label="Không">—</span>}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
       <UserTable
         meId={me.id}
+        myPermissions={permissionsOf(me.role)}
+        adminCount={counts.ADMIN}
         totalLessons={totalLessons}
         users={users.map((u) => ({
           id: u.id,

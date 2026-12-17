@@ -1,10 +1,10 @@
-import { requireAdmin } from "@/features/user";
+import { requirePermission } from "@/features/user";
 import { applyReview, REVIEW_DECISIONS, type ReviewDecision, type ReviewRecordType } from "@/features/knowledge";
 import { fail, handle, ok, readJson } from "@/lib/api-server";
 
 /** Admin ghi quyết định kiểm duyệt cho một bản ghi tri thức (KU / câu hỏi / bài thực hành). */
 export const POST = handle(async (req: Request) => {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("knowledge.review");
   const body = await readJson<{ recordType?: string; recordId?: string; decision?: string; note?: string }>(req);
   const types: ReviewRecordType[] = ["UNIT", "ASSESSMENT", "EXERCISE"];
   if (!types.includes(body.recordType as ReviewRecordType)) return fail("Loại bản ghi không hợp lệ");

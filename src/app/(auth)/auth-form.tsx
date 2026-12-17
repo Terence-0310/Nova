@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { safeNextPath } from "@/lib/auth/permissions";
 import { ArrowRight, Eye, EyeOff, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -24,9 +25,8 @@ export function AuthForm({ mode, signupOpen = true }: { mode: "login" | "registe
     setBusy(true);
     try {
       const r = await api<{ next: string }>(`/api/auth/${mode}`, "POST", isLogin ? { email, password } : { email, password, name });
-      const next = params.get("next");
-      // Chỉ chuyển tới đường dẫn nội bộ (chống open redirect)
-      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+      // Chỉ chuyển tới đường dẫn nội bộ (chống open redirect, kể cả dạng "/\evil.com")
+      const safeNext = safeNextPath(params.get("next"));
       window.location.assign(r.next === "/onboarding" ? r.next : safeNext ?? r.next);
     } catch (err) {
       setError((err as Error).message);

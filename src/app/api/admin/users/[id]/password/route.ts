@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { prisma } from "@/lib/db";
-import { requireAdmin } from "@/features/user";
+import { requirePermission } from "@/features/user";
+import { runUserAction } from "@/features/user-admin";
 import { hashPassword } from "@/lib/auth/password";
 import { fail, handle, ok } from "@/lib/api-server";
 
@@ -16,21 +16,29 @@ function tempPassword() {
 }
 
 /**
- * Quản trị viên đặt lại mật khẩu cho người dùng quên mật khẩu.
+ * Quản trị viên đặt lại mật khẩu cho học viên quên mật khẩu.
  * Trả về mật khẩu tạm đúng một lần; mọi phiên đăng nhập cũ của người đó bị thu hồi.
+ * Tài khoản quản trị không đặt lại được ở đây (phải thu quyền trước) – tránh chiếm tài khoản quản trị khác.
  */
 export const POST = handle(async (_req: Request, ctx: Ctx) => {
-  const admin = await requireAdmin();
+  const admin = await requirePermission("users.password");
   const id = Number((await ctx.params).id);
-  if (id === admin.id) return fail("Đổi mật khẩu của chính bạn trong Cài đặt.");
-  const target = await prisma.user.findUnique({ where: { id }, select: { id: true, email: true } });
-  if (!target) return fail("Không tìm thấy người dùng", 404);
   const password = tempPassword();
-  await prisma.$transaction([
-    prisma.user.update({ where: { id }, data: { passwordHash: await hashPassword(password) } }),
-    prisma.authSession.deleteMany({ where: { userId: id } }),
-    prisma.notification.create({ data: { userId: id, type: "SYSTEM", title: "Mật khẩu đã được đặt lại", body: "Quản trị viên đã đặt lại mật khẩu của bạn. Hãy đổi sang mật khẩu riêng trong Cài đặt.", link: "/settings" } }),
-    prisma.activityLog.create({ data: { userId: admin.id, type: "ADMIN", message: `Đặt lại mật khẩu cho ${target.email}` } }),
-  ]);
-  return ok({ email: target.email, password });
+  const passwordHash = await hashPassword(password);
+  const r = await runUserAction(
+    admin,
+    id,
+    "reset-password",
+    async (tx, target) => {
+      await tx.user.update({ where: { id: target.id }, data: { passwordHash } });
+      await tx.authSession.deleteMany({ where: { userId: target.id } });
+      await tx.notification.create({
+        data: { userId: target.id, type: "SYSTEM", title: "Mật khẩu đã được đặt lại", body: "Quản trị viên đã đặt lại mật khẩu của bạn. Hãy đổi sang mật khẩu riêng trong Cài đặt.", link: "/settings" },
+      });
+      return target.email;
+    },
+    (t) => `Đặt lại mật khẩu cho ${t.email}`,
+  );
+  if (!r.ok) return fail(r.message, r.status);
+  return ok({ email: r.result, password });
 });
