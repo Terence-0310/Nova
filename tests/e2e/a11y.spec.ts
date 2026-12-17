@@ -64,7 +64,7 @@ async function open(page: Page, url: string, dark: boolean) {
  * Quá 5 giây mà vẫn còn hiệu ứng chưa xong → báo lỗi kèm danh sách (một hiệu ứng kẹt là lỗi thật, không chờ mù).
  */
 async function settle(page: Page) {
-  // Nội dung thật thay skeleton loading.tsx (React có thể giữ fallback thêm ~300ms sau khi tải xong)
+  // Không còn skeleton toàn cục (loading.tsx đã bỏ vì React giữ fallback tối thiểu ~300ms); kiểm để không ai thêm lại
   await expect(page.locator("[data-loading]")).toHaveCount(0);
   const stuck = await page.evaluate(async () => {
     const pending = document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity);

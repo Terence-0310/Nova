@@ -423,6 +423,13 @@
 /* Chuyển trang trong app: 8px + opacity, ngắn để không cản thao tác */
 @keyframes page-enter { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
 .page-enter { animation: page-enter var(--dur-interaction) var(--ease-enter) both; }
+/* Thanh tiến trình chuyển trang (navigation-progress.tsx): chỉ scaleX + opacity.
+   Chạy nhanh rồi chậm dần về 90% (không bao giờ "xong giả"); xong thật thì vọt 100% và mờ đi. */
+.nav-progress-run, .nav-progress-done { height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, var(--brand-ink), var(--primary)); box-shadow: 0 0 8px var(--brand-ink); will-change: transform, opacity; }
+@keyframes nav-progress-run { from { transform: scaleX(0.05); } 30% { transform: scaleX(0.55); } to { transform: scaleX(0.9); } }
+.nav-progress-run { animation: nav-progress-run 6s cubic-bezier(0.1, 0.7, 0.3, 1) both; }
+@keyframes nav-progress-done { from { transform: scaleX(0.9); opacity: 1; } 60% { transform: scaleX(1); opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
+.nav-progress-done { animation: nav-progress-done 300ms ease-out both; }
 /* Thanh tiến độ: lấp đầy từ trái khi xuất hiện (scaleX, không đổi width) */
 @keyframes bar-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .animate-bar-fill { transform-origin: left center; animation: bar-fill var(--dur-celebration) var(--ease-soft) both; animation-delay: 120ms; }

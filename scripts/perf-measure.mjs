@@ -89,7 +89,7 @@ for (const profile of PROFILES) {
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(1500);
       if (profile.name === "desktop" && p.name === "dashboard") {
-        const btn = page.getByRole("button", { name: /Thu gọn thanh bên|Mở rộng thanh bên/ });
+        const btn = page.getByRole("button", { name: /Thu gọn thanh bên|Mở rộng thanh bên|Ghim mở thanh bên/ });
         await btn.click(); await page.waitForTimeout(400); await btn.click(); await page.waitForTimeout(400);
       }
       const m = await page.evaluate(() => {

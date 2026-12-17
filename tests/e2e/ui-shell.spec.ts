@@ -435,3 +435,32 @@ test.describe("NOVA Journey Map", () => {
     await expect(page.getByText(/Chưa có đơn vị tri thức nào của khóa học này được kiểm duyệt/)).toBeVisible();
   });
 });
+
+test("chuyển trang: không skeleton giữ 300ms; mạng nhanh không nhấp nháy, mạng chậm có thanh tiến trình", async ({ page }) => {
+  await login(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  // Trang Phần thưởng giả lập mạng chậm 900ms (chỉ request điều hướng thật, không đụng prefetch)
+  await page.route(/\/rewards\?_rsc=/, async (route) => {
+    if (!route.request().headers()["next-router-prefetch"]) await new Promise((r) => setTimeout(r, 900));
+    return route.continue();
+  });
+  const aside = page.locator("aside[data-chrome]");
+
+  // Mạng chậm: thanh tiến trình hiện, trang cũ vẫn giữ (không có skeleton), xong thì thanh biến mất
+  await aside.getByRole("link", { name: /^Phần thưởng/ }).click();
+  await expect(page.locator('[data-nav-progress="loading"]')).toBeVisible();
+  await expect(page.locator("[data-loading]")).toHaveCount(0);
+  await expect(page).toHaveURL(/\/rewards$/);
+  await expect(page.locator("[data-nav-progress]")).toHaveCount(0);
+
+  // Mạng nhanh: không hiện thanh nào
+  let flashed = false;
+  await page.exposeFunction("__navFlash", () => (flashed = true));
+  await page.evaluate(() => new MutationObserver(() => document.querySelector('[data-nav-progress="loading"]') && (window as unknown as { __navFlash: () => void }).__navFlash()).observe(document.body, { subtree: true, childList: true }));
+  await aside.getByRole("link", { name: /^Cài đặt/ }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.locator("main h1")).toBeVisible();
+  expect(flashed).toBe(false);
+});

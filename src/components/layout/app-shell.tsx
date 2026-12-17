@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Flame, Focus, LogOut, Menu, Moon, Search, Settings, ShieldCheck, Sun, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
@@ -10,6 +10,7 @@ import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SIDEBAR_COOKIE, ac
 import { Sidebar, type ShowTip } from "./sidebar";
 import { NotificationBell } from "./notification-bell";
 import { ReminderEngine } from "./reminder-engine";
+import { NavigationProgress } from "./navigation-progress";
 import { api } from "@/lib/api-client";
 
 interface ShellData {
@@ -160,11 +161,14 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   return (
     <FocusCtx.Provider value={{ focus, setFocus }}>
       <div className={cn("min-h-screen", focus && "focus-mode")}>
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         {/* Sidebar desktop (≥1024px): khung nổi 296px ↔ 64px */}
         <aside
           data-chrome
           className={cn(
-            "fixed bottom-3 left-3 top-3 z-30 hidden overflow-hidden rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] transition-[width,box-shadow] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)] lg:flex",
+            "fixed bottom-3 left-3 top-3 z-30 hidden overflow-hidden [contain:layout_paint] rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] transition-[width,box-shadow] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)] lg:flex",
             expanded ? "w-[296px]" : "w-16",
             peek && "z-40 shadow-[var(--shadow-float)]",
           )}

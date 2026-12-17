@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bookmark, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Focus, Lightbulb, ListChecks, Target, Timer } from "lucide-react";
@@ -16,7 +16,7 @@ import { STATUS_META, type LessonStatus } from "@/lib/progress-logic";
 import { FlipCard } from "./flip-card";
 import { QuizRunner, type ClientQuestion } from "./quiz-runner";
 import { NotesPanel, type NoteItem } from "./notes-panel";
-import { useStudyTimer } from "./use-study-timer";
+import { useClockSeconds, useStudyTimer, type StudyClock } from "./use-study-timer";
 
 const SECTIONS = [
   { key: "intro", label: "Mục tiêu", hint: "Bài này giúp bạn điều gì" },
@@ -115,7 +115,7 @@ export function LessonPlayer({
   const { focus, setFocus } = useFocusMode();
   const router = useRouter();
   const topRef = useRef<HTMLDivElement>(null);
-  const seconds = useStudyTimer("LESSON", lesson.id, section !== 8);
+  const clock = useStudyTimer("LESSON", lesson.id, section !== 8);
 
   useEffect(() => {
     api(`/api/lessons/${lesson.id}/progress`, "POST", { action: "visit" }).catch(() => undefined);
@@ -163,7 +163,6 @@ export function LessonPlayer({
   };
 
   const cur = meta(section);
-  const Body = ({ text }: { text: string }) => (lesson.format === "html" ? <RichHtml html={text} /> : <Markdown>{text}</Markdown>);
   const pct = Math.round(((visible.filter((v) => v.i <= maxSection).length - 1 + (status === "PASSED" || status === "MASTERED" ? 1 : 0)) / visible.length) * 100);
 
   const body = () => {
@@ -220,21 +219,21 @@ export function LessonPlayer({
           </div>
         );
       case "why":
-        return <Body text={lesson.why} />;
+        return <LessonBody format={lesson.format} text={lesson.why} />;
       case "what":
-        return <Body text={lesson.what} />;
+        return <LessonBody format={lesson.format} text={lesson.what} />;
       case "how":
-        return <Body text={lesson.how} />;
+        return <LessonBody format={lesson.format} text={lesson.how} />;
       case "visual":
-        return <Body text={lesson.visualExample} />;
+        return <LessonBody format={lesson.format} text={lesson.visualExample} />;
       case "real":
-        return <Body text={lesson.realExample} />;
+        return <LessonBody format={lesson.format} text={lesson.realExample} />;
       case "summary":
         return (
           <div className="space-y-6">
             {lesson.summary.trim() && (
               <div className="rounded-2xl bg-secondary p-5">
-                <Body text={lesson.summary} />
+                <LessonBody format={lesson.format} text={lesson.summary} />
               </div>
             )}
             <div>
@@ -327,7 +326,7 @@ export function LessonPlayer({
           <h1 className="font-display text-2xl font-bold leading-tight sm:text-3xl">{lesson.title}</h1>
           <div className="flex items-center gap-1.5">
             <span className="flex items-center gap-1 rounded-lg bg-secondary px-2.5 py-1.5 text-xs font-semibold text-headline" title="Thời gian học thật trong phiên này">
-              <Timer className="h-3.5 w-3.5" /> {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+              <Timer className="h-3.5 w-3.5" /> <ElapsedTime clock={clock} />
             </span>
             <Button variant="ghost" size="icon" onClick={toggleBookmark} aria-label={bookmarked ? "Bỏ đánh dấu" : "Đánh dấu bài quan trọng"} title="Đánh dấu bài quan trọng">
               <Bookmark className={cn(bookmarked && "fill-reward")} />
@@ -425,5 +424,23 @@ export function LessonPlayer({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Nội dung một bước bài học. Khai báo NGOÀI LessonPlayer và memo: phân tích markdown + tô màu code chỉ chạy lại
+ * khi nội dung đổi — không bị gỡ/dựng lại mỗi lần trang render (trước đây mỗi giây, làm mất cả vùng chữ đang bôi đen).
+ */
+const LessonBody = memo(function LessonBody({ format, text }: { format: string; text: string }) {
+  return format === "html" ? <RichHtml html={text} /> : <Markdown>{text}</Markdown>;
+});
+
+/** Chỉ ô này render lại mỗi giây. */
+function ElapsedTime({ clock }: { clock: StudyClock }) {
+  const seconds = useClockSeconds(clock);
+  return (
+    <span className="tabular-nums">
+      {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+    </span>
   );
 }

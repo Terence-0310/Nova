@@ -6,7 +6,7 @@ import { ArrowRight, Coffee, Pause, Play, RotateCcw, Target } from "lucide-react
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress, ProgressRing } from "@/components/ui/progress";
-import { useStudyTimer } from "@/components/learning/use-study-timer";
+import { useClockSeconds, useStudyTimer } from "@/components/learning/use-study-timer";
 import { useToast } from "@/components/toast";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ export function FocusRoom({ lesson, pomodoro, breakMin, todayMinutes, goal }: { 
   const { toast } = useToast();
   const total = (phase === "focus" ? pomodoro : breakMin) * 60;
   const endAt = useRef<number | null>(null);
-  const studied = useStudyTimer("FOCUS", undefined, running && phase === "focus");
+  const studied = useClockSeconds(useStudyTimer("FOCUS", undefined, running && phase === "focus"));
 
   useEffect(() => {
     if (!running) return;
