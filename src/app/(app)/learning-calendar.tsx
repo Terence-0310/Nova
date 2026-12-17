@@ -26,6 +26,8 @@ interface Props {
   /** Kế hoạch 7 ngày tới (getWeekPlan). */
   plan: Record<string, CalendarPlan>;
   goalMinutes: number;
+  /** Ngày lỡ học có Khiên chuỗi: "used" = đã được che, "pending" = sẽ được che nếu học hôm nay. */
+  shielded?: Record<string, "used" | "pending">;
 }
 
 const dm = (key: string) => `${Number(key.slice(8))}/${Number(key.slice(5, 7))}`;
@@ -35,7 +37,7 @@ const dm = (key: string) => `${Number(key.slice(8))}/${Number(key.slice(5, 7))}`
  * Chọn ngày: ô highlight dùng chung trượt bằng transform (vị trí tính từ chỉ số ô, không đo DOM).
  * Bàn phím: ←/→ ±1 ngày, ↑/↓ ±1 tuần, Home/End đầu/cuối tuần, PageUp/PageDown đổi tháng.
  */
-export function LearningCalendar({ today, days, plan, goalMinutes }: Props) {
+export function LearningCalendar({ today, days, plan, goalMinutes, shielded = {} }: Props) {
   const [view, setView] = useState<YearMonth>(() => monthOf(today));
   const [selected, setSelected] = useState(today);
   const [dir, setDir] = useState<-1 | 0 | 1>(0);
@@ -124,7 +126,8 @@ export function LearningCalendar({ today, days, plan, goalMinutes }: Props) {
           const planned = key >= today && !!plan[key]?.study && (plan[key].lessons.length > 0 || plan[key].reviewCards > 0);
           const isToday = key === today;
           const on = key === selected;
-          const desc = studied ? `có học ${days[key].minutes} phút` : planned ? "đã lên kế hoạch" : "";
+          const shield = !studied ? shielded[key] : undefined;
+          const desc = studied ? `có học ${days[key].minutes} phút` : shield ? "được khiên chuỗi giữ chuỗi" : planned ? "đã lên kế hoạch" : "";
           return (
             <button
               key={key}
@@ -137,7 +140,7 @@ export function LearningCalendar({ today, days, plan, goalMinutes }: Props) {
               className={cn("relative flex h-10 flex-col items-center justify-center rounded-xl text-[13px] tabular-nums transition-colors duration-[var(--dur-fast)]", on ? "font-bold text-brand-ink" : "text-headline hover:bg-surface-2", isToday && "font-extrabold")}
             >
               <span className={cn(isToday && !on && "underline decoration-2 underline-offset-4")}>{Number(key.slice(8))}</span>
-              {(studied || planned) && <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full", studied ? "bg-state-completed" : "bg-brand-strong")} />}
+              {(studied || shield || planned) && <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full", studied ? "bg-state-completed" : shield ? "bg-reward-text" : "bg-brand-strong")} />}
             </button>
           );
         })}
@@ -155,7 +158,11 @@ export function LearningCalendar({ today, days, plan, goalMinutes }: Props) {
             </button>
           )}
         </p>
-        {info ? (
+        {!info && shielded[selected] ? (
+          <p className="mt-1">
+            {shielded[selected] === "used" ? "Lỡ học — Khiên chuỗi đã giữ chuỗi cho ngày này." : "Lỡ học — Khiên chuỗi sẽ giữ chuỗi nếu bạn học hôm nay."}
+          </p>
+        ) : info ? (
           <p className="mt-1">
             {/* Chỉ liệt kê phần có số liệu (ngày chỉ ôn thẻ thì không ghi "0 phút") */}
             {[info.minutes && `${info.minutes} phút`, info.sections && `${info.sections} phần bài`, info.cards && `${info.cards} thẻ đã ôn`].filter(Boolean).join(" · ") || "Có hoạt động học"}

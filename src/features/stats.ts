@@ -1,12 +1,13 @@
 import { prisma } from "@/lib/db";
 import { addDays, dayKey, lastNDays, shiftDayKey, startOfWeek } from "@/lib/dates";
-import { computeStreak, weeklyConsistency } from "@/lib/streak";
+import { weeklyConsistency } from "@/lib/streak";
 import { isMature } from "@/lib/srs";
 import { ACHIEVEMENTS } from "@/lib/achievements-def";
 import { getRoadmap } from "./progress";
 import { getAchievementMetrics } from "./achievements";
 import { ensureDailyGoal } from "./activity";
 import { getWeekPlan } from "./plan";
+import { getStreakView } from "./streak-shield";
 
 function isActive(r: { minutes: number; sectionsDone: number; cardsReviewed: number; quizzesTaken: number }) {
   return r.minutes > 0 || r.sectionsDone > 0 || r.cardsReviewed > 0 || r.quizzesTaken > 0;
@@ -37,7 +38,7 @@ export async function getDashboardData(userId: number) {
   const now = new Date();
   const today = dayKey(now);
 
-  const [roadmap, records, settings, goal, dueCards, mistakes, activity, achievementsUnlocked, reflection, enrollments] = await Promise.all([
+  const [roadmap, records, settings, goal, dueCards, mistakes, activity, achievementsUnlocked, reflection, enrollments, view] = await Promise.all([
     getRoadmap(userId),
     prisma.streakRecord.findMany({ where: { userId }, orderBy: { date: "asc" } }),
     prisma.userSettings.findUnique({ where: { userId } }),
@@ -48,10 +49,11 @@ export async function getDashboardData(userId: number) {
     prisma.userAchievement.count({ where: { userId } }),
     prisma.note.findFirst({ where: { userId, type: "REFLECTION", createdAt: { gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } } }),
     prisma.enrollment.findMany({ where: { userId }, select: { moduleId: true, createdAt: true } }),
+    getStreakView(userId),
   ]);
 
   const active = records.filter(isActive);
-  const streak = computeStreak(active.map((r) => r.date), today);
+  const { streak, shields } = view;
   const plan = await getWeekPlan(userId, roadmap, settings);
   const todayRec = records.find((r) => r.date === today);
 
@@ -92,6 +94,7 @@ export async function getDashboardData(userId: number) {
     roadmap,
     plan,
     streak,
+    shields,
     settings,
     goal,
     today: {
@@ -114,7 +117,7 @@ export async function getDashboardData(userId: number) {
 export async function getAnalytics(userId: number) {
   const now = new Date();
   const today = dayKey(now);
-  const [records, attempts, states, roadmap, metrics, unlocked, sessions] = await Promise.all([
+  const [records, attempts, states, roadmap, metrics, unlocked, sessions, view] = await Promise.all([
     prisma.streakRecord.findMany({ where: { userId }, orderBy: { date: "asc" } }),
     prisma.quizAttempt.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, include: { quiz: { include: { lesson: { select: { title: true } } } } } }),
     prisma.flashcardState.findMany({ where: { userId } }),
@@ -122,6 +125,7 @@ export async function getAnalytics(userId: number) {
     getAchievementMetrics(userId),
     prisma.userAchievement.findMany({ where: { userId }, include: { achievement: true } }),
     prisma.studySession.findMany({ where: { userId }, select: { type: true, durationSec: true } }),
+    getStreakView(userId),
   ]);
   const recMap = new Map(records.map((r) => [r.date, r]));
   const activeDays = records.filter(isActive).map((r) => r.date);
@@ -150,7 +154,7 @@ export async function getAnalytics(userId: number) {
 
   const unlockedMap = new Map(unlocked.map((u) => [u.achievement.code, u.unlockedAt]));
   return {
-    streak: computeStreak(activeDays, today),
+    streak: view.streak,
     weekly: weeklyConsistency(activeDays, today),
     week: await getWeekComparison(userId),
     heatmap,

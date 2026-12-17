@@ -117,6 +117,7 @@ Bài chưa đủ tiên quyết vẫn mở được (người học có quyền c
 - Nếu hôm nay chưa học nhưng hôm qua có: streak **vẫn còn**, đếm từ hôm qua, và `atRisk = true`. Dashboard hiện "Học 1 bước để giữ chuỗi", và lời nhắc `STREAK_KEEPER` có thể bắn.
 - Nếu cả hôm nay và hôm qua đều không học: streak = 0.
 - `longest` là chuỗi dài nhất trong toàn bộ lịch sử.
+- Tham số thứ ba `protectedDays` là những ngày được Khiên chuỗi che (xem 5.7). Ngày được che **nối** chuỗi nhưng **không được đếm** là ngày học, trong cả `current` lẫn `longest`. Một ngày vừa được che vừa có học thì vẫn tính là ngày học.
 - `weeklyConsistency` là số ngày có học trong 7 ngày gần nhất. Cách tính này mềm hơn streak, nên lỡ một ngày không làm mất hết động lực.
 
 ### 5.4 Mục tiêu ngày
@@ -156,6 +157,35 @@ Quy tắc:
 - Rời khóa chỉ xóa bản ghi ghi danh, giữ nguyên tiến độ và phần thưởng.
 - Migration backfill ghi danh từ `LessonProgress` sẵn có.
 - API: `POST /api/enrollments {module}` trả 201 nếu tạo mới, 200 nếu đã có. `DELETE /api/enrollments?module=`.
+
+### 5.7 Khiên chuỗi (Streak Shield)
+
+Đây là thứ duy nhất hiện có để tiêu Nova Stars. Logic thuần ở `src/lib/streak-shield.ts` (có unit test), truy cập DB ở `src/features/streak-shield.ts`.
+
+| Quy tắc | Giá trị |
+|---|---|
+| Giá | 5 Nova Stars (`SHIELD_PRICE_STARS`) |
+| Giữ tối đa | 2 khiên (`SHIELD_MAX_OWNED`) |
+| Mỗi khiên che | 1 ngày lỡ học |
+
+**Mua** (`POST /api/rewards/shield {requestId}`):
+
+- `requestId` do client sinh (8–64 ký tự `A-Za-z0-9-`). Sai định dạng trả 400.
+- Chạy trong một transaction có khóa theo người dùng `pg_advisory_xact_lock(7201, userId)`. Trong khóa, server tính lại số dư sao và số khiên đang giữ rồi mới ghi. Vì vậy nhiều request song song không thể vượt giới hạn hay tiêu quá số dư.
+- Mỗi lần mua ghi một dòng `RewardEvent` với `kind = SHIELD_PURCHASE`, `stars = −5`, `sourceKey = shield:{requestId}`. Số dư sao là tổng `stars` của sổ cái. Không có bảng số dư riêng.
+- Gửi lại cùng `requestId` trả 200 và không trừ thêm. Thiếu sao hoặc đã giữ đủ 2 khiên trả 409 kèm lý do. Mua mới trả 201 và ghi nhật ký `SHIELD_BUY`.
+
+**Dùng** (`applyShields`, gọi trong `recordActivity` khi hôm nay đã có học thật):
+
+- Khiên **chỉ** bị dùng khi người học quay lại và học. Chỉ xem trang không dùng khiên.
+- `planShieldCover` lấy các ngày lỡ nằm giữa ngày "còn sống" gần nhất (có học hoặc đã được che) và hôm nay.
+- Chỉ dùng khiên khi giữ đủ khiên cho **tất cả** các ngày lỡ, và chuỗi phía trước có ít nhất một ngày học thật. Không đủ khiên thì chuỗi bắt đầu lại và người học vẫn giữ khiên.
+- Ngày được che ghi vào bảng `StreakShieldUse` với `unique(userId, date)`. Việc ghi chạy trong cùng khóa với lúc mua, dùng `createMany skipDuplicates`, nên gọi lặp lại vẫn an toàn. Có ghi nhật ký `SHIELD_USED`.
+- Số khiên đang giữ = số lần mua − số ngày đã che.
+
+**Hiển thị** (`getStreakView`, chỉ đọc): streak hiển thị tính cả những ngày lỡ *sẽ* được che nếu người học học hôm nay (`pending`). Trang phần thưởng và lịch học nói rõ điều này, ví dụ "Học hôm nay để 2 khiên giữ chuỗi". Huy hiệu và mốc sao streak chỉ dựa trên ngày **đã ghi** trong `StreakShieldUse`. Khóa của mốc streak vẫn là ngày học thật đầu tiên của chuỗi, nên các khóa đã có từ trước không đổi.
+
+**Triển khai:** chạy `npx prisma migrate deploy` để tạo bảng `StreakShieldUse` (migration `streak_shield`, chỉ thêm). Migration này không cần backfill.
 
 ## 6. Nhắc học và thông báo
 

@@ -37,6 +37,7 @@ const PAGES = [
   { name: "module-detail", url: "/modules/sql-database-basics", shot: true },
   { name: "lesson", url: "/lessons/ham-function", shot: true },
   { name: "review", url: "/review", shot: true },
+  { name: "rewards", url: "/rewards", shot: true },
   { name: "vault", url: "/vault" },
   { name: "analytics", url: "/analytics" },
   { name: "notifications", url: "/notifications" },

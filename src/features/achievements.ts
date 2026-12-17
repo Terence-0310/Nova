@@ -1,11 +1,12 @@
 import { prisma } from "@/lib/db";
 import { ACHIEVEMENTS, type AchievementMetric } from "@/lib/achievements-def";
 import { computeStreak } from "@/lib/streak";
+import { shieldedDays } from "./streak-shield";
 import { DONE_STATUSES } from "@/lib/progress-logic";
 
 /** Tính các chỉ số dùng cho huy hiệu từ dữ liệu thật. */
 export async function getAchievementMetrics(userId: number): Promise<Record<AchievementMetric, number>> {
-  const [records, progress, lessonsByModule, attempts, perfect, cards, notes, resources, fixed] = await Promise.all([
+  const [records, progress, lessonsByModule, attempts, perfect, cards, notes, resources, fixed, shielded] = await Promise.all([
     prisma.streakRecord.findMany({ where: { userId }, select: { date: true, minutes: true, sectionsDone: true, cardsReviewed: true, quizzesTaken: true } }),
     prisma.lessonProgress.findMany({ where: { userId }, select: { status: true, maxSection: true, lesson: { select: { chapter: { select: { moduleId: true } } } } } }),
     prisma.lesson.findMany({ select: { chapter: { select: { moduleId: true } } } }),
@@ -15,10 +16,11 @@ export async function getAchievementMetrics(userId: number): Promise<Record<Achi
     prisma.note.count({ where: { userId } }),
     prisma.resource.count({ where: { userId } }),
     prisma.mistakeRecord.count({ where: { userId, resolved: true } }),
+    shieldedDays(userId),
   ]);
 
   const active = records.filter((r) => r.minutes > 0 || r.sectionsDone > 0 || r.cardsReviewed > 0 || r.quizzesTaken > 0);
-  const streak = computeStreak(active.map((r) => r.date));
+  const streak = computeStreak(active.map((r) => r.date), undefined, shielded);
 
   const totalPerModule = new Map<number, number>();
   lessonsByModule.forEach((l) => totalPerModule.set(l.chapter.moduleId, (totalPerModule.get(l.chapter.moduleId) ?? 0) + 1));

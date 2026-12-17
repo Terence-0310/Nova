@@ -3,6 +3,7 @@ import { dayKey } from "@/lib/dates";
 import { DONE_STATUSES } from "@/lib/progress-logic";
 import { dailyQuests, earnedRewards, isTeachBack, levelFromXp, type RewardGrant } from "@/lib/rewards";
 import { findPathItem } from "./path";
+import { getStreakView, shieldedDays } from "./streak-shield";
 
 const startOfToday = () => {
   const n = new Date();
@@ -24,7 +25,7 @@ async function questInput(userId: number) {
  * Trả về các phần thưởng thực sự vừa được ghi trong lần gọi này.
  */
 export async function syncRewards(userId: number): Promise<RewardGrant[]> {
-  const [lessons, pathDone, achievements, records, quests, existing] = await Promise.all([
+  const [lessons, pathDone, achievements, records, quests, existing, shielded] = await Promise.all([
     prisma.lessonProgress.findMany({
       where: { userId, status: { in: [...DONE_STATUSES] } },
       select: { status: true, lesson: { select: { id: true, title: true } } },
@@ -37,6 +38,7 @@ export async function syncRewards(userId: number): Promise<RewardGrant[]> {
     }),
     questInput(userId),
     prisma.rewardEvent.findMany({ where: { userId }, select: { sourceKey: true } }),
+    shieldedDays(userId),
   ]);
   const have = new Set(existing.map((e) => e.sourceKey));
 
@@ -55,6 +57,7 @@ export async function syncRewards(userId: number): Promise<RewardGrant[]> {
     pathItems,
     achievements: achievements.map((a) => a.achievement),
     activeDays: records.map((r) => r.date),
+    shieldedDays: shielded,
     quests,
   }).filter((g) => !have.has(g.sourceKey));
   if (!grants.length) return [];
@@ -73,11 +76,26 @@ export async function syncRewards(userId: number): Promise<RewardGrant[]> {
 
 /** Tổng XP, cấp, Nova Stars, nhiệm vụ hôm nay và lịch sử gần đây. Chỉ đọc. */
 export async function getRewardSummary(userId: number) {
-  const [totals, recent, quests] = await Promise.all([
+  const [totals, spent, recent, quests, view] = await Promise.all([
     prisma.rewardEvent.aggregate({ where: { userId }, _sum: { xp: true, stars: true }, _count: true }),
-    prisma.rewardEvent.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 10, select: { id: true, kind: true, xp: true, stars: true, label: true, createdAt: true } }),
+    prisma.rewardEvent.aggregate({ where: { userId, stars: { lt: 0 } }, _sum: { stars: true } }),
+    prisma.rewardEvent.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 12, select: { id: true, kind: true, xp: true, stars: true, label: true, createdAt: true } }),
     questInput(userId),
+    getStreakView(userId),
   ]);
   const xp = totals._sum.xp ?? 0;
-  return { xp, stars: totals._sum.stars ?? 0, level: levelFromXp(xp), quests: dailyQuests(quests), recent, events: totals._count };
+  const stars = totals._sum.stars ?? 0; // số dư = đã nhận − đã tiêu
+  const starsSpent = -(spent._sum.stars ?? 0);
+  return {
+    xp,
+    stars,
+    starsEarned: stars + starsSpent,
+    starsSpent,
+    level: levelFromXp(xp),
+    quests: dailyQuests(quests),
+    recent,
+    events: totals._count,
+    streak: view.streak,
+    shields: view.shields,
+  };
 }

@@ -33,3 +33,10 @@ export function libpqUrl(url = databaseUrl()) {
   u.searchParams.delete("schema");
   return u.toString();
 }
+
+/** URL của database E2E riêng (nova_e2e) trên cùng cụm PostgreSQL với .env. */
+export function e2eDatabaseUrl() {
+  const u = new URL(databaseUrl());
+  u.pathname = "/nova_e2e";
+  return u.toString();
+}

@@ -258,7 +258,13 @@ export default async function DashboardPage() {
               </div>
             </CardHeader>
             <CardContent>
-              <LearningCalendar today={dayKey()} days={d.days} plan={plan} goalMinutes={goalMin} />
+              <LearningCalendar
+                today={dayKey()}
+                days={d.days}
+                plan={plan}
+                goalMinutes={goalMin}
+                shielded={Object.fromEntries([...d.shields.used.map((x) => [x, "used"] as const), ...d.shields.pending.map((x) => [x, "pending"] as const)])}
+              />
             </CardContent>
           </Card>
 

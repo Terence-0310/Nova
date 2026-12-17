@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
-import { computeStreak } from "@/lib/streak";
 import { evaluateAchievements } from "./achievements";
 import { syncRewards } from "./rewards";
+import { applyShields, getStreakView } from "./streak-shield";
 
 export interface ActivityDelta {
   seconds?: number;
@@ -40,10 +40,17 @@ export async function recordActivity(userId: number, delta: ActivityDelta) {
   });
 
   await checkDailyGoal(userId, updated.minutes, updated.cardsReviewed);
+  // Có học thật hôm nay → khiên che các ngày lỡ (nếu đủ khiên) TRƯỚC khi tính huy hiệu và mốc streak
+  const studied = updated.minutes > 0 || updated.sectionsDone > 0 || updated.cardsReviewed > 0 || updated.quizzesTaken > 0;
+  const shielded = studied ? await applyShields(userId) : [];
+  if (shielded.length) {
+    const list = shielded.map((d) => `${Number(d.slice(8))}/${Number(d.slice(5, 7))}`).join(", ");
+    await logActivity(userId, "SHIELD_USED", `Khiên chuỗi đã giữ chuỗi cho ngày ${list}`, { dates: shielded });
+  }
   const unlocked = await evaluateAchievements(userId);
   // Sau huy hiệu: huy hiệu mới mở cũng là nguồn thưởng sao
   const rewards = await syncRewards(userId);
-  return { record: updated, unlocked, rewards };
+  return { record: updated, unlocked, rewards, shielded };
 }
 
 export async function ensureDailyGoal(userId: number) {
@@ -86,10 +93,7 @@ export async function logActivity(userId: number, type: string, message: string,
   return prisma.activityLog.create({ data: { userId, type, message, meta: JSON.stringify(meta) } });
 }
 
+/** Streak hiển thị (gồm khiên đang bảo vệ). Chỉ đọc. */
 export async function getStreak(userId: number) {
-  const rows = await prisma.streakRecord.findMany({
-    where: { userId, OR: [{ minutes: { gt: 0 } }, { sectionsDone: { gt: 0 } }, { cardsReviewed: { gt: 0 } }, { quizzesTaken: { gt: 0 } }] },
-    select: { date: true },
-  });
-  return computeStreak(rows.map((r) => r.date));
+  return (await getStreakView(userId)).streak;
 }

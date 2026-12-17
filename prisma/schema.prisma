@@ -51,6 +51,7 @@ model User {
   knowledgeReviews  KnowledgeReview[]
   rewardEvents      RewardEvent[]
   enrollments       Enrollment[]
+  streakShieldUses  StreakShieldUse[]
 }
 
 model UserSettings {
@@ -739,7 +740,7 @@ model RewardEvent {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   sourceKey String
-  kind      String // LESSON_PASSED | LESSON_MASTERED | QUEST | QUEST_ALL | PATH_LAB | PATH_BOSS | ACHIEVEMENT | STREAK
+  kind      String // LESSON_PASSED | LESSON_MASTERED | QUEST | QUEST_ALL | PATH_LAB | PATH_BOSS | ACHIEVEMENT | STREAK | SHIELD_PURCHASE (stars âm = tiêu sao)
   xp        Int      @default(0)
   stars     Int      @default(0)
   label     String
@@ -747,6 +748,18 @@ model RewardEvent {
 
   @@unique([userId, sourceKey])
   @@index([userId, createdAt])
+}
+
+/// Một ngày lỡ học được Khiên chuỗi che (mỗi khiên che đúng 1 ngày). Số khiên đang có =
+/// số lần mua (RewardEvent kind SHIELD_PURCHASE) − số dòng ở đây. Chỉ ghi khi người dùng quay lại học.
+model StreakShieldUse {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String // YYYY-MM-DD: ngày được che
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
 }
 
 /// Ghi danh khóa học (module). Không chặn việc học: mở một bài của module là tự ghi danh.

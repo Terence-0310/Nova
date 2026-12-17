@@ -33,6 +33,7 @@ const PAGES = [
   { name: "module-detail", url: "/modules/sql-database-basics" },
   { name: "lesson", url: "/lessons/ham-function" },
   { name: "review", url: "/review" },
+  { name: "rewards", url: "/rewards" },
   { name: "admin", url: "/admin" },
   // Chỉ đo tràn ngang (không chụp ảnh)
   { name: "vault", url: "/vault", shot: false },
@@ -44,7 +45,6 @@ const PAGES = [
   { name: "path", url: "/path", shot: false },
   { name: "method", url: "/method", shot: false },
   { name: "focus", url: "/focus", shot: false },
-  { name: "rewards", url: "/rewards", shot: false },
 ];
 const SHOT_VIEWPORTS = new Set(["390", "768", "1440"]);
 
@@ -112,8 +112,10 @@ test("các trang học viên: không tràn ngang, không lỗi console", async (
       try {
         await settle(page);
       } catch (e) {
-        // Trang stream (vd. /admin với tài khoản thường) chuyển hướng muộn ở client trong lúc chờ → bỏ qua trang này
-        await page.waitForLoadState("load");
+        // Trang stream (vd. /admin với tài khoản thường) chuyển hướng muộn ở client trong lúc chờ → bỏ qua trang này.
+        // evaluate hỏng ngay khi điều hướng BẮT ĐẦU, lúc page.url() có thể vẫn là trang cũ → chờ URL đổi thật
+        // (tối đa 5s); nếu vẫn ở trang này thì lỗi là thật và được ném lại.
+        await page.waitForURL((u) => !u.pathname.startsWith(base), { timeout: 5000 }).catch(() => undefined);
         if (!stillHere()) break;
         throw e;
       }

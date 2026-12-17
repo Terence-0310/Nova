@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { SIDEBAR_COOKIE } from "@/lib/nav";
 import { AppShell } from "@/components/layout/app-shell";
 import { getUser } from "@/features/user";
-import { getStreak } from "@/features/activity";
+import { getStreakView } from "@/features/streak-shield";
 import { prisma } from "@/lib/db";
 import { levelFromXp } from "@/lib/rewards";
 
@@ -14,8 +14,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // Trạng thái thu gọn sidebar đọc ở server → không nhảy layout khi tải trang
   const sidebarCollapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "collapsed";
   const now = new Date();
-  const [streak, dueCards, unread, mistakes, rewards] = await Promise.all([
-    getStreak(user.id),
+  const [{ streak, shields }, dueCards, unread, mistakes, rewards] = await Promise.all([
+    getStreakView(user.id),
     prisma.flashcardState.count({ where: { userId: user.id, dueAt: { lte: now } } }),
     prisma.notification.count({ where: { userId: user.id, read: false } }),
     prisma.mistakeRecord.count({ where: { userId: user.id, resolved: false } }),
@@ -31,6 +31,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         isAdmin: user.role === "ADMIN",
         streak: streak.current,
         studiedToday: streak.studiedToday,
+        shields: shields.owned,
+        shieldPending: shields.pending.length > 0,
         dueCards,
         unread,
         mistakes,

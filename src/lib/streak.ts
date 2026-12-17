@@ -6,6 +6,8 @@ import { dayKey, shiftDayKey } from "./dates";
  * - Nếu hôm nay CHƯA học nhưng hôm qua có học → streak vẫn "sống" (đếm từ hôm qua),
  *   trạng thái `atRisk = true` để nhắc giữ streak.
  * - Nếu cả hôm nay và hôm qua đều không học → streak = 0.
+ *
+ * Ngày được bảo vệ (Khiên chuỗi): không làm đứt chuỗi nhưng KHÔNG được đếm là ngày học.
  */
 export interface StreakInfo {
   current: number;
@@ -14,24 +16,27 @@ export interface StreakInfo {
   atRisk: boolean;
 }
 
-export function computeStreak(activeDays: Iterable<string>, today: string = dayKey()): StreakInfo {
-  const set = new Set(activeDays);
-  const studiedToday = set.has(today);
+export function computeStreak(activeDays: Iterable<string>, today: string = dayKey(), protectedDays: Iterable<string> = []): StreakInfo {
+  const active = new Set([...activeDays].filter((d) => d <= today));
+  const bridge = new Set([...protectedDays].filter((d) => d < today && !active.has(d)));
+  const alive = (d: string) => active.has(d) || bridge.has(d);
+  const studiedToday = active.has(today);
 
   let current = 0;
   let cursor = studiedToday ? today : shiftDayKey(today, -1);
-  while (set.has(cursor)) {
-    current++;
+  while (alive(cursor)) {
+    if (active.has(cursor)) current++;
     cursor = shiftDayKey(cursor, -1);
   }
 
-  // longest
-  const sorted = [...set].sort();
+  // longest: chạy theo ngày (ngày học + ngày được bảo vệ), chỉ cộng ngày học
+  const sorted = [...active, ...bridge].sort();
   let longest = 0;
   let run = 0;
   let prev: string | null = null;
   for (const d of sorted) {
-    run = prev && shiftDayKey(prev, 1) === d ? run + 1 : 1;
+    if (!(prev && shiftDayKey(prev, 1) === d)) run = 0;
+    if (active.has(d)) run++;
     longest = Math.max(longest, run);
     prev = d;
   }

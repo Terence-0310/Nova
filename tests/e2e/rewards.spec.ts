@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { expect, test, type APIRequestContext, type BrowserContext } from "@playwright/test";
 
 // Sổ cái XP / Nova Stars và ghi danh — kiểm qua API thật trên DB nova_e2e, mỗi test một tài khoản mới.
@@ -12,10 +13,26 @@ interface Summary {
 }
 
 async function freshUser(request: APIRequestContext, tag: string) {
-  const reg = await request.post("/api/auth/register", { data: { name: "Thưởng", email: `e2e-${tag}-${Date.now()}@nova.test`, password: "matkhau123" } });
+  const email = `e2e-${tag}-${Date.now()}@nova.test`;
+  const reg = await request.post("/api/auth/register", { data: { name: "Thưởng", email, password: "matkhau123" } });
   expect(reg.ok()).toBe(true);
   expect((await request.post("/api/onboarding", { data: { name: "Thưởng", level: "BEGINNER" } })).ok()).toBe(true);
+  return email;
 }
+/**
+ * Dữ liệu dựng sẵn ghi thẳng vào DB nova_e2e (qua scripts/e2e-sql.mjs) — chỉ dùng cho
+ * thứ API không cho tạo: ngày học trong quá khứ và số sao ban đầu. Mọi hành vi cần kiểm vẫn đi qua API/UI thật.
+ */
+function e2eSql(sql: string) {
+  return execFileSync(process.execPath, ["scripts/e2e-sql.mjs", sql], { encoding: "utf8" }).trim();
+}
+/** YYYY-MM-DD theo giờ máy, cách hôm nay `offset` ngày — giống dayKey() của server (cùng máy). */
+function localDay(offset: number) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+const buy = (request: APIRequestContext, requestId: string) => request.post("/api/rewards/shield", { data: { requestId } });
 const summary = async (request: APIRequestContext) => (await (await request.get("/api/rewards")).json()) as Summary;
 
 test("không có thưởng cho đăng nhập/tải lại; tự giải thích quá ngắn không tính; 5 request song song chỉ cộng 1 lần", async ({ page }) => {
@@ -58,9 +75,12 @@ test("không có thưởng cho đăng nhập/tải lại; tự giải thích qu�
 // sinh phần thưởng) dùng chung MỘT tài khoản mới, chạy tuần tự.
 test.describe.serial("một tài khoản mới dùng chung", () => {
   let state: Awaited<ReturnType<BrowserContext["storageState"]>>;
+  let userId = 0;
   test.beforeAll(async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ baseURL });
-    await freshUser(ctx.request, "shared");
+    const email = await freshUser(ctx.request, "shared");
+    userId = Number(e2eSql(`SELECT id FROM "User" WHERE email = '${email}'`));
+    expect(userId).toBeGreaterThan(0);
     state = await ctx.storageState();
     await ctx.close();
   });
@@ -109,11 +129,101 @@ test.describe.serial("một tài khoản mới dùng chung", () => {
 
     expect((await request.patch(`/api/notes/${created.note.id}`, { data: { type: "HACK" } })).status()).toBe(400);
   });
+
+  test("mua Khiên chuỗi: thiếu sao bị từ chối; mua qua UI trừ đúng 5 sao; song song không vượt giới hạn; lặp requestId không trừ thêm", async ({ page }) => {
+    const { request } = page;
+    // 0 sao → 409 kèm lý do; requestId sai định dạng → 400; không có bản ghi tiêu sao nào được tạo
+    const poor = await buy(request, "e2e-poor-0001");
+    expect(poor.status()).toBe(409);
+    expect((await poor.json()).error).toContain("Cần 5 Nova Stars");
+    expect((await buy(request, "x")).status()).toBe(400);
+    expect((await buy(request, "khong hop le!!")).status()).toBe(400);
+    expect(Number(e2eSql(`SELECT count(*) FROM "RewardEvent" WHERE "userId" = ${userId} AND kind = 'SHIELD_PURCHASE'`))).toBe(0);
+
+    // Dựng sẵn 17 sao (API không có đường cộng sao tùy ý)
+    e2eSql(`INSERT INTO "RewardEvent" ("userId", "sourceKey", kind, xp, stars, label) VALUES (${userId}, 'e2e:grant', 'ACHIEVEMENT', 0, 17, 'Sao dựng sẵn cho E2E')`);
+    expect((await summary(request)).stars).toBe(17);
+
+    await page.goto("/rewards");
+    await expect(page.getByTestId("stars-card")).toContainText("17");
+    const shieldCard = page.getByTestId("shield-card");
+    await expect(shieldCard).toContainText("0/2 khiên");
+    const offer = page.getByTestId("shield-offer");
+    const bought = page.waitForResponse((r) => r.url().endsWith("/api/rewards/shield") && r.request().method() === "POST");
+    await offer.getByRole("button", { name: "Mua với 5 Nova Stars" }).click();
+    expect((await bought).status()).toBe(201);
+    await expect(page.locator("[data-toast]", { hasText: "Đã mua Khiên chuỗi" })).toBeVisible();
+    // Số liệu trên trang lấy lại từ server sau khi mua
+    await expect(page.getByTestId("stars-card")).toContainText("12");
+    await expect(page.getByTestId("stars-card")).toContainText("đã dùng 5");
+    await expect(shieldCard).toContainText("1/2 khiên");
+    await expect(page.getByTestId("reward-history")).toContainText("−5 sao");
+    await expect(page.getByTestId("streak-shield")).toBeVisible();
+
+    // 5 request song song khi đang giữ 1 khiên → đúng 1 request mua được (giới hạn 2), còn lại 409
+    const ids = Array.from({ length: 5 }, (_, i) => `e2e-burst-${i}-${Date.now()}`);
+    const burst = await Promise.all(ids.map((id) => buy(request, id)));
+    expect(burst.map((r) => r.status()).sort()).toEqual([201, 409, 409, 409, 409]);
+    let s = await summary(request);
+    expect(s.stars).toBe(7);
+
+    // Gửi lại đúng requestId đã thành công → 200, không trừ sao lần nữa
+    const winner = ids[burst.findIndex((r) => r.status() === 201)];
+    const replay = await buy(request, winner);
+    expect(replay.status()).toBe(200);
+    s = await summary(request);
+    expect(s.stars).toBe(7);
+    expect(Number(e2eSql(`SELECT count(*) FROM "RewardEvent" WHERE "userId" = ${userId} AND kind = 'SHIELD_PURCHASE'`))).toBe(2);
+    // Nhật ký: mỗi lần mua thật ghi đúng một dòng (request bị từ chối hoặc lặp lại không ghi)
+    expect(e2eSql(`SELECT count(*) FROM "ActivityLog" WHERE "userId" = ${userId} AND type = 'SHIELD_BUY'`)).toBe("2");
+
+    // Đủ sao nhưng đã giữ tối đa → nút bị khóa và nói rõ lý do
+    await page.reload();
+    await expect(shieldCard).toContainText("2/2 khiên");
+    await expect(offer.getByRole("button", { name: "Mua với 5 Nova Stars" })).toBeDisabled();
+    await expect(page.locator("#shield-buy-note")).toContainText("tối đa 2 khiên");
+    const capped = await buy(request, `e2e-cap-${Date.now()}`);
+    expect(capped.status()).toBe(409);
+    expect((await capped.json()).error).toContain("tối đa 2 khiên");
+  });
+
+  test("khiên chỉ bị dùng khi quay lại học: che 2 ngày lỡ, chuỗi nối tiếp, ghi nhật ký; học thêm không dùng lại", async ({ page }) => {
+    const { request } = page;
+    // Học thật 2 ngày (−4, −3), lỡ 2 ngày (−2, −1); đang giữ 2 khiên từ test trước
+    e2eSql(`INSERT INTO "StreakRecord" ("userId", date, minutes) VALUES (${userId}, '${localDay(-4)}', 15), (${userId}, '${localDay(-3)}', 15)`);
+    const uses = () => e2eSql(`SELECT coalesce(string_agg(date, ',' ORDER BY date), '') FROM "StreakShieldUse" WHERE "userId" = ${userId}`);
+
+    // Chỉ xem trang: chưa ghi gì, khiên vẫn còn 2, trang báo các ngày sẽ được che
+    await page.goto("/rewards");
+    const shieldCard = page.getByTestId("shield-card");
+    await expect(shieldCard).toContainText("2/2 khiên");
+    const dm = (k: string) => `${Number(k.slice(8))}/${Number(k.slice(5, 7))}`;
+    await expect(shieldCard).toContainText(`Bạn đã lỡ ngày ${dm(localDay(-2))}, ${dm(localDay(-1))}`);
+    expect(uses()).toBe("");
+
+    // Học hôm nay (nhịp 60 giây) → dùng đúng 2 khiên cho 2 ngày lỡ
+    const hb = await request.post("/api/sessions/heartbeat", { data: { type: "FOCUS", seconds: 60 } });
+    expect(hb.ok()).toBe(true);
+    expect(uses()).toBe(`${localDay(-2)},${localDay(-1)}`);
+    expect(e2eSql(`SELECT count(*) FROM "ActivityLog" WHERE "userId" = ${userId} AND type = 'SHIELD_USED'`)).toBe("1");
+
+    await page.reload();
+    // Chuỗi đếm ngày học thật (−4, −3, hôm nay) và nối qua 2 ngày được che
+    await expect(shieldCard).toContainText("3 ngày");
+    await expect(shieldCard).toContainText("0/2 khiên");
+    await expect(page.getByTestId("shield-offer")).toContainText(dm(localDay(-2)));
+
+    // Học thêm lần nữa: không dùng thêm khiên, không ghi trùng nhật ký
+    expect((await request.post("/api/sessions/heartbeat", { data: { type: "FOCUS", seconds: 60 } })).ok()).toBe(true);
+    expect(uses()).toBe(`${localDay(-2)},${localDay(-1)}`);
+    expect(e2eSql(`SELECT count(*) FROM "ActivityLog" WHERE "userId" = ${userId} AND type = 'SHIELD_USED'`)).toBe("1");
+  });
 });
 
 test("API thưởng và ghi danh yêu cầu đăng nhập", async ({ playwright, baseURL }) => {
   const anon = await playwright.request.newContext({ baseURL });
   expect((await anon.get("/api/rewards")).status()).toBe(401);
   expect((await anon.post("/api/enrollments", { data: { module: "sql-database-basics" } })).status()).toBe(401);
+  expect((await anon.post("/api/rewards/shield", { data: { requestId: "e2e-anon-0001" } })).status()).toBe(401);
   await anon.dispose();
 });

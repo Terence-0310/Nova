@@ -275,3 +275,56 @@ Prompt V8 thay thế V6 ở phần UI/UX. Chủ dự án đã gửi 4 ảnh tham
   - Test E2E mới đi theo luồng tài khoản demo, cuối test trả về trạng thái ban đầu: ghi danh (POST 201) → toast → lọc "Đã ghi danh" → khóa xuất hiện ở dashboard → trang chi tiết → Hủy (không gọi API) → rời khóa (DELETE) → ghi danh lại được.
 - **Kiểm tra bằng mắt:** `modules-1440`, `module-detail-1440`.
 - **Trạng thái:** PASS.
+
+---
+
+## Batch 9 — Trung tâm phần thưởng và Khiên chuỗi
+
+- **Phạm vi:**
+  - `/rewards` thành Trung tâm phần thưởng: thẻ cấp độ, thẻ Nova Stars (số dư · đã nhận · đã dùng), thẻ chuỗi + khiên.
+  - Mục "Đổi Nova Stars" với Khiên chuỗi: 5 sao/khiên, giữ tối đa 2, mỗi khiên che 1 ngày lỡ.
+  - Khiên chỉ bị dùng khi người học quay lại học, và chỉ khi đủ khiên cho mọi ngày lỡ.
+  - Header có biểu tượng khiên. Lịch học trên dashboard đánh dấu ngày được che (đã che / sẽ che).
+  - Quy tắc chi tiết: `docs/ARCHITECTURE.md` mục 5.7.
+- **Migration (chỉ thêm):** `20261216155825_streak_shield` tạo bảng `StreakShieldUse` với `unique(userId, date)`.
+  - Sao lưu trước: `data/backups/nova-20261216-225806.dump`.
+  - Số bản ghi trước và sau `migrate deploy` không đổi: LessonProgress 8, RewardEvent 19.
+- **File mới:**
+  - `src/lib/streak-shield.ts`, `src/features/streak-shield.ts`;
+  - `src/app/api/rewards/shield/route.ts`, `src/app/(app)/rewards/buy-shield-button.tsx`;
+  - `tests/unit/streak-shield.test.ts`;
+  - `scripts/e2e-sql.mjs`: dựng dữ liệu E2E trên `nova_e2e`, gồm ngày học quá khứ và số sao ban đầu, vì API không có đường tạo những thứ này.
+- **File sửa:**
+  - `prisma/schema.prisma`;
+  - `src/lib/streak.ts` (tham số `protectedDays`), `src/lib/rewards.ts` (mốc streak nối qua ngày được che, khóa cũ không đổi);
+  - `src/features/{activity,achievements,rewards,stats}.ts`;
+  - `src/app/(app)/{layout,page,learning-calendar}.tsx`, `src/app/(app)/rewards/page.tsx`, `src/components/layout/app-shell.tsx`;
+  - `scripts/pg-tools.mjs` (`e2eDatabaseUrl`), `scripts/e2e-server.mjs`;
+  - `tests/e2e/{rewards,a11y,visual}.spec.ts`.
+- **Chống gian lận và tranh chấp:**
+  - Mua và dùng khiên chạy trong transaction có `pg_advisory_xact_lock` theo người dùng.
+  - Mua có `requestId` để chống trừ sao hai lần.
+  - Số dư sao luôn là tổng sổ cái. Không có bảng số dư riêng.
+- **Lỗi phát hiện và sửa:**
+  1. `crypto.randomUUID` chỉ có trên HTTPS hoặc localhost. Truy cập qua HTTP bằng IP LAN thì nút mua sẽ hỏng. Đổi sang `crypto.getRandomValues`.
+  2. Mua khiên và dùng khiên cùng ghi nhật ký loại `SHIELD`, nên không phân biệt được. Do E2E phát hiện: đếm được 3 thay vì 1. Tách thành `SHIELD_BUY` và `SHIELD_USED`. Kỳ vọng của test giữ nguyên là "đúng 1 lần dùng" và có thêm kiểm tra "đúng 2 lần mua".
+  3. Trên di động, tên phần thưởng trong lịch sử bị cắt, ví dụ "Huy hiệu "Trọn một …". Nay tên xuống dòng và thời gian nằm dưới tên.
+- **Ổn định test (không đổi kỳ vọng):**
+  - `visual.spec`: `/admin` (tài khoản thường) chuyển hướng muộn. `evaluate` hỏng khi điều hướng vừa bắt đầu, lúc URL chưa đổi. Nay test chờ URL đổi thật (tối đa 5 giây). Nếu vẫn ở trang cũ thì vẫn báo lỗi.
+  - `ECONNRESET` trên POST qua `page.request` (2/4 lần chạy, ở hai endpoint khác nhau).
+    - Trace cho thấy socket rảnh khoảng 6 giây, lâu hơn keep-alive 5 giây mặc định của Node.
+    - Server E2E (production) nay chạy với `--keepAliveTimeout 65000`. Sau đó 2/2 lần chạy liên tiếp sạch.
+    - `npm start` của production chưa đổi.
+- **Test đã chạy (production build):**
+  - `tsc`: không lỗi. Vitest: **204/204**, trong đó `streak-shield` 17.
+  - E2E mới trong `rewards.spec`, dùng chung tài khoản mới. Số lần đăng ký vẫn là 5, đúng giới hạn 5/giờ.
+    - Mua khiên: 0 sao → 409; `requestId` sai → 400; mua qua UI → số dư −5, toast, 1/2 khiên, lịch sử "−5 sao", biểu tượng khiên trên header.
+    - 5 request song song khi đang giữ 1 khiên → đúng một 201 và bốn 409. Gửi lại cùng `requestId` → 200, không trừ thêm. Đủ 2 khiên → nút khóa kèm lý do, API trả 409.
+    - Dùng khiên: hai ngày học (−4, −3), lỡ hai ngày (−2, −1). Chỉ xem trang thì chưa ghi gì và trang báo ngày sẽ được che. Học 60 giây → ghi đúng 2 ngày, chuỗi 3 ngày, còn 0/2 khiên. Học thêm không dùng thêm khiên.
+    - Khách gọi API mua khiên → 401.
+  - `/rewards` được thêm vào axe (sáng và tối, 390 và 1440) và vào bộ ảnh chụp.
+  - Toàn bộ E2E: **37/37**, chạy hai lần liên tiếp. Axe: 0 vi phạm (bộ quy tắc WCAG 2.0/2.1 A/AA của axe, không phải audit đầy đủ). `_measurements.json`: không tràn ngang, không lỗi console.
+- **Kiểm tra bằng mắt:** `rewards-1440`, `rewards-390`, `after-dark/rewards-390`.
+- **Hạn chế:** ngày được tính theo giờ máy server, giống phần còn lại của hệ thống. Test dựng ngày quá khứ bằng SQL vì không có API ghi ngày trong quá khứ.
+- **Triển khai:** `npx prisma migrate deploy`. Không cần backfill, vì khóa mốc streak cũ không đổi khi chưa có khiên.
+- **Trạng thái:** PASS.

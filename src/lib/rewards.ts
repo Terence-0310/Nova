@@ -109,6 +109,8 @@ export interface RewardState {
   achievements: { code: string; title: string }[];
   /** Ngày có hoạt động học thật (YYYY-MM-DD). */
   activeDays: string[];
+  /** Ngày lỡ học đã được Khiên chuỗi che: nối chuỗi nhưng không cộng ngày. */
+  shieldedDays?: string[];
   quests: QuestInput;
 }
 
@@ -136,20 +138,29 @@ export function earnedRewards(s: RewardState): RewardGrant[] {
     out.push({ sourceKey: `ach:${a.code}`, kind: "ACHIEVEMENT", xp: 0, stars: REWARD_VALUES.achievementStars, label: `Huy hiệu “${a.title}”` });
   }
 
-  // Mốc streak: duyệt mọi ngày là ngày bắt đầu của một chuỗi
-  const set = new Set(s.activeDays.filter((d) => d <= s.today));
-  for (const start of set) {
-    if (set.has(shiftDayKey(start, -1))) continue; // không phải ngày đầu chuỗi
-    let len = 0;
-    let cursor = start;
-    while (set.has(cursor)) {
+  // Mốc streak: chia lịch sử thành các chuỗi (ngày học + ngày được khiên che nối liền nhau).
+  // Khóa theo NGÀY HỌC ĐẦU TIÊN của chuỗi → khi khiên nối hai đoạn, chuỗi giữ khóa của đoạn trước,
+  // mốc đã nhận không bị cộng lại. Chỉ ngày học được đếm vào độ dài.
+  const active = new Set(s.activeDays.filter((d) => d <= s.today));
+  const shielded = new Set((s.shieldedDays ?? []).filter((d) => d < s.today && !active.has(d)));
+  const days = [...active, ...shielded].sort();
+  let start: string | null = null;
+  let len = 0;
+  const close = () => {
+    if (start) for (const m of STREAK_MILESTONES) if (len >= m.days) out.push({ sourceKey: `streak:${m.days}:${start}`, kind: "STREAK", xp: 0, stars: m.stars, label: `Chuỗi ${m.days} ngày học` });
+  };
+  days.forEach((d, i) => {
+    if (i > 0 && shiftDayKey(days[i - 1], 1) !== d) {
+      close();
+      start = null;
+      len = 0;
+    }
+    if (active.has(d)) {
+      start ??= d;
       len++;
-      cursor = shiftDayKey(cursor, 1);
     }
-    for (const m of STREAK_MILESTONES) {
-      if (len >= m.days) out.push({ sourceKey: `streak:${m.days}:${start}`, kind: "STREAK", xp: 0, stars: m.stars, label: `Chuỗi ${m.days} ngày học` });
-    }
-  }
+  });
+  close();
 
   const quests = dailyQuests(s.quests);
   for (const q of quests) {

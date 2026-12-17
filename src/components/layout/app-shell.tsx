@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { Flame, Focus, LogOut, Menu, Moon, Search, Settings, Sun, X, Zap } from "lucide-react";
+import { Flame, Focus, LogOut, Menu, Moon, Search, Settings, ShieldCheck, Sun, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SIDEBAR_COOKIE, activeHref, leaves, type NavBadge } from "@/lib/nav";
@@ -18,6 +18,9 @@ interface ShellData {
   isAdmin: boolean;
   streak: number;
   studiedToday: boolean;
+  /** Số Khiên chuỗi đang có; shieldPending: đã lỡ ngày và khiên sẽ giữ chuỗi nếu học hôm nay. */
+  shields: number;
+  shieldPending: boolean;
   dueCards: number;
   unread: number;
   mistakes: number;
@@ -179,7 +182,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
               <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
                 <Link
                   href="/analytics"
-                  title={data.studiedToday ? "Hôm nay đã học – chuỗi ngày an toàn" : "Học 1 bước nhỏ hôm nay để giữ chuỗi ngày"}
+                  title={data.studiedToday ? "Hôm nay đã học – chuỗi ngày an toàn" : data.shieldPending ? "Học hôm nay để Khiên chuỗi giữ chuỗi ngày" : "Học 1 bước nhỏ hôm nay để giữ chuỗi ngày"}
                   className={cn(
                     "flex h-10 items-center gap-1.5 rounded-full border px-3 text-sm font-bold tabular-nums",
                     data.studiedToday ? "border-line bg-surface text-headline" : "border-peach bg-peach-soft text-peach-ink",
@@ -188,7 +191,8 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                   <Flame className={cn("h-[18px] w-[18px]", data.studiedToday && "text-peach-ink")} aria-hidden />
                   <span aria-hidden>{data.streak}</span>
                   <span aria-hidden className="hidden font-medium sm:inline">ngày</span>
-                  <span className="sr-only">{`Chuỗi ${data.streak} ngày học${data.studiedToday ? ", hôm nay đã học" : ", hôm nay chưa học"}`}</span>
+                  {data.shields > 0 && <ShieldCheck data-testid="streak-shield" className="h-4 w-4 text-brand-ink" aria-hidden />}
+                  <span className="sr-only">{`Chuỗi ${data.streak} ngày học${data.studiedToday ? ", hôm nay đã học" : ", hôm nay chưa học"}${data.shields > 0 ? `, có ${data.shields} khiên chuỗi` : ""}`}</span>
                 </Link>
                 <Link href="/rewards" className="hidden h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-sm font-bold tabular-nums text-headline hover:border-brand-strong sm:flex">
                   <Zap className="h-[18px] w-[18px] text-brand-ink" aria-hidden />
