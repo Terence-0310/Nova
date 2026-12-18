@@ -12,6 +12,7 @@ import { NotificationBell } from "./notification-bell";
 import { ReminderEngine } from "./reminder-engine";
 import { NavigationProgress } from "./navigation-progress";
 import { api } from "@/lib/api-client";
+import { EmailText } from "@/components/email-text";
 
 interface ShellData {
   name: string;
@@ -276,7 +277,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
                       <div role="menu" className="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-line bg-surface p-2 shadow-[var(--shadow-float)] animate-fade-in">
                         <div className="px-3 py-2">
                           <p className="truncate font-semibold text-headline">{data.name}</p>
-                          <p className="truncate text-xs text-muted">{data.email}</p>
+                          <p className="truncate text-xs text-muted"><EmailText email={data.email} /></p>
                         </div>
                         <div className="my-1 h-px bg-line" />
                         <Link role="menuitem" href="/settings" onClick={() => setMenu(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-headline hover:bg-brand-soft">

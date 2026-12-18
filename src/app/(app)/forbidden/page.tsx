@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ShieldAlert } from "lucide-react";
 import { getUser } from "@/features/user";
 import { ROLE_INFO, toRole } from "@/lib/auth/permissions";
+import { EmailText } from "@/components/email-text";
 
 export const metadata = { title: "Không có quyền truy cập", robots: { index: false } };
 
@@ -16,7 +17,7 @@ export default async function ForbiddenPage() {
       </div>
       <h1 className="font-display text-2xl font-bold text-headline">Trang này cần quyền quản trị</h1>
       <p className="mt-2 max-w-md text-paragraph">
-        Tài khoản <b>{user.email}</b> đang có vai trò <b>{role.label}</b>: {role.description.charAt(0).toLowerCase() + role.description.slice(1)}
+        Tài khoản <b><EmailText email={user.email} /></b> đang có vai trò <b>{role.label}</b>: {role.description.charAt(0).toLowerCase() + role.description.slice(1)}
       </p>
       <p className="mt-1 max-w-md text-sm text-muted">Nếu bạn cần quyền này, hãy nhờ một quản trị viên cấp quyền ở trang Quản trị.</p>
       <Link href="/" className="mt-5 rounded-xl border border-line bg-primary px-5 py-2.5 font-semibold text-primary-ink shadow-[var(--shadow-pop)]">

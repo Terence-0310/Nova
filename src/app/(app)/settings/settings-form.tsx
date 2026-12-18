@@ -12,6 +12,7 @@ import { ROLE_INFO, toRole } from "@/lib/auth/permissions";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
 import { ACTIVE_TRACKS } from "@/lib/tracks";
+import { EmailText } from "@/components/email-text";
 
 interface S { theme: string; dailyGoalMinutes: number; dailyGoalCards: number; weeklyGoalLessons: number; weeklyGoalDays: number; pomodoroMinutes: number; breakMinutes: number; readingFontSize: string; passScore: number; activeTrack: string }
 interface Account { email: string; role: string; createdAt: string; sessions: number; mfa: boolean; emailVerified: boolean }
@@ -148,7 +149,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
         <CardContent className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary p-3 text-sm">
             <div>
-              <p className="font-semibold text-headline">{account.email}</p>
+              <p className="font-semibold text-headline"><EmailText email={account.email} /></p>
               <p className="text-xs text-muted">
                 {ROLE_INFO[toRole(account.role)].label} · Tham gia {new Date(account.createdAt).toLocaleDateString("vi-VN")} · {account.sessions} thiết bị đang đăng nhập
               </p>

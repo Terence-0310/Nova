@@ -56,3 +56,19 @@ test("IP, trình duyệt của phiên và khóa thiết bị nhận thông báo 
   expect(row).not.toContain(sub.keys.auth);
   await ctx.close();
 });
+
+test("HTML máy chủ trả về không chứa email liền mạch (Cloudflare Email Obfuscation sẽ sửa HTML → CSP chặn + lệch hydration #418)", async ({ page }) => {
+  const email = `e2e-cf-${Date.now()}@nova.test`;
+  const reg = await page.request.post("/api/auth/register", { data: { name: "CF", email, password: "matkhau123" }, headers: { "x-forwarded-for": "203.0.113.91" } });
+  expect(reg.ok()).toBe(true);
+  expect((await page.request.post("/api/onboarding", { data: { name: "CF", level: "BEGINNER" } })).ok()).toBe(true);
+  for (const path of ["/", "/settings", "/settings/security", "/planner"]) {
+    const html = await (await page.request.get(path)).text();
+    // Cloudflare bỏ qua nội dung trong <script> (dữ liệu RSC); phần còn lại là HTML nó quét
+    const visible = html.replace(/<script\b[\s\S]*?<\/script>/gi, "");
+    expect(visible.includes(email), `${path} còn chuỗi email liền mạch trong HTML`).toBe(false);
+  }
+  // Người dùng vẫn thấy đúng địa chỉ
+  await page.goto("/settings");
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+});

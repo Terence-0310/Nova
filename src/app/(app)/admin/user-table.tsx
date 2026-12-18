@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/toast";
 import { ROLE_INFO, decideUserAction, toRole, type Permission, type UserAction } from "@/lib/auth/permissions";
+import { EmailText } from "@/components/email-text";
 
 interface Row {
   id: number;
@@ -97,7 +98,7 @@ export function UserTable({ users, meId, myPermissions, adminCount, totalLessons
         <div role="status" className="flex flex-wrap items-center gap-3 border-b border-line bg-brand-soft/60 p-4 text-sm">
           <KeyRound className="h-4 w-4 text-headline" aria-hidden />
           <span className="text-paragraph">
-            Mật khẩu tạm cho <b>{temp.email}</b> (chỉ hiện một lần, đã thử chép vào clipboard):
+            Mật khẩu tạm cho <b><EmailText email={temp.email} /></b> (chỉ hiện một lần, đã thử chép vào clipboard):
           </span>
           <code className="rounded-md border border-line bg-surface px-2 py-1 font-mono text-base font-bold text-headline">{temp.password}</code>
           <button type="button" className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-headline hover:bg-secondary" onClick={() => navigator.clipboard?.writeText(temp.password).then(() => toast({ title: "Đã chép mật khẩu tạm", tone: "success" }), () => undefined)}>
@@ -135,7 +136,7 @@ export function UserTable({ users, meId, myPermissions, adminCount, totalLessons
                     {u.id === meId && <Badge tone="muted">Bạn</Badge>}
                     {!u.onboarded && <Badge tone="muted">Chưa thiết lập</Badge>}
                   </div>
-                  <p className="text-xs text-muted">{u.email}</p>
+                  <p className="text-xs text-muted"><EmailText email={u.email} /></p>
                 </td>
                 <td className="px-4 py-3 text-headline">
                   {u.lessonsDone}/{totalLessons} bài

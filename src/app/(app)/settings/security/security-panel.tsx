@@ -9,6 +9,7 @@ import { Input, Label } from "@/components/ui/input";
 import { GOOGLE_ERRORS, GoogleButton, GoogleMark } from "@/components/auth/google-button";
 import { useToast } from "@/components/toast";
 import { api } from "@/lib/api-client";
+import { EmailText } from "@/components/email-text";
 
 interface Props {
   email: string;
@@ -173,7 +174,7 @@ export function SecurityPanel(p: Props) {
         <CardHeader>
           <div>
             <CardTitle className="flex flex-wrap items-center gap-2">Email {p.emailVerified ? <Status ok>Đã xác nhận</Status> : <Status ok={false}>Chưa xác nhận</Status>}</CardTitle>
-            <CardDescription>{p.email}</CardDescription>
+            <CardDescription><EmailText email={p.email} /></CardDescription>
           </div>
           <Mail className="h-5 w-5 text-headline" />
         </CardHeader>

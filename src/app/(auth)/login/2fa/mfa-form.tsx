@@ -8,6 +8,7 @@ import { safeNextPath } from "@/lib/auth/permissions";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
+import { EmailText } from "@/components/email-text";
 
 export function MfaForm({ email }: { email: string }) {
   const params = useSearchParams();
@@ -38,7 +39,7 @@ export function MfaForm({ email }: { email: string }) {
       <p className="mt-2 text-paragraph">
         {recovery ? "Nhập một mã khôi phục bạn đã lưu (mỗi mã dùng được một lần)." : "Mở ứng dụng xác thực trên điện thoại và nhập mã 6 số của Nova Academy."}
       </p>
-      <p className="mt-1 text-sm text-muted">{email}</p>
+      <p className="mt-1 text-sm text-muted"><EmailText email={email} /></p>
       <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
         <div>
           <Label htmlFor="mfa-code">{recovery ? "Mã khôi phục" : "Mã 6 số"}</Label>
