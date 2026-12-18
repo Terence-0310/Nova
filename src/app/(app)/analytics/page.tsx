@@ -32,7 +32,7 @@ export default async function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Progress & Motivation" title="Tiến độ & thành tích" description="Mọi con số ở đây được tính từ hoạt động học thật của bạn — không có gì được làm đẹp." />
+      <PageHeader title="Thành tích" />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map((t) => (
@@ -49,7 +49,6 @@ export default async function AnalyticsPage() {
           <CardHeader>
             <div>
               <CardTitle>Lịch hoạt động · 12 tuần</CardTitle>
-              <CardDescription>Mỗi ô là một ngày. Đậm hơn = học lâu hơn. Rê chuột để xem số phút.</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
@@ -60,7 +59,6 @@ export default async function AnalyticsPage() {
           <CardHeader>
             <div>
               <CardTitle>So với tuần trước</CardTitle>
-              <CardDescription>Cùng số ngày tính từ thứ Hai</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -82,13 +80,13 @@ export default async function AnalyticsPage() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader><div><CardTitle>Số phút học · 30 ngày</CardTitle><CardDescription>Đường gạch là mục tiêu ngày ({s.dailyGoalMinutes} phút)</CardDescription></div></CardHeader>
+          <CardHeader><div><CardTitle>Số phút học · 30 ngày</CardTitle><CardDescription>Mục tiêu {s.dailyGoalMinutes} phút/ngày</CardDescription></div></CardHeader>
           <CardContent><MinutesBarChart data={a.thirty.map((d, i) => ({ ...d, isToday: i === a.thirty.length - 1 }))} goal={s.dailyGoalMinutes} height={220} /></CardContent>
         </Card>
         <Card>
-          <CardHeader><div><CardTitle>Điểm kiểm tra theo lượt</CardTitle><CardDescription>Ngưỡng qua bài: {s.passScore}%</CardDescription></div></CardHeader>
+          <CardHeader><div><CardTitle>Điểm kiểm tra theo lượt</CardTitle><CardDescription>Qua bài: {s.passScore}%</CardDescription></div></CardHeader>
           <CardContent>
-            {a.quizScores.length ? <ScoreLineChart data={a.quizScores} passScore={s.passScore} /> : <EmptyState icon="ClipboardCheck" title="Chưa có lượt kiểm tra" description="Điểm của bạn sẽ hiện ở đây sau bài kiểm tra đầu tiên." className="py-8" />}
+            {a.quizScores.length ? <ScoreLineChart data={a.quizScores} passScore={s.passScore} /> : <EmptyState icon="ClipboardCheck" title="Chưa có lượt kiểm tra" className="py-8" />}
           </CardContent>
         </Card>
       </div>
@@ -125,7 +123,7 @@ export default async function AnalyticsPage() {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader><div><CardTitle>Thời gian theo hoạt động</CardTitle><CardDescription>Ghi nhận từ các phiên học</CardDescription></div></CardHeader>
+            <CardHeader><div><CardTitle>Thời gian theo hoạt động</CardTitle></div></CardHeader>
             <CardContent className="space-y-2.5">
               {a.timeByType.length === 0 && <p className="text-sm text-muted">Chưa có phiên học nào.</p>}
               {a.timeByType.sort((x, y) => y.minutes - x.minutes).map((t) => (

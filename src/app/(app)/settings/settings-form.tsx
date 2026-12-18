@@ -91,7 +91,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
   return (
     <div className="space-y-5">
       <Card>
-        <CardHeader><div><CardTitle>Hồ sơ</CardTitle><CardDescription>Nova dùng tên để chào bạn, mục tiêu để nhắc bạn vì sao bắt đầu.</CardDescription></div></CardHeader>
+        <CardHeader><div><CardTitle>Hồ sơ</CardTitle></div></CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div><Label htmlFor="name">Tên hiển thị</Label><Input id="name" value={form.name} maxLength={40} onChange={(e) => set("name", e.target.value)} /></div>
           <div><Label htmlFor="goal">Mục tiêu học</Label><Input id="goal" value={form.goal} maxLength={200} onChange={(e) => set("goal", e.target.value)} placeholder="VD: Xin thực tập Frontend" /></div>
@@ -99,7 +99,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
       </Card>
 
       <Card>
-        <CardHeader><div><CardTitle>Mục tiêu & nhịp học</CardTitle><CardDescription>Đặt mục tiêu vừa sức — dễ đạt mỗi ngày quan trọng hơn mục tiêu lớn.</CardDescription></div></CardHeader>
+        <CardHeader><div><CardTitle>Mục tiêu & nhịp học</CardTitle></div></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <div><Label htmlFor="dailyGoalMinutes">Phút học mỗi ngày</Label>{num("dailyGoalMinutes", 5, 240)}</div>
           <div><Label htmlFor="dailyGoalCards">Flashcards mỗi ngày</Label>{num("dailyGoalCards", 0, 200)}</div>
@@ -116,7 +116,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
       </Card>
 
       <Card>
-        <CardHeader><div><CardTitle>Giao diện & tập trung</CardTitle><CardDescription>Light mode được tối ưu theo bảng màu chính.</CardDescription></div></CardHeader>
+        <CardHeader><div><CardTitle>Giao diện & tập trung</CardTitle></div></CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Label>Chế độ màu</Label>
@@ -144,7 +144,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
       </div>
 
       <Card>
-        <CardHeader><div><CardTitle>Tài khoản</CardTitle><CardDescription>Dữ liệu học được lưu trên máy chủ theo tài khoản này — đăng nhập ở đâu cũng học tiếp được.</CardDescription></div><UserRound className="h-5 w-5 text-headline" /></CardHeader>
+        <CardHeader><div><CardTitle>Tài khoản</CardTitle></div><UserRound className="h-5 w-5 text-headline" /></CardHeader>
         <CardContent className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-secondary p-3 text-sm">
             <div>

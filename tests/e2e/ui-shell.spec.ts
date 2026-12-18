@@ -408,7 +408,7 @@ test.describe("NOVA Journey Map", () => {
     await expect(page.getByRole("heading", { name: "Hành trình của khóa học" })).toBeVisible();
     await expect(page.locator("[data-node]").first()).toBeVisible();
     // Dataset hiện chưa có KU PUBLISHED → trạng thái trống trung thực
-    await expect(page.getByText(/Chưa có đơn vị tri thức nào của khóa học này được kiểm duyệt/)).toBeVisible();
+    await expect(page.getByText("Chưa có nguồn đã duyệt.")).toBeVisible();
   });
 });
 

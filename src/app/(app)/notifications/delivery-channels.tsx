@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Mail, Send, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/toast";
 import { currentSubscription, disablePush, enablePush, pushSupported, secureContextOk } from "@/lib/push-client";
@@ -74,7 +74,6 @@ export function DeliveryChannels({ devices: initDevices, mail, emailReminders: i
       <CardHeader>
         <div>
           <CardTitle>Kênh nhận nhắc</CardTitle>
-          <CardDescription>Máy chủ xét lời nhắc mỗi phút, kể cả khi bạn không mở app.</CardDescription>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">

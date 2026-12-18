@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { getUser } from "@/features/user";
@@ -39,7 +40,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         browserNotifications: user.settings.browserNotifications,
       }}
     >
-      {children}
+      {/*
+        Nội dung trang stream thành một khối Suspense riêng: React chỉ hydrate khối này sau khi toàn bộ HTML của nó
+        đã tới (script $RC đứng sau phần HTML đó). Không có ranh giới này, khi máy chủ bận và HTML bị cắt thành nhiều
+        mảnh, dữ liệu RSC có thể tới trước phần HTML còn lại → React hydrate vào DOM còn thiếu → lỗi #418.
+        Chuyển trang phía client vẫn giữ trang cũ tới khi trang mới sẵn sàng (không hiện fallback).
+      */}
+      <Suspense fallback={null}>{children}</Suspense>
     </AppShell>
   );
 }

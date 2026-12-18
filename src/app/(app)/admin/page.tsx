@@ -46,7 +46,7 @@ export default async function AdminPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Admin" title="Quản trị" description={`${totalLessons} bài học trong hệ thống. Cập nhật nội dung: sửa prisma/content rồi chạy npm run db:seed (không ảnh hưởng tiến độ học).`} actions={<Link href="/admin/knowledge" className="text-sm font-semibold text-headline underline">Kho tri thức →</Link>} />
+      <PageHeader title="Quản trị" description={`${totalLessons} bài học`} actions={<Link href="/admin/knowledge" className="text-sm font-semibold text-headline underline">Kho tri thức →</Link>} />
       <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-5">
         {stats.map((s) => (
           <Card key={s.l} className="p-4">

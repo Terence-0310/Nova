@@ -64,7 +64,7 @@ export function PathView({ data }: { data: PathData }) {
             </p>
           </div>
           <Progress value={s.percent} size="lg" className="mt-3" label="Tiến độ lộ trình đồ án" />
-          <p className="mt-2 text-xs text-muted">Điểm đồ án cộng từ các mục đã xong trong lộ trình này: bài và lab tính theo số phút, boss theo điểm riêng. XP và cấp độ chung nằm ở trang Phần thưởng.</p>
+          <p className="mt-2 text-xs text-muted">Bài và lab tính theo phút, boss theo điểm riêng.</p>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-muted">Phạm vi:</span>
             {[

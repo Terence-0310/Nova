@@ -30,9 +30,7 @@ export default async function RoadmapPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="NOVA Journey"
-        title="Hành trình của tôi"
-        description="Mỗi chặng là một bài 7–13 phút. Chỉ cần biết bước tiếp theo — bản đồ giữ phần còn lại cho bạn."
+        title="Hành trình"
         actions={<TrackSwitcher value={r.activeTrack} />}
       />
 

@@ -212,7 +212,7 @@ export function LessonPlayer({
                     {p.done ? " ✓" : ""}
                   </span>
                 ))}
-                {lesson.prerequisites.some((p) => !p.done) && <p className="mt-1 text-muted">Không bắt buộc — bạn vẫn có thể học bài này ngay, nhưng học trước sẽ dễ hơn.</p>}
+                {lesson.prerequisites.some((p) => !p.done) && <p className="mt-1 text-muted">Không bắt buộc.</p>}
               </div>
             )}
             {lesson.source && (
@@ -289,7 +289,7 @@ export function LessonPlayer({
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs text-muted">Nội dung bài do NOVA tự viết; các liên kết trên là tài liệu gốc đã được quản trị viên duyệt để đối chiếu.</p>
+                <p className="mt-3 text-xs text-muted">Nội dung do NOVA viết; liên kết là tài liệu gốc đã duyệt.</p>
               </div>
             )}
           </div>
@@ -448,7 +448,7 @@ export function LessonPlayer({
             </div>
             <div className="rounded-2xl bg-secondary p-4 text-sm">
               <p className="font-semibold text-headline">Mẹo tập trung</p>
-              <p className="mt-1 text-paragraph">Bật chế độ tập trung để ẩn mọi thứ khác, hoặc mở phòng Pomodoro 25 phút.</p>
+              <p className="mt-1 text-paragraph">Ẩn mọi thứ khác hoặc mở Pomodoro 25 phút.</p>
               <Link href={`/focus?lesson=${lesson.slug}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-3")} onClick={() => router.prefetch("/focus")}>
                 <Timer /> Mở phòng tập trung
               </Link>

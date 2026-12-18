@@ -15,9 +15,7 @@ export default async function PathPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Đồ án Nova"
-        title="Lộ trình đồ án Nova"
-        description="11 chặng từ nghiệp vụ marketplace tới bảo vệ đồ án. Mỗi chặng có câu hỏi khởi động, bài học, lab trên máy, boss cuối chặng và câu hỏi vấn đáp."
+        title="Đồ án Nova"
       />
       <PathView data={data} />
     </div>

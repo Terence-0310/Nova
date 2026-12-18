@@ -30,9 +30,8 @@ export default async function QuizPage({ params }: { params: Promise<{ slug: str
         <ArrowLeft className="h-4 w-4" /> Về bài học
       </Link>
       <PageHeader
-        eyebrow="Bài kiểm tra"
         title={lesson.title}
-        description={progress?.attempts ? `Cao nhất ${progress.bestScore}% · gần nhất ${progress.lastScore}% · ${progress.attempts} lượt` : "5 câu ngắn, chấm điểm ngay, có giải thích từng câu."}
+        description={progress?.attempts ? `Cao nhất ${progress.bestScore}% · gần nhất ${progress.lastScore}% · ${progress.attempts} lượt` : undefined}
       />
       <QuizRunner
         quizId={lesson.quiz.id}

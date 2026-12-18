@@ -103,7 +103,7 @@ export function SecurityPanel(p: Props) {
         <CardHeader>
           <div>
             <CardTitle className="flex flex-wrap items-center gap-2">Xác thực hai lớp {p.mfa ? <Status ok>Đang bật</Status> : <Status ok={false}>Chưa bật</Status>}</CardTitle>
-            <CardDescription>Đăng nhập cần thêm mã 6 số từ ứng dụng trên điện thoại (Google Authenticator, Microsoft Authenticator…). Lộ mật khẩu cũng không ai vào được tài khoản.{p.isAdmin && " Bắt buộc với quản trị viên."}</CardDescription>
+            <CardDescription>Mã 6 số từ ứng dụng xác thực.{p.isAdmin && " Bắt buộc với quản trị viên."}</CardDescription>
           </div>
           <ShieldCheck className="h-5 w-5 text-headline" />
         </CardHeader>
@@ -173,7 +173,7 @@ export function SecurityPanel(p: Props) {
         <CardHeader>
           <div>
             <CardTitle className="flex flex-wrap items-center gap-2">Email {p.emailVerified ? <Status ok>Đã xác nhận</Status> : <Status ok={false}>Chưa xác nhận</Status>}</CardTitle>
-            <CardDescription>{p.email} — nơi nhận nhắc học và liên kết đặt lại mật khẩu. Nova chỉ gửi nhắc học tới email đã xác nhận.</CardDescription>
+            <CardDescription>{p.email}</CardDescription>
           </div>
           <Mail className="h-5 w-5 text-headline" />
         </CardHeader>
@@ -193,7 +193,6 @@ export function SecurityPanel(p: Props) {
         <CardHeader>
           <div>
             <CardTitle className="flex flex-wrap items-center gap-2">Đăng nhập bằng Google {p.google.linked ? <Status ok>Đã liên kết</Status> : null}</CardTitle>
-            <CardDescription>Đăng nhập nhanh bằng tài khoản Google. Nếu đã bật xác thực hai lớp, vẫn phải nhập mã 6 số.</CardDescription>
           </div>
           <GoogleMark className="h-5 w-5" />
         </CardHeader>

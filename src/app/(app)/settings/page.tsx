@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   const sessions = await prisma.authSession.count({ where: { userId: user.id, expiresAt: { gt: new Date() } } });
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader eyebrow="Settings" title="Cài đặt" description="Mọi thay đổi được lưu ngay vào tài khoản của bạn." />
+      <PageHeader title="Cài đặt" />
       <SettingsForm
         user={{ name: user.name, goal: user.goal }}
         settings={user.settings}

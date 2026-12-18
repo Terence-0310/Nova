@@ -17,7 +17,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-3xl">
       <Link href="/settings" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-headline"><ArrowLeft className="h-4 w-4" /> Cài đặt</Link>
-      <PageHeader eyebrow="Security" title="Bảo mật đăng nhập" description="Xác thực hai lớp, xác nhận email và đăng nhập bằng Google." />
+      <PageHeader title="Bảo mật" />
       <SecurityPanel
         email={user.email}
         isAdmin={permissionsOf(user.role).length > 0}

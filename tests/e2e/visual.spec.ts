@@ -61,6 +61,8 @@ async function login(page: Page) {
 async function settle(page: Page) {
   // Không còn skeleton toàn cục (loading.tsx đã bỏ vì React giữ fallback tối thiểu ~300ms); kiểm để không ai thêm lại
   await expect(page.locator("[data-loading]")).toHaveCount(0);
+  // Nội dung trang stream trong một khối Suspense: chờ React hiện xong mọi khối (div ẩn "S:*" đã được hoán vào)
+  await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"]'));
   const stuck = await page.evaluate(async () => {
     const pending = document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity);
     const done = Promise.all(pending.map((a) => a.finished.catch(() => undefined))).then(() => true);

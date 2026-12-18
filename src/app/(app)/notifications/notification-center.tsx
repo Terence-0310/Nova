@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BellOff, BellRing, CheckCheck, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select, Switch } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
@@ -94,7 +94,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
           </div>
         </div>
         {list.length === 0 ? (
-          <EmptyState icon="BellRing" title="Không có thông báo" description="Khi tới giờ nhắc hoặc bạn mở khóa thành tích, thông báo sẽ xuất hiện ở đây." />
+          <EmptyState icon="BellRing" title="Không có thông báo" />
         ) : (
           <Card className="divide-y divide-line overflow-hidden">
             {list.map((n) => (
@@ -127,7 +127,6 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
           <CardHeader>
             <div>
               <CardTitle>Cài đặt nhắc học</CardTitle>
-              <CardDescription>Chỉ nhắc khi cần, tối đa số lần bạn cho phép mỗi ngày.</CardDescription>
             </div>
             {settings.remindersEnabled ? <BellRing className="h-5 w-5 text-headline" /> : <BellOff className="h-5 w-5 text-muted" />}
           </CardHeader>
@@ -143,7 +142,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
               </Select>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <div><p className="text-sm font-semibold text-headline">Thông báo hệ điều hành</p><p className="text-xs text-muted">Popup khi tab đang mở nhưng bạn ở cửa sổ khác (thiết bị chưa bật thông báo đẩy)</p></div>
+              <div><p className="text-sm font-semibold text-headline">Thông báo hệ điều hành</p><p className="text-xs text-muted">Hiện popup khi bạn ở cửa sổ khác</p></div>
               {settings.browserNotifications ? (
                 <Switch checked onChange={() => patchSettings({ browserNotifications: false })} label="Thông báo hệ điều hành" />
               ) : (
@@ -158,7 +157,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
 
         <Card>
           <CardHeader>
-            <div><CardTitle>Lịch nhắc</CardTitle><CardDescription>Mỗi lịch nhắc tối đa 1 lần/ngày.</CardDescription></div>
+            <div><CardTitle>Lịch nhắc</CardTitle></div>
             <Button size="sm" variant="secondary" onClick={() => setAdding({ type: "STUDY_TIME", time: "20:00", label: "" })}><Plus /> Thêm</Button>
           </CardHeader>
           <CardContent className="space-y-3">

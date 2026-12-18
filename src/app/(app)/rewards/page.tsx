@@ -45,9 +45,7 @@ export default async function RewardsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Trung tâm phần thưởng"
-        title="Mỗi bước nhỏ đều được ghi nhận"
-        description="XP ghi nhận hoạt động học. Nova Stars dành cho các cột mốc và có thể đổi lấy Khiên chuỗi. Tất cả chỉ đến từ việc học thật — không có thưởng cho đăng nhập."
+        title="Phần thưởng"
       />
 
       {/* Số dư */}
@@ -116,8 +114,8 @@ export default async function RewardsPage() {
                 </span>
               </div>
               <ul className="mt-2 space-y-1 text-sm text-paragraph">
-                <li>Mỗi khiên giữ chuỗi qua <b className="text-headline">1 ngày</b> bạn lỡ học. Ngày đó không được tính là ngày học.</li>
-                <li>Khiên chỉ được dùng khi bạn <b className="text-headline">quay lại học</b>, và chỉ khi đủ khiên cho mọi ngày đã lỡ. Không đủ thì chuỗi bắt đầu lại và bạn vẫn giữ khiên.</li>
+                <li>Mỗi khiên giữ chuỗi qua <b className="text-headline">1 ngày</b> lỡ học.</li>
+                <li>Dùng khi bạn <b className="text-headline">quay lại học</b> và đủ khiên cho mọi ngày đã lỡ.</li>
                 <li>Giữ tối đa {SHIELD_MAX_OWNED} khiên cùng lúc.</li>
               </ul>
               <div className="mt-4">
@@ -140,7 +138,7 @@ export default async function RewardsPage() {
             <div>
               <CardTitle>Nhiệm vụ hôm nay</CardTitle>
               <CardDescription>
-                Đã xong {doneQuests}/{r.quests.length}. Xong cả 3 được thêm {REWARD_VALUES.questAllStars} sao.
+                {doneQuests}/{r.quests.length} · xong cả 3: +{REWARD_VALUES.questAllStars} sao
               </CardDescription>
             </div>
           </CardHeader>
@@ -164,7 +162,6 @@ export default async function RewardsPage() {
           <CardHeader>
             <div>
               <CardTitle>Cách nhận thưởng</CardTitle>
-              <CardDescription>Mỗi phần thưởng chỉ được cộng một lần.</CardDescription>
             </div>
           </CardHeader>
           <CardContent>
@@ -194,12 +191,11 @@ export default async function RewardsPage() {
         <CardHeader>
           <div>
             <CardTitle>Lịch sử gần đây</CardTitle>
-            <CardDescription>Nhận và dùng, ghi từ sổ cái phần thưởng của tài khoản này.</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
           {r.recent.length === 0 ? (
-            <EmptyState icon="Gift" title="Chưa có phần thưởng nào" description="Hoàn thành một phần bài học để nhận XP đầu tiên." className="py-6" />
+            <EmptyState icon="Gift" title="Chưa có phần thưởng nào" className="py-6" />
           ) : (
             <ul className="divide-y divide-line" data-testid="reward-history">
               {r.recent.map((e) => (

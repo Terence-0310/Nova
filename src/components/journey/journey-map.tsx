@@ -137,7 +137,7 @@ export function JourneyMap({ modules, currentLessonId, sectionCount, selectable 
   const close = useCallback(() => setSelected(null), []);
 
   if (!module) {
-    return <EmptyState icon="Map" title="Chưa có khóa học trong lộ trình này" description="Khi có module được xuất bản, hành trình sẽ hiện ở đây." />;
+    return <EmptyState icon="Map" title="Chưa có khóa học trong lộ trình này" />;
   }
 
   return (
@@ -161,7 +161,7 @@ export function JourneyMap({ modules, currentLessonId, sectionCount, selectable 
       <ChapterSelector chapters={journey.chapters} active={activeChapter} onSelect={selectChapter} />
 
       {journey.nodes.length === 0 ? (
-        <EmptyState icon="BookOpen" title="Khóa học này chưa có bài" description="Nội dung sẽ xuất hiện khi bài học được thêm vào." />
+        <EmptyState icon="BookOpen" title="Khóa học này chưa có bài" />
       ) : view === "list" ? (
         <div className="rounded-[var(--radius-card)] border border-line bg-surface p-4 sm:p-5">
           <JourneyListView nodes={journey.nodes} chapters={journey.chapters} />

@@ -43,9 +43,7 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
   return (
     <div>
       <PageHeader
-        eyebrow="Mistake Notebook"
         title="Sổ lỗi sai"
-        description="Câu sai được tự động lưu ở đây. Lỗi sai không phải thất bại — nó là bản đồ chỉ chỗ cần ôn."
         actions={
           openCount > 0 && (
             <Link href="/quiz/mistakes" className={buttonVariants({})}>

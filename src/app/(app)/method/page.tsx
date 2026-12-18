@@ -5,7 +5,7 @@ import { getMethodReport } from "@/features/method";
 import { getRoadmap } from "@/features/progress";
 import { METHOD_STEPS, type HabitLevel } from "@/lib/method";
 import { PageHeader } from "@/components/ui/page-header";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { ProgressRing } from "@/components/ui/progress";
@@ -26,13 +26,6 @@ const SESSION = [
   { min: "3–5'", title: "Làm quiz cuối bài", body: "Chưa đạt điểm qua bài thì đọc lời giải, câu sai tự vào Sổ lỗi sai.", href: "/roadmap" },
   { min: "2'", title: "Dạy lại & phản tư", body: "Viết 3–5 câu giải thích lại bằng lời của bạn, hoặc phản tư nhanh trên Tổng quan.", href: "/" },
 ];
-
-const WEEK = [
-  { title: "Các ngày học", body: "Làm vòng 4 bước ở trên theo kế hoạch 7 ngày trên trang Tổng quan." },
-  { title: "Một buổi trong tuần", body: "Làm lại toàn bộ Sổ lỗi sai và các bài đang “Cần ôn”." },
-  { title: "Cuối tuần", body: "Xem Tiến độ & thành tích, chỉnh mục tiêu cho vừa sức. Với đồ án Nova: thử hạ boss của chặng." },
-];
-
 export default async function MethodPage() {
   const user = await getUser();
   const [report, roadmap] = await Promise.all([getMethodReport(user.id), getRoadmap(user.id)]);
@@ -41,16 +34,13 @@ export default async function MethodPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <PageHeader
-        eyebrow="Phương pháp"
-        title="Học thế nào cho chắc, không chỉ học cho xong"
-        description="Mọi tính năng của Nova Academy đều phục vụ một vòng lặp học tập dựa trên khoa học nhận thức: đoán trước, học từng bước nhỏ, tự kiểm tra, dạy lại và ôn ngắt quãng."
+        title="Phương pháp học"
       />
 
       <Card data-testid="habit-report">
         <CardHeader>
           <div>
-            <CardTitle>Bạn đang áp dụng phương pháp tới đâu?</CardTitle>
-            <CardDescription>Tính từ dữ liệu học thật của bạn trong 7–28 ngày gần nhất.</CardDescription>
+            <CardTitle>Thói quen học</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="grid gap-5 md:grid-cols-[auto_1fr] md:items-center">
@@ -70,7 +60,6 @@ export default async function MethodPage() {
                   <Badge tone={LEVEL[h.level].tone}>{LEVEL[h.level].label}</Badge>
                 </div>
                 <p className="mt-1 text-sm text-paragraph">{h.value}</p>
-                {h.level !== "good" && <p className="mt-1 text-xs text-muted">💡 {h.tip}</p>}
               </li>
             ))}
           </ul>
@@ -78,14 +67,14 @@ export default async function MethodPage() {
         {weakest.length > 0 && (
           <CardContent>
             <p className="rounded-xl bg-brand-soft/60 p-3 text-sm text-headline">
-              Tuần này chỉ cần cải thiện <b>một</b> thói quen: <b>{weakest[0].label.toLowerCase()}</b>. {weakest[0].tip}
+              Tuần này tập trung: <b>{weakest[0].label.toLowerCase()}</b>. {weakest[0].tip}
             </p>
           </CardContent>
         )}
       </Card>
 
       <section>
-        <h2 className="mb-3 font-display text-xl font-bold text-headline">Một buổi học chuẩn (~15–20 phút)</h2>
+        <h2 className="mb-3 font-display text-xl font-bold text-headline">Một buổi học (~15–20 phút)</h2>
         <ol className="grid gap-3 md:grid-cols-4">
           {SESSION.map((s, i) => (
             <li key={s.title}>
@@ -103,7 +92,7 @@ export default async function MethodPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 font-display text-xl font-bold text-headline">8 nguyên tắc & nơi chúng xuất hiện trong ứng dụng</h2>
+        <h2 className="mb-3 font-display text-xl font-bold text-headline">8 nguyên tắc</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {METHOD_STEPS.map((m) => (
             <Card key={m.key} id={m.key} className="scroll-mt-24 p-4">
@@ -114,12 +103,6 @@ export default async function MethodPage() {
                 <div className="space-y-1 text-sm">
                   <p className="font-display text-base font-bold text-headline">{m.title}</p>
                   <p className="text-paragraph">{m.what}</p>
-                  <p className="text-muted">
-                    <b className="text-headline">Vì sao:</b> {m.why}
-                  </p>
-                  <p className="text-muted">
-                    <b className="text-headline">Trong Nova:</b> {m.where}
-                  </p>
                 </div>
               </div>
             </Card>
@@ -127,33 +110,11 @@ export default async function MethodPage() {
         </div>
       </section>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
+      <Card>
           <CardHeader>
-            <div>
-              <CardTitle>Nhịp học mỗi tuần</CardTitle>
-              <CardDescription>Đặt số ngày học/tuần trong Cài đặt – kế hoạch 7 ngày tự xếp theo đó.</CardDescription>
-            </div>
+            <CardTitle>Hai lộ trình</CardTitle>
           </CardHeader>
-          <CardContent>
-            <ul className="space-y-2 text-sm">
-              {WEEK.map((w) => (
-                <li key={w.title} className="rounded-xl border border-line p-3">
-                  <p className="font-semibold text-headline">{w.title}</p>
-                  <p className="text-paragraph">{w.body}</p>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Hai lộ trình</CardTitle>
-              <CardDescription>Chọn một để tập trung; đổi bất cứ lúc nào.</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
+          <CardContent className="grid gap-3 text-sm md:grid-cols-2">
             {roadmap.tracks.map((t) => (
               <div key={t.id} className={cn("rounded-xl border p-3", t.active ? "border-stroke bg-brand-soft/40" : "border-line")}>
                 <p className="flex items-center justify-between font-semibold text-headline">
@@ -165,7 +126,7 @@ export default async function MethodPage() {
                 </p>
               </div>
             ))}
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1 md:col-span-2">
               <Link href="/roadmap" className={buttonVariants({ size: "sm" })}>
                 Xem lộ trình <ArrowRight />
               </Link>
@@ -175,7 +136,6 @@ export default async function MethodPage() {
             </div>
           </CardContent>
         </Card>
-      </div>
     </div>
   );
 }

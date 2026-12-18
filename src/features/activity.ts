@@ -4,6 +4,21 @@ import { evaluateAchievements } from "./achievements";
 import { syncRewards } from "./rewards";
 import { applyShields, getStreakView } from "./streak-shield";
 
+/**
+ * `upsert` với `update: {}` của Prisma đọc trước rồi mới chèn: hai request đồng thời (hai tab, hai lần gọi API
+ * cùng lúc) có thể cùng chèn và một bên dính lỗi unique P2002. Khi đó bản ghi đã có → đọc lại là đủ.
+ */
+async function upsertOnce<T>(upsert: () => Promise<T>, find: () => Promise<T | null>): Promise<T> {
+  try {
+    return await upsert();
+  } catch (e) {
+    if ((e as { code?: string })?.code !== "P2002") throw e;
+    const found = await find();
+    if (!found) throw e;
+    return found;
+  }
+}
+
 export interface ActivityDelta {
   seconds?: number;
   lessonsCompleted?: number;
@@ -19,11 +34,10 @@ export interface ActivityDelta {
  */
 export async function recordActivity(userId: number, delta: ActivityDelta) {
   const date = dayKey();
-  const rec = await prisma.streakRecord.upsert({
-    where: { userId_date: { userId, date } },
-    create: { userId, date },
-    update: {},
-  });
+  const rec = await upsertOnce(
+    () => prisma.streakRecord.upsert({ where: { userId_date: { userId, date } }, create: { userId, date }, update: {} }),
+    () => prisma.streakRecord.findUnique({ where: { userId_date: { userId, date } } }),
+  );
 
   const totalSec = rec.secondsBuffer + Math.max(0, Math.round(delta.seconds ?? 0));
   const addMinutes = Math.floor(totalSec / 60);
@@ -56,16 +70,20 @@ export async function recordActivity(userId: number, delta: ActivityDelta) {
 export async function ensureDailyGoal(userId: number) {
   const date = dayKey();
   const settings = await prisma.userSettings.findUnique({ where: { userId } });
-  return prisma.dailyGoal.upsert({
-    where: { userId_date: { userId, date } },
-    create: {
-      userId,
-      date,
-      targetMinutes: settings?.dailyGoalMinutes ?? 20,
-      targetCards: settings?.dailyGoalCards ?? 10,
-    },
-    update: {},
-  });
+  return upsertOnce(
+    () =>
+      prisma.dailyGoal.upsert({
+        where: { userId_date: { userId, date } },
+        create: {
+          userId,
+          date,
+          targetMinutes: settings?.dailyGoalMinutes ?? 20,
+          targetCards: settings?.dailyGoalCards ?? 10,
+        },
+        update: {},
+      }),
+    () => prisma.dailyGoal.findUnique({ where: { userId_date: { userId, date } } }),
+  );
 }
 
 async function checkDailyGoal(userId: number, minutes: number, cards: number) {

@@ -156,7 +156,7 @@ test("lộ trình đồ án Nova: boss cần đủ tiêu chí, lab đánh dấu 
   await login(page);
   await page.goto("/path");
   await page.waitForLoadState("networkidle");
-  await expect(page.getByRole("heading", { name: "Lộ trình đồ án Nova" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Đồ án Nova", level: 1 })).toBeVisible();
   await expect(page.getByText("Khởi động: Nova trong 60 giây")).toBeVisible();
   const early = await page.request.post("/api/path", { data: { key: "V00-boss", done: true } });
   expect(early.status()).toBe(400);
@@ -239,7 +239,7 @@ test("chọn lộ trình, kế hoạch 7 ngày và trang phương pháp", async 
   await expect(page.getByRole("radio", { name: "Đồ án Nova" })).toHaveAttribute("aria-checked", "true");
   await expect(page.getByRole("heading", { name: "Đồ án Nova", level: 2 })).toBeVisible();
   await page.goto("/");
-  await expect(page.getByTestId("week-plan")).toContainText("Kế hoạch 7 ngày · Đồ án Nova");
+  await expect(page.getByTestId("week-plan")).toContainText("Đồ án Nova · ");
   await expect(page.getByTestId("week-plan")).toContainText("Hôm nay");
   await page.goto("/method");
   await expect(page.getByTestId("habit-report")).toContainText("Học đều");

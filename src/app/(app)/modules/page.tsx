@@ -33,7 +33,7 @@ export default async function ModulesPage() {
   }));
   return (
     <div>
-      <PageHeader eyebrow="Thư viện khóa học" title="Khám phá khóa học" description={`${r.modules.length} khóa · ${r.totalLessons} bài học ngắn, đi thẳng vào trọng tâm. Đã ghi danh ${enrolled.size} khóa.`} />
+      <PageHeader title="Khóa học" description={`${r.modules.length} khóa · ${r.totalLessons} bài`} />
       <CourseCatalog modules={modules} trackTitles={{ FOUNDATION: TRACKS.FOUNDATION.title, NOVA: TRACKS.NOVA.title }} />
     </div>
   );

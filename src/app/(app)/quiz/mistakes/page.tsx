@@ -26,9 +26,9 @@ export default async function MistakeQuizPage({ searchParams }: { searchParams: 
       <Link href="/mistakes" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-headline">
         <ArrowLeft className="h-4 w-4" /> Sổ lỗi sai
       </Link>
-      <PageHeader eyebrow="Mini test" title="Ôn lại phần đã sai" description="Trả lời đúng câu nào → lỗi đó được đánh dấu đã khắc phục. Sai lần nữa cũng không sao, nó sẽ quay lại sau." />
+      <PageHeader title="Ôn lại phần đã sai" />
       {mistakes.length === 0 ? (
-        <EmptyState icon="ShieldCheck" title="Không còn lỗi sai nào cần ôn" description="Bạn đã khắc phục hết. Thật đáng tự hào!" action={<Link href="/" className={buttonVariants({})}>Về tổng quan</Link>} />
+        <EmptyState icon="ShieldCheck" title="Không còn lỗi sai nào cần ôn" action={<Link href="/" className={buttonVariants({})}>Về tổng quan</Link>} />
       ) : (
         <QuizRunner
           mode="MISTAKE_REVIEW"

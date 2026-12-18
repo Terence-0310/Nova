@@ -70,7 +70,6 @@ export function ImportWizard() {
         <CardHeader>
           <div>
             <CardTitle>Bước 1 · Lấy dữ liệu từ trang cũ</CardTitle>
-            <CardDescription>Làm trên đúng trình duyệt bạn đã dùng để học các trang cũ.</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-4 text-sm text-paragraph">
@@ -103,7 +102,6 @@ export function ImportWizard() {
         <CardHeader>
           <div>
             <CardTitle>Bước 2 · Tải lên hoặc dán</CardTitle>
-            <CardDescription>Hệ thống kiểm tra trước, chưa ghi gì cho tới khi bạn xác nhận.</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="space-y-3">

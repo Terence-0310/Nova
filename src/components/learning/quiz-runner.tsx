@@ -111,7 +111,7 @@ export function QuizRunner({
           <h3 className="mt-3 font-display text-xl font-bold">{msg.title}</h3>
           <p className="mx-auto mt-1 max-w-md text-sm">{msg.body}</p>
           {mode === "MISTAKE_REVIEW" && result.fixed > 0 && <p className="mt-2 text-sm font-semibold">Đã khắc phục {result.fixed} lỗi sai</p>}
-          {mode === "KNOWLEDGE_PRACTICE" && <p className="mt-2 text-xs">Phần luyện tập kiểm chứng — không tính vào điểm bài và trạng thái “Đã vững”.</p>}
+          {mode === "KNOWLEDGE_PRACTICE" && <p className="mt-2 text-xs">Luyện tập thêm — không tính vào điểm bài và trạng thái “Đã vững”.</p>}
         </div>
 
         <div className="space-y-3">

@@ -45,9 +45,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   return (
     <div>
       <PageHeader
-        eyebrow="Active Recall · Spaced Repetition"
-        title={sp.quick ? "Quick win: 5 flashcards" : mode === "forgotten" ? "Ôn lại phần đã quên" : "Ôn flashcards"}
-        description={sp.quick ? "Chỉ 5 thẻ — khoảng 2 phút. Xong là bạn đã giữ được nhịp học hôm nay." : "Tự trả lời trong đầu → lật thẻ → chấm thật lòng. Nova sẽ tự lên lịch lần ôn tiếp theo."}
+        title={sp.quick ? "5 thẻ nhanh" : mode === "forgotten" ? "Ôn lại phần đã quên" : "Ôn flashcards"}
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0">

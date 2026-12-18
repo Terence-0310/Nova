@@ -168,7 +168,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
           <Card className="p-5">
             <h2 className="mb-2 font-display font-bold text-headline">Kiến thức nên có trước</h2>
             {external.size === 0 ? (
-              <p className="text-sm text-muted">Không yêu cầu bài từ khóa học khác — có thể bắt đầu ngay.</p>
+              <p className="text-sm text-muted">Có thể bắt đầu ngay.</p>
             ) : (
               <ul className="space-y-1.5 text-sm">
                 {[...external.values()].map((p) => (
@@ -189,7 +189,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
               <BookMarked className="h-5 w-5 text-brand-ink" aria-hidden /> Nguồn tham chiếu
             </h2>
             {sources.length === 0 ? (
-              <p className="text-sm text-muted">Chưa có đơn vị tri thức nào của khóa học này được kiểm duyệt và xuất bản, nên chưa hiển thị nguồn. Nguồn sẽ xuất hiện sau khi quản trị viên duyệt.</p>
+              <p className="text-sm text-muted">Chưa có nguồn đã duyệt.</p>
             ) : (
               <ul className="mt-2 space-y-3 text-sm">
                 {sources.map((s) => (

@@ -53,7 +53,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="mx-auto max-w-4xl">
-      <PageHeader eyebrow="Tìm kiếm" title={q ? `Kết quả cho “${q}”` : "Tìm trong Nova"} description={q ? `${total} kết quả trong khóa học, bài học, kiến thức đã xuất bản, ghi chú, flashcards và tài nguyên.` : "Gõ không dấu cũng được — ví dụ “vong lap”."} />
+      <PageHeader title={q ? `Kết quả cho “${q}”` : "Tìm trong Nova"} description={q ? `${total} kết quả` : undefined} />
       <form className="relative mb-6" action="/search">
         <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
         <input name="q" defaultValue={q} autoFocus placeholder="Tìm bài học, từ khóa, ghi chú…" aria-label="Từ khóa" className="h-14 w-full rounded-2xl border border-line bg-surface pl-12 pr-4 text-lg text-headline focus:border-brand-ink focus:outline-none focus:ring-4 focus:ring-brand" />
@@ -64,7 +64,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           {recentUnique.map((r) => <Link key={r} href={`/search?q=${encodeURIComponent(r)}`} className="rounded-full bg-brand-soft px-3 py-1 text-brand-ink hover:bg-brand">{r}</Link>)}
         </div>
       )}
-      {q && total === 0 && <EmptyState icon="SearchX" title="Chưa tìm thấy gì" description="Thử từ khóa ngắn hơn, hoặc kiểm tra chính tả. Bạn cũng có thể lưu ghi chú mới về chủ đề này." />}
+      {q && total === 0 && <EmptyState icon="SearchX" title="Chưa tìm thấy gì" description="Thử từ khóa ngắn hơn." />}
 
       {modules.length > 0 && (
         <section className="mb-6">

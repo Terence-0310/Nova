@@ -52,8 +52,7 @@ export default async function KnowledgeDashboard() {
 
   return (
     <div>
-      <PageHeader eyebrow="Admin · NOVA Knowledge Repository" title="Kho tri thức"
-        description="Nguồn, bằng chứng, kiểm thử và trạng thái kiểm duyệt của dữ liệu tri thức. Nội dung chưa được người duyệt chỉ hiển thị ở đây (chế độ preview), không đến tay người học."
+      <PageHeader title="Kho tri thức"
         actions={<Link href="/admin" className="text-sm font-semibold text-headline underline">← Quản trị</Link>} />
 
       {empty ? (

@@ -216,7 +216,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
             ))}
           </div>
           {notes.length === 0 ? (
-            <EmptyState icon="NotebookText" title={q ? "Không tìm thấy ghi chú phù hợp" : "Kho ghi chú đang chờ bạn"} description="Mỗi ghi chú bằng lời của bạn là một viên gạch kiến thức. Bắt đầu bằng 1 dòng thôi." action={<Button onClick={() => setEditing({ type: "NOTE", title: "", content: "" })}><Plus /> Viết ghi chú đầu tiên</Button>} />
+            <EmptyState icon="NotebookText" title={q ? "Không tìm thấy ghi chú phù hợp" : "Kho ghi chú đang chờ bạn"} action={<Button onClick={() => setEditing({ type: "NOTE", title: "", content: "" })}><Plus /> Viết ghi chú đầu tiên</Button>} />
           ) : (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {notes.map((n) => {
@@ -253,7 +253,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
 
       {tab === "resources" && (
         resources.length === 0 ? (
-          <EmptyState icon="Link2" title="Chưa có tài nguyên nào" description="Lưu link bài viết, video, tài liệu PDF trên máy… để không phải tìm lại." action={<Button onClick={() => setResForm({ type: "LINK", title: "", url: "", description: "", tags: "" })}><Plus /> Thêm tài nguyên</Button>} />
+          <EmptyState icon="Link2" title="Chưa có tài nguyên nào" action={<Button onClick={() => setResForm({ type: "LINK", title: "", url: "", description: "", tags: "" })}><Plus /> Thêm tài nguyên</Button>} />
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {resources.map((r) => (
@@ -284,7 +284,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
 
       {tab === "flashcards" && (
         cards.length === 0 ? (
-          <EmptyState icon="Layers" title="Chưa có flashcard nào trong lịch ôn" description="Học tới bước Flashcards của một bài, hoặc tự tạo thẻ của riêng bạn." />
+          <EmptyState icon="Layers" title="Chưa có flashcard nào trong lịch ôn" />
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {cards.map((c) => (
@@ -305,7 +305,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
 
       {tab === "bookmarks" && (
         bookmarks.length === 0 ? (
-          <EmptyState icon="Bookmark" title="Chưa đánh dấu bài nào" description="Bấm biểu tượng 🔖 trong bài học để lưu bài quan trọng vào đây." />
+          <EmptyState icon="Bookmark" title="Chưa đánh dấu bài nào" />
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {bookmarks.map((b) => (

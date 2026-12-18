@@ -15,7 +15,7 @@ export default async function NotificationsPage() {
   ]);
   return (
     <div>
-      <PageHeader eyebrow="Reminder & Notification" title="Nhắc nhở" description="Nova chỉ nhắc khi thật sự cần (chưa đạt mục tiêu, có thẻ đến hạn, có bài dở…) và không vượt quá số lần bạn cho phép." />
+      <PageHeader title="Nhắc nhở" />
       <NotificationCenter
         items={items.map((n) => ({ ...n, createdAt: n.createdAt.toISOString() }))}
         reminders={reminders}

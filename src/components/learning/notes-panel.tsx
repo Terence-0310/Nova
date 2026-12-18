@@ -103,7 +103,7 @@ export function NotesPanel({ lessonId, initial }: { lessonId: number; initial: N
         </div>
       )}
 
-      {notes.length === 0 && !open && <p className="text-sm text-muted">Chưa có ghi chú. Viết lại 1 ý bằng lời của bạn là cách nhớ tốt nhất.</p>}
+      {notes.length === 0 && !open && <p className="text-sm text-muted">Chưa có ghi chú.</p>}
       <div className="space-y-2">
         {notes.map((n) => (
           <div key={n.id} className="group rounded-xl border border-line bg-surface p-3">

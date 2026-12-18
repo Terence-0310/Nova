@@ -9,9 +9,8 @@ export default async function ImportPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <PageHeader
-        eyebrow="Chuyển dữ liệu"
-        title="Nhập tiến độ từ trang cũ"
-        description="Mang điểm quiz, bài đã xong, ghi chú, lỗi sai và tiến độ lộ trình từ 3 trang HTML cũ (lưu trong localStorage của trình duyệt) vào tài khoản. Chỉ gộp thêm, không xóa gì đã có."
+        title="Nhập tiến độ cũ"
+        description="Chỉ gộp thêm, không xóa dữ liệu đang có."
       />
       <ImportWizard />
     </div>
