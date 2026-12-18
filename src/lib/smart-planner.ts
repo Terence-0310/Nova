@@ -12,7 +12,7 @@
  *   5. Bài đang học dở, rồi bài tiếp theo trên lộ trình.
  * Việc học (2–5) chỉ xếp tới khi đủ mục tiêu phút/ngày, đã trừ phút đã học hôm nay và việc học đã xếp sẵn.
  */
-import { dayWindow, durationMinutes, findFreeSlot, minuteOfDay, overlaps, parseVN, plannerDay, type Interval, type Kind, type Priority, type StudyType } from "./planner";
+import { dayWindow, findFreeSlot, intervalOnDay, minuteOfDay, overlaps, parseVN, plannerDay, type Interval, type Kind, type Priority, type StudyType } from "./planner";
 
 export interface SmartInput {
   day: string;
@@ -67,7 +67,13 @@ export function suggestDay(input: SmartInput): Suggestion[] {
   const busy: Interval[] = input.scheduled.map((s) => ({ start: s.start, end: s.end }));
   const onDay = input.scheduled.filter((s) => overlaps({ start: s.start, end: s.end }, win));
   // Phút học đã cam kết hôm đó: việc học đã xếp giờ (đã xong thì đã nằm trong phút học thật, tránh đếm hai lần).
-  const plannedStudy = onDay.filter((s) => s.kind === "STUDY" && !s.done).reduce((m, s) => m + durationMinutes(s), 0);
+  // Chỉ tính phần nằm trong ngày (việc 23:47–00:13 chỉ có 13 phút thuộc ngày đầu).
+  const plannedStudy = onDay
+    .filter((s) => s.kind === "STUDY" && !s.done)
+    .reduce((m, s) => {
+      const part = intervalOnDay(s, day);
+      return m + (part ? part.endMinute - part.startMinute : 0);
+    }, 0);
   let budget = input.dailyGoalMinutes - plannedStudy - (plannerDay(now) === day ? input.studiedMinutesToday : 0);
 
   const taken = new Set(onDay.map((s) => (s.studyType === "FLASHCARDS" || s.studyType === "MISTAKES" ? s.studyType : s.lessonId ? `L${s.lessonId}` : "")));

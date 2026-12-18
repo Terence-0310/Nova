@@ -246,6 +246,15 @@ describe("Smart Planner", () => {
     const planned = { id: 5, kind: "STUDY" as const, studyType: "LESSON" as const, lessonId: 1, start: vn("2026-12-19T07:00").toISOString(), end: vn("2026-12-19T08:00").toISOString(), done: false };
     expect(suggestDay(input({ scheduled: [planned] }))).toEqual([]);
   });
+  it("việc học qua nửa đêm chỉ tính phần thuộc ngày đó vào mục tiêu", () => {
+    // 23:47 → 00:13: ngày 19 chỉ có 13 phút. Mục tiêu 20 → còn thiếu 7 phút nên vẫn gợi ý.
+    const night = { id: 5, kind: "STUDY" as const, studyType: null, lessonId: null, start: vn("2026-12-19T23:47").toISOString(), end: vn("2026-12-20T00:13").toISOString(), done: false };
+    expect(suggestDay(input({ dailyGoalMinutes: 20, scheduled: [night] })).length).toBeGreaterThan(0);
+    // Ngày 20 có 13 phút → còn thiếu 7
+    expect(suggestDay(input({ day: "2026-12-20", dailyGoalMinutes: 20, scheduled: [night] })).length).toBeGreaterThan(0);
+    // Mục tiêu 13 → ngày 19 đã đủ
+    expect(suggestDay(input({ dailyGoalMinutes: 13, scheduled: [night] }))).toEqual([]);
+  });
   it("không gợi ý giờ đã qua; ngày đã qua thì rỗng", () => {
     const s = suggestDay(input({ day: "2026-12-18", now: vn("2026-12-18T20:17") }));
     expect(localDateTime(s[0].start) >= "2026-12-18T20:20").toBe(true);

@@ -200,8 +200,8 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
                 <p className="flex items-center gap-1.5 text-sm font-bold text-headline"><Sparkles className="h-4 w-4 text-brand-ink" aria-hidden /> Gợi ý giờ học</p>
                 <label className="flex items-center gap-1.5 text-xs text-muted"><input type="checkbox" checked={showSuggest} onChange={(e) => setShowSuggest(e.target.checked)} /> Hiện trên lịch</label>
               </div>
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-muted">
-                Rảnh
+              <p className="mt-2 text-xs text-muted">Khung giờ rảnh</p>
+              <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                 <Input type="time" step={60} aria-label="Rảnh từ" value={win.from} className="h-8 min-w-0 flex-1 px-2" onChange={(e) => { const w = { ...win, from: e.target.value }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
                 –
                 <Input type="time" step={60} aria-label="Rảnh đến" value={win.to} className="h-8 min-w-0 flex-1 px-2" onChange={(e) => { const w = { ...win, to: e.target.value }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
