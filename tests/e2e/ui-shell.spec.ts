@@ -431,12 +431,34 @@ test("chuyển trang: không skeleton giữ 300ms; mạng nhanh không nhấp nh
   await expect(page).toHaveURL(/\/rewards$/);
   await expect(page.locator("[data-nav-progress]")).toHaveCount(0);
 
-  // Mạng nhanh: không hiện thanh nào
-  let flashed = false;
-  await page.exposeFunction("__navFlash", () => (flashed = true));
-  await page.evaluate(() => new MutationObserver(() => document.querySelector('[data-nav-progress="loading"]') && (window as unknown as { __navFlash: () => void }).__navFlash()).observe(document.body, { subtree: true, childList: true }));
+  // Không nhấp nháy: thanh chỉ được hiện khi điều hướng kéo dài quá 150ms (SHOW_AFTER_MS), và không hiện sau khi
+  // trang mới đã xong. Đo mốc thời gian ngay trong trình duyệt nên không phụ thuộc máy nhanh hay chậm
+  // (chạy song song, máy chủ bận thì điều hướng có thể quá 150ms và thanh hiện là đúng thiết kế).
+  type Marks = { clickAt?: number; barAt?: number; doneAt?: number };
+  await page.evaluate(() => {
+    const m: Marks = {};
+    (window as unknown as { __marks: Marks }).__marks = m;
+    document.addEventListener("click", () => (m.clickAt ??= performance.now()), true);
+    new MutationObserver(() => {
+      const now = performance.now();
+      if (m.clickAt === undefined) return;
+      if (m.barAt === undefined && document.querySelector('[data-nav-progress="loading"]')) m.barAt = now;
+      if (m.doneAt === undefined && location.pathname === "/settings" && document.querySelector("main h1")) m.doneAt = now;
+    }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await aside.getByRole("link", { name: /^Cài đặt/ }).click();
   await expect(page).toHaveURL(/\/settings$/);
   await expect(page.locator("main h1")).toBeVisible();
-  expect(flashed).toBe(false);
+  await expect(page.locator("[data-nav-progress]")).toHaveCount(0);
+  const m = await page.evaluate(() => (window as unknown as { __marks: Marks }).__marks);
+  expect(m.clickAt, "đã ghi nhận cú bấm").toBeDefined();
+  expect(m.doneAt, "đã ghi nhận trang mới").toBeDefined();
+  if (m.barAt !== undefined) {
+    // Có hiện thanh → phải sau ngưỡng 150ms (sai số đồng hồ 5ms) và trước khi trang mới xong
+    expect(m.barAt - m.clickAt!, "thanh hiện quá sớm").toBeGreaterThanOrEqual(145);
+    expect(m.barAt, "thanh hiện sau khi trang đã xong").toBeLessThanOrEqual(m.doneAt!);
+  } else {
+    // Không hiện thanh → điều hướng phải xong trong khoảng chờ (nếu chậm hơn mà không hiện thanh là lỗi)
+    expect(m.doneAt! - m.clickAt!, "điều hướng chậm nhưng không có thanh tiến trình").toBeLessThan(150 + 200);
+  }
 });
