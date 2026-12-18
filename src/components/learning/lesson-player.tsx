@@ -3,7 +3,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Bookmark, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, Focus, Lightbulb, ListChecks, Target, Timer } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookMarked, Bookmark, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, Focus, Lightbulb, ListChecks, Target, Timer } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -16,6 +16,7 @@ import { STATUS_META, type LessonStatus } from "@/lib/progress-logic";
 import { FlipCard } from "./flip-card";
 import { QuizRunner, type ClientQuestion } from "./quiz-runner";
 import { NotesPanel, type NoteItem } from "./notes-panel";
+import type { LessonReference } from "@/features/knowledge";
 import { useClockSeconds, useStudyTimer, type StudyClock } from "./use-study-timer";
 
 const SECTIONS = [
@@ -85,6 +86,10 @@ export interface LessonData {
   flashcards: { id: number; front: string; back: string }[];
   questions: ClientQuestion[];
   quizId: number | null;
+  /** Chỉ KU đã PUBLISHED (admin duyệt); rỗng thì không hiển thị khối nguồn. */
+  references: LessonReference[];
+  /** Câu hỏi kiểm chứng (tri thức đã PUBLISHED). Rỗng thì không hiện mục này. */
+  knowledgeQuestions: ClientQuestion[];
 }
 
 export function LessonPlayer({
@@ -260,6 +265,33 @@ export function LessonPlayer({
               </div>
               <p className="mt-2 text-xs text-muted">Tick đủ checklist + đạt ≥ 90% bài kiểm tra → bài được đánh dấu “Đã vững”.</p>
             </div>
+            {lesson.references.length > 0 && (
+              <div className="rounded-2xl border border-line p-5">
+                <p className="mb-3 flex items-center gap-2 font-display font-semibold text-headline">
+                  <BookMarked className="h-5 w-5" aria-hidden /> Nguồn tham chiếu
+                </p>
+                <ul className="space-y-4 text-sm">
+                  {lesson.references.map((u) => (
+                    <li key={u.kuId}>
+                      <p className="font-semibold text-headline">
+                        {u.title} <span className="font-normal text-muted">({u.termEn})</span>
+                      </p>
+                      <ul className="mt-1 space-y-1">
+                        {u.refs.map((r) => (
+                          <li key={r.url}>
+                            <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1 text-brand-ink hover:underline">
+                              {r.title}{r.heading ? ` — ${r.heading}` : ""} <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                            </a>
+                            {r.publisher && <span className="ml-1 text-xs text-muted">· {r.publisher}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs text-muted">Nội dung bài do NOVA tự viết; các liên kết trên là tài liệu gốc đã được quản trị viên duyệt để đối chiếu.</p>
+              </div>
+            )}
           </div>
         );
       case "flashcards": {
@@ -304,6 +336,7 @@ export function LessonPlayer({
               nextLessonSlug={nextLesson?.slug}
               onFinished={(r) => r.lesson && setStatus(r.lesson.status as LessonStatus)}
             />
+            {lesson.knowledgeQuestions.length > 0 && <KnowledgePractice lesson={lesson} />}
           </div>
         ) : (
           <p>Bài này chưa có bài kiểm tra.</p>
@@ -442,5 +475,31 @@ function ElapsedTime({ clock }: { clock: StudyClock }) {
     <span className="tabular-nums">
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
     </span>
+  );
+}
+
+/** Câu hỏi kiểm chứng: đã được quản trị viên duyệt và xuất bản, mỗi câu có nguồn và test thật. Không tính vào điểm bài. */
+function KnowledgePractice({ lesson }: { lesson: LessonData }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="mt-8 rounded-2xl border border-line p-5" aria-labelledby="kb-practice-title">
+      <h3 id="kb-practice-title" className="flex items-center gap-2 font-display font-semibold text-headline">
+        <BookMarked className="h-5 w-5" aria-hidden /> Câu hỏi kiểm chứng
+        <Badge tone="mint">{lesson.knowledgeQuestions.length} câu</Badge>
+      </h3>
+      <p className="mt-1 text-sm text-paragraph">
+        Câu hỏi từ kho tri thức đã được quản trị viên duyệt và xuất bản: mỗi câu gắn với tài liệu gốc, câu dự đoán output đã chạy thử trên PostgreSQL/SQLite thật.
+        Phần này để luyện thêm — <b>không tính vào điểm bài và trạng thái “Đã vững”</b>; câu sai vẫn được lưu vào Sổ lỗi sai.
+      </p>
+      {open ? (
+        <div className="mt-4">
+          <QuizRunner questions={lesson.knowledgeQuestions} quizId={lesson.quizId ?? undefined} lessonId={lesson.id} mode="KNOWLEDGE_PRACTICE" />
+        </div>
+      ) : (
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => setOpen(true)}>
+          Bắt đầu luyện tập
+        </Button>
+      )}
+    </section>
   );
 }

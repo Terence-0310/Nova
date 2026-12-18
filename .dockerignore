@@ -7,3 +7,5 @@ test-results
 playwright-report
 .env
 *.tsbuildinfo
+# Bản sao tài liệu nguồn chỉ dùng để kiểm chứng ở máy dev (licensing-policy) — không đưa vào image
+knowledge/raw-authorized

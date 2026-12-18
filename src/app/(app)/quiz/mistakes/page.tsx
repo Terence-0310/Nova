@@ -15,7 +15,7 @@ export default async function MistakeQuizPage({ searchParams }: { searchParams: 
   const { lesson } = await searchParams;
   const user = await getUser();
   const mistakes = await prisma.mistakeRecord.findMany({
-    where: { userId: user.id, resolved: false, ...(lesson ? { lesson: { slug: lesson } } : {}) },
+    where: { userId: user.id, resolved: false, question: { retiredAt: null }, ...(lesson ? { lesson: { slug: lesson } } : {}) },
     orderBy: [{ wrongCount: "desc" }, { lastWrongAt: "desc" }],
     take: 10,
     include: { question: true, lesson: { select: { title: true } } },

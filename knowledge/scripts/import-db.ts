@@ -12,13 +12,15 @@
  * - Không đụng bảng dữ liệu học của người dùng.
  */
 import { prisma } from "../../src/lib/db";
-import { loadAll, sha256, readJson, P } from "../lib/io";
+import { loadAll, readJson, P } from "../lib/io";
 import { runGate } from "./quality-gate";
+import { syncKnowledgeQuiz } from "../lib/quiz-sync";
+import { contentHashOf } from "../lib/content-hash";
 import type { ReviewStatus } from "../lib/schema";
 
 const DRY = process.argv.includes("--dry-run");
 const HUMAN: ReviewStatus[] = ["APPROVED", "PUBLISHED", "NEEDS_REVISION", "REJECTED"];
-const hashOf = (o: unknown) => sha256(JSON.stringify(o, (k, v) => (k === "review_status" ? undefined : v)));
+const hashOf = contentHashOf;
 
 async function main() {
   const d = loadAll();
@@ -122,6 +124,10 @@ async function main() {
     await prisma.knowledgeIngestionRun.update({ where: { id: run.id }, data: { status: "SUCCEEDED", finishedAt: new Date(), counts, log: log.join("\n") } });
     console.log(`✔ Đã nạp dataset ${manifest.dataset_version}: ${JSON.stringify(counts)}`);
     for (const l of log) console.log(`  ${l}`);
+    // Phương án B: câu hỏi PUBLISHED → QuizQuestion (source KNOWLEDGE); hết PUBLISHED → ẩn, không xóa.
+    const q = await syncKnowledgeQuiz(prisma);
+    console.log(`✔ Câu hỏi kiểm chứng trong quiz: ${q.published} đang hiển thị, ${q.retired} vừa ẩn${q.skipped.length ? `, bỏ qua ${q.skipped.length}` : ""}`);
+    for (const s of q.skipped) console.log(`  · ${s.questionId}: ${s.reason}`);
   } catch (e) {
     await prisma.knowledgeIngestionRun.update({ where: { id: run.id }, data: { status: "FAILED", finishedAt: new Date(), log: String(e) } });
     throw e;

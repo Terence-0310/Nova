@@ -44,7 +44,7 @@ export async function getDashboardData(userId: number) {
     prisma.userSettings.findUnique({ where: { userId } }),
     ensureDailyGoal(userId),
     prisma.flashcardState.count({ where: { userId, dueAt: { lte: now } } }),
-    prisma.mistakeRecord.findMany({ where: { userId, resolved: false }, include: { lesson: { select: { title: true, slug: true } } } }),
+    prisma.mistakeRecord.findMany({ where: { userId, resolved: false, question: { retiredAt: null } }, include: { lesson: { select: { title: true, slug: true } } } }),
     prisma.activityLog.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.userAchievement.count({ where: { userId } }),
     prisma.note.findFirst({ where: { userId, type: "REFLECTION", createdAt: { gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } } }),
@@ -164,7 +164,7 @@ export async function getAnalytics(userId: number) {
     quizScores: attempts.map((a, i) => ({
       n: i + 1,
       score: a.score,
-      label: a.kind === "MISTAKE_REVIEW" ? "Ôn lỗi sai" : a.quiz?.lesson.title ?? "Quiz",
+      label: a.kind === "MISTAKE_REVIEW" ? "Ôn lỗi sai" : a.kind === "KNOWLEDGE_PRACTICE" ? `Kiểm chứng · ${a.quiz?.lesson.title ?? ""}` : a.quiz?.lesson.title ?? "Quiz",
       date: a.createdAt.toLocaleDateString("vi-VN"),
     })),
     avgScore: attempts.length ? Math.round(attempts.reduce((s, a) => s + a.score, 0) / attempts.length) : null,

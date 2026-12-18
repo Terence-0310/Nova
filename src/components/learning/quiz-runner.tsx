@@ -22,6 +22,8 @@ export interface ClientQuestion {
   options: string[];
   topic: string;
   lessonTitle?: string;
+  /** Câu hỏi kiểm chứng: tài liệu gốc làm bằng chứng (hiện sau khi chấm). */
+  sources?: { url: string; title: string }[];
 }
 
 interface Result {
@@ -45,7 +47,7 @@ export function QuizRunner({
 }: {
   questions: ClientQuestion[];
   quizId?: number;
-  mode?: "LESSON" | "MISTAKE_REVIEW";
+  mode?: "LESSON" | "MISTAKE_REVIEW" | "KNOWLEDGE_PRACTICE";
   lessonId?: number;
   passScore?: number;
   nextLessonSlug?: string | null;
@@ -109,6 +111,7 @@ export function QuizRunner({
           <h3 className="mt-3 font-display text-xl font-bold">{msg.title}</h3>
           <p className="mx-auto mt-1 max-w-md text-sm">{msg.body}</p>
           {mode === "MISTAKE_REVIEW" && result.fixed > 0 && <p className="mt-2 text-sm font-semibold">Đã khắc phục {result.fixed} lỗi sai</p>}
+          {mode === "KNOWLEDGE_PRACTICE" && <p className="mt-2 text-xs">Phần luyện tập kiểm chứng — không tính vào điểm bài và trạng thái “Đã vững”.</p>}
         </div>
 
         <div className="space-y-3">
@@ -132,6 +135,17 @@ export function QuizRunner({
                       Đáp án đúng: <b className="text-headline">{r.correctDisplay}</b>
                     </p>
                     <p className="mt-2 rounded-xl bg-surface/80 p-2.5 text-sm text-paragraph">💡 {r.explanation}</p>
+                    {!!x.sources?.length && (
+                      <p className="mt-2 text-xs text-muted">
+                        Nguồn:{" "}
+                        {x.sources.map((s, si) => (
+                          <span key={s.url}>
+                            {si > 0 && " · "}
+                            <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-brand-ink hover:underline">{s.title}</a>
+                          </span>
+                        ))}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>

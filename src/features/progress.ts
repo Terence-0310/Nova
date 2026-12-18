@@ -165,7 +165,8 @@ export async function recomputeLessonStatus(userId: number, lessonId: number) {
     prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId, lessonId } } }),
     prisma.lesson.findUnique({ where: { id: lessonId }, select: { checklist: true } }),
     prisma.userSettings.findUnique({ where: { userId } }),
-    prisma.mistakeRecord.count({ where: { userId, lessonId, resolved: false } }),
+    // Chỉ lỗi ở câu quiz bài học mới ảnh hưởng trạng thái; câu kiểm chứng (KNOWLEDGE) không tính vào "Đã vững".
+    prisma.mistakeRecord.count({ where: { userId, lessonId, resolved: false, question: { source: "LESSON", retiredAt: null } } }),
   ]);
   if (!p || !lesson) return null;
   const checklistLen = parseJson<string[]>(lesson.checklist, []).length;

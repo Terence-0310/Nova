@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 /** Dựng database riêng nova_e2e (cùng cụm PostgreSQL của .env) rồi chạy server cổng 3100 cho Playwright (dev, hoặc production khi E2E_PROD=1). */
 import { execFileSync, execSync, spawn } from "node:child_process";
+import os from "node:os";
+import path from "node:path";
 import { e2eDatabaseUrl, libpqUrl, pgTool } from "./pg-tools.mjs";
 
 const e2e = new URL(e2eDatabaseUrl());
@@ -9,9 +11,13 @@ admin.pathname = "/postgres";
 for (const sql of ["DROP DATABASE IF EXISTS nova_e2e WITH (FORCE)", "CREATE DATABASE nova_e2e"]) {
   execFileSync(pgTool("psql"), [admin.toString(), "-v", "ON_ERROR_STOP=1", "-qc", sql], { stdio: "inherit" });
 }
-const env = { ...process.env, DATABASE_URL: e2e.toString(), NEXT_DIST_DIR: ".next-e2e", ADMIN_EMAIL: "", ADMIN_PASSWORD: "", SCHEDULER: "off", SMTP_USER: "", SMTP_PASS: "", PUBLIC_URL: "" };
+const env = { ...process.env, DATABASE_URL: e2e.toString(), NEXT_DIST_DIR: ".next-e2e", ADMIN_EMAIL: "", ADMIN_PASSWORD: "", SCHEDULER: "off", SMTP_USER: "", SMTP_PASS: "", PUBLIC_URL: "",
+  // Biên bản kiểm chứng AI dành riêng cho E2E (tests/e2e/knowledge-bulk.spec.ts tự ghi), không dùng file thật trong knowledge/reports
+  KB_AI_VERIFICATION_FILE: path.join(os.tmpdir(), "nova-e2e-ai-verification.json") };
 execSync("npx prisma migrate deploy", { stdio: "inherit", env, shell: true });
 execSync("npx tsx prisma/seed.ts --demo", { stdio: "inherit", env, shell: true });
+// Nạp dataset tri thức (qua quality gate, như production) để test được luồng kiểm duyệt → câu hỏi kiểm chứng.
+execSync("npx tsx knowledge/scripts/import-db.ts", { stdio: "inherit", env, shell: true });
 // Như sau migration thật: ghi phần thưởng cho tiến độ có sẵn của tài khoản demo
 execSync("npx tsx scripts/rewards-backfill.ts", { stdio: "inherit", env, shell: true });
 // E2E_PROD=1: chạy trên bản build production (next build + next start) — không có biên dịch theo yêu cầu,

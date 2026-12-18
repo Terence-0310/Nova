@@ -25,12 +25,12 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
   const showResolved = show === "resolved";
   const [items, openCount, resolvedCount] = await Promise.all([
     prisma.mistakeRecord.findMany({
-      where: { userId: user.id, resolved: showResolved },
+      where: { userId: user.id, resolved: showResolved, question: { retiredAt: null } },
       orderBy: [{ lastWrongAt: "desc" }],
       include: { question: true, lesson: { select: { title: true, slug: true, chapter: { select: { module: { select: { title: true } } } } } } },
     }),
-    prisma.mistakeRecord.count({ where: { userId: user.id, resolved: false } }),
-    prisma.mistakeRecord.count({ where: { userId: user.id, resolved: true } }),
+    prisma.mistakeRecord.count({ where: { userId: user.id, resolved: false, question: { retiredAt: null } } }),
+    prisma.mistakeRecord.count({ where: { userId: user.id, resolved: true, question: { retiredAt: null } } }),
   ]);
 
   const groups = new Map<string, { lesson: (typeof items)[number]["lesson"]; items: typeof items }>();

@@ -43,7 +43,7 @@ type StageData = {
 export async function planImport(data: LegacyData) {
   const lessons = await prisma.lesson.findMany({
     where: { slug: { startsWith: "nova-" } },
-    select: { id: true, slug: true, title: true, kind: true, checklist: true, quiz: { select: { questions: { select: { key: true, prompt: true, order: true } } } } },
+    select: { id: true, slug: true, title: true, kind: true, checklist: true, quiz: { select: { questions: { where: { source: "LESSON" }, select: { key: true, prompt: true, order: true } } } } },
   });
   const bySlug = new Map(lessons.map((l) => [l.slug, l]));
   const naBy = new Map<number, (typeof lessons)[number]>();

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { getRoadmap } from "@/features/progress";
+import { knowledgeQuestionsForQuiz, publishedUnitsForLesson } from "@/features/knowledge";
 import { parseJson } from "@/lib/utils";
 import { LessonPlayer } from "@/components/learning/lesson-player";
 import type { LessonStatus } from "@/lib/progress-logic";
@@ -20,16 +21,19 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
     include: {
       chapter: { include: { module: true } },
       flashcards: { where: { userCreated: false }, orderBy: { id: "asc" } },
-      quiz: { include: { questions: { orderBy: { order: "asc" } } } },
+      // Quiz bài học chỉ gồm câu viết tay; câu kiểm chứng tải riêng (không tính điểm bài).
+      quiz: { include: { questions: { where: { source: "LESSON", retiredAt: null }, orderBy: { order: "asc" } } } },
     },
   });
   if (!lesson) notFound();
 
-  const [progress, bookmark, notes, roadmap] = await Promise.all([
+  const [progress, bookmark, notes, roadmap, references, knowledgeQuestions] = await Promise.all([
     prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId: lesson.id } } }),
     prisma.bookmark.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId: lesson.id } } }),
     prisma.note.findMany({ where: { userId: user.id, lessonId: lesson.id }, orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }] }),
     getRoadmap(user.id),
+    publishedUnitsForLesson(lesson.slug),
+    lesson.quiz ? knowledgeQuestionsForQuiz(lesson.quiz.id) : Promise.resolve([]),
   ]);
   const idx = roadmap.lessons.findIndex((l) => l.id === lesson.id);
   const me = roadmap.lessons[idx];
@@ -63,6 +67,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         prerequisites: me?.prerequisites ?? [],
         flashcards: lesson.flashcards.map((f) => ({ id: f.id, front: f.front, back: f.back })),
         quizId: lesson.quiz?.id ?? null,
+        references,
+        knowledgeQuestions,
         // Không gửi đáp án xuống client – chấm điểm ở server
         questions: (lesson.quiz?.questions ?? []).map((q) => ({ id: q.id, type: q.type, prompt: q.prompt, code: q.code, options: parseJson(q.options, []), topic: q.topic })),
       }}

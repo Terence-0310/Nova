@@ -14,11 +14,11 @@ export const metadata = { title: "Kiểm tra" };
 export default async function QuizPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const user = await getUser();
-  const lesson = await prisma.lesson.findUnique({ where: { slug }, include: { quiz: { include: { questions: { orderBy: { order: "asc" } } } } } });
+  const lesson = await prisma.lesson.findUnique({ where: { slug }, include: { quiz: { include: { questions: { where: { source: "LESSON", retiredAt: null }, orderBy: { order: "asc" } } } } } });
   if (!lesson?.quiz) notFound();
   const [progress, history, roadmap] = await Promise.all([
     prisma.lessonProgress.findUnique({ where: { userId_lessonId: { userId: user.id, lessonId: lesson.id } } }),
-    prisma.quizAttempt.findMany({ where: { userId: user.id, quizId: lesson.quiz.id }, orderBy: { createdAt: "desc" }, take: 8 }),
+    prisma.quizAttempt.findMany({ where: { userId: user.id, quizId: lesson.quiz.id, kind: "LESSON" }, orderBy: { createdAt: "desc" }, take: 8 }),
     getRoadmap(user.id),
   ]);
   const idx = roadmap.lessons.findIndex((l) => l.id === lesson.id);

@@ -5,6 +5,7 @@
  */
 import { prisma } from "@/lib/db";
 import { learningPath, skillGaps } from "../../knowledge/lib/graph";
+import { syncKnowledgeQuiz } from "../../knowledge/lib/quiz-sync";
 import type { Relationship, RelationType, ReviewStatus } from "../../knowledge/lib/schema";
 
 export const REVIEW_DECISIONS = ["APPROVED", "NEEDS_REVISION", "REJECTED", "PUBLISHED", "UNPUBLISHED"] as const;
@@ -127,11 +128,25 @@ export async function knowledgeGaps(kuId: string, mastered: string[]) {
 
 /** KU đã xuất bản gắn với một bài học NOVA — chỉ PUBLISHED mới đến tay người học. */
 export async function publishedUnitsForLesson(lessonSlug: string) {
-  return prisma.knowledgeUnit.findMany({
+  const units = await prisma.knowledgeUnit.findMany({
     where: { retiredAt: null, reviewStatus: "PUBLISHED", lessonLinks: { some: { lessonSlug } } },
-    select: { kuId: true, titleVi: true, termEn: true, definitionVi: true, claims: { where: { retiredAt: null }, select: { evidence: { select: { anchorUrl: true, source: { select: { title: true, licenseUrl: true } } } } } } },
+    select: {
+      kuId: true, titleVi: true, termEn: true,
+      claims: { where: { retiredAt: null }, select: { evidence: { where: { retiredAt: null }, select: { anchorUrl: true, heading: true, source: { select: { title: true, publisher: true } } } } } },
+    },
+    orderBy: { kuId: "asc" },
+  });
+  // Gộp trích dẫn theo anchorUrl: một mục tài liệu chỉ hiện một lần cho mỗi KU.
+  return units.map((u) => {
+    const refs = new Map<string, { url: string; title: string; heading: string | null; publisher: string | null }>();
+    for (const c of u.claims)
+      for (const e of c.evidence)
+        if (!refs.has(e.anchorUrl)) refs.set(e.anchorUrl, { url: e.anchorUrl, title: e.source.title, heading: e.heading, publisher: e.source.publisher });
+    return { kuId: u.kuId, title: u.titleVi, termEn: u.termEn, refs: [...refs.values()] };
   });
 }
+
+export type LessonReference = Awaited<ReturnType<typeof publishedUnitsForLesson>>[number];
 
 /**
  * Nguồn tham chiếu cho trang chi tiết khóa học: CHỈ lấy từ đơn vị tri thức đã PUBLISHED (admin duyệt).
@@ -179,5 +194,38 @@ export async function applyReview(reviewerId: number, recordType: ReviewRecordTy
     if (recordType === "ASSESSMENT") await tx.knowledgeAssessment.update({ where: { questionId: recordId }, data: { reviewStatus: status } });
     if (recordType === "EXERCISE") await tx.knowledgeExercise.update({ where: { exerciseId: recordId }, data: { reviewStatus: status } });
   });
+  // Xuất bản / gỡ câu hỏi có hiệu lực ngay với người học (phương án B).
+  if (recordType === "ASSESSMENT") await syncKnowledgeQuiz(prisma);
   return { status } as const;
+}
+
+/**
+ * Câu hỏi kiểm chứng của một quiz (phương án B): chỉ câu source = KNOWLEDGE còn hiệu lực (đồng bộ từ câu PUBLISHED).
+ * Không gửi đáp án xuống client. Kèm nguồn (anchor tài liệu gốc) lấy từ evidence_ids của câu trong dataset.
+ */
+export async function knowledgeQuestionsForQuiz(quizId: number) {
+  const qs = await prisma.quizQuestion.findMany({ where: { quizId, source: "KNOWLEDGE", retiredAt: null }, orderBy: { order: "asc" } });
+  if (!qs.length) return [];
+  const assessments = await prisma.knowledgeAssessment.findMany({
+    where: { questionId: { in: qs.map((q) => q.kbQuestionId!).filter(Boolean) }, reviewStatus: "PUBLISHED", retiredAt: null },
+    select: { questionId: true, data: true },
+  });
+  const evIds = new Map(assessments.map((a) => [a.questionId, ((a.data as { evidence_ids?: string[] }).evidence_ids ?? [])]));
+  const evidence = await prisma.knowledgeEvidence.findMany({
+    where: { evidenceId: { in: [...evIds.values()].flat() }, retiredAt: null },
+    select: { evidenceId: true, anchorUrl: true, source: { select: { title: true } } },
+  });
+  const ev = new Map(evidence.map((e) => [e.evidenceId, e]));
+  return qs
+    .filter((q) => evIds.has(q.kbQuestionId!)) // phòng hờ: câu chưa kịp ẩn mà dataset đã hết PUBLISHED
+    .map((q) => {
+      const sources = new Map<string, { url: string; title: string }>();
+      for (const id of evIds.get(q.kbQuestionId!) ?? []) {
+        const e = ev.get(id);
+        if (e && !sources.has(e.anchorUrl)) sources.set(e.anchorUrl, { url: e.anchorUrl, title: e.source.title });
+      }
+      let options: string[] = [];
+      try { options = JSON.parse(q.options); } catch { /* giữ rỗng */ }
+      return { id: q.id, type: q.type, prompt: q.prompt, code: q.code, options, topic: q.topic, sources: [...sources.values()] };
+    });
 }

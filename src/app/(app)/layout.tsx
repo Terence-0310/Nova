@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     getStreakView(user.id),
     prisma.flashcardState.count({ where: { userId: user.id, dueAt: { lte: now } } }),
     prisma.notification.count({ where: { userId: user.id, read: false } }),
-    prisma.mistakeRecord.count({ where: { userId: user.id, resolved: false } }),
+    prisma.mistakeRecord.count({ where: { userId: user.id, resolved: false, question: { retiredAt: null } } }),
     prisma.rewardEvent.aggregate({ where: { userId: user.id }, _sum: { xp: true } }),
   ]);
   const xp = rewards._sum.xp ?? 0;

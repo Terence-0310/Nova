@@ -86,7 +86,8 @@ async function seedContent() {
           const qd = { quizId: quiz.id, type: q.type, prompt: q.prompt, code: q.code ?? null, options: enc.options, answer: enc.answer, explanation: q.explanation, order: qi + 1, topic: q.topic ?? l.title };
           await prisma.quizQuestion.upsert({ where: { key }, create: { key, ...qd }, update: qd });
         }
-        await prisma.quizQuestion.deleteMany({ where: { quizId: quiz.id, key: { notIn: keys } } });
+        // Chỉ xóa câu do seed quản lý. Câu tri thức (source KNOWLEDGE) do knowledge/lib/quiz-sync.ts quản lý và không bao giờ bị xóa.
+        await prisma.quizQuestion.deleteMany({ where: { quizId: quiz.id, source: "LESSON", key: { notIn: keys } } });
 
         // Flashcards
         const fkeys: string[] = [];

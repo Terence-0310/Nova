@@ -223,9 +223,17 @@ model QuizQuestion {
   explanation String
   order       Int
   topic       String  @default("")
+  /// LESSON: câu viết tay trong prisma/content (seed quản lý, tính điểm bài).
+  /// KNOWLEDGE: câu tri thức đã PUBLISHED, đồng bộ bằng knowledge/lib/quiz-sync.ts — KHÔNG tính vào điểm/trạng thái bài.
+  source       String    @default("LESSON")
+  kbQuestionId String?   @unique // question_id trong dataset (chỉ với source = KNOWLEDGE)
+  /// Ẩn khỏi người học khi câu tri thức hết PUBLISHED. Không xóa để giữ AttemptAnswer/MistakeRecord.
+  retiredAt    DateTime?
 
   answers  AttemptAnswer[]
   mistakes MistakeRecord[]
+
+  @@index([quizId, source])
 }
 
 model QuizAttempt {
