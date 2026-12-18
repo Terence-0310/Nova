@@ -130,9 +130,8 @@ test("các trang học viên: không tràn ngang, không lỗi console", async (
   expect(errors, "lỗi console").toEqual([]);
 });
 
-test("sidebar thu gọn (cookie như người dùng thật): không tràn ngang, ảnh đối chiếu V8", async ({ page, context, baseURL }) => {
+test("rail icon cố định ở mọi desktop: không tràn ngang, ảnh đối chiếu", async ({ page }) => {
   await login(page);
-  await context.addCookies([{ name: "nova_sidebar", value: "collapsed", url: baseURL! }]);
   const overflow: string[] = [];
   for (const vp of VIEWPORTS.filter((v) => v.width >= 1024)) {
     await page.setViewportSize(vp);

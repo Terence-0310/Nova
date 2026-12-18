@@ -113,11 +113,3 @@ export function isTopActive(item: NavItem, current: string | null): boolean {
   if (!current) return false;
   return item.children ? item.children.some((c) => c.href === current) : item.href === current;
 }
-
-export const SIDEBAR_COOKIE = "nova_sidebar";
-
-/** Trang đọc/làm bài: thanh bên tự thu gọn để rộng chỗ (không đổi lựa chọn đã lưu của người dùng). */
-const AUTO_COMPACT = ["/lessons", "/quiz"];
-export function isAutoCompactPath(pathname: string): boolean {
-  return AUTO_COMPACT.some((p) => matches(pathname, p));
-}

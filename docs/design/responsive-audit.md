@@ -54,7 +54,7 @@ Những phần tử này cuộn ngang trong khung riêng, không làm trang trà
 | Breakpoint | Điều hướng | Dashboard | Bản đồ hành trình |
 |---|---|---|---|
 | < 1024 | Drawer (hamburger) + bottom nav 4 mục + "Menu" | 1 cột | Bảng chi tiết dạng bottom sheet (< 640) / thẻ nổi (≥ 640) |
-| ≥ 1024 | Sidebar 256px, thu gọn 76px (cookie `nova_sidebar`) | 1 cột đến `xl` | Panel chi tiết dính bên phải (trang `/roadmap`) |
+| ≥ 1024 | Rail icon cố định 64px (tên hiện khi rê chuột) | 1 cột đến `xl` | Panel chi tiết dính bên phải (trang `/roadmap`) |
 | ≥ 1280 (`xl`) | như trên | 2 cột ~65:35 | như trên |
 
 ## Hạn chế

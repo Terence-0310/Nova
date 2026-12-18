@@ -6,8 +6,8 @@ import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, u
 import { Flame, Focus, LogOut, Menu, Moon, Search, Settings, ShieldCheck, Sun, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
-import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SETTINGS_NAV, SIDEBAR_COOKIE, activeHref, isAutoCompactPath, leaves, type NavBadge } from "@/lib/nav";
-import { Sidebar, type ShowTip } from "./sidebar";
+import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SETTINGS_NAV, activeHref, leaves, type NavBadge, type NavItem } from "@/lib/nav";
+import { FLYOUT_SELECTOR, Sidebar, type ShowTip } from "./sidebar";
 import { NotificationBell } from "./notification-bell";
 import { ReminderEngine } from "./reminder-engine";
 import { NavigationProgress } from "./navigation-progress";
@@ -29,7 +29,6 @@ interface ShellData {
   level: number;
   theme: string;
   browserNotifications: boolean;
-  sidebarCollapsed?: boolean;
 }
 
 const FocusCtx = createContext<{ focus: boolean; setFocus: (v: boolean) => void }>({ focus: false, setFocus: () => {} });
@@ -43,20 +42,11 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const [dark, setDark] = useState(data.theme === "dark");
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState(false);
-  // Lựa chọn đã lưu (cookie). Trang học bài/làm quiz tự thu gọn để rộng chỗ đọc mà không đổi lựa chọn này;
-  // ở đó bấm ghim chỉ mở cho trang hiện tại (openHere), sang trang khác lại theo lựa chọn đã lưu.
-  const [savedCollapsed, setSavedCollapsed] = useState(!!data.sidebarCollapsed);
-  const autoCompact = isAutoCompactPath(pathname);
-  const [openHere, setOpenHere] = useState(false);
-  useEffect(() => setOpenHere(false), [pathname]);
-  const collapsed = autoCompact ? !openHere : savedCollapsed;
   const [drawer, setDrawer] = useState(false);
-  const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
-  // Thu gọn + rê chuột (hoặc Tab bàn phím) vào → "peek": mở rộng dạng nổi đè lên nội dung, không đẩy trang
-  const [peek, setPeek] = useState(false);
-  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  /** Vừa bấm thu gọn mà chuột còn trên thanh → không bung lại cho tới khi chuột rời đi. */
-  const holdPeek = useRef(false);
+  /** Tên icon (tooltip) hoặc menu trang con (flyout) cạnh rail; vị trí position:fixed để không bị overflow cắt. */
+  const [tip, setTip] = useState<{ label: string; top: number; left: number; items?: NavItem[] } | null>(null);
+  const tipAnchor = useRef<HTMLElement | null>(null);
+  const tipTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -72,67 +62,6 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
     setFocusState(v);
     localStorage.setItem("nova:focus", v ? "1" : "0");
   };
-
-  // Hỏi trực tiếp lúc có sự kiện, KHÔNG lưu state: một setState ngay sau hydrate sẽ buộc React render lại
-  // phần trang đang stream (Suspense) ở client → nội dung bị nhân đôi trong chốc lát.
-  const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const schedulePeek = (open: boolean, delay: number) => {
-    if (peekTimer.current) clearTimeout(peekTimer.current);
-    peekTimer.current = setTimeout(() => setPeek(open), delay);
-  };
-  useEffect(() => () => void (peekTimer.current && clearTimeout(peekTimer.current)), []);
-  useEffect(() => {
-    if (!peek) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPeek(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [peek]);
-  // Ý định rê chuột: lướt qua nhanh chỉ thấy tooltip; dừng ~0,3 giây mới bung (không bung nhầm khi chuột đi ngang)
-  const peekHandlers = collapsed
-    ? {
-        onMouseEnter: () => {
-          if (canHover() && !holdPeek.current) schedulePeek(true, 280);
-        },
-        onMouseLeave: () => {
-          holdPeek.current = false;
-          schedulePeek(false, 250);
-        },
-        onFocus: (e: React.FocusEvent<HTMLElement>) => {
-          if (e.target.matches(":focus-visible")) schedulePeek(true, 0);
-        },
-        onBlur: (e: React.FocusEvent<HTMLElement>) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) schedulePeek(false, 0);
-        },
-      }
-    : {};
-  const expanded = !collapsed || peek;
-
-  const toggleCollapsed = useCallback(() => {
-    // Đang peek mà bấm → ghim mở; đang ghim mà bấm → thu gọn (và không bung lại ngay dưới con trỏ)
-    const next = peek ? false : !collapsed;
-    if (peekTimer.current) clearTimeout(peekTimer.current);
-    setPeek(false);
-    holdPeek.current = next;
-    setTip(null);
-    if (autoCompact) return setOpenHere(!next);
-    setSavedCollapsed(next);
-    // Cookie (không phải localStorage) để server render đúng độ rộng ngay lần tải đầu
-    document.cookie = `${SIDEBAR_COOKIE}=${next ? "collapsed" : "expanded"}; path=/; max-age=31536000; samesite=lax`;
-  }, [peek, collapsed, autoCompact]);
-
-  // Ctrl+B / ⌘B: ghim hoặc thu gọn thanh bên (desktop; bỏ qua khi đang gõ trong ô nhập)
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
-      const t = e.target as HTMLElement | null;
-      if (t?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
-      if (!window.matchMedia("(min-width: 1024px)").matches || document.querySelector(".focus-mode")) return;
-      e.preventDefault();
-      toggleCollapsed();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [toggleCollapsed]);
 
   const toggleTheme = async () => {
     const next = !dark;
@@ -170,17 +99,40 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const mobileCurrent = useMemo(() => activeHref(pathname, MOBILE_NAV), [pathname]);
   const badges: Record<NavBadge, number> = { due: data.dueCards, unread, mistakes: data.mistakes };
   const search = (text: string) => router.push(`/search?q=${encodeURIComponent(text)}`);
-  // Tooltip cho mục chỉ có icon (sidebar thu gọn, thanh dọc Công cụ): đặt cạnh phải sidebar, position:fixed để không bị overflow cắt.
-  // Lướt chuột qua thanh thu gọn → thấy ngay tên mục; dừng lại thì thanh bung ra và tooltip tự ẩn.
-  const showTip: ShowTip = (label, el) => {
-    if (!label || !el || peek) return setTip(null);
+  // Rail: lướt qua icon → thấy ngay tên mục. Icon nhóm → menu nhỏ các trang con; menu chờ 160ms
+  // khi chuột rời icon để kịp đưa chuột sang, giữ mở khi chuột/focus ở trong menu.
+  const keepTip = () => {
+    if (tipTimer.current) clearTimeout(tipTimer.current);
+  };
+  const showTip: ShowTip = (label, el, items) => {
+    keepTip();
+    if (!label || !el) {
+      if (tip?.items) tipTimer.current = setTimeout(() => setTip(null), 160);
+      else setTip(null);
+      return;
+    }
     const r = el.getBoundingClientRect();
     const aside = el.closest("aside")?.getBoundingClientRect();
-    setTip({ label, top: r.top + r.height / 2, left: Math.max(r.right, aside?.right ?? r.right) + 10 });
+    const edge = Math.max(r.right, aside?.right ?? r.right);
+    tipAnchor.current = el;
+    setTip(items ? { label, items, top: r.top - 8, left: edge + 8 } : { label, top: r.top + r.height / 2, left: edge + 10 });
   };
-  useEffect(() => {
-    if (peek) setTip(null);
-  }, [peek]);
+  useEffect(() => () => keepTip(), []);
+  useEffect(() => setTip(null), [pathname]);
+  /** Bàn phím trong flyout: ↑↓ chuyển mục, ← hoặc Esc quay về icon nhóm. */
+  const flyoutKeys = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const links = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("a"));
+    const i = links.indexOf(document.activeElement as HTMLElement);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      links[(i + (e.key === "ArrowDown" ? 1 : links.length - 1)) % links.length]?.focus();
+    } else if (e.key === "Escape" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      tipAnchor.current?.focus();
+      keepTip();
+      setTip(null);
+    }
+  };
   const profile = { name: data.name, level: data.level, xp: data.xp, streak: data.streak, studiedToday: data.studiedToday };
 
   return (
@@ -189,38 +141,55 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
-        {/* Sidebar desktop (≥1024px): khung nổi 296px ↔ 64px */}
+        {/* Sidebar desktop (≥1024px): rail icon cố định 64px; rê chuột vào icon chỉ hiện tên, không bung thanh */}
         <aside
           data-chrome
-          className={cn(
-            "fixed bottom-3 left-3 top-3 z-30 hidden overflow-hidden [contain:layout_paint] rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] transition-[width,box-shadow] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)] lg:flex",
-            expanded ? "w-[296px]" : "w-16",
-            peek && "z-40 shadow-[var(--shadow-float)]",
-          )}
-          data-peek={peek || undefined}
-          {...peekHandlers}
+          className="fixed bottom-3 left-3 top-3 z-30 hidden w-16 overflow-hidden [contain:layout_paint] rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] lg:flex"
         >
-          <Sidebar
-            items={PRIMARY_NAV}
-            actions={actions}
-            settings={SETTINGS_NAV}
-            current={current}
-            badges={badges}
-            variant="desktop"
-            collapsed={!expanded}
-            pinned={!collapsed}
-            onToggleCollapsed={toggleCollapsed}
-            onSearch={search}
-            onTip={showTip}
-            profile={profile}
-          />
+          <Sidebar items={PRIMARY_NAV} actions={actions} settings={SETTINGS_NAV} current={current} badges={badges} variant="rail" onSearch={search} onTip={showTip} profile={profile} />
         </aside>
 
-        {tip && (
-          <div role="tooltip" className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden" style={{ top: tip.top, left: tip.left }}>
-            {tip.label}
-          </div>
-        )}
+        {tip &&
+          (tip.items ? (
+            // Menu trang con của một nhóm (Hành trình, Ôn tập)
+            <div
+              data-nav-flyout
+              role="group"
+              aria-label={tip.label}
+              className="fixed z-50 min-w-[13rem] rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden"
+              style={{ top: tip.top, left: tip.left }}
+              onMouseEnter={keepTip}
+              onMouseLeave={() => showTip(null)}
+              onFocus={keepTip}
+              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && showTip(null)}
+              onKeyDown={flyoutKeys}
+            >
+              <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-[0.1em] text-paragraph/75">{tip.label}</p>
+              <ul className="space-y-0.5">
+                {tip.items.map((c) => {
+                  const on = current === c.href;
+                  const k = c.badge ? badges[c.badge] : 0;
+                  return (
+                    <li key={c.href}>
+                      <Link
+                        href={c.href}
+                        aria-current={on ? "page" : undefined}
+                        className={cn("flex h-9 items-center gap-2.5 rounded-xl px-2.5 text-[13px] transition-colors duration-[var(--dur-fast)]", on ? "bg-brand-soft font-bold text-headline" : "font-medium text-paragraph hover:bg-brand-soft/60 hover:text-headline")}
+                      >
+                        <Icon name={c.icon} className="h-4 w-4 shrink-0" aria-hidden />
+                        <span className="min-w-0 flex-1 whitespace-nowrap">{c.label}</span>
+                        {k > 0 && <span className="shrink-0 rounded-full bg-peach px-1.5 text-[11px] font-bold tabular-nums text-peach-ink">{k}</span>}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : (
+            <div role="tooltip" className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden" style={{ top: tip.top, left: tip.left }}>
+              {tip.label}
+            </div>
+          ))}
 
         {/* Drawer di động / tablet (<1024px) */}
         {drawer && (
@@ -230,13 +199,13 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
               <button type="button" onClick={closeDrawer} aria-label="Đóng menu" className="absolute right-3 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-sidebar-item text-headline hover:bg-surface">
                 <X className="h-5 w-5" aria-hidden />
               </button>
-              <Sidebar items={PRIMARY_NAV} actions={actions} settings={SETTINGS_NAV} current={current} badges={badges} variant="drawer" collapsed={false} onSearch={search} profile={profile} />
+              <Sidebar items={PRIMARY_NAV} actions={actions} settings={SETTINGS_NAV} current={current} badges={badges} variant="drawer" onSearch={search} profile={profile} />
             </div>
           </div>
         )}
 
         {/* Cột chính */}
-        <div className={cn("flex min-h-screen min-w-0 flex-col transition-[padding] duration-[var(--dur-sidebar)] ease-[var(--ease-soft)]", !focus && (collapsed ? "lg:pl-[88px]" : "lg:pl-[320px]"))}>
+        <div className={cn("flex min-h-screen min-w-0 flex-col", !focus && "lg:pl-[88px]")}>
           <header data-chrome className="sticky top-0 z-20 bg-bg/90 backdrop-blur-sm">
             <div className="flex h-16 min-w-0 items-center gap-2 px-3 sm:gap-3 sm:px-6">
               <button

@@ -217,7 +217,7 @@ test("nhập tiến độ cũ từ localStorage: xem trước rồi gộp vào t
   // Hành trình mặc định là bản đồ; điểm hiện ở chế độ Danh sách (và trong panel chi tiết nút)
   // Bản đồ mở ở khóa học chứa bài "học tiếp" → duyệt các khóa trong bộ chọn để tìm bài đã có điểm
   await page.getByRole("button", { name: "Danh sách" }).first().click();
-  const courseSelect = page.getByLabel("Khóa học").first();
+  const courseSelect = page.locator("main").getByLabel("Khóa học").first();
   const values = await courseSelect.locator("option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value));
   for (const v of values) {
     await courseSelect.selectOption(v);

@@ -400,12 +400,6 @@
 .nav-scroll { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .nav-scroll::-webkit-scrollbar { width: 6px; }
 .nav-scroll::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
-/* Sidebar V8: góc lõm nơi capsule đang chọn nối vào thanh dọc (cùng màu --surface).
-   Phần tử vuông R×R, bo một góc = phần tư hình tròn trong suốt; box-shadow tô phần còn lại của ô vuông.
-   Phần shadow tràn sang phải/xuống rơi vào thanh dọc hoặc capsule (cùng màu) hoặc bị overflow của nav cắt. */
-.nav-notch { position: absolute; right: 0; width: 16px; height: 16px; pointer-events: none; }
-.nav-notch-top { top: -16px; border-bottom-right-radius: 16px; box-shadow: 8px 8px 0 8px var(--surface); }
-.nav-notch-bottom { bottom: -16px; border-top-right-radius: 16px; box-shadow: 8px -8px 0 8px var(--surface); }
 
 /* ===== Motion V8 — chỉ animate transform/opacity (compositor), không đụng layout ===== */
 /* Nội dung đổi (chi tiết ngày, toast): trồi nhẹ 6px */
@@ -499,6 +493,3 @@
 }
 .code-copy-btn:hover { background: rgb(255 255 255 / 0.2); color: #fff; }
 
-/* Rail thông minh: khi thanh bên bung ra, nhãn chữ hiện dần lần lượt (--i = thứ tự; giảm chuyển động → tắt ở khối reduced-motion) */
-@keyframes nav-label-in { from { opacity: 0; transform: translate3d(-6px, 0, 0); } to { opacity: 1; transform: none; } }
-.nav-anim .nav-label { animation: nav-label-in 260ms var(--ease-soft) both; animation-delay: calc(var(--i, 0) * 16ms + 40ms); }
