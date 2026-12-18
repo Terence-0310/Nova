@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/db";
 import { isHttpsRequest } from "@/lib/request-origin";
+import { encryptField } from "@/lib/crypto/field";
 
 export const SESSION_COOKIE = "nova_session";
 const SESSION_DAYS = 30;
@@ -30,13 +31,16 @@ export async function createSession(userId: number) {
   const token = crypto.randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 86400 * 1000);
   const h = await headers();
+  // IP và trình duyệt là dữ liệu cá nhân → mã hóa khi lưu (AES-256-GCM)
+  const userAgent = (h.get("user-agent") ?? "").slice(0, 300);
+  const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "").trim().slice(0, 64);
   await prisma.authSession.create({
     data: {
       id: hashToken(token),
       userId,
       expiresAt,
-      userAgent: (h.get("user-agent") ?? "").slice(0, 300),
-      ip: (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "").trim().slice(0, 64),
+      userAgent: userAgent ? encryptField(userAgent, "AuthSession.userAgent") : "",
+      ip: ip ? encryptField(ip, "AuthSession.ip") : "",
     },
   });
   (await cookies()).set(SESSION_COOKIE, token, await cookieOptions(expiresAt));

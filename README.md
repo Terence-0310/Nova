@@ -68,6 +68,7 @@ Chi tiết: [docs/SETUP.md](docs/SETUP.md).
 ## Tài liệu
 
 - [docs/SETUP.md](docs/SETUP.md): cài đặt, cấu hình, triển khai, sao lưu, xử lý sự cố
+- [docs/SECURITY.md](docs/SECURITY.md): bảo mật, mã hóa dữ liệu và bản sao lưu, quản lý khóa
 - [docs/FEATURES.md](docs/FEATURES.md): tính năng, giới hạn, cách thêm bài học
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): kiến trúc, xác thực, logic streak, tiến độ và nhắc học
 - [docs/DATABASE.md](docs/DATABASE.md): cấu trúc database

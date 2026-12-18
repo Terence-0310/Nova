@@ -28,9 +28,11 @@ if (!url.startsWith("postgres") || url.includes("nova:matkhau@")) run("node scri
 else if (/@localhost:5433\//.test(url) && fs.existsSync(path.join(root, "data", "pg"))) run("node scripts/db-local.mjs"); // bật lại cụm local nếu đang tắt
 
 fs.mkdirSync(path.join(root, "data", "backups"), { recursive: true });
+run("node scripts/security-keygen.mjs --write"); // khóa mã hóa dữ liệu nhạy cảm + bản sao lưu (chỉ thêm khóa còn thiếu)
 run("npx prisma generate");
 run("npx prisma migrate deploy");
 run(`npx tsx prisma/seed.ts${demo ? " --demo" : ""}`);
+run("npx tsx scripts/encrypt-at-rest.ts");
 
 console.log(`
 ✅ Xong! Chạy app:  npm run dev  →  http://localhost:3000

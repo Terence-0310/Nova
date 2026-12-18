@@ -15,8 +15,10 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+      { key: "X-Permitted-Cross-Domain-Policies", value: "none" },
     ];
-    if (process.env.COOKIE_SECURE === "true") security.push({ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" });
+    // CSP (có nonce) và HSTS (khi chạy qua HTTPS) được gắn theo từng request trong src/middleware.ts
     return [
       { source: "/:path*", headers: security },
       { source: "/api/:path*", headers: [{ key: "Cache-Control", value: "no-store" }] },

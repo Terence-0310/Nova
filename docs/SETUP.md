@@ -74,11 +74,14 @@ docker compose up -d --build
 
 Mỗi lần khởi động, container app tự chạy `prisma migrate deploy`, seed nội dung và nạp dataset tri thức (`knowledge/scripts/import-db.ts`; giữ các quyết định duyệt còn hiệu lực). Duyệt tri thức ở `/admin/knowledge`. Dữ liệu nằm trong volume `nova_pgdata`. Dịch vụ `backup` tự `pg_dump` mỗi ngày (và mỗi lần khởi động) vào `data/backups/nova-docker-*.dump`; bản cũ không tự xóa.
 
-Khôi phục một bản sao lưu Docker (ghi đè dữ liệu hiện tại):
+Bản sao lưu được **mã hóa** (`.dump.enc` + `.hmac`, xem `docs/SECURITY.md`). Khôi phục một bản sao lưu Docker (ghi đè dữ liệu hiện tại; cần `BACKUP_PASSPHRASE` trong môi trường):
 
 ```bash
 docker compose stop app
-docker compose exec -T db pg_restore -U nova -d nova_academy --clean --if-exists < data/backups/nova-docker-YYYYMMDD-HHMMSS.dump
+f=data/backups/nova-docker-YYYYMMDD-HHMMSS.dump.enc
+openssl dgst -sha256 -hmac "$BACKUP_PASSPHRASE" -r "$f" | cut -d' ' -f1 | diff - "$f.hmac" && \
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -pass env:BACKUP_PASSPHRASE -in "$f" \
+  | docker compose exec -T db pg_restore -U nova -d nova_academy --clean --if-exists
 docker compose start app
 ```
 
@@ -129,9 +132,10 @@ Chỉ cần đặt `DATABASE_URL` của nhà cung cấp. Nếu nhà cung cấp c
 
 | Lệnh | Việc |
 |---|---|
-| `npm run backup` | `pg_dump` toàn bộ database vào `data/backups/nova-YYYYMMDD-HHMMSS.dump`. Giữ 20 bản gần nhất |
+| `npm run backup` | `pg_dump` toàn bộ database rồi **mã hóa** vào `data/backups/nova-YYYYMMDD-HHMMSS.dump.enc` (+ `.hmac`). Giữ 20 bản gần nhất |
 | `npm run backup -- D:\noi-khac\nova.dump` | Sao lưu ra đường dẫn tùy chọn |
 | `npm run restore` | Liệt kê các bản sao lưu |
+| `npm run backup:encrypt-old` | Mã hóa các bản `.dump` cũ còn ở dạng rõ |
 | `npm run restore -- latest` | Khôi phục bản mới nhất. **Ghi đè** toàn bộ dữ liệu hiện tại; nên tắt app trước |
 
 Script tự tìm `pg_dump`/`pg_restore` trong `C:\Program Files\PostgreSQL\*\bin`, trong `PG_BIN` hoặc trong `PATH`. Với database trên mây, nên bật thêm tính năng backup/PITR của nhà cung cấp.

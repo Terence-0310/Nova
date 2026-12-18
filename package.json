@@ -19,6 +19,9 @@
     "role": "tsx scripts/set-role.ts",
     "rewards:backfill": "tsx scripts/rewards-backfill.ts",
     "restore": "node scripts/restore.mjs",
+    "backup:encrypt-old": "node scripts/encrypt-backups.mjs",
+    "security:keygen": "node scripts/security-keygen.mjs",
+    "security:encrypt": "tsx scripts/encrypt-at-rest.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
@@ -48,7 +51,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.86.0",
-    "next": "^15.5.29",
+    "next": "^15.5.31",
     "nodemailer": "^10.6.7",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -80,5 +83,17 @@
     "prisma@6.19.3": true,
     "@prisma/engines@6.19.3": true,
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.35"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.6",
+      "deepmerge-ts": "^8.0.2"
+    },
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "^6.1.5"
+    }
   }
 }

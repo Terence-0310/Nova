@@ -1,10 +1,12 @@
 import * as webpush from "web-push";
 import { prisma } from "@/lib/db";
+import { decryptField, encryptField } from "@/lib/crypto/field";
 
 /**
  * Web Push: khóa VAPID lấy từ biến môi trường, nếu không có thì tự sinh một lần và lưu vào DB
- * (đổi khóa sẽ làm mọi thiết bị phải bật lại thông báo).
+ * (đổi khóa sẽ làm mọi thiết bị phải bật lại thông báo). Bản lưu trong DB được mã hóa (AES-256-GCM).
  */
+const VAPID_AAD = "AppConfig.vapid";
 let keysPromise: Promise<{ publicKey: string; privateKey: string }> | null = null;
 
 export function vapidKeys() {
@@ -13,12 +15,12 @@ export function vapidKeys() {
   }
   keysPromise ??= (async () => {
     const row = await prisma.appConfig.findUnique({ where: { key: "vapid" } });
-    if (row) return JSON.parse(row.value);
+    if (row) return JSON.parse(decryptField(row.value, VAPID_AAD));
     const keys = webpush.generateVAPIDKeys();
     // upsert phòng trường hợp 2 tiến trình cùng sinh khóa: bản ghi đầu tiên thắng
-    await prisma.appConfig.upsert({ where: { key: "vapid" }, create: { key: "vapid", value: JSON.stringify(keys) }, update: {} });
+    await prisma.appConfig.upsert({ where: { key: "vapid" }, create: { key: "vapid", value: encryptField(JSON.stringify(keys), VAPID_AAD) }, update: {} });
     const saved = await prisma.appConfig.findUnique({ where: { key: "vapid" } });
-    return JSON.parse(saved!.value);
+    return JSON.parse(decryptField(saved!.value, VAPID_AAD));
   })().catch((e) => {
     keysPromise = null;
     throw e;
@@ -50,7 +52,7 @@ export async function sendPush(userId: number, payload: PushPayload) {
     subs.map(async (s) => {
       try {
         await webpush.sendNotification(
-          { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
+          { endpoint: s.endpoint, keys: { p256dh: decryptField(s.p256dh, "PushSubscription.p256dh"), auth: decryptField(s.auth, "PushSubscription.auth") } },
           JSON.stringify({ title: payload.title, body: payload.body, link: payload.link ?? "/", tag: payload.tag }),
           { vapidDetails: { subject: subject(), publicKey, privateKey }, TTL: 6 * 3600, urgency: "normal" },
         );

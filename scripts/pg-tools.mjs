@@ -40,3 +40,9 @@ export function e2eDatabaseUrl() {
   u.pathname = "/nova_e2e";
   return u.toString();
 }
+
+/** Nạp .env vào process.env (không ghi đè biến đã có) — cho các script chạy ngoài Next.js. */
+export function loadEnv() {
+  const envFile = path.join(root, ".env");
+  if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
+}

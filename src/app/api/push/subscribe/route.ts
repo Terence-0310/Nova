@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { encryptField } from "@/lib/crypto/field";
 import { getUser } from "@/features/user";
 import { fail, handle, ok, readJson } from "@/lib/api-server";
 
@@ -22,11 +23,17 @@ export const POST = handle(async (req: Request) => {
     return fail("Thông tin đăng ký thông báo không hợp lệ.");
   }
   const userAgent = (req.headers.get("user-agent") ?? "").slice(0, 300);
+  // Khóa của thiết bị và tên trình duyệt được mã hóa khi lưu (AES-256-GCM)
+  const secret = {
+    p256dh: encryptField(p256dh, "PushSubscription.p256dh"),
+    auth: encryptField(auth, "PushSubscription.auth"),
+    userAgent: userAgent ? encryptField(userAgent, "PushSubscription.userAgent") : "",
+  };
   // Một trình duyệt chỉ thuộc về người đang đăng nhập trên nó
   await prisma.pushSubscription.upsert({
     where: { endpoint: s.endpoint },
-    create: { userId: user.id, endpoint: s.endpoint, p256dh, auth, userAgent },
-    update: { userId: user.id, p256dh, auth, userAgent },
+    create: { userId: user.id, endpoint: s.endpoint, ...secret },
+    update: { userId: user.id, ...secret },
   });
   const devices = await prisma.pushSubscription.count({ where: { userId: user.id } });
   return ok({ devices });
