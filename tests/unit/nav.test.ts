@@ -19,6 +19,7 @@ describe("activeHref (longest-prefix)", () => {
     ["/settings/import", "/settings"],
     ["/rewards", "/rewards"],
     ["/focus", "/focus"],
+    ["/planner", "/planner"],
     ["/method", "/method"],
   ])("%s → %s", (path, href) => {
     expect(activeHref(path, all)).toBe(href);
@@ -35,14 +36,14 @@ describe("activeHref (longest-prefix)", () => {
 });
 
 describe("cấu trúc điều hướng (Rail thông minh)", () => {
-  it("7 mục chính chia 2 nhóm Học / Tiến bộ; Cài đặt ở chân thanh; lá (trang đích) không trùng href", () => {
-    expect(PRIMARY_NAV.map((i) => i.label)).toEqual(["Tổng quan", "Khóa học", "Hành trình", "Ôn tập", "Phần thưởng", "Thành tích", "Tập trung"]);
+  it("8 mục chính chia 2 nhóm Học / Tiến bộ; Cài đặt ở chân thanh; lá (trang đích) không trùng href", () => {
+    expect(PRIMARY_NAV.map((i) => i.label)).toEqual(["Tổng quan", "Khóa học", "Hành trình", "Ôn tập", "Phần thưởng", "Thành tích", "Lịch & công việc", "Tập trung"]);
     expect(NAV_GROUPS.map((g) => [g.label, PRIMARY_NAV.filter((i) => i.group === g.id).map((i) => i.label)])).toEqual([
       ["Học", ["Tổng quan", "Khóa học", "Hành trình", "Ôn tập"]],
-      ["Tiến bộ", ["Phần thưởng", "Thành tích", "Tập trung"]],
+      ["Tiến bộ", ["Phần thưởng", "Thành tích", "Lịch & công việc", "Tập trung"]],
     ]);
     // Mục trong một nhóm liền nhau (thứ tự hiển thị theo nhóm = thứ tự khai báo)
-    expect(PRIMARY_NAV.map((i) => i.group)).toEqual(["learn", "learn", "learn", "learn", "progress", "progress", "progress"]);
+    expect(PRIMARY_NAV.map((i) => i.group)).toEqual(["learn", "learn", "learn", "learn", "progress", "progress", "progress", "progress"]);
     expect(PRIMARY_NAV.some((i) => i.href === SETTINGS_NAV.href)).toBe(false);
     const hrefs = all.map((i) => i.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);

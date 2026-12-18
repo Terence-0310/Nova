@@ -19,9 +19,9 @@ test.describe("điều hướng", () => {
     const aside = page.locator("aside[data-chrome]").filter({ has: page.getByRole("navigation", { name: "Điều hướng chính" }) });
     const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
     const labels = await nav.locator(":scope > div > ul > li > a").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-    expect(labels.map((l) => l!.replace(/ \(\d+\)$/, ""))).toEqual(["Tổng quan", "Khóa học", "Hành trình", "Ôn tập", "Phần thưởng", "Thành tích", "Tập trung"]);
+    expect(labels.map((l) => l!.replace(/ \(\d+\)$/, ""))).toEqual(["Tổng quan", "Khóa học", "Hành trình", "Ôn tập", "Phần thưởng", "Thành tích", "Lịch & công việc", "Tập trung"]);
     await expect(nav.getByRole("list", { name: "Học" }).getByRole("listitem")).toHaveCount(4);
-    await expect(nav.getByRole("list", { name: "Tiến bộ" }).getByRole("listitem")).toHaveCount(3);
+    await expect(nav.getByRole("list", { name: "Tiến bộ" }).getByRole("listitem")).toHaveCount(4);
     await expect(nav.getByRole("link", { name: "Cài đặt" })).toHaveCount(0);
     await expect(aside.getByRole("link", { name: "Cài đặt" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Khóa học" })).toHaveAttribute("aria-current", "page");

@@ -76,3 +76,7 @@ Chi tiết: [docs/SETUP.md](docs/SETUP.md).
 ## Công nghệ
 
 Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4. Dữ liệu đi qua Prisma 6 và PostgreSQL. Đăng nhập tự viết: mật khẩu băm bằng scrypt, phiên lưu trong bảng `AuthSession` (cookie httpOnly chỉ chứa token ngẫu nhiên; DB lưu SHA-256 của token). Biểu đồ dùng Recharts; markdown dùng react-markdown. Test dùng Vitest và Playwright.
+
+## Lịch & công việc
+
+Trang `/planner` (thanh bên, mục "Lịch & công việc") gộp phần quản lý công việc của Cetee vào Nova, dùng chung tài khoản và database. Có dự án, việc con, việc lặp lại, nhắc nhở, các chế độ xem Ngày/Tuần/Tháng/Kanban/Danh sách/Thống kê, giờ chính xác tới phút và chặn trùng giờ. Việc học mở thẳng bài, flashcards hoặc sổ lỗi sai. Smart Planner gợi ý giờ học từ thẻ đến hạn, bài chưa vững và bài tiếp theo; gợi ý chỉ vào lịch khi bạn bấm Thêm. Đánh dấu xong một việc không cộng XP. Chi tiết: [docs/PLANNER-INTEGRATION.md](docs/PLANNER-INTEGRATION.md).

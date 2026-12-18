@@ -64,6 +64,8 @@ model User {
   rewardEvents      RewardEvent[]
   enrollments       Enrollment[]
   streakShieldUses  StreakShieldUse[]
+  plannerProjects   PlannerProject[]
+  plannerTasks      PlannerTask[]
 }
 
 model UserSettings {
@@ -162,6 +164,7 @@ model Lesson {
   bookmarks     Bookmark[]
   sessions      StudySession[]
   mistakes      MistakeRecord[]
+  plannerTasks  PlannerTask[]
 }
 
 model LessonPrerequisite {
@@ -830,4 +833,110 @@ model Enrollment {
 
   @@unique([userId, moduleId])
   @@index([moduleId])
+}
+
+// ─────────────────────────── LỊCH & CÔNG VIỆC (Cetee → Nova) ───────────────────────────
+// Một hệ thống duy nhất: dùng chung User, Lesson, ActivityLog, Notification của Nova.
+// Hoàn thành công việc KHÔNG tạo XP, StudySession hay tiến độ bài học.
+enum PlannerStatus {
+  TODO
+  DOING
+  DONE
+}
+
+enum PlannerPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum PlannerKind {
+  STUDY
+  WORK
+  PERSONAL
+}
+
+/// Việc học cụ thể mà công việc STUDY trỏ tới (mở đúng trang học từ lịch).
+enum PlannerStudyType {
+  LESSON
+  FLASHCARDS
+  MISTAKES
+  FOCUS
+}
+
+/// MANUAL: người dùng tự tạo. SMART: người dùng đã xác nhận một gợi ý của Smart Planner.
+/// Gợi ý chưa xác nhận không bao giờ được lưu thành công việc.
+enum PlannerOrigin {
+  MANUAL
+  SMART
+}
+
+enum PlannerRecurrence {
+  NONE
+  DAILY
+  WEEKDAYS
+  WEEKLY
+}
+
+model PlannerProject {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String        @db.VarChar(100)
+  createdAt DateTime      @default(now())
+  tasks     PlannerTask[]
+
+  @@unique([id, userId])
+  @@index([userId])
+}
+
+model PlannerTask {
+  id              Int                    @id @default(autoincrement())
+  userId          Int
+  user            User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId       Int?
+  project         PlannerProject?        @relation(fields: [projectId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  lessonId        Int?
+  lesson          Lesson?                @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  title           String                 @db.VarChar(200)
+  description     String                 @default("") @db.VarChar(2000)
+  status          PlannerStatus          @default(TODO)
+  priority        PlannerPriority        @default(MEDIUM)
+  kind            PlannerKind            @default(PERSONAL)
+  studyType       PlannerStudyType?
+  origin          PlannerOrigin          @default(MANUAL)
+  // Thời điểm tuyệt đối (UTC); giao diện hiểu giờ tường theo Asia/Ho_Chi_Minh. Chính xác tới phút.
+  scheduledStart  DateTime?              @db.Timestamptz(3)
+  scheduledEnd    DateTime?              @db.Timestamptz(3)
+  dueAt           DateTime?              @db.Timestamptz(3)
+  completedAt     DateTime?              @db.Timestamptz(3)
+  estimateMinutes Int?
+  reminderMinutes Int?
+  reminderSentAt  DateTime?              @db.Timestamptz(3)
+  recurrence      PlannerRecurrence      @default(NONE)
+  /// Các lần lặp của cùng một chuỗi dùng chung seriesId (được tạo sẵn khi lưu).
+  seriesId        String?                @db.VarChar(36)
+  /// Tăng mỗi lần sửa: chặn ghi đè khi hai thiết bị cùng sửa (khóa lạc quan).
+  version         Int                    @default(1)
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  checklist       PlannerChecklistItem[]
+
+  @@index([userId, scheduledStart, scheduledEnd])
+  @@index([userId, status, dueAt])
+  @@index([projectId, userId])
+  @@index([lessonId])
+  @@index([userId, seriesId])
+  @@index([reminderSentAt, scheduledStart])
+}
+
+model PlannerChecklistItem {
+  id       Int         @id @default(autoincrement())
+  taskId   Int
+  task     PlannerTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  text     String      @db.VarChar(200)
+  done     Boolean     @default(false)
+  position Int         @default(0)
+
+  @@index([taskId, position])
 }

@@ -45,7 +45,7 @@ export async function getDashboardData(userId: number) {
     ensureDailyGoal(userId),
     prisma.flashcardState.count({ where: { userId, dueAt: { lte: now } } }),
     prisma.mistakeRecord.findMany({ where: { userId, resolved: false, question: { retiredAt: null } }, include: { lesson: { select: { title: true, slug: true } } } }),
-    prisma.activityLog.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.activityLog.findMany({ where: { userId, NOT: { type: { startsWith: "PLANNER" } } }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.userAchievement.count({ where: { userId } }),
     prisma.note.findFirst({ where: { userId, type: "REFLECTION", createdAt: { gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } } }),
     prisma.enrollment.findMany({ where: { userId }, select: { moduleId: true, createdAt: true } }),

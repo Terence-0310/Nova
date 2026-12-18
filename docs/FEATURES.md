@@ -29,6 +29,7 @@ Ký hiệu trạng thái: ✅ hoàn thành, dùng với dữ liệu thật · �
 | 21 | **Phương pháp học**: vòng một buổi học chuẩn, 8 nguyên tắc (đoán trước, bước nhỏ, thực hành, tự kiểm tra, dạy lại, ôn ngắt quãng, sổ lỗi sai, đều đặn) kèm nơi chúng nằm trong app; **điểm thói quen cá nhân** tính từ dữ liệu 7–28 ngày và gợi ý cải thiện một thói quen yếu nhất | `/method` | ✅ |
 | 23 | **Nhắc học ngoài app**: máy chủ xét lời nhắc mỗi phút; thông báo đẩy (Web Push, service worker, nhiều thiết bị, tự dọn thiết bị đã hủy), email nhắc học (SMTP/Gmail), gửi thử; quên mật khẩu qua email (liên kết 1 lần, 60 phút, thu hồi mọi phiên) | `/notifications`, `/forgot-password` | ✅ |
 | 22 | **Trang giới thiệu công khai**: khách vào `/` được đưa tới đây; danh mục 2 lộ trình lấy từ DB, phương pháp, nút đăng ký. Có `robots.txt`, `sitemap.xml`, web manifest, header bảo mật (nosniff, chống nhúng iframe, HSTS khi bật HTTPS) | `/welcome` | ✅ |
+| 24 | **Lịch & công việc**: dự án, công việc, việc con, lặp lại, nhắc nhở; xem Ngày/Tuần (timeline kéo thả), Tháng, Kanban, Danh sách, Thống kê; giờ chính xác tới phút (kể cả qua nửa đêm), chặn trùng giờ; việc học mở thẳng bài/flashcards/sổ lỗi sai; **Smart Planner** gợi ý giờ học (chỉ vào lịch khi bấm Thêm). Đánh dấu xong không cộng XP. Xem [PLANNER-INTEGRATION.md](PLANNER-INTEGRATION.md) | `/planner` | ✅ |
 
 ## Giới hạn hiện tại
 

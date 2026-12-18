@@ -92,6 +92,15 @@ User 1─n Reminder / Notification / SearchHistory
 | `Reminder` | `type` (STUDY_TIME, FLASHCARD_DUE, RESUME_LESSON, STREAK_KEEPER), `time` "HH:MM", `days` "0,…,6" (0 là Chủ nhật), `enabled`, `lastFiredDate` |
 | `Notification` | `type` (REMINDER, ACHIEVEMENT, SYSTEM, GOAL), `read`, `link`. `dedupeKey` unique, ví dụ `rem-2026-12-03-4` hoặc `goal-<userId>-2026-12-03`, để không trùng lặp (khóa luôn kèm id của user hoặc của lời nhắc) |
 
+### Lịch & công việc
+| Bảng | Vai trò |
+|---|---|
+| `PlannerProject` | Dự án cá nhân; `(id, userId)` unique để khóa ngoại kép bảo đảm công việc và dự án cùng chủ |
+| `PlannerTask` | Công việc: `kind` (STUDY, WORK, PERSONAL), `studyType` + `lessonId` (liên kết học tập), `origin` (MANUAL, SMART), `scheduledStart`/`scheduledEnd`/`dueAt` kiểu timestamptz, `recurrence` + `seriesId`, `reminderMinutes`/`reminderSentAt`, `version` (khóa lạc quan). CHECK ở DB: đủ cặp giờ và kết thúc sau bắt đầu (≤ 7 ngày), chỉ STUDY được gắn bài, số phút hợp lệ |
+| `PlannerChecklistItem` | Việc con, xóa dây chuyền theo công việc |
+
+Nhật ký và thông báo của lịch dùng chung `ActivityLog` (`type = PLANNER_*`) và `Notification` (`dedupeKey = task-<id>-<start>`). Chi tiết: [PLANNER-INTEGRATION.md](PLANNER-INTEGRATION.md).
+
 ## Ràng buộc và xóa dây chuyền
 - Mọi bảng của người dùng (kể cả `AuthSession`, thẻ tự tạo qua `ownerId`, `PathProgress`) đều `onDelete: Cascade` theo `User`. Xóa tài khoản là xóa sạch dữ liệu của người đó.
 - Ghi chú, tài nguyên và phiên học dùng `SetNull` khi bài học bị xóa, nên dữ liệu người dùng không mất theo.

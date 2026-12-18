@@ -214,6 +214,8 @@ Quy tắc:
 - Client hiện toast. Nếu người dùng đã bật trong Cài đặt và trình duyệt cấp quyền, client gọi thêm `new Notification(...)` của hệ điều hành.
 - **Giới hạn:** nhắc nhở chỉ chạy khi app đang mở trong một tab, vì không có service worker hay tiến trình nền. Lời nhắc bị trễ sẽ bắn ngay khi mở app nếu hôm nay vẫn còn cần.
 
+- **Nhắc theo giờ đã xếp trong Lịch & công việc**: cùng lần gọi đó, `fireTaskReminders` tạo thông báo cho việc có `reminderMinutes` khi đã tới mốc nhắc (bỏ nếu đã quá giờ bắt đầu 5 phút). Loại này không tính vào ngân sách nhắc học mỗi ngày, vì người dùng tự hẹn giờ. Xem [PLANNER-INTEGRATION.md](PLANNER-INTEGRATION.md).
+
 Mặc định có 4 lời nhắc: 12:30 bài dở, 19:00 ôn thẻ, 20:00 giờ học và 21:30 giữ streak. Ngân sách mặc định là 3 lần mỗi ngày.
 
 ## 7. Flashcard (SRS)

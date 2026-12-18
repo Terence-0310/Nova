@@ -45,6 +45,7 @@ const PAGES = [
   { name: "path", url: "/path", shot: false },
   { name: "method", url: "/method", shot: false },
   { name: "focus", url: "/focus", shot: false },
+  { name: "planner", url: "/planner", shot: false },
 ];
 const SHOT_VIEWPORTS = new Set(["390", "768", "1440"]);
 

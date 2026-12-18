@@ -3,7 +3,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, BookMarked, Bookmark, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, Focus, Lightbulb, ListChecks, Target, Timer } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookMarked, Bookmark, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, Focus, Lightbulb, ListChecks, Target, Timer, CalendarPlus } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -451,6 +451,9 @@ export function LessonPlayer({
               <p className="mt-1 text-paragraph">Ẩn mọi thứ khác hoặc mở Pomodoro 25 phút.</p>
               <Link href={`/focus?lesson=${lesson.slug}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-3")} onClick={() => router.prefetch("/focus")}>
                 <Timer /> Mở phòng tập trung
+              </Link>
+              <Link href={`/planner?view=day&lesson=${lesson.id}`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "mt-3")}>
+                <CalendarPlus /> Xếp lịch
               </Link>
             </div>
           </aside>

@@ -18,6 +18,7 @@
 | Chống CSRF | Mọi request ghi dữ liệu tới `/api` phải cùng nguồn (kiểm `Origin` và `Sec-Fetch-Site`), kèm cookie `SameSite=Lax` |
 | Dò mật khẩu | Giới hạn số lần thử khi đăng nhập, đăng ký, quên mật khẩu, đặt lại và đổi mật khẩu |
 | Phân quyền | Kiểm quyền ở phía server cho từng API (`requirePermission`) |
+| Lịch & công việc | Mọi truy vấn lọc theo `userId` (IDOR → 404); chỉ nhận khóa trong danh sách cho phép (chống gán hàng loạt); 120 thao tác ghi/phút; giao dịch khóa theo người dùng chống trùng giờ khi đồng thời; khóa lạc quan `version`. Xem [PLANNER-INTEGRATION.md](PLANNER-INTEGRATION.md) |
 | Database | Không mở cổng ra ngoài Docker; mật khẩu ngẫu nhiên 48 ký tự |
 | Thư viện | `npm audit`: 0 lỗ hổng. Các bản vá được ép qua `overrides` trong `package.json` |
 

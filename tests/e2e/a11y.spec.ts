@@ -47,6 +47,8 @@ const PAGES = [
   { name: "path", url: "/path" },
   { name: "method", url: "/method" },
   { name: "focus", url: "/focus" },
+  { name: "planner", url: "/planner" },
+  { name: "planner-board", url: "/planner?view=board" },
 ];
 
 type Finding = { page: string; mode: string; viewport: string; id: string; impact: string; help: string; nodes: number; targets: string[] };

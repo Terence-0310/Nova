@@ -53,6 +53,7 @@ export const PRIMARY_NAV: NavItem[] = [
   },
   { href: "/rewards", label: "Phần thưởng", icon: "Gift", group: "progress" },
   { href: "/analytics", label: "Thành tích", icon: "Trophy", group: "progress" },
+  { href: "/planner", label: "Lịch & công việc", icon: "CalendarCheck", group: "progress" },
   { href: "/focus", label: "Tập trung", icon: "Clock", group: "progress" },
 ];
 

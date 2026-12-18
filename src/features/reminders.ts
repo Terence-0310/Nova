@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { dayKey } from "@/lib/dates";
 import { decideReminders, reminderMessage, type ReminderContext } from "@/lib/reminder-logic";
 import { getStreak } from "./activity";
+import { fireTaskReminders } from "./planner";
 
 /**
  * Được gọi định kỳ (mỗi 60s) bởi ReminderEngine phía client khi app đang mở.
@@ -52,5 +53,7 @@ export async function checkReminders(userId: number, now: Date = new Date()) {
       if (n) created.push(n);
     }
   }
+  // Nhắc theo giờ đã xếp trong Lịch & công việc: không tính vào giới hạn nhắc học/ngày (người dùng tự hẹn giờ).
+  if (ctx.remindersEnabled) created.push(...(await fireTaskReminders(userId, now)));
   return { created, ctx: { dueCards, minutesToday: ctx.minutesToday, goalMinutes: ctx.goalMinutes, streak: streak.current, atRisk: streak.atRisk } };
 }

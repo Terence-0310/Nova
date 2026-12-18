@@ -217,6 +217,9 @@ export default async function DashboardPage() {
                   {trackLabel} · {d.plan.dailyMinutes} phút/ngày
                 </CardDescription>
               </div>
+              <Link href="/planner" className="shrink-0 text-sm font-semibold text-brand-ink hover:underline">
+                Mở lịch
+              </Link>
             </CardHeader>
             <CardContent>
               <LearningCalendar
