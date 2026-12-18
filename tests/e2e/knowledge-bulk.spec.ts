@@ -48,7 +48,8 @@ test("duyệt hàng loạt: chỉ admin, phải xác nhận, chỉ mục trùng 
   expect((await learner.request.post("/api/admin/knowledge/bulk-review", { data: { decision: "APPROVED", confirm: true } })).status()).toBe(403);
 
   const admin = await newUser(browser, baseURL, "admin");
-  e2eSql(`UPDATE "User" SET role = 'ADMIN' WHERE id = ${admin.id}`);
+  // Quản trị viên phải bật 2FA mới dùng được quyền quản trị (luồng bật 2FA thật: tests/e2e/mfa.spec.ts)
+  e2eSql(`UPDATE "User" SET role = 'ADMIN', "totpEnabledAt" = now() WHERE id = ${admin.id}`);
   expect((await admin.request.post("/api/admin/knowledge/bulk-review", { data: { decision: "APPROVED" } })).status()).toBe(400);
 
   // Giao diện: thẻ duyệt hàng loạt, nút khóa tới khi tick xác nhận

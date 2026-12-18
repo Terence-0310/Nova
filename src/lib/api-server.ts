@@ -30,7 +30,9 @@ export function handle<A extends unknown[]>(fn: (...args: A) => Promise<Response
     } catch (e) {
       if (isRedirect(e)) {
         const to = String((e as { digest: string }).digest).split(";")[2] ?? "";
-        return to.startsWith("/login") ? fail("Phiên đăng nhập đã hết. Hãy đăng nhập lại.", 401) : fail("Bạn không có quyền làm việc này.", 403);
+        if (to.startsWith("/login")) return fail("Phiên đăng nhập đã hết. Hãy đăng nhập lại.", 401);
+        if (to.startsWith("/settings/security")) return fail("Quản trị viên cần bật xác thực hai lớp trước (Cài đặt → Bảo mật đăng nhập).", 403);
+        return fail("Bạn không có quyền làm việc này.", 403);
       }
       // Tham số sai kiểu (ví dụ id không phải số) → lỗi của yêu cầu, không phải của máy chủ
       if ((e as { name?: string })?.name === "PrismaClientValidationError") return fail("Yêu cầu không hợp lệ.", 400);

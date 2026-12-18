@@ -9,14 +9,17 @@ import { LogoBadge } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
+import { GOOGLE_ERRORS, GoogleButton } from "@/components/auth/google-button";
 
-export function AuthForm({ mode, signupOpen = true }: { mode: "login" | "register"; signupOpen?: boolean }) {
+export function AuthForm({ mode, signupOpen = true, google = false }: { mode: "login" | "register"; signupOpen?: boolean; google?: boolean }) {
   const params = useSearchParams();
+  const safeNext = safeNextPath(params.get("next"));
+  const errorParam = params.get("error");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [show, setShow] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(errorParam ? (GOOGLE_ERRORS[errorParam] ?? "") : "");
   const [busy, setBusy] = useState(false);
   const isLogin = mode === "login";
 
@@ -25,9 +28,10 @@ export function AuthForm({ mode, signupOpen = true }: { mode: "login" | "registe
     setError("");
     setBusy(true);
     try {
-      const r = await api<{ next: string }>(`/api/auth/${mode}`, "POST", isLogin ? { email, password } : { email, password, name });
+      const r = await api<{ next: string; mfa?: boolean }>(`/api/auth/${mode}`, "POST", isLogin ? { email, password } : { email, password, name });
+      // Đã bật xác thực hai lớp → sang bước nhập mã (giữ lại ?next)
+      if (r.mfa) return window.location.assign(`/login/2fa${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`);
       // Chỉ chuyển tới đường dẫn nội bộ (chống open redirect, kể cả dạng "/\evil.com")
-      const safeNext = safeNextPath(params.get("next"));
       window.location.assign(r.next === "/onboarding" ? r.next : safeNext ?? r.next);
     } catch (err) {
       setError((err as Error).message);
@@ -47,7 +51,16 @@ export function AuthForm({ mode, signupOpen = true }: { mode: "login" | "registe
       {!isLogin && !signupOpen ? (
         <p className="mt-8 rounded-xl bg-secondary p-4 text-sm text-headline">Hiện chưa mở đăng ký tài khoản mới. Hãy liên hệ quản trị viên.</p>
       ) : (
-        <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
+        <>
+        {google && (
+          <div className="mt-8">
+            <GoogleButton href={`/api/auth/google${safeNext ? `?next=${encodeURIComponent(safeNext)}` : ""}`} label={isLogin ? "Đăng nhập với Google" : "Đăng ký với Google"} />
+            <div className="mt-6 flex items-center gap-3 text-xs text-muted" aria-hidden>
+              <span className="h-px flex-1 bg-line" /> hoặc dùng email <span className="h-px flex-1 bg-line" />
+            </div>
+          </div>
+        )}
+        <form onSubmit={submit} className={google ? "mt-6 space-y-4" : "mt-8 space-y-4"} noValidate>
           {!isLogin && (
             <div>
               <Label htmlFor="name">Tên hiển thị</Label>
@@ -90,7 +103,9 @@ export function AuthForm({ mode, signupOpen = true }: { mode: "login" | "registe
           <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? "Đang xử lý…" : isLogin ? "Đăng nhập" : "Tạo tài khoản"} <ArrowRight />
           </Button>
+          {!isLogin && <p className="text-center text-xs text-muted">Sau khi tạo tài khoản, Nova gửi thư xác nhận tới email của bạn.</p>}
         </form>
+        </>
       )}
 
       <p className="mt-6 text-center text-sm text-paragraph">

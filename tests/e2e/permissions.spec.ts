@@ -63,7 +63,8 @@ test("DB chỉ nhận vai trò hợp lệ (CHECK constraint)", async () => {
 
 test("quản trị viên: cấp/thu quyền, tài khoản quản trị được bảo vệ, nhật ký, giao diện khóa nút kèm lý do", async ({ browser, baseURL, page }) => {
   const admin = await newUser(browser, baseURL, "admin");
-  e2eSql(`UPDATE "User" SET role = 'ADMIN' WHERE id = ${admin.id}`);
+  // Quản trị viên phải bật 2FA mới dùng được quyền quản trị (luồng bật 2FA thật: tests/e2e/mfa.spec.ts)
+  e2eSql(`UPDATE "User" SET role = 'ADMIN', "totpEnabledAt" = now() WHERE id = ${admin.id}`);
   const learner = await newUser(browser, baseURL, "learner");
   const A = admin.request;
 

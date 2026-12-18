@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { createSession } from "@/lib/auth/session";
+import { beginLogin } from "@/lib/auth/login-flow";
 import { normalizeEmail, verifyPassword } from "@/lib/auth/password";
 import { rateLimit, resetRateLimit } from "@/lib/auth/rate-limit";
 import { clientIp, fail, handle, ok, readJson } from "@/lib/api-server";
@@ -21,7 +21,6 @@ export const POST = handle(async (req: Request) => {
   if (!user || !valid) return fail("Email hoặc mật khẩu chưa đúng.", 401);
 
   resetRateLimit(key);
-  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  await createSession(user.id);
-  return ok({ ok: true, next: user.onboarded ? "/" : "/onboarding" });
+  // Bật 2FA → chưa có phiên, trả { mfa: true } để giao diện chuyển sang bước nhập mã
+  return ok({ ok: true, ...(await beginLogin(user)) });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PERMISSIONS, ROLES, can, decideSelfDelete, decideUserAction, isRole, permissionsOf, roleForSignup, safeNextPath, toRole, type Permission } from "@/lib/auth/permissions";
+import { PERMISSIONS, ROLES, adminNeedsMfa, can, decideSelfDelete, decideUserAction, isRole, permissionsOf, roleForSignup, safeNextPath, toRole, type Permission } from "@/lib/auth/permissions";
 
 const ALL = Object.keys(PERMISSIONS) as Permission[];
 const admin = { id: 1, role: "ADMIN" };
@@ -94,5 +94,14 @@ describe("safeNextPath (chống open redirect)", () => {
     for (const v of ["//evil.com", "/\\evil.com", "https://evil.com", "evil.com", "/%0d", "/a\\b", "/\tx", "", null, undefined, "/" + "a".repeat(2001)]) {
       expect(safeNextPath(v)).toBe(v === "/%0d" ? "/%0d" : null);
     }
+  });
+});
+
+describe("adminNeedsMfa", () => {
+  it("quản trị viên chưa bật 2FA thì chưa được dùng quyền quản trị; học viên không bị ảnh hưởng", () => {
+    expect(adminNeedsMfa({ role: "ADMIN", totpEnabledAt: null })).toBe(true);
+    expect(adminNeedsMfa({ role: "ADMIN", totpEnabledAt: new Date() })).toBe(false);
+    expect(adminNeedsMfa({ role: "USER", totpEnabledAt: null })).toBe(false);
+    expect(adminNeedsMfa({ role: "ROOT", totpEnabledAt: null })).toBe(false); // vai trò lạ = USER
   });
 });

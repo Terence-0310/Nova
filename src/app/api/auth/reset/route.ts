@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { prisma } from "@/lib/db";
 import { hashPassword, passwordProblem } from "@/lib/auth/password";
-import { createSession } from "@/lib/auth/session";
+import { beginLogin } from "@/lib/auth/login-flow";
 import { rateLimit } from "@/lib/auth/rate-limit";
 import { clientIp, fail, handle, ok, readJson } from "@/lib/api-server";
 
@@ -18,11 +18,14 @@ export const POST = handle(async (req: Request) => {
   const passwordHash = await hashPassword(password!);
   await prisma.$transaction([
     prisma.passwordResetToken.update({ where: { id }, data: { usedAt: new Date() } }),
-    prisma.user.update({ where: { id: row.userId }, data: { passwordHash, lastLoginAt: new Date() } }),
+    // Bấm được liên kết trong thư = sở hữu hộp thư → email coi như đã xác nhận
+    prisma.user.update({ where: { id: row.userId }, data: { passwordHash } }),
+    prisma.mfaChallenge.deleteMany({ where: { userId: row.userId } }),
     prisma.authSession.deleteMany({ where: { userId: row.userId } }),
     prisma.notification.create({ data: { userId: row.userId, type: "SYSTEM", title: "Mật khẩu đã được đổi", body: "Bạn vừa đặt lại mật khẩu qua email. Các thiết bị khác đã bị đăng xuất.", link: "/settings" } }),
   ]);
-  await createSession(row.userId);
-  const user = await prisma.user.findUnique({ where: { id: row.userId }, select: { onboarded: true } });
-  return ok({ next: user?.onboarded ? "/" : "/onboarding" });
+  // Đặt lại mật khẩu KHÔNG bỏ qua xác thực hai lớp: tài khoản bật 2FA vẫn phải nhập mã
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: row.userId }, select: { id: true, onboarded: true, totpEnabledAt: true, emailVerifiedAt: true } });
+  if (!user.emailVerifiedAt) await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
+  return ok(await beginLogin(user));
 });

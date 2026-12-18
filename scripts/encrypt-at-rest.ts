@@ -23,7 +23,7 @@ async function main() {
     console.error("✘ Chưa có DATA_ENCRYPTION_KEY. Tạo khóa: npm run security:keygen");
     process.exit(1);
   }
-  const n = { vapid: 0, push: 0, sessions: 0, plainLeft: 0 };
+  const n = { vapid: 0, push: 0, sessions: 0, mfa: 0, plainLeft: 0 };
 
   const vapid = await prisma.appConfig.findUnique({ where: { key: "vapid" } });
   if (vapid) {
@@ -49,14 +49,22 @@ async function main() {
     if (Object.keys(data).length) { n.sessions++; if (!CHECK) await prisma.authSession.update({ where: { id: s.id }, data }); }
   }
 
+  // Bí mật 2FA: chỉ cần mã hóa lại khi xoay khóa
+  for (const u of await prisma.user.findMany({ where: { totpSecret: { not: null } }, select: { id: true, totpSecret: true } })) {
+    const v = reseal(u.totpSecret!, "User.totpSecret");
+    if (v) { n.mfa++; if (!CHECK) await prisma.user.update({ where: { id: u.id }, data: { totpSecret: v } }); }
+  }
+
   // Kiểm tra lại: không còn bản rõ nào
   if (!CHECK) {
     const v = await prisma.appConfig.findUnique({ where: { key: "vapid" } });
     if (v && !isEncrypted(v.value)) n.plainLeft++;
     for (const s of await prisma.pushSubscription.findMany({ select: { p256dh: true, auth: true } })) if (!isEncrypted(s.p256dh) || !isEncrypted(s.auth)) n.plainLeft++;
     for (const s of await prisma.authSession.findMany({ select: { ip: true } })) if (s.ip && !isEncrypted(s.ip)) n.plainLeft++;
+    // Bí mật 2FA luôn được ghi ở dạng mã hóa (src/app/api/auth/mfa/setup) – ở đây chỉ xác nhận lại
+    for (const u of await prisma.user.findMany({ where: { totpSecret: { not: null } }, select: { totpSecret: true } })) if (!isEncrypted(u.totpSecret!)) n.plainLeft++;
   }
-  console.log(`${CHECK ? "Cần mã hóa" : "✔ Đã mã hóa"}: khóa VAPID ${n.vapid}, thiết bị nhận thông báo ${n.push}, phiên đăng nhập ${n.sessions}${CHECK ? "" : ` · còn bản rõ: ${n.plainLeft}`}`);
+  console.log(`${CHECK ? "Cần mã hóa" : "✔ Đã mã hóa"}: khóa VAPID ${n.vapid}, thiết bị nhận thông báo ${n.push}, phiên đăng nhập ${n.sessions}, bí mật 2FA ${n.mfa}${CHECK ? "" : ` · còn bản rõ: ${n.plainLeft}`}`);
   if (n.plainLeft) process.exit(1);
 }
 

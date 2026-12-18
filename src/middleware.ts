@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE = "nova_session";
-const PUBLIC_PAGES = ["/login", "/register", "/welcome", "/forgot-password", "/reset-password"];
-const PUBLIC_API = ["/api/auth/login", "/api/auth/register", "/api/auth/forgot", "/api/auth/reset", "/api/health"];
+const PUBLIC_PAGES = ["/login", "/register", "/welcome", "/forgot-password", "/reset-password", "/verify-email"];
+// /api/auth/mfa: bước 2 đăng nhập (chưa có phiên, chỉ có cookie thử thách). Google: bắt đầu và nhận kết quả đăng nhập.
+const PUBLIC_API = ["/api/auth/login", "/api/auth/register", "/api/auth/forgot", "/api/auth/reset", "/api/auth/mfa", "/api/auth/verify-email", "/api/auth/google", "/api/auth/google/callback", "/api/health"];
 
 const isHttps = (req: NextRequest) =>
   req.nextUrl.protocol === "https:" ||

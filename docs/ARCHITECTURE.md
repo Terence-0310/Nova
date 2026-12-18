@@ -52,6 +52,10 @@ Prisma Client → PostgreSQL (DATABASE_URL)
     - Vai trò đọc lại từ DB ở mỗi request nên cấp/thu quyền có hiệu lực ngay, không cần đăng xuất.
     - Đăng ký: chỉ tài khoản **đầu tiên** của bản cài trống thành quản trị viên (khóa advisory chống hai người cùng lúc). `ADMIN_EMAIL` **không** cấp quyền khi đăng ký (đăng ký không xác minh email); chỉ seed (cần cả `ADMIN_PASSWORD`) hoặc `npm run role -- <email> ADMIN` mới cấp từ phía máy chủ.
     - Dữ liệu học cá nhân không thuộc ma trận này: luôn lọc theo `userId` của phiên, quản trị viên cũng chỉ thấy số liệu tổng hợp.
+    - Quyền quản trị chỉ dùng được khi đã bật 2FA (`adminNeedsMfa()`): `requirePermission()` chuyển tới `/settings/security?required=admin`, API trả 403.
+  - **Một cửa tạo phiên**: mọi cách chứng minh danh tính bước 1 (mật khẩu, Google, liên kết đặt lại mật khẩu) đều gọi `beginLogin()` (`src/lib/auth/login-flow.ts`). Tài khoản bật 2FA chỉ nhận thử thách `MfaChallenge` 10 phút (cookie `nova_mfa`); `/api/auth/mfa` kiểm mã TOTP (`src/lib/auth/totp.ts`, RFC 6238) hoặc mã khôi phục rồi mới gọi `createSession()`. Mã TOTP chống dùng lại bằng `UPDATE … WHERE "totpLastStep" < bước` (an toàn khi hai request song song).
+  - **Google** (`src/lib/auth/google.ts`, `/api/auth/google`, `/api/auth/google/callback`): OIDC authorization code + PKCE; `state`/`verifier`/`nonce` trong cookie `nova_oauth` mã hóa AES-256-GCM. E2E dùng máy chủ OIDC giả `scripts/e2e-google-mock.mjs`.
+  - **Xác nhận email** (`src/server/email-verify.ts`): token 24 giờ chỉ lưu SHA-256; trang `/verify-email` nằm ngoài nhóm `(auth)` để người đang đăng nhập vẫn xác nhận được.
 - `localStorage` chỉ giữ một tùy chọn phụ của thiết bị là bật/tắt chế độ Focus (`nova:focus`). Mọi dữ liệu học đều nằm trong PostgreSQL theo tài khoản, gồm cả theme và cỡ chữ.
 - **Tách logic thuần ra `src/lib`** để test được mà không cần DB. Phần `src/features` chỉ đọc và ghi rồi gọi sang logic đó.
 - Seed (`prisma/seed.ts`) dùng **chính** các service này (`recordActivity`, `schedule`, `isCorrect`, `recomputeLessonStatus`, `evaluateAchievements`). Vì vậy dữ liệu demo được tạo ra theo đúng con đường mà dữ liệu thật đi qua.

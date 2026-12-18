@@ -13,22 +13,31 @@ datasource db {
 // ─────────────────────────── USER ───────────────────────────
 
 model User {
-  id           Int       @id @default(autoincrement())
-  email        String    @unique // luôn lưu chữ thường
-  passwordHash String // scrypt$N$r$p$salt$hash
-  role         String    @default("USER") // USER | ADMIN
-  lastLoginAt  DateTime?
-  name         String    @default("Bạn")
-  goal         String    @default("") // mục tiêu học (onboarding)
-  level        String    @default("BEGINNER") // ZERO | BEGINNER | REFRESH
-  focusAreas   String    @default("[]") // JSON string[] – slug module ưu tiên
-  onboarded    Boolean   @default(false)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id              Int       @id @default(autoincrement())
+  email           String    @unique // luôn lưu chữ thường
+  passwordHash    String // scrypt$N$r$p$salt$hash
+  role            String    @default("USER") // USER | ADMIN
+  lastLoginAt     DateTime?
+  name            String    @default("Bạn")
+  goal            String    @default("") // mục tiêu học (onboarding)
+  level           String    @default("BEGINNER") // ZERO | BEGINNER | REFRESH
+  focusAreas      String    @default("[]") // JSON string[] – slug module ưu tiên
+  onboarded       Boolean   @default(false)
+  /// Email đã được xác nhận (bấm liên kết trong thư, đặt lại mật khẩu qua email, hoặc Google xác nhận)
+  emailVerifiedAt DateTime?
+  /// Tài khoản Google đã liên kết (claim "sub" của OpenID Connect, không đổi theo email)
+  googleSub       String?   @unique
+  /// Xác thực hai lớp (TOTP, RFC 6238): bí mật base32 mã hóa AES-256-GCM; có totpEnabledAt mới là đang bật
+  totpSecret      String?
+  totpEnabledAt   DateTime?
+  /// Bước thời gian (30 giây) của mã TOTP dùng gần nhất – chặn dùng lại cùng một mã
+  totpLastStep    Int?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   settings          UserSettings?
   authSessions      AuthSession[]
-  ownedFlashcards   Flashcard[]          @relation("CardOwner")
+  ownedFlashcards   Flashcard[]              @relation("CardOwner")
   pathProgress      PathProgress[]
   progress          LessonProgress[]
   sessions          StudySession[]
@@ -43,6 +52,9 @@ model User {
   reminders         Reminder[]
   pushSubscriptions PushSubscription[]
   resetTokens       PasswordResetToken[]
+  emailTokens       EmailVerificationToken[]
+  mfaChallenges     MfaChallenge[]
+  recoveryCodes     MfaRecoveryCode[]
   notifications     Notification[]
   streakRecords     StreakRecord[]
   activityLogs      ActivityLog[]
@@ -211,18 +223,18 @@ model Quiz {
 }
 
 model QuizQuestion {
-  id          Int     @id @default(autoincrement())
-  quizId      Int
-  quiz        Quiz    @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  key         String  @unique // khóa ổn định để seed idempotent
-  type        String // MCQ | TRUE_FALSE | FILL_BLANK | PREDICT_OUTPUT | CODE_READING | SCENARIO
-  prompt      String
-  code        String?
-  options     String  @default("[]") // JSON string[]
-  answer      String // MCQ/TF/...: index đáp án; FILL_BLANK: JSON string[] các đáp án chấp nhận
-  explanation String
-  order       Int
-  topic       String  @default("")
+  id           Int       @id @default(autoincrement())
+  quizId       Int
+  quiz         Quiz      @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  key          String    @unique // khóa ổn định để seed idempotent
+  type         String // MCQ | TRUE_FALSE | FILL_BLANK | PREDICT_OUTPUT | CODE_READING | SCENARIO
+  prompt       String
+  code         String?
+  options      String    @default("[]") // JSON string[]
+  answer       String // MCQ/TF/...: index đáp án; FILL_BLANK: JSON string[] các đáp án chấp nhận
+  explanation  String
+  order        Int
+  topic        String    @default("")
   /// LESSON: câu viết tay trong prisma/content (seed quản lý, tính điểm bài).
   /// KNOWLEDGE: câu tri thức đã PUBLISHED, đồng bộ bằng knowledge/lib/quiz-sync.ts — KHÔNG tính vào điểm/trạng thái bài.
   source       String    @default("LESSON")
@@ -532,6 +544,43 @@ model PasswordResetToken {
   userId    Int
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Liên kết xác nhận email (DB chỉ lưu SHA-256 của mã trong thư).
+model EmailVerificationToken {
+  id        String    @id // sha256(token)
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// Bước 2 của đăng nhập khi đã bật xác thực hai lớp: mật khẩu/Google đúng → tạo thử thách, nhập mã đúng → mới có phiên.
+model MfaChallenge {
+  id        String   @id // sha256(token trong cookie nova_mfa)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  next      String   @default("/")
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Mã khôi phục 2FA (dùng một lần khi mất điện thoại). Chỉ lưu SHA-256.
+model MfaRecoveryCode {
+  id        String    @id // sha256(mã đã chuẩn hóa)
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   usedAt    DateTime?
   createdAt DateTime  @default(now())
 

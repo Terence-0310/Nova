@@ -32,8 +32,9 @@ export async function deliver(n: Note, opts: { email?: boolean } = {}) {
   }
   const wantEmail = opts.email ?? n.type === "REMINDER";
   if (wantEmail && mailEnabled()) {
-    const user = await prisma.user.findUnique({ where: { id: n.userId }, select: { email: true, settings: { select: { emailReminders: true } } } });
-    if (user?.email && user.settings?.emailReminders) {
+    const user = await prisma.user.findUnique({ where: { id: n.userId }, select: { email: true, emailVerifiedAt: true, settings: { select: { emailReminders: true } } } });
+    // Chỉ gửi tới email đã xác nhận – không gửi thư vào hộp thư của người khác khi ai đó đăng ký nhầm/giả email
+    if (user?.email && user.emailVerifiedAt && user.settings?.emailReminders) {
       const origin = await publicOrigin();
       try {
         result.email = await sendMail(

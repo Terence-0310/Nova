@@ -5,6 +5,7 @@ import { hashPassword, normalizeEmail, passwordProblem } from "@/lib/auth/passwo
 import { roleForSignup } from "@/lib/auth/permissions";
 import { rateLimit } from "@/lib/auth/rate-limit";
 import { clientIp, fail, handle, ok, readJson } from "@/lib/api-server";
+import { trySendVerificationEmail } from "@/server/email-verify";
 
 export const POST = handle(async (req: Request) => {
   if (process.env.ALLOW_SIGNUP === "false") return fail("Hiện chưa mở đăng ký tài khoản mới.", 403);
@@ -38,6 +39,8 @@ export const POST = handle(async (req: Request) => {
     });
   if (!user) return fail("Email này đã có tài khoản. Hãy đăng nhập.", 409);
   await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
-  await createSession(user.id);
-  return ok({ ok: true, next: "/onboarding" }, 201);
+  await createSession(user.id); // tài khoản mới chưa có 2FA
+  // Thư xác nhận email (không chặn đăng ký nếu SMTP lỗi – gửi lại được trong Cài đặt → Bảo mật)
+  const verificationSent = await trySendVerificationEmail(user);
+  return ok({ ok: true, next: "/onboarding", verificationSent }, 201);
 });

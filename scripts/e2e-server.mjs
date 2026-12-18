@@ -4,6 +4,7 @@ import { execFileSync, execSync, spawn } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { e2eDatabaseUrl, libpqUrl, pgTool } from "./pg-tools.mjs";
+import { GOOGLE_MOCK, startGoogleMock } from "./e2e-google-mock.mjs";
 
 const e2e = new URL(e2eDatabaseUrl());
 const admin = new URL(libpqUrl());
@@ -13,7 +14,10 @@ for (const sql of ["DROP DATABASE IF EXISTS nova_e2e WITH (FORCE)", "CREATE DATA
 }
 const env = { ...process.env, DATABASE_URL: e2e.toString(), NEXT_DIST_DIR: ".next-e2e", ADMIN_EMAIL: "", ADMIN_PASSWORD: "", SCHEDULER: "off", SMTP_USER: "", SMTP_PASS: "", PUBLIC_URL: "",
   // Biên bản kiểm chứng AI dành riêng cho E2E (tests/e2e/knowledge-bulk.spec.ts tự ghi), không dùng file thật trong knowledge/reports
-  KB_AI_VERIFICATION_FILE: path.join(os.tmpdir(), "nova-e2e-ai-verification.json") };
+  KB_AI_VERIFICATION_FILE: path.join(os.tmpdir(), "nova-e2e-ai-verification.json"),
+  // Đăng nhập Google qua máy chủ OIDC giả (scripts/e2e-google-mock.mjs) – không dùng client thật trong .env
+  GOOGLE_CLIENT_ID: GOOGLE_MOCK.clientId, GOOGLE_CLIENT_SECRET: GOOGLE_MOCK.clientSecret,
+  GOOGLE_OAUTH_AUTH_URL: `http://localhost:${GOOGLE_MOCK.port}/auth`, GOOGLE_OAUTH_TOKEN_URL: `http://localhost:${GOOGLE_MOCK.port}/token` };
 execSync("npx prisma migrate deploy", { stdio: "inherit", env, shell: true });
 execSync("npx tsx prisma/seed.ts --demo", { stdio: "inherit", env, shell: true });
 // Nạp dataset tri thức (qua quality gate, như production) để test được luồng kiểm duyệt → câu hỏi kiểm chứng.
@@ -26,6 +30,7 @@ if (process.env.E2E_PROD === "1") execSync("npx next build", { stdio: "inherit",
 // keepAliveTimeout: mặc định của Node là 5s. Khi một test đứng yên > 5s rồi gửi POST bằng page.request, client
 // của Playwright có thể dùng lại socket mà server vừa đóng → ECONNRESET (trình duyệt thật tự thử lại, client này thì không).
 // Giữ kết nối rảnh 65s để số đo phản ánh ứng dụng, không phải cuộc đua đóng socket.
+const googleMock = startGoogleMock();
 const child = spawn(process.env.E2E_PROD === "1" ? "npx next start -p 3100 --keepAliveTimeout 65000" : "npx next dev -p 3100", { stdio: "inherit", env, shell: true });
-process.on("SIGTERM", () => child.kill());
-process.on("SIGINT", () => child.kill());
+process.on("SIGTERM", () => { googleMock.close(); child.kill(); });
+process.on("SIGINT", () => { googleMock.close(); child.kill(); });

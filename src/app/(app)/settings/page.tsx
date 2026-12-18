@@ -14,7 +14,7 @@ export default async function SettingsPage() {
       <SettingsForm
         user={{ name: user.name, goal: user.goal }}
         settings={user.settings}
-        account={{ email: user.email, role: user.role, createdAt: user.createdAt.toISOString(), sessions }}
+        account={{ email: user.email, role: user.role, createdAt: user.createdAt.toISOString(), sessions, mfa: !!user.totpEnabledAt, emailVerified: !!user.emailVerifiedAt }}
       />
     </div>
   );

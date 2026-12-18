@@ -51,7 +51,10 @@ User 1─n Reminder / Notification / SearchHistory
 ### Người dùng và cài đặt
 | Bảng | Vai trò |
 |---|---|
-| `User` | Tài khoản: `email` (unique, chữ thường), `passwordHash` (scrypt), `role` (USER hoặc ADMIN), `lastLoginAt`; hồ sơ học: `name`, `goal`, `level` (ZERO/BEGINNER/REFRESH), `focusAreas` (JSON slug module), `onboarded` |
+| `User` | Tài khoản: `email` (unique, chữ thường), `passwordHash` (scrypt), `role` (USER hoặc ADMIN), `lastLoginAt`; hồ sơ học: `name`, `goal`, `level` (ZERO/BEGINNER/REFRESH), `focusAreas` (JSON slug module), `onboarded`; bảo mật: `emailVerifiedAt`, `googleSub` (unique, claim `sub` của Google), `totpSecret` (mã hóa AES-256-GCM), `totpEnabledAt`, `totpLastStep` (chống dùng lại mã) |
+| `EmailVerificationToken` | Liên kết xác nhận email: `id` = SHA-256 của mã, hết hạn 24 giờ, `usedAt` |
+| `MfaChallenge` | Bước 2 đăng nhập khi bật 2FA: `id` = SHA-256 của cookie `nova_mfa`, `attempts` (tối đa 5), hết hạn 10 phút |
+| `MfaRecoveryCode` | Mã khôi phục 2FA: `id` = SHA-256 của mã, `usedAt` |
 | `AuthSession` | Phiên đăng nhập: `id` = SHA-256 của token trong cookie (DB không giữ token gốc), `expiresAt` (30 ngày, gia hạn trượt), `lastSeenAt`, `userAgent`, `ip` |
 | `UserSettings` | `theme`, `dailyGoalMinutes`, `dailyGoalCards`, `weeklyGoalLessons`, `weeklyGoalDays`, `remindersEnabled`, `browserNotifications`, `maxRemindersPerDay`, `pomodoroMinutes`, `breakMinutes`, `readingFontSize`, `passScore`; lộ trình Nova: `pathScope`, `pathDays`, `pathStart` |
 

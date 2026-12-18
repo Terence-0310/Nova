@@ -7,6 +7,9 @@
 | Mật khẩu | Băm bằng scrypt (N=2^17, r=8, p=1; theo khuyến nghị OWASP), muối ngẫu nhiên, so sánh hằng thời gian. Không lưu và không giải ngược được |
 | Phiên đăng nhập | Token ngẫu nhiên 256 bit trong cookie `httpOnly`, `SameSite=Lax`, `Secure` khi chạy HTTPS. DB chỉ lưu SHA-256 của token. Phiên hết hạn sau 30 ngày |
 | Mã đặt lại mật khẩu | Chỉ lưu SHA-256, dùng một lần, hết hạn sau 1 giờ |
+| Xác thực hai lớp (2FA) | Mã TOTP 6 số (RFC 6238) từ ứng dụng Authenticator. **Bắt buộc với quản trị viên.** Bí mật mã hóa AES-256-GCM, chặn dùng lại mã, 10 mã khôi phục chỉ lưu SHA-256 |
+| Xác nhận email | Liên kết dùng một lần trong 24 giờ (chỉ lưu SHA-256). Nhắc học qua email chỉ gửi tới email đã xác nhận |
+| Đăng nhập Google | OpenID Connect + PKCE (S256), `state` và `nonce` ngẫu nhiên trong cookie mã hóa, kiểm `iss`/`aud`/`exp`/`email_verified`. Không bỏ qua 2FA |
 | Dữ liệu nhạy cảm trong DB | **Mã hóa AES-256-GCM** (xem bên dưới) |
 | Bản sao lưu | **Mã hóa** AES-256-CBC + PBKDF2-SHA256 600.000 vòng, kèm HMAC-SHA256 để phát hiện file bị sửa |
 | Đường truyền | HTTPS qua Cloudflare Tunnel; HSTS 2 năm; `upgrade-insecure-requests` |
@@ -31,6 +34,8 @@ Module: `src/lib/crypto/field.ts`, dùng AES-256-GCM (mã hóa có xác thực).
 | Khóa riêng VAPID (`AppConfig.vapid`) | Ai có khóa này có thể gửi thông báo đẩy giả danh Nova |
 | Khóa `p256dh`/`auth` và trình duyệt của thiết bị nhận thông báo (`PushSubscription`) | Khóa mã hóa nội dung thông báo của từng thiết bị |
 | IP và trình duyệt của phiên đăng nhập (`AuthSession`) | Dữ liệu cá nhân |
+| Bí mật 2FA (`User.totpSecret`) | Ai có bí mật này tự sinh được mã 6 số |
+| Cookie tạm của bước đăng nhập Google (`nova_oauth`) | Chứa `state`, PKCE verifier và `nonce` |
 
 Một số dữ liệu **không** mã hóa theo từng trường, vì ứng dụng cần tra cứu hoặc tìm kiếm trực tiếp trong database:
 - **Email:** đăng nhập phải tìm tài khoản theo email.
@@ -63,6 +68,23 @@ Xoay khóa (đổi khóa định kỳ hoặc khi nghi bị lộ):
 2. Đặt khóa mới, tạo bằng `npm run security:keygen`, vào `DATA_ENCRYPTION_KEY`.
 3. Khởi động lại app hoặc chạy `npm run security:encrypt` để mã hóa lại bằng khóa mới.
 4. Sau đó xóa khóa cũ khỏi `DATA_ENCRYPTION_KEYS_OLD`.
+
+## Xác thực hai lớp (2FA)
+
+Bật trong **Cài đặt → Bảo mật đăng nhập** (`/settings/security`): quét mã QR bằng Google Authenticator, Microsoft Authenticator, 1Password, Bitwarden… rồi nhập một mã để xác nhận. Mã QR được tạo ngay trên máy chủ (SVG), bí mật không đi qua dịch vụ bên ngoài.
+
+- **Quản trị viên bắt buộc bật 2FA.** Tài khoản có quyền quản trị mà chưa bật 2FA: trang quản trị chuyển tới `/settings/security?required=admin`, API quản trị trả 403. Lộ mật khẩu quản trị chưa đủ để chiếm quyền.
+- Đăng nhập (mật khẩu, Google, hay đặt lại mật khẩu qua email) chỉ tạo **thử thách** 10 phút (cookie `nova_mfa`); nhập đúng mã mới có phiên. Sai 5 lần phải đăng nhập lại từ đầu.
+- Mỗi mã 6 số chỉ dùng được một lần (lưu bước thời gian đã dùng); chấp nhận lệch ±30 giây.
+- 10 **mã khôi phục** hiện một lần khi bật, mỗi mã dùng một lần. Tạo lại bộ mới ở trang Bảo mật (cần mã 6 số).
+- Bật 2FA đăng xuất mọi thiết bị khác. Tắt 2FA cần một mã hợp lệ (cookie phiên thôi chưa đủ).
+- **Mất cả điện thoại lẫn mã khôi phục**: người vận hành máy chủ chạy `npm run mfa:reset -- <email>` (Docker: `docker compose exec app npx tsx scripts/mfa-reset.ts <email>`). Lệnh tắt 2FA, đăng xuất mọi thiết bị của tài khoản đó và ghi nhật ký.
+
+## Đăng nhập bằng Google và xác nhận email
+
+- Đặt `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (xem docs/SETUP.md). Để trống thì nút Google bị ẩn.
+- Email Google trùng tài khoản có sẵn: nếu email đó **đã xác nhận** → liên kết. Nếu **chưa xác nhận**, có thể ai đó đã đăng ký trước bằng email của bạn → mật khẩu cũ và mọi phiên bị vô hiệu, chủ email thật giữ tài khoản (chống "chiếm trước tài khoản"). Tài khoản chưa xác nhận nhưng đã bật 2FA thì không tự liên kết.
+- Đăng ký bằng email: Nova gửi thư xác nhận (Gmail SMTP). Người dùng phải bấm nút trên trang `/verify-email` (POST) – trình quét link của hộp thư không tự xác nhận hộ. Đặt lại mật khẩu qua email hoặc đăng nhập Google cùng địa chỉ cũng xác nhận email.
 
 ## Bản sao lưu mã hóa
 

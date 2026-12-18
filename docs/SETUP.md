@@ -42,7 +42,8 @@ Không tìm thấy PostgreSQL? Đặt biến `PG_BIN` trỏ tới thư mục `bi
 | `COOKIE_SECURE` | `auto` (mặc định): cookie phiên có cờ Secure khi trang được mở qua HTTPS (kể cả sau Cloudflare/proxy), không có khi mở qua http://localhost. `true`/`false` để ép |
 | `APP_PORT` | Chỉ dùng với docker compose: cổng máy host trỏ vào app (mặc định 3000). Đổi khi cổng 3000 đã bị chương trình khác dùng |
 | `PUBLIC_URL` | Địa chỉ HTTPS công khai, dùng cho link trong email nhắc học/đặt lại mật khẩu, `sitemap.xml`, `robots.txt` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gửi email nhắc học và quên mật khẩu. Để trống `SMTP_USER`/`SMTP_PASS` thì tắt email |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | Gửi email nhắc học, xác nhận email và quên mật khẩu. Để trống `SMTP_USER`/`SMTP_PASS` thì tắt email |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Đăng nhập bằng Google (OAuth client loại Web application). Để trống thì ẩn nút Google |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Khóa thông báo đẩy. Để trống thì tự sinh một lần và lưu trong bảng `AppConfig` |
 | `SCHEDULER` | `off` để tắt bộ hẹn giờ nhắc học phía máy chủ (chỉ nên tắt khi chạy kiểm thử) |
 | `CLOUDFLARE_TUNNEL_TOKEN` | Token tunnel Cloudflare cho địa chỉ HTTPS cố định (xem bên dưới) |
@@ -117,6 +118,9 @@ Thử nhanh không cần tài khoản: `docker compose --profile tunnel up -d` r
 - **Thông báo đẩy**: người dùng bật ở **Nhắc nhở → Kênh nhận nhắc** trên từng thiết bị. Cần HTTPS (hoặc localhost). iPhone/iPad (iOS 16.4+): phải **Thêm vào Màn hình chính** rồi mở từ biểu tượng đó mới bật được.
 - **Email**: cần `SMTP_USER`/`SMTP_PASS`. Với Gmail: bật xác minh 2 bước → tạo **Mật khẩu ứng dụng** tại myaccount.google.com/apppasswords → dán 16 ký tự vào `SMTP_PASS`, `SMTP_USER` là địa chỉ Gmail đó. Gmail cá nhân gửi tối đa khoảng 500 email/ngày.
 - **Quên mật khẩu** qua email chỉ hoạt động khi đã cấu hình SMTP; nếu chưa, quản trị viên đặt lại mật khẩu tạm trong `/admin`.
+- **Xác nhận email**: khi đăng ký, Nova gửi thư xác nhận qua SMTP. Nhắc học qua email chỉ gửi tới địa chỉ đã xác nhận. Người dùng gửi lại thư ở **Cài đặt → Bảo mật đăng nhập**.
+- **Đăng nhập bằng Google**: Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* → *Web application*. Thêm **Authorized redirect URIs** đúng địa chỉ trang, ví dụ `https://nova.terence.com.vn/api/auth/google/callback` (và `http://localhost:3000/api/auth/google/callback` khi chạy máy dev). Dán Client ID/Secret vào `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`. Màn hình đồng ý (*OAuth consent screen*) hiện tên ứng dụng khai báo ở Google Cloud – nên đặt "Nova Academy".
+- **Xác thực hai lớp**: mỗi người tự bật ở **Cài đặt → Bảo mật đăng nhập**; quản trị viên **bắt buộc** bật trước khi vào `/admin` (xem docs/SECURITY.md).
 - Kiểm tra: **Nhắc nhở → Gửi thông báo thử** gửi qua mọi kênh đang bật.
 
 ### Database được quản lý (Neon, Supabase…)
@@ -159,6 +163,8 @@ Test E2E tự tạo lại database `nova_e2e` trên cùng cụm PostgreSQL của
 | `npm run db:local` báo không tìm thấy `pg_ctl` | Cài PostgreSQL hoặc đặt `PG_BIN` |
 | Đăng nhập xong vẫn bị đưa về `/login` khi chạy `npm start` qua http trên IP/LAN | Cookie `Secure` chỉ gửi qua HTTPS → dùng HTTPS, hoặc đặt `COOKIE_SECURE="false"` |
 | `Sai quá nhiều lần` khi đăng nhập | Bị giới hạn 8 lần / 15 phút theo IP + email. Đợi, hoặc khởi động lại server |
+| Quản trị viên mất điện thoại và mã khôi phục 2FA | Trên máy chủ: `npm run mfa:reset -- <email>` (Docker: `docker compose exec app npx tsx scripts/mfa-reset.ts <email>`), rồi đăng nhập và bật lại 2FA |
+| Bấm "Đăng nhập với Google" báo `redirect_uri_mismatch` | Chưa thêm `<địa chỉ trang>/api/auth/google/callback` vào Authorized redirect URIs của OAuth client |
 | Quên mật khẩu quản trị | Nếu đã cấu hình email: dùng “Quên mật khẩu”. Nếu không: một quản trị viên khác thu quyền rồi đặt lại mật khẩu ở `/admin`; hoặc trên máy chủ chạy `npm run role -- <email-khác> ADMIN` cho một tài khoản bạn đăng nhập được |
 | Bản cài chưa có quản trị viên | `npm run role -- <email> ADMIN` (xem vai trò: `npm run role -- <email>`). Chỉ tài khoản đầu tiên của bản cài trống tự thành quản trị viên khi đăng ký |
 | Muốn xóa sạch và làm lại | `npm run db:reset` (xóa **mọi** tài khoản), sau đó `npm run db:seed` |

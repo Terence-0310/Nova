@@ -52,6 +52,14 @@ export function permissionsOf(role: unknown): Permission[] {
   return [...MATRIX[toRole(role)]];
 }
 
+/**
+ * Quyền quản trị chỉ dùng được khi đã bật xác thực hai lớp: lộ mật khẩu của quản trị viên chưa đủ để chiếm quyền.
+ * Mọi quyền trong ma trận đều là quyền quản trị, nên "có ít nhất một quyền" = tài khoản quản trị.
+ */
+export function adminNeedsMfa(user: { role: unknown; totpEnabledAt: Date | null }): boolean {
+  return permissionsOf(user.role).length > 0 && !user.totpEnabledAt;
+}
+
 export function can(role: unknown, permission: Permission): boolean {
   return MATRIX[toRole(role)].includes(permission);
 }

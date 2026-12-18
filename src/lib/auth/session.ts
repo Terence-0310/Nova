@@ -5,16 +5,16 @@ import { isHttpsRequest } from "@/lib/request-origin";
 import { encryptField } from "@/lib/crypto/field";
 
 export const SESSION_COOKIE = "nova_session";
-const SESSION_DAYS = 30;
+export const SESSION_DAYS = 30;
 const RENEW_AFTER_MS = 24 * 3600 * 1000; // gia hạn trượt tối đa 1 lần/ngày
 
-const hashToken = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
+export const hashToken = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
 
 /**
  * Cờ Secure của cookie: COOKIE_SECURE="true"/"false" để ép; mặc định ("auto") bật khi trang được mở qua HTTPS
  * – nhờ vậy cùng một bản cài chạy được cả qua http://localhost lẫn qua tunnel HTTPS.
  */
-async function cookieOptions(expires: Date) {
+export async function cookieOptions(expires: Date) {
   const mode = process.env.COOKIE_SECURE ?? "auto";
   const secure = mode === "true" ? true : mode === "false" ? false : await isHttpsRequest();
   return {

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileJson, KeyRound, LogOut, MonitorSmartphone, Moon, RotateCcw, Sun, TriangleAlert, UserRound } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, FileJson, KeyRound, LogOut, MonitorSmartphone, Moon, RotateCcw, ShieldCheck, Sun, TriangleAlert, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 import { ACTIVE_TRACKS } from "@/lib/tracks";
 
 interface S { theme: string; dailyGoalMinutes: number; dailyGoalCards: number; weeklyGoalLessons: number; weeklyGoalDays: number; pomodoroMinutes: number; breakMinutes: number; readingFontSize: string; passScore: number; activeTrack: string }
-interface Account { email: string; role: string; createdAt: string; sessions: number }
+interface Account { email: string; role: string; createdAt: string; sessions: number; mfa: boolean; emailVerified: boolean }
 
 export function SettingsForm({ user, settings, account }: { user: { name: string; goal: string }; settings: S; account: Account }) {
   const [form, setForm] = useState({ ...settings, name: user.name, goal: user.goal });
@@ -157,6 +158,16 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
               <Button variant="dark" size="sm" onClick={logout}><LogOut /> Đăng xuất</Button>
             </div>
           </div>
+          <Link href="/settings/security" className="flex items-center gap-3 rounded-xl border border-line p-3 text-sm transition-colors hover:bg-brand-soft" data-testid="security-link">
+            <ShieldCheck className={cn("h-5 w-5 shrink-0", account.mfa ? "text-success" : "text-warning")} />
+            <span className="flex-1">
+              <span className="block font-semibold text-headline">Bảo mật đăng nhập</span>
+              <span className="block text-xs text-muted">
+                Xác thực hai lớp: {account.mfa ? "đang bật" : "chưa bật"} · Email: {account.emailVerified ? "đã xác nhận" : "chưa xác nhận"} · Đăng nhập bằng Google
+              </span>
+            </span>
+            <ChevronRight className="h-4 w-4 text-muted" />
+          </Link>
           <div>
             <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-headline"><KeyRound className="h-4 w-4" /> Đổi mật khẩu</p>
             <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">

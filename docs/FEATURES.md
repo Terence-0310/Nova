@@ -20,7 +20,7 @@ Ký hiệu trạng thái: ✅ hoàn thành, dùng với dữ liệu thật · �
 | 12 | **Nhắc học**: 4 loại lời nhắc, chỉnh giờ và ngày, chỉ nhắc khi cần, giới hạn số lần mỗi ngày; thông báo trong app và thông báo hệ điều hành (tùy chọn) | `/settings`, chuông, `/notifications` | ⚠️ chỉ khi app đang mở |
 | 13 | **Focus mode và Pomodoro**: ẩn điều hướng, hẹn giờ học/nghỉ theo cài đặt, ghi phiên FOCUS vào DB | `/focus` | ✅ |
 | 14 | **Cài đặt**: mục tiêu ngày/tuần, ngưỡng qua bài, Pomodoro, cỡ chữ, giao diện sáng/tối, nhắc nhở | `/settings` | ✅ |
-| 15 | **Tài khoản**: đăng ký, đăng nhập, đăng xuất, đổi mật khẩu (đăng xuất thiết bị khác), xuất toàn bộ dữ liệu JSON, xóa dữ liệu học, xóa tài khoản | `/login`, `/register`, `/settings` | ✅ |
+| 15 | **Tài khoản**: đăng ký (gửi thư xác nhận email), đăng nhập bằng email hoặc **Google**, **xác thực hai lớp** (TOTP + mã khôi phục; bắt buộc với quản trị viên), đăng xuất, đổi mật khẩu (đăng xuất thiết bị khác), xuất toàn bộ dữ liệu JSON, xóa dữ liệu học, xóa tài khoản | `/login`, `/login/2fa`, `/register`, `/verify-email`, `/settings`, `/settings/security` | ✅ |
 | 16 | **Responsive**: sidebar trên desktop, thanh điều hướng dưới trên mobile | mọi trang | ✅ |
 | 17 | **Lộ trình đồ án Nova**: 11 chặng V00–V10 (gom từ 3 trang HTML cũ); bước học dẫn tới 45 bài Nova, lab có ghi chú kết quả, boss cần đạt ≥ 80% tiêu chí, câu vấn đáp ngẫu nhiên, XP và 5 cấp độ, lịch chia theo 7–90 ngày, phạm vi "Database" hoặc "Toàn bộ" | `/path` | ✅ |
 | 18 | **Bài đồ án Nova**: 30 bài NA (markdown) và 15 bài Database L00–L14 (giữ HTML gốc). Các bước được đổi tên theo nhịp Đoán → Học → Thực hành → Kiểm tra → Dạy lại; bước trống được bỏ qua | `/modules`, `/lessons/nova-*` | ✅ |
