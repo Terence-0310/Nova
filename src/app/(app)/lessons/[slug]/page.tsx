@@ -4,7 +4,8 @@ import { getUser } from "@/features/user";
 import { getRoadmap } from "@/features/progress";
 import { knowledgeQuestionsForQuiz, publishedUnitsForLesson } from "@/features/knowledge";
 import { parseJson } from "@/lib/utils";
-import { LessonPlayer } from "@/components/learning/lesson-player";
+import { LessonPlayer, type LessonBodyKey } from "@/components/learning/lesson-player";
+import { Markdown } from "@/components/markdown";
 import type { LessonStatus } from "@/lib/progress-logic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -40,9 +41,13 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const prev = roadmap.lessons[idx - 1];
   const next = roadmap.lessons[idx + 1];
 
+  const keys: LessonBodyKey[] = ["why", "what", "how", "visualExample", "realExample", "summary"];
+  const bodies = lesson.format === "html" ? {} : Object.fromEntries(keys.map((k) => [k, <Markdown key={k}>{lesson[k]}</Markdown>]));
+
   return (
     <LessonPlayer
       key={lesson.id}
+      bodies={bodies}
       lesson={{
         id: lesson.id,
         slug: lesson.slug,

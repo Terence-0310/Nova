@@ -1,13 +1,13 @@
 "use client";
 
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BookMarked, Bookmark, Check, CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, Focus, Lightbulb, ListChecks, Target, Timer, CalendarPlus } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Markdown, RichHtml } from "@/components/markdown";
+import { RichHtml } from "@/components/rich-html";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/toast";
@@ -92,8 +92,12 @@ export interface LessonData {
   knowledgeQuestions: ClientQuestion[];
 }
 
+/** Các phần nội dung bài học. Bài dạng markdown được render sẵn ở server (react-markdown + tô màu code không tải về trình duyệt). */
+export type LessonBodyKey = "why" | "what" | "how" | "visualExample" | "realExample" | "summary";
+
 export function LessonPlayer({
   lesson,
+  bodies,
   progress,
   bookmarked: initBookmarked,
   notes,
@@ -102,6 +106,8 @@ export function LessonPlayer({
   passScore,
 }: {
   lesson: LessonData;
+  /** Bắt buộc khi lesson.format khác "html". */
+  bodies: Partial<Record<LessonBodyKey, ReactNode>>;
   progress: { status: LessonStatus; currentSection: number; maxSection: number; checklistState: boolean[]; bestScore: number | null; lastScore: number | null; attempts: number; timeSpentSec: number };
   bookmarked: boolean;
   notes: NoteItem[];
@@ -224,21 +230,21 @@ export function LessonPlayer({
           </div>
         );
       case "why":
-        return <LessonBody format={lesson.format} text={lesson.why} />;
+        return <LessonBody format={lesson.format} text={lesson.why} node={bodies.why} />;
       case "what":
-        return <LessonBody format={lesson.format} text={lesson.what} />;
+        return <LessonBody format={lesson.format} text={lesson.what} node={bodies.what} />;
       case "how":
-        return <LessonBody format={lesson.format} text={lesson.how} />;
+        return <LessonBody format={lesson.format} text={lesson.how} node={bodies.how} />;
       case "visual":
-        return <LessonBody format={lesson.format} text={lesson.visualExample} />;
+        return <LessonBody format={lesson.format} text={lesson.visualExample} node={bodies.visualExample} />;
       case "real":
-        return <LessonBody format={lesson.format} text={lesson.realExample} />;
+        return <LessonBody format={lesson.format} text={lesson.realExample} node={bodies.realExample} />;
       case "summary":
         return (
           <div className="space-y-6">
             {lesson.summary.trim() && (
               <div className="rounded-2xl bg-secondary p-5">
-                <LessonBody format={lesson.format} text={lesson.summary} />
+                <LessonBody format={lesson.format} text={lesson.summary} node={bodies.summary} />
               </div>
             )}
             <div>
@@ -467,8 +473,8 @@ export function LessonPlayer({
  * Nội dung một bước bài học. Khai báo NGOÀI LessonPlayer và memo: phân tích markdown + tô màu code chỉ chạy lại
  * khi nội dung đổi — không bị gỡ/dựng lại mỗi lần trang render (trước đây mỗi giây, làm mất cả vùng chữ đang bôi đen).
  */
-const LessonBody = memo(function LessonBody({ format, text }: { format: string; text: string }) {
-  return format === "html" ? <RichHtml html={text} /> : <Markdown>{text}</Markdown>;
+const LessonBody = memo(function LessonBody({ format, text, node }: { format: string; text: string; node: ReactNode }) {
+  return format === "html" ? <RichHtml html={text} /> : <>{node}</>;
 });
 
 /** Chỉ ô này render lại mỗi giây. */

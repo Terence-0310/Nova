@@ -7,7 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Progress } from "@/components/ui/progress";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
-import { ActivityHeatmap, MinutesBarChart, ScoreLineChart } from "@/components/charts";
+import { ActivityHeatmap } from "@/components/heatmap";
+import { MinutesBarChart, ScoreLineChart } from "@/components/charts-lazy";
 import { formatMinutes } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
