@@ -4,29 +4,38 @@
  *
  * - PRIMARY_NAV: danh sách chính trong sidebar. Mục có `children` là nhóm mở/đóng (accordion);
  *   bản thân nhóm không phải một trang, khi thu gọn sidebar nó dẫn tới mục con đầu tiên.
- * - RAIL_ACTIONS: nút icon trên thanh dọc bên phải sidebar — các chức năng thật còn lại.
+ * - RAIL_ACTIONS: nhóm Công cụ – nút icon trên thanh dọc bên phải sidebar (thu gọn: dưới cùng danh sách).
+ * - SETTINGS_NAV: chân thanh bên, cạnh hồ sơ.
  * - Trạng thái active tính từ URL (longest-prefix), không từ lần click.
  */
 
 export type NavBadge = "due" | "unread" | "mistakes";
+/** Nhóm của danh sách chính: thu gọn → vạch ngăn, mở rộng → tiêu đề nhỏ. */
+export type NavGroup = "learn" | "progress";
+export const NAV_GROUPS: { id: NavGroup; label: string }[] = [
+  { id: "learn", label: "Học" },
+  { id: "progress", label: "Tiến bộ" },
+];
 
 export interface NavItem {
   href: string;
   label: string;
   icon: string;
   badge?: NavBadge;
+  group?: NavGroup;
   /** Các tiền tố route thuộc về mục này (mặc định: chính href). */
   match?: string[];
   children?: NavItem[];
 }
 
 export const PRIMARY_NAV: NavItem[] = [
-  { href: "/", label: "Tổng quan", icon: "House" },
-  { href: "/modules", label: "Khóa học", icon: "BookOpen" },
+  { href: "/", label: "Tổng quan", icon: "House", group: "learn" },
+  { href: "/modules", label: "Khóa học", icon: "BookOpen", group: "learn" },
   {
     href: "/roadmap",
     label: "Hành trình",
     icon: "Map",
+    group: "learn",
     children: [
       { href: "/roadmap", label: "Lộ trình nền tảng", icon: "Route", match: ["/roadmap", "/lessons", "/quiz", "/resume", "/quick-win"] },
       { href: "/path", label: "Đồ án Nova", icon: "Rocket" },
@@ -36,16 +45,19 @@ export const PRIMARY_NAV: NavItem[] = [
     href: "/review",
     label: "Ôn tập",
     icon: "Layers",
+    group: "learn",
     children: [
       { href: "/review", label: "Flashcards", icon: "Layers", badge: "due" },
       { href: "/mistakes", label: "Sổ lỗi sai", icon: "NotebookPen", badge: "mistakes", match: ["/mistakes", "/quiz/mistakes"] },
     ],
   },
-  { href: "/rewards", label: "Phần thưởng", icon: "Gift" },
-  { href: "/analytics", label: "Thành tích", icon: "Trophy" },
-  { href: "/focus", label: "Tập trung", icon: "Clock" },
-  { href: "/settings", label: "Cài đặt", icon: "Settings", match: ["/settings", "/import"] },
+  { href: "/rewards", label: "Phần thưởng", icon: "Gift", group: "progress" },
+  { href: "/analytics", label: "Thành tích", icon: "Trophy", group: "progress" },
+  { href: "/focus", label: "Tập trung", icon: "Clock", group: "progress" },
 ];
+
+/** Cài đặt nằm ở chân thanh bên, cạnh hồ sơ (không lẫn giữa các mục học). */
+export const SETTINGS_NAV: NavItem = { href: "/settings", label: "Cài đặt", icon: "Settings", match: ["/settings", "/import"] };
 
 export const RAIL_ACTIONS: NavItem[] = [
   { href: "/vault", label: "Kho kiến thức", icon: "FolderOpen", match: ["/vault", "/search"] },
@@ -103,3 +115,9 @@ export function isTopActive(item: NavItem, current: string | null): boolean {
 }
 
 export const SIDEBAR_COOKIE = "nova_sidebar";
+
+/** Trang đọc/làm bài: thanh bên tự thu gọn để rộng chỗ (không đổi lựa chọn đã lưu của người dùng). */
+const AUTO_COMPACT = ["/lessons", "/quiz"];
+export function isAutoCompactPath(pathname: string): boolean {
+  return AUTO_COMPACT.some((p) => matches(pathname, p));
+}

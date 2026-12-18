@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, activeHref, isTopActive, leaves } from "@/lib/nav";
+import { ADMIN_ACTION, MOBILE_NAV, NAV_GROUPS, PRIMARY_NAV, RAIL_ACTIONS, SETTINGS_NAV, activeHref, isAutoCompactPath, isTopActive, leaves } from "@/lib/nav";
 
-const all = leaves([...PRIMARY_NAV, ...RAIL_ACTIONS, ADMIN_ACTION]);
+const all = leaves([...PRIMARY_NAV, ...RAIL_ACTIONS, ADMIN_ACTION, SETTINGS_NAV]);
 
 describe("activeHref (longest-prefix)", () => {
   it.each([
@@ -34,9 +34,16 @@ describe("activeHref (longest-prefix)", () => {
   });
 });
 
-describe("cấu trúc điều hướng V8", () => {
-  it("8 mục chính đúng thứ tự thiết kế; lá (trang đích) không trùng href", () => {
-    expect(PRIMARY_NAV.map((i) => i.label)).toEqual(["Tổng quan", "Khóa học", "Hành trình", "Ôn tập", "Phần thưởng", "Thành tích", "Tập trung", "Cài đặt"]);
+describe("cấu trúc điều hướng (Rail thông minh)", () => {
+  it("7 mục chính chia 2 nhóm Học / Tiến bộ; Cài đặt ở chân thanh; lá (trang đích) không trùng href", () => {
+    expect(PRIMARY_NAV.map((i) => i.label)).toEqual(["Tổng quan", "Khóa học", "Hành trình", "Ôn tập", "Phần thưởng", "Thành tích", "Tập trung"]);
+    expect(NAV_GROUPS.map((g) => [g.label, PRIMARY_NAV.filter((i) => i.group === g.id).map((i) => i.label)])).toEqual([
+      ["Học", ["Tổng quan", "Khóa học", "Hành trình", "Ôn tập"]],
+      ["Tiến bộ", ["Phần thưởng", "Thành tích", "Tập trung"]],
+    ]);
+    // Mục trong một nhóm liền nhau (thứ tự hiển thị theo nhóm = thứ tự khai báo)
+    expect(PRIMARY_NAV.map((i) => i.group)).toEqual(["learn", "learn", "learn", "learn", "progress", "progress", "progress"]);
+    expect(PRIMARY_NAV.some((i) => i.href === SETTINGS_NAV.href)).toBe(false);
     const hrefs = all.map((i) => i.href);
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
@@ -53,6 +60,11 @@ describe("cấu trúc điều hướng V8", () => {
   it("thanh dưới di động có 4 đích thật (+ nút Menu = 5)", () => {
     expect(MOBILE_NAV.map((m) => m.href)).toEqual(["/", "/modules", "/roadmap", "/review"]);
     for (const m of MOBILE_NAV) expect(all.some((i) => i.href === m.href)).toBe(true);
+  });
+
+  it("trang học bài / làm quiz tự thu gọn thanh bên; trang khác giữ lựa chọn của người dùng", () => {
+    for (const p of ["/lessons/ham-function", "/quiz/ham-function", "/quiz/mistakes", "/lessons"]) expect(isAutoCompactPath(p), p).toBe(true);
+    for (const p of ["/", "/modules", "/roadmap", "/lessonsX", "/review", "/settings"]) expect(isAutoCompactPath(p), p).toBe(false);
   });
 
   it("quản trị chỉ nằm ở ADMIN_ACTION, không nằm trong menu học viên", () => {

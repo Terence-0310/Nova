@@ -6,7 +6,7 @@ import { Suspense, createContext, useCallback, useContext, useEffect, useMemo, u
 import { Flame, Focus, LogOut, Menu, Moon, Search, Settings, ShieldCheck, Sun, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
-import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SIDEBAR_COOKIE, activeHref, leaves, type NavBadge } from "@/lib/nav";
+import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SETTINGS_NAV, SIDEBAR_COOKIE, activeHref, isAutoCompactPath, leaves, type NavBadge } from "@/lib/nav";
 import { Sidebar, type ShowTip } from "./sidebar";
 import { NotificationBell } from "./notification-bell";
 import { ReminderEngine } from "./reminder-engine";
@@ -43,7 +43,13 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   const [dark, setDark] = useState(data.theme === "dark");
   const [q, setQ] = useState("");
   const [menu, setMenu] = useState(false);
-  const [collapsed, setCollapsed] = useState(!!data.sidebarCollapsed);
+  // Lựa chọn đã lưu (cookie). Trang học bài/làm quiz tự thu gọn để rộng chỗ đọc mà không đổi lựa chọn này;
+  // ở đó bấm ghim chỉ mở cho trang hiện tại (openHere), sang trang khác lại theo lựa chọn đã lưu.
+  const [savedCollapsed, setSavedCollapsed] = useState(!!data.sidebarCollapsed);
+  const autoCompact = isAutoCompactPath(pathname);
+  const [openHere, setOpenHere] = useState(false);
+  useEffect(() => setOpenHere(false), [pathname]);
+  const collapsed = autoCompact ? !openHere : savedCollapsed;
   const [drawer, setDrawer] = useState(false);
   const [tip, setTip] = useState<{ label: string; top: number; left: number } | null>(null);
   // Thu gọn + rê chuột (hoặc Tab bàn phím) vào → "peek": mở rộng dạng nổi đè lên nội dung, không đẩy trang
@@ -81,14 +87,15 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [peek]);
+  // Ý định rê chuột: lướt qua nhanh chỉ thấy tooltip; dừng ~0,3 giây mới bung (không bung nhầm khi chuột đi ngang)
   const peekHandlers = collapsed
     ? {
         onMouseEnter: () => {
-          if (canHover() && !holdPeek.current) schedulePeek(true, 140);
+          if (canHover() && !holdPeek.current) schedulePeek(true, 280);
         },
         onMouseLeave: () => {
           holdPeek.current = false;
-          schedulePeek(false, 220);
+          schedulePeek(false, 250);
         },
         onFocus: (e: React.FocusEvent<HTMLElement>) => {
           if (e.target.matches(":focus-visible")) schedulePeek(true, 0);
@@ -100,17 +107,32 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
     : {};
   const expanded = !collapsed || peek;
 
-  const toggleCollapsed = () => {
+  const toggleCollapsed = useCallback(() => {
     // Đang peek mà bấm → ghim mở; đang ghim mà bấm → thu gọn (và không bung lại ngay dưới con trỏ)
     const next = peek ? false : !collapsed;
     if (peekTimer.current) clearTimeout(peekTimer.current);
     setPeek(false);
     holdPeek.current = next;
-    setCollapsed(next);
     setTip(null);
+    if (autoCompact) return setOpenHere(!next);
+    setSavedCollapsed(next);
     // Cookie (không phải localStorage) để server render đúng độ rộng ngay lần tải đầu
     document.cookie = `${SIDEBAR_COOKIE}=${next ? "collapsed" : "expanded"}; path=/; max-age=31536000; samesite=lax`;
-  };
+  }, [peek, collapsed, autoCompact]);
+
+  // Ctrl+B / ⌘B: ghim hoặc thu gọn thanh bên (desktop; bỏ qua khi đang gõ trong ô nhập)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")) return;
+      if (!window.matchMedia("(min-width: 1024px)").matches || document.querySelector(".focus-mode")) return;
+      e.preventDefault();
+      toggleCollapsed();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [toggleCollapsed]);
 
   const toggleTheme = async () => {
     const next = !dark;
@@ -144,19 +166,22 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
   }, [menu]);
 
   const actions = useMemo(() => [...RAIL_ACTIONS, ...(data.isAdmin ? [ADMIN_ACTION] : [])], [data.isAdmin]);
-  const current = useMemo(() => activeHref(pathname, leaves([...PRIMARY_NAV, ...actions])), [pathname, actions]);
+  const current = useMemo(() => activeHref(pathname, leaves([...PRIMARY_NAV, ...actions, SETTINGS_NAV])), [pathname, actions]);
   const mobileCurrent = useMemo(() => activeHref(pathname, MOBILE_NAV), [pathname]);
   const badges: Record<NavBadge, number> = { due: data.dueCards, unread, mistakes: data.mistakes };
   const search = (text: string) => router.push(`/search?q=${encodeURIComponent(text)}`);
-  // Tooltip cho mục chỉ có icon (sidebar thu gọn, thanh dọc): đặt cạnh phải sidebar, position:fixed để không bị overflow cắt
+  // Tooltip cho mục chỉ có icon (sidebar thu gọn, thanh dọc Công cụ): đặt cạnh phải sidebar, position:fixed để không bị overflow cắt.
+  // Lướt chuột qua thanh thu gọn → thấy ngay tên mục; dừng lại thì thanh bung ra và tooltip tự ẩn.
   const showTip: ShowTip = (label, el) => {
-    // Máy có chuột: rê vào là thanh mở rộng, thấy nhãn → không cần tooltip; màn cảm ứng vẫn có tooltip
-    if (!label || !el || canHover()) return setTip(null);
+    if (!label || !el || peek) return setTip(null);
     const r = el.getBoundingClientRect();
     const aside = el.closest("aside")?.getBoundingClientRect();
     setTip({ label, top: r.top + r.height / 2, left: Math.max(r.right, aside?.right ?? r.right) + 10 });
   };
-  const profile = { name: data.name, level: data.level, xp: data.xp };
+  useEffect(() => {
+    if (peek) setTip(null);
+  }, [peek]);
+  const profile = { name: data.name, level: data.level, xp: data.xp, streak: data.streak, studiedToday: data.studiedToday };
 
   return (
     <FocusCtx.Provider value={{ focus, setFocus }}>
@@ -178,6 +203,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
           <Sidebar
             items={PRIMARY_NAV}
             actions={actions}
+            settings={SETTINGS_NAV}
             current={current}
             badges={badges}
             variant="desktop"
@@ -204,7 +230,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
               <button type="button" onClick={closeDrawer} aria-label="Đóng menu" className="absolute right-3 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-sidebar-item text-headline hover:bg-surface">
                 <X className="h-5 w-5" aria-hidden />
               </button>
-              <Sidebar items={PRIMARY_NAV} actions={actions} current={current} badges={badges} variant="drawer" collapsed={false} onSearch={search} profile={profile} />
+              <Sidebar items={PRIMARY_NAV} actions={actions} settings={SETTINGS_NAV} current={current} badges={badges} variant="drawer" collapsed={false} onSearch={search} profile={profile} />
             </div>
           </div>
         )}
