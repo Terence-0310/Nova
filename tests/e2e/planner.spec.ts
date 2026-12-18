@@ -201,8 +201,46 @@ test.describe("Giao diện Lịch & công việc", () => {
     await expect(page.getByRole("button", { name: "Ôn khuya", exact: true })).toBeHidden(); // mặc định ẩn việc đã xong
     await page.getByRole("tab", { name: "Kanban" }).click();
     await expect(page.getByLabel("Trạng thái: Ôn khuya")).toHaveValue("DONE");
+    // Giao diện đổi ngay (optimistic); chờ máy chủ lưu xong rồi mới tải lại để kiểm tra dữ liệu bền
+    await expect.poll(async () => (await (await page.request.get("/api/planner/tasks")).json()).tasks.find((x: { title: string }) => x.title === "Ôn khuya").status).toBe("DONE");
     await page.reload();
     await expect(page.getByLabel("Trạng thái: Ôn khuya")).toHaveValue("DONE");
+  });
+
+  test("ô giờ luôn 24 giờ: khung giờ rảnh nhận 1930 → 19:30, giờ sai bị trả lại, ↑ tăng 1 phút; form việc cũng 24 giờ", async ({ page }) => {
+    await freshUser(page.request, "time24");
+    const day = vnDay(1);
+    await openDay(page, day);
+    const from = page.getByLabel("Rảnh từ");
+    const to = page.getByLabel("Rảnh đến");
+    await expect(from).toHaveAttribute("type", "text");
+    await expect(from).toHaveValue(/^([01]\d|2[0-3]):[0-5]\d$/);
+    await expect(to).toHaveValue(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+    await to.fill("1930");
+    await to.blur();
+    await expect(to).toHaveValue("19:30");
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem("nova_planner_window"))) ?? "{}").to).toBe("19:30");
+
+    await to.fill("25:00");
+    await to.blur();
+    await expect(to).toHaveValue("19:30");
+
+    await from.fill("08:00");
+    await from.press("ArrowUp");
+    await expect(from).toHaveValue("08:01");
+    await from.press("Shift+ArrowDown");
+    await expect(from).toHaveValue("07:46");
+    await page.reload();
+    await expect(page.getByLabel("Rảnh đến")).toHaveValue("19:30");
+
+    await page.getByRole("button", { name: "Thêm việc" }).click();
+    const dlg = page.getByRole("dialog");
+    const start = dlg.getByLabel("Bắt đầu", { exact: true });
+    await expect(start).toHaveAttribute("type", "text");
+    await start.fill("2105");
+    await start.blur();
+    await expect(start).toHaveValue("21:05");
   });
 
   test("kéo dời giữ phút lẻ; gợi ý (nét đứt) chỉ vào lịch khi bấm Thêm; mở bài học từ lịch", async ({ page }) => {

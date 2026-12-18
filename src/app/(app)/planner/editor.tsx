@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { TimeInput } from "@/components/ui/time-input";
 import { cn } from "@/lib/utils";
 import {
   KINDS, PRIORITIES, RECURRENCES, STATUSES, STUDY_TYPES, composeRange, durationMinutes, kindLabel, localDateTime, priorityLabel, recurrenceLabel,
@@ -190,8 +191,8 @@ export function TaskEditor({
             {d.timed && !d.multiDay && (
               <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-2">
                 <div><Label htmlFor="pt-day">Ngày</Label><Input id="pt-day" type="date" value={d.day} required onChange={(e) => set("day", e.target.value)} /></div>
-                <div><Label htmlFor="pt-start">Bắt đầu</Label><Input id="pt-start" type="time" step={60} value={d.startTime} required onChange={(e) => set("startTime", e.target.value)} /></div>
-                <div><Label htmlFor="pt-end">Kết thúc</Label><Input id="pt-end" type="time" step={60} value={d.endTime} required onChange={(e) => set("endTime", e.target.value)} /></div>
+                <div><Label htmlFor="pt-start">Bắt đầu</Label><TimeInput id="pt-start" className="tabular-nums" value={d.startTime} required onChange={(v) => set("startTime", v)} /></div>
+                <div><Label htmlFor="pt-end">Kết thúc</Label><TimeInput id="pt-end" className="tabular-nums" value={d.endTime} required onChange={(v) => set("endTime", v)} /></div>
               </div>
             )}
             {d.timed && d.multiDay && (

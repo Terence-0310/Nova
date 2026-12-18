@@ -8,6 +8,7 @@ import { BellOff, BellRing, CheckCheck, Plus, RefreshCw, Trash2 } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label, Select, Switch } from "@/components/ui/input";
+import { TimeInput } from "@/components/ui/time-input";
 import { Badge } from "@/components/ui/badge";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -170,7 +171,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
                       {Object.entries(REMINDER_TYPE_META).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
                     </Select>
                   </div>
-                  <div><Label htmlFor="ra-time">Giờ</Label><Input id="ra-time" type="time" value={adding.time} onChange={(e) => setAdding({ ...adding, time: e.target.value })} /></div>
+                  <div><Label htmlFor="ra-time">Giờ</Label><TimeInput id="ra-time" className="tabular-nums" value={adding.time} onChange={(v) => setAdding({ ...adding, time: v })} /></div>
                 </div>
                 <Input value={adding.label} onChange={(e) => setAdding({ ...adding, label: e.target.value })} placeholder="Tên (vd: Học sau giờ làm)" aria-label="Tên lịch nhắc" />
                 <div className="flex justify-end gap-2">
@@ -191,7 +192,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
               return (
                 <div key={r.id} className={cn("rounded-xl border p-3", r.enabled ? "border-line" : "border-dashed border-line opacity-60")}>
                   <div className="flex items-center gap-3">
-                    <input type="time" value={r.time} onChange={(e) => patchReminder(r.id, { time: e.target.value })} className="rounded-lg border border-line bg-surface px-2 py-1 font-display text-lg font-bold text-headline" aria-label="Giờ nhắc" />
+                    <TimeInput value={r.time} onChange={(v) => patchReminder(r.id, { time: v })} className="h-auto w-24 rounded-lg px-2 py-1 font-display text-lg font-bold tabular-nums" aria-label="Giờ nhắc" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-headline">{r.label}</p>
                       <p className="text-[11px] text-muted">{REMINDER_TYPE_META[r.type as ReminderType]?.hint}</p>

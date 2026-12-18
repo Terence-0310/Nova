@@ -6,6 +6,7 @@ import { AlertTriangle, ChevronLeft, ChevronRight, FolderKanban, Plus, Search, S
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
+import { TimeInput } from "@/components/ui/time-input";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
 import {
@@ -202,9 +203,9 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
               </div>
               <p className="mt-2 text-xs text-muted">Khung giờ rảnh</p>
               <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                <Input type="time" step={60} aria-label="Rảnh từ" value={win.from} className="h-8 min-w-0 flex-1 px-2" onChange={(e) => { const w = { ...win, from: e.target.value }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
+                <TimeInput aria-label="Rảnh từ" value={win.from} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, from: v }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
                 –
-                <Input type="time" step={60} aria-label="Rảnh đến" value={win.to} className="h-8 min-w-0 flex-1 px-2" onChange={(e) => { const w = { ...win, to: e.target.value }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
+                <TimeInput aria-label="Rảnh đến" value={win.to} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, to: v }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
               </div>
               {suggestions === null ? (
                 <p className="mt-3 text-sm text-muted">Đang tính…</p>
