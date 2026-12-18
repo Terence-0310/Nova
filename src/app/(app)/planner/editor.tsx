@@ -6,6 +6,8 @@ import { ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { TimeInput } from "@/components/ui/time-input";
+import { DateTimeInput } from "@/components/ui/date-time-input";
+import { formatSpan } from "@/lib/time-input";
 import { cn } from "@/lib/utils";
 import {
   KINDS, PRIORITIES, RECURRENCES, STATUSES, STUDY_TYPES, composeRange, durationMinutes, kindLabel, localDateTime, priorityLabel, recurrenceLabel,
@@ -68,6 +70,8 @@ export function payloadOf(d: Draft, creating: boolean): { body: Record<string, u
   let scheduledEnd = "";
   if (d.timed) {
     if (d.multiDay) {
+      if (!d.startAt || !d.endAt) return { error: "Chọn đủ ngày và giờ bắt đầu, kết thúc." };
+      if (d.endAt <= d.startAt) return { error: "Kết thúc phải sau bắt đầu." };
       scheduledStart = d.startAt;
       scheduledEnd = d.endAt;
     } else {
@@ -122,6 +126,7 @@ export function TaskEditor({
   }, [onClose]);
 
   const range = d.timed && !d.multiDay ? composeRange(d.day, d.startTime, d.endTime) : null;
+  const multiSpan = d.timed && d.multiDay && d.startAt && d.endAt ? durationMinutes({ start: d.startAt + ":00+07:00", end: d.endAt + ":00+07:00" }) : null;
   const href = task ? studyHref(task) : null;
   const series = !!task?.seriesId;
 
@@ -197,9 +202,14 @@ export function TaskEditor({
             )}
             {d.timed && d.multiDay && (
               <div className="grid gap-2 sm:grid-cols-2">
-                <div><Label htmlFor="pt-sa">Bắt đầu</Label><Input id="pt-sa" type="datetime-local" step={60} value={d.startAt} required onChange={(e) => set("startAt", e.target.value)} /></div>
-                <div><Label htmlFor="pt-ea">Kết thúc</Label><Input id="pt-ea" type="datetime-local" step={60} value={d.endAt} required onChange={(e) => set("endAt", e.target.value)} /></div>
+                <div><Label htmlFor="pt-sa">Bắt đầu</Label><DateTimeInput id="pt-sa" label="Bắt đầu" value={d.startAt} required onChange={(v) => set("startAt", v)} /></div>
+                <div><Label htmlFor="pt-ea">Kết thúc</Label><DateTimeInput id="pt-ea" label="Kết thúc" value={d.endAt} required onChange={(v) => set("endAt", v)} /></div>
               </div>
+            )}
+            {multiSpan !== null && (
+              <p className={cn("text-xs", multiSpan > 0 ? "text-muted" : "font-semibold text-danger")} data-testid="range-hint" role={multiSpan > 0 ? undefined : "alert"}>
+                {multiSpan > 0 ? `Kéo dài ${formatSpan(multiSpan)}` : "Kết thúc phải sau bắt đầu."}
+              </p>
             )}
             {range && (
               <p className="text-xs text-muted" data-testid="range-hint">
@@ -251,8 +261,8 @@ export function TaskEditor({
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div><Label htmlFor="pt-due">Hạn chót</Label><Input id="pt-due" type="datetime-local" step={60} value={d.dueAt} onChange={(e) => set("dueAt", e.target.value)} /></div>
+          <div className="grid gap-3 sm:grid-cols-[1.7fr_1fr]">
+            <div><Label htmlFor="pt-due">Hạn chót</Label><DateTimeInput id="pt-due" label="Hạn chót" value={d.dueAt} defaultTime="23:59" onChange={(v) => set("dueAt", v)} /></div>
             <div><Label htmlFor="pt-est">Dự kiến (phút)</Label><Input id="pt-est" type="number" min={1} max={1440} step={1} inputMode="numeric" value={d.estimateMinutes} onChange={(e) => set("estimateMinutes", e.target.value)} /></div>
           </div>
 

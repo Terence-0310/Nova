@@ -243,6 +243,55 @@ test.describe("Giao diện Lịch & công việc", () => {
     await expect(start).toHaveValue("21:05");
   });
 
+  test("Nhiều ngày và Hạn chót nhập ngày + giờ 24 giờ; báo lỗi kết thúc trước bắt đầu; xóa hạn chót", async ({ page }) => {
+    const r = page.request;
+    await freshUser(r, "dt24");
+    const day = vnDay(1);
+    const after = (n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+    await openDay(page, day);
+    await page.getByRole("button", { name: "Thêm việc" }).click();
+    const dlg = page.getByRole("dialog");
+    await dlg.getByLabel("Tên", { exact: true }).fill("Dự án dài");
+    await dlg.getByLabel("Nhiều ngày").check();
+    await expect(dlg.locator('input[type="datetime-local"]')).toHaveCount(0); // không còn ô AM/PM của trình duyệt
+
+    await dlg.getByLabel("Bắt đầu", { exact: true }).fill(day);
+    await dlg.getByLabel("Bắt đầu – giờ").fill("2215");
+    await dlg.getByLabel("Bắt đầu – giờ").blur();
+    await expect(dlg.getByLabel("Bắt đầu – giờ")).toHaveValue("22:15");
+    await dlg.getByLabel("Kết thúc", { exact: true }).fill(day);
+    await dlg.getByLabel("Kết thúc – giờ").fill("21:00");
+    await expect(dlg.getByTestId("range-hint")).toHaveText("Kết thúc phải sau bắt đầu.");
+    await dlg.getByLabel("Kết thúc", { exact: true }).fill(after(2));
+    await dlg.getByLabel("Kết thúc – giờ").fill("06:30");
+    await expect(dlg.getByTestId("range-hint")).toHaveText("Kéo dài 1 ngày 8 giờ 15 phút");
+
+    // Hạn chót: chọn ngày thì giờ mặc định 23:59; sửa giờ; có nút xóa
+    await dlg.getByLabel("Hạn chót", { exact: true }).fill(after(3));
+    await expect(dlg.getByLabel("Hạn chót – giờ")).toHaveValue("23:59");
+    await dlg.getByLabel("Hạn chót – giờ").fill("1700");
+    await dlg.getByLabel("Hạn chót – giờ").blur();
+    await expect(dlg.getByLabel("Hạn chót – giờ")).toHaveValue("17:00");
+    await dlg.getByRole("button", { name: "Lưu" }).click();
+    await expect(dlg).toBeHidden();
+
+    const saved = (await (await r.get("/api/planner/tasks")).json()).tasks.find((x: { title: string }) => x.title === "Dự án dài");
+    expect(saved.scheduledStart).toBe(new Date(`${day}T22:15:00+07:00`).toISOString());
+    expect(saved.scheduledEnd).toBe(new Date(`${after(2)}T06:30:00+07:00`).toISOString());
+    expect(saved.dueAt).toBe(new Date(`${after(3)}T17:00:00+07:00`).toISOString());
+
+    await page.goto(`/planner?view=day&day=${day}&task=${saved.id}`);
+    const edit = page.getByRole("dialog");
+    await expect(edit.getByLabel("Nhiều ngày")).toBeChecked();
+    await expect(edit.getByLabel("Kết thúc – giờ")).toHaveValue("06:30");
+    await expect(edit.getByLabel("Hạn chót – giờ")).toHaveValue("17:00");
+    await edit.getByRole("button", { name: "Xóa hạn chót" }).click();
+    await expect(edit.getByLabel("Hạn chót", { exact: true })).toHaveValue("");
+    await edit.getByRole("button", { name: "Lưu" }).click();
+    await expect(edit).toBeHidden();
+    await expect.poll(async () => (await (await r.get("/api/planner/tasks")).json()).tasks.find((x: { id: number }) => x.id === saved.id).dueAt).toBeNull();
+  });
+
   test("kéo dời giữ phút lẻ; gợi ý (nét đứt) chỉ vào lịch khi bấm Thêm; mở bài học từ lịch", async ({ page }) => {
     const r = page.request;
     await freshUser(r, "drag");

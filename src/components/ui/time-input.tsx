@@ -25,11 +25,11 @@ export function TimeInput({ value, onChange, onBlur, onKeyDown, ...props }: Prop
 
   return (
     <Input
+      placeholder="HH:mm"
       {...props}
       type="text"
       inputMode="numeric"
       autoComplete="off"
-      placeholder="HH:mm"
       maxLength={5}
       pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
       title="Giờ dạng 24 giờ, ví dụ 07:30 hoặc 19:00"

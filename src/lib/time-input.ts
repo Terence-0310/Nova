@@ -33,3 +33,25 @@ export function stepTime(value: string, minutes: number): string {
   const total = ((Number(base.slice(0, 2)) * 60 + Number(base.slice(3)) + minutes) % 1440 + 1440) % 1440;
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
+
+/** "YYYY-MM-DDTHH:mm" → hai phần; chuỗi rỗng → { date: "", time: "" }. */
+export function splitDateTime(value: string): { date: string; time: string } {
+  return { date: value.slice(0, 10), time: value.slice(11, 16) };
+}
+
+/** Ghép ngày + giờ; thiếu ngày → "" (không có mốc). Thiếu giờ → dùng giờ mặc định. */
+export function joinDateTime(date: string, time: string, fallbackTime: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return "";
+  return `${date}T${isTime24(time) ? time : fallbackTime}`;
+}
+
+/** Số phút → "2 ngày 3 giờ 15 phút" (bỏ phần bằng 0). */
+export function formatSpan(minutes: number): string {
+  const m = Math.max(0, Math.round(minutes));
+  const parts: string[] = [];
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), r = m % 60;
+  if (d) parts.push(`${d} ngày`);
+  if (h) parts.push(`${h} giờ`);
+  if (r || parts.length === 0) parts.push(`${r} phút`);
+  return parts.join(" ");
+}
