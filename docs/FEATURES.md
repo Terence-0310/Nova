@@ -41,7 +41,7 @@ Ký hiệu trạng thái: ✅ hoàn thành, dùng với dữ liệu thật · �
 5. **Tài nguyên kiểu FILE chỉ lưu đường dẫn hoặc URL**, không upload file vào app.
 6. **Dark mode là giao diện phụ**. Giao diện được thiết kế chính cho bảng màu sáng bắt buộc.
 7. **Dữ liệu demo là dữ liệu mô phỏng** (người học "An", 16 ngày, 14 ngày có hoạt động). Nó được tạo qua đúng các hàm nghiệp vụ thật, nhưng không phải lịch sử của bạn. Chỉ có khi chạy `npm run setup:demo` (tài khoản `demo@nova.academy`). Không bật trên máy chủ thật.
-8. **Nội dung**: 69 bài trong 20 module. Gồm 24 bài nền tảng (mỗi bài 4 flashcard, 5 câu quiz) và 45 bài đồ án Nova (5–15 câu quiz, flashcard sinh từ khái niệm hoặc câu hỏi).
+8. **Nội dung**: 74 bài trong 20 module. Gồm 29 bài nền tảng (24 bài đầu: 4 flashcard, 5 câu quiz; 5 bài SQL mới về DML, GROUP BY, transaction nâng cao, subquery/CTE và index: 5–8 flashcard, 7–11 câu quiz) và 45 bài đồ án Nova (5–15 câu quiz, flashcard sinh từ khái niệm hoặc câu hỏi).
 9. Ngày được tính theo **múi giờ của máy chủ** (biến `TZ`, mặc định `Asia/Ho_Chi_Minh`) cho mọi người dùng.
 
 ---

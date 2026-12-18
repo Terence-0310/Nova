@@ -1,28 +1,28 @@
 # 08 — Data Quality Report
 
-> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.8, checksum `1d0cbd3fa890ebb3…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
+> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.14, checksum `62d22aedebbabc48…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
 
-Quality gate chạy lúc: 2026-12-16T07:20:01.495Z · Lỗi: **0** · Cảnh báo: **0**
+Quality gate chạy lúc: 2026-12-18T09:58:15.220Z · Lỗi: **0** · Cảnh báo: **0**
 
 ## Bằng chứng
 
-- Evidence record: 152; khớp nguyên văn với snapshot tài liệu gốc: 152 / 152 (kiểm lúc 2026-12-16T07:20:00.651Z).
+- Evidence record: 201; khớp nguyên văn với snapshot tài liệu gốc: 201 / 201 (kiểm lúc 2026-12-18T09:58:14.278Z).
 - Người đánh giá mức hỗ trợ: AI_AGENT — **chưa có chuyên gia (HUMAN_EXPERT)**.
 
-## Mức xác minh của claim (101 claim)
+## Mức xác minh của claim (125 claim)
 
-- PRIMARY_SOURCE_SUPPORTED: 101
-- TECHNICALLY_TESTED: 89
-- MULTIPLE_SOURCES_SUPPORTED: 22
-- Claim chưa có test kỹ thuật: `CL-SQL-TXN-001-05`, `CL-SQL-TXN-002-01`, `CL-SQL-TXN-002-05`, `CL-SQL-TXN-005-03`, `CL-SQL-TXN-005-04`, `CL-SQL-TXN-005-05`, `CL-SQL-QUERY-001-03`, `CL-SQL-QUERY-001-04`, `CL-SQL-DML-002-06`, `CL-SQL-DML-003-06`, `CL-SQL-DML-003-07`, `CL-SQL-DML-004-06`
-- MULTIPLE_SOURCES_SUPPORTED = 22: các trang của cùng một bộ tài liệu (cùng nhà xuất bản) không được tính là nguồn độc lập.
+- PRIMARY_SOURCE_SUPPORTED: 125
+- TECHNICALLY_TESTED: 110
+- MULTIPLE_SOURCES_SUPPORTED: 33
+- Claim chưa có test kỹ thuật: `CL-SQL-TXN-001-05`, `CL-SQL-TXN-002-01`, `CL-SQL-TXN-002-05`, `CL-SQL-TXN-005-03`, `CL-SQL-TXN-005-04`, `CL-SQL-TXN-005-05`, `CL-SQL-QUERY-001-03`, `CL-SQL-QUERY-001-04`, `CL-SQL-DML-002-06`, `CL-SQL-DML-003-06`, `CL-SQL-DML-003-07`, `CL-SQL-DML-004-06`, `CL-SQL-CTE-001-03`, `CL-SQL-INDEX-001-03`, `CL-SQL-INDEX-001-05`
+- MULTIPLE_SOURCES_SUPPORTED = 33: các trang của cùng một bộ tài liệu (cùng nhà xuất bản) không được tính là nguồn độc lập.
 
 ## Trạng thái kiểm duyệt
 
-- Knowledge unit: PENDING_REVIEW 21
-- Câu hỏi: PENDING_REVIEW 87
-- Bài thực hành: PENDING_REVIEW 10
-- Quan hệ graph: PENDING_REVIEW 36
+- Knowledge unit: PENDING_REVIEW 27
+- Câu hỏi: PENDING_REVIEW 108
+- Bài thực hành: PENDING_REVIEW 13
+- Quan hệ graph: PENDING_REVIEW 46
 
 ## Gate theo đơn vị kiến thức
 
@@ -49,6 +49,12 @@ Quality gate chạy lúc: 2026-12-16T07:20:01.495Z · Lỗi: **0** · Cảnh bá
 | `KU-SQL-AGG-001` | PENDING_REVIEW | 6/6 | 0 |
 | `KU-SQL-AGG-002` | PENDING_REVIEW | 5/5 | 0 |
 | `KU-SQL-AGG-003` | PENDING_REVIEW | 5/5 | 0 |
+| `KU-SQL-SUBQ-001` | PENDING_REVIEW | 6/6 | 0 |
+| `KU-SQL-SUBQ-002` | PENDING_REVIEW | 5/5 | 0 |
+| `KU-SQL-CTE-001` | PENDING_REVIEW | 3/3 | 1 |
+| `KU-SQL-CTE-002` | PENDING_REVIEW | 5/5 | 0 |
+| `KU-SQL-INDEX-001` | PENDING_REVIEW | 3/3 | 2 |
+| `KU-SQL-INDEX-002` | PENDING_REVIEW | 5/5 | 0 |
 
 ## Vấn đề còn mở
 

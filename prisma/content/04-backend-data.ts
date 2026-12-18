@@ -419,6 +419,411 @@ Về mặt SQL, đây là một truy vấn \`SELECT status, count(*) … WHERE u
         },
       ],
     },
+    {
+      slug: "sql-c3",
+      title: "Transaction nâng cao",
+      lessons: [
+        {
+          slug: "transaction-nang-cao",
+          title: "SAVEPOINT, mức cô lập & transaction trên SQLite",
+          estMinutes: 18,
+          difficulty: "HARD",
+          prerequisites: ["them-sua-xoa-du-lieu"],
+          objectives: [
+            "Dùng SAVEPOINT / ROLLBACK TO / RELEASE để hủy một phần transaction",
+            "Cứu một transaction PostgreSQL đang bị lỗi bằng savepoint",
+            "Dự đoán kết quả SELECT của hai phiên ở READ COMMITTED và REPEATABLE READ",
+            "So sánh cách SQLite và PostgreSQL xử lý lỗi ràng buộc trong transaction",
+          ],
+          keyPoints: [
+            "ROLLBACK TO chỉ quay về mốc — transaction vẫn mở, vẫn phải COMMIT",
+            "PostgreSQL: một lệnh lỗi làm cả transaction bị hủy, trừ khi quay về savepoint",
+            "Mức mặc định của PostgreSQL là READ COMMITTED; REPEATABLE READ giữ một snapshot cho cả transaction",
+            "SQLite: lỗi ràng buộc chỉ hủy câu lệnh lỗi; BEGIN không lồng nhau, dùng SAVEPOINT để lồng",
+          ],
+          why: `Ở bài trước, bạn đã ghi dữ liệu bằng \`INSERT\`/\`UPDATE\`/\`DELETE\`. Trong ứng dụng thật, một thao tác nghiệp vụ thường gồm **nhiều** câu lệnh: tạo đơn hàng, trừ tồn kho, ghi lịch sử thanh toán. Transaction gói chúng lại để "hoặc xong hết, hoặc không có gì".
+
+Nhưng chỉ có \`BEGIN\`/\`COMMIT\`/\`ROLLBACK\` thì còn thiếu ba câu trả lời:
+- Muốn bỏ **một phần** việc đã làm mà vẫn giữ phần còn lại thì sao?
+- Hai người cùng đọc và sửa một dòng **cùng lúc** thì mỗi người thấy gì?
+- Cùng một đoạn SQL, chạy trên PostgreSQL và SQLite có cho kết quả giống nhau không? (Không — bài này chỉ ra chỗ khác.)`,
+          what: `**1. Savepoint (PostgreSQL và SQLite)** — một mốc đặt *bên trong* transaction.
+
+| Lệnh | Tác dụng |
+|---|---|
+| \`SAVEPOINT ten\` | đặt mốc |
+| \`ROLLBACK TO SAVEPOINT ten\` | hủy mọi thứ làm **sau** mốc; mốc vẫn còn, quay về được nhiều lần |
+| \`RELEASE SAVEPOINT ten\` | bỏ mốc, **giữ** thay đổi |
+
+- PostgreSQL chỉ cho đặt savepoint khi đang trong \`BEGIN … COMMIT\`; gọi ngoài transaction sẽ báo lỗi.
+- Trong PostgreSQL, khi một lệnh trong transaction bị lỗi, transaction chuyển sang trạng thái **aborted**: mọi lệnh sau đều bị từ chối cho tới khi \`ROLLBACK\` cả transaction, hoặc \`ROLLBACK TO\` một savepoint đặt trước lỗi.
+
+**2. Mức cô lập (isolation level) trong PostgreSQL 18**
+
+| Mức | Hai SELECT giống nhau trong cùng transaction |
+|---|---|
+| \`READ COMMITTED\` (**mặc định**) | có thể khác nhau — mỗi câu lệnh thấy dữ liệu đã commit tính tới lúc câu lệnh đó bắt đầu |
+| \`REPEATABLE READ\` | luôn giống nhau — cả transaction dùng một snapshot; PostgreSQL cũng không để lộ hàng mới (phantom) |
+| \`SERIALIZABLE\` | chặt nhất — như thể các transaction chạy lần lượt |
+
+- PostgreSQL nhận cú pháp \`READ UNCOMMITTED\` nhưng xử lý như \`READ COMMITTED\`: **không** đọc được dữ liệu chưa commit.
+- Ở \`REPEATABLE READ\`/\`SERIALIZABLE\`, PostgreSQL có thể từ chối với lỗi *serialization failure* (SQLSTATE \`40001\`). Ứng dụng phải **chạy lại cả transaction**.
+- Đặt mức cô lập ngay khi mở transaction; sau câu truy vấn đầu tiên thì không đổi được nữa.
+
+**3. Transaction trên SQLite 3**
+
+- Lệnh ghi không nằm trong \`BEGIN\` vẫn chạy trong một transaction tự động và **tự commit** khi lệnh xong.
+- \`BEGIN\` không lồng nhau: gọi \`BEGIN\` lần hai khi đang trong transaction sẽ báo lỗi. Muốn lồng thì dùng \`SAVEPOINT\`; savepoint ngoài cùng (không có \`BEGIN\`) đóng vai trò mở transaction, \`RELEASE\` nó là commit.
+- Lỗi ràng buộc (cách xử lý mặc định ABORT) chỉ hủy **câu lệnh lỗi**; các câu trước vẫn còn và transaction chạy tiếp — **khác PostgreSQL**.`,
+          how: `~~~sql
+-- PostgreSQL 18 — bảng orders(id int PRIMARY KEY, item text NOT NULL)
+
+-- 1) Bỏ món quà tặng, giữ phần còn lại
+BEGIN;
+INSERT INTO orders VALUES (101, 'Laptop');
+SAVEPOINT before_gift;
+INSERT INTO orders VALUES (102, 'Quà tặng');
+ROLLBACK TO SAVEPOINT before_gift;   -- hủy đơn 102
+INSERT INTO orders VALUES (103, 'Chuột');
+COMMIT;
+SELECT id FROM orders ORDER BY id;   -- 101, 103
+
+-- 2) Nhập lô: bọc từng bản ghi bằng savepoint để một dòng lỗi không làm hỏng cả lô
+BEGIN;
+SAVEPOINT row_1;
+INSERT INTO orders VALUES (104, 'Bàn phím');
+RELEASE SAVEPOINT row_1;             -- thành công: bỏ mốc, giữ dữ liệu
+SAVEPOINT row_2;
+INSERT INTO orders VALUES (104, 'Trùng id');  -- lỗi trùng khóa → transaction aborted
+ROLLBACK TO SAVEPOINT row_2;         -- chỉ bỏ dòng lỗi, transaction chạy tiếp
+COMMIT;
+
+-- 3) Báo cáo cần số liệu nhất quán từ đầu tới cuối
+BEGIN ISOLATION LEVEL REPEATABLE READ;
+SELECT count(*) FROM orders;
+SELECT sum(...) FROM ...;            -- cùng snapshot với câu trên
+COMMIT;
+~~~
+
+Ở mức \`REPEATABLE READ\`, nếu PostgreSQL báo *could not serialize access…*, hãy \`ROLLBACK\` rồi chạy lại **toàn bộ** transaction từ đầu (không chỉ câu bị lỗi).`,
+          visualExample: `~~~text
+ Hai phiên cùng đọc dòng id = 1 (v = 10). Phiên B sửa thành 20 và tự commit ở giữa.
+
+   thời gian   Phiên A (READ COMMITTED)      Phiên A (REPEATABLE READ)     Phiên B
+   ─────────   ─────────────────────────     ─────────────────────────     ─────────────────────
+      t1       BEGIN; SELECT v  → 10         BEGIN; SELECT v  → 10
+      t2                                                                   UPDATE t SET v = 20
+      t3       SELECT v         → 20         SELECT v         → 10
+      t4       COMMIT                        COMMIT; SELECT v → 20
+
+ Cùng chuỗi lệnh, hai hệ quản trị:
+   BEGIN; INSERT (1); INSERT (1) ← lỗi trùng khóa; INSERT (2); COMMIT;
+   PostgreSQL : lỗi → transaction aborted → COMMIT thực chất là ROLLBACK → bảng rỗng
+   SQLite     : chỉ câu lỗi bị hủy        → COMMIT ghi 1 và 2
+~~~`,
+          realExample: `Nova Academy dùng PostgreSQL với mức mặc định \`READ COMMITTED\`. Khi bạn nộp bài quiz, server cần: ghi lượt làm bài, ghi từng câu trả lời, cập nhật điểm cao nhất của bài học và cộng XP. Gói các bước này vào một transaction (với Prisma là \`prisma.$transaction(...)\`) bảo đảm không có trạng thái "đã cộng XP mà chưa lưu bài làm".
+
+Nếu sau này cần một báo cáo thống kê đọc nhiều bảng và các con số phải khớp nhau tuyệt đối, có thể mở transaction ở \`REPEATABLE READ\` — kèm vòng lặp thử lại khi gặp lỗi \`40001\`.
+
+Ở phía ứng dụng di động (Flutter/Android) thường dùng SQLite: hãy nhớ một lỗi ràng buộc **không** tự hủy cả transaction như trên PostgreSQL. Nếu nghiệp vụ là "lỗi một dòng thì bỏ cả lô", code phải tự \`ROLLBACK\` khi bắt được lỗi.`,
+          summary: `- \`SAVEPOINT\` đặt mốc; \`ROLLBACK TO\` hủy phần sau mốc (mốc vẫn còn, transaction vẫn mở); \`RELEASE\` bỏ mốc, giữ thay đổi.
+- PostgreSQL: lệnh lỗi → transaction aborted; chỉ \`ROLLBACK\` cả transaction hoặc \`ROLLBACK TO\` savepoint mới chạy tiếp được.
+- PostgreSQL mặc định \`READ COMMITTED\` (mỗi câu lệnh một snapshot). \`REPEATABLE READ\` dùng một snapshot cho cả transaction và cần logic thử lại khi gặp SQLSTATE 40001.
+- \`READ UNCOMMITTED\` trên PostgreSQL vẫn không đọc được dữ liệu chưa commit.
+- SQLite: lệnh lẻ tự commit; \`BEGIN\` không lồng nhau; lỗi ràng buộc chỉ hủy câu lệnh lỗi.`,
+          checklist: [
+            "Mình dùng được SAVEPOINT / ROLLBACK TO để bỏ một phần transaction",
+            "Mình giải thích được vì sao PostgreSQL từ chối mọi lệnh sau khi có lỗi",
+            "Mình dự đoán đúng hai SELECT ở READ COMMITTED và REPEATABLE READ",
+            "Mình biết SQLite xử lý lỗi ràng buộc khác PostgreSQL ở chỗ nào",
+          ],
+          tags: ["sql", "transaction", "postgresql", "sqlite", "database"],
+          flashcards: [
+            ["ROLLBACK TO SAVEPOINT có kết thúc transaction không?", "Không. Chỉ hủy phần sau mốc; transaction vẫn mở cho tới COMMIT hoặc ROLLBACK."],
+            ["RELEASE SAVEPOINT làm gì?", "Bỏ mốc nhưng giữ nguyên các thay đổi đã làm sau mốc."],
+            ["PostgreSQL: lệnh trong transaction bị lỗi thì sao?", "Transaction vào trạng thái aborted; mọi lệnh sau bị từ chối cho tới ROLLBACK hoặc ROLLBACK TO một savepoint đặt trước lỗi."],
+            ["Mức cô lập mặc định của PostgreSQL?", "READ COMMITTED (đổi được bằng tham số default_transaction_isolation)."],
+            ["READ COMMITTED khác REPEATABLE READ ở đâu?", "READ COMMITTED: mỗi câu lệnh một snapshot mới. REPEATABLE READ: một snapshot cho cả transaction."],
+            ["Gặp SQLSTATE 40001 thì ứng dụng làm gì?", "ROLLBACK rồi chạy lại toàn bộ transaction."],
+            ["SQLite: lỗi UNIQUE giữa transaction thì sao?", "Chỉ câu lệnh lỗi bị hủy; các câu trước vẫn còn và transaction chạy tiếp."],
+            ["Lồng transaction trong SQLite bằng gì?", "SAVEPOINT / RELEASE. BEGIN lần hai khi đang trong transaction sẽ báo lỗi."],
+          ],
+          quiz: [
+            { type: "PREDICT_OUTPUT", prompt: "PostgreSQL, bảng orders(id int PRIMARY KEY, item text NOT NULL) đang rỗng. Kết quả SELECT?", code: "BEGIN;\nINSERT INTO orders VALUES (101, 'Laptop');\nSAVEPOINT before_gift;\nINSERT INTO orders VALUES (102, 'Quà tặng');\nROLLBACK TO SAVEPOINT before_gift;\nINSERT INTO orders VALUES (103, 'Chuột');\nCOMMIT;\nSELECT id FROM orders ORDER BY id;", options: ["101, 103", "101, 102, 103", "103", "Không có hàng nào"], answer: 0, explanation: "ROLLBACK TO chỉ hủy đơn 102 (làm sau mốc). Đơn 101 trước mốc và 103 sau khi quay lại đều được commit.", topic: "SAVEPOINT" },
+            { type: "PREDICT_OUTPUT", prompt: "PostgreSQL, bảng t(x int) đang rỗng. Kết quả SELECT (vẫn trong transaction)?", code: "BEGIN;\nINSERT INTO t VALUES (1);\nSAVEPOINT s;\nINSERT INTO t VALUES (2);\nROLLBACK TO s;\nINSERT INTO t VALUES (3);\nROLLBACK TO s;\nSELECT x FROM t ORDER BY x;", options: ["1", "1, 3", "1, 2, 3", "Lỗi: savepoint s không còn tồn tại"], answer: 0, explanation: "Sau ROLLBACK TO, mốc s vẫn còn nên quay về nó lần hai được; cả 2 và 3 đều bị hủy.", topic: "SAVEPOINT" },
+            { type: "PREDICT_OUTPUT", prompt: "PostgreSQL, bảng t(x int PRIMARY KEY) đang rỗng. Bỏ qua lỗi ở dòng 3, kết quả SELECT cuối?", code: "BEGIN; INSERT INTO t VALUES (1); SAVEPOINT s;\nINSERT INTO t VALUES (1);   -- lỗi trùng khóa\nROLLBACK TO SAVEPOINT s;\nINSERT INTO t VALUES (2);\nCOMMIT;\nSELECT x FROM t ORDER BY x;", options: ["1, 2", "2", "Không có hàng nào", "1"], answer: 0, explanation: "Lỗi đưa transaction vào trạng thái aborted; ROLLBACK TO s gỡ lỗi mà vẫn giữ giá trị 1 đặt trước mốc, sau đó thêm 2 và commit.", topic: "SAVEPOINT" },
+            { type: "PREDICT_OUTPUT", prompt: "Cùng chuỗi lệnh nhưng KHÔNG có savepoint, chạy trên PostgreSQL. Kết quả?", code: "BEGIN; INSERT INTO t VALUES (1);\nINSERT INTO t VALUES (1);   -- lỗi trùng khóa\nCOMMIT;\nSELECT count(*) FROM t;", options: ["0", "1", "2", "Lỗi ở câu SELECT"], answer: 0, explanation: "Transaction đã aborted nên COMMIT thực chất là ROLLBACK — cả lệnh INSERT đầu tiên cũng không được ghi.", topic: "PostgreSQL vs SQLite" },
+            { type: "PREDICT_OUTPUT", prompt: "Chạy trên SQLite 3, bảng t(x int PRIMARY KEY) đang rỗng. Kết quả SELECT cuối?", code: "BEGIN; INSERT INTO t VALUES (1);\nINSERT INTO t VALUES (1);   -- UNIQUE constraint failed\nINSERT INTO t VALUES (2); COMMIT;\nSELECT x FROM t ORDER BY x;", options: ["1, 2", "2", "Không có hàng nào", "1"], answer: 0, explanation: "SQLite (mặc định ABORT) chỉ hủy câu lệnh lỗi; transaction chạy tiếp nên 1 và 2 đều được commit — khác PostgreSQL.", topic: "PostgreSQL vs SQLite" },
+            { type: "PREDICT_OUTPUT", prompt: "PostgreSQL, t có dòng (1, 10). Phiên A ở READ COMMITTED; giữa hai câu SELECT, phiên B chạy UPDATE t SET v = 20 WHERE id = 1 (tự commit). Câu SELECT thứ hai của A trả về?", code: "-- Phiên A\nBEGIN ISOLATION LEVEL READ COMMITTED;\nSELECT v FROM t WHERE id = 1;   -- 10\n-- (phiên B cập nhật và commit)\nSELECT v FROM t WHERE id = 1;   -- ?", options: ["20", "10", "Lỗi serialization failure", "NULL"], answer: 0, explanation: "Ở READ COMMITTED, mỗi câu lệnh thấy dữ liệu đã commit tính tới lúc nó bắt đầu, nên thấy giá trị mới 20.", topic: "Isolation level" },
+            { type: "PREDICT_OUTPUT", prompt: "Cùng tình huống nhưng phiên A mở ở REPEATABLE READ. Câu SELECT thứ hai của A trả về?", code: "-- Phiên A\nBEGIN ISOLATION LEVEL REPEATABLE READ;\nSELECT v FROM t WHERE id = 1;   -- 10\n-- (phiên B cập nhật và commit)\nSELECT v FROM t WHERE id = 1;   -- ?", options: ["10", "20", "Lỗi serialization failure", "NULL"], answer: 0, explanation: "REPEATABLE READ dùng một snapshot cho cả transaction. A chỉ thấy 20 sau khi COMMIT và mở truy vấn mới.", topic: "Isolation level" },
+            { type: "SCENARIO", prompt: "Phiên A (REPEATABLE READ) đã đọc dòng id = 1, sau đó phiên B sửa và commit dòng đó. Phiên A chạy UPDATE t SET v = v + 1 WHERE id = 1 và nhận lỗi \"could not serialize access due to concurrent update\". Ứng dụng nên làm gì?", options: ["ROLLBACK rồi chạy lại toàn bộ transaction", "Chạy lại riêng câu UPDATE trong transaction cũ", "COMMIT để giữ phần đã đọc", "Hạ xuống READ UNCOMMITTED để tránh lỗi"], answer: 0, explanation: "Lỗi serialization failure (SQLSTATE 40001) nghĩa là transaction phải được làm lại từ đầu với snapshot mới.", topic: "Isolation level" },
+            { type: "TRUE_FALSE", prompt: "Trong PostgreSQL, mở transaction ở READ UNCOMMITTED cho phép đọc dữ liệu mà phiên khác chưa commit.", answer: 1, explanation: "Sai. PostgreSQL xử lý READ UNCOMMITTED như READ COMMITTED, nên không có dirty read.", topic: "Isolation level" },
+            { type: "PREDICT_OUTPUT", prompt: "SQLite 3, bảng t(x int) đang rỗng, không có BEGIN. Kết quả SELECT?", code: "SAVEPOINT outer_sp;\nINSERT INTO t VALUES (1);\nSAVEPOINT inner_sp;\nINSERT INTO t VALUES (2);\nROLLBACK TO inner_sp;\nRELEASE outer_sp;\nSELECT x FROM t;", options: ["1", "1, 2", "2", "Không có hàng nào"], answer: 0, explanation: "ROLLBACK TO inner_sp bỏ giá trị 2; savepoint ngoài cùng đóng vai trò mở transaction nên RELEASE nó là commit giá trị 1.", topic: "SQLite" },
+            { type: "FILL_BLANK", prompt: "Mức cô lập mặc định của PostgreSQL (cấu hình mặc định) là READ ____.", answer: ["committed"], explanation: "PostgreSQL mặc định READ COMMITTED.", topic: "Isolation level" },
+          ],
+        },
+      ],
+    },
+    {
+      slug: "sql-c4",
+      title: "Truy vấn nâng cao & index",
+      lessons: [
+        {
+          slug: "truy-van-con-cte",
+          title: "Truy vấn con (subquery) & CTE",
+          estMinutes: 18,
+          difficulty: "MEDIUM",
+          prerequisites: ["gom-nhom-group-by"],
+          objectives: [
+            "Dùng subquery vô hướng để so sánh với một giá trị tổng hợp",
+            "Lọc bằng EXISTS / NOT EXISTS / IN và tránh bẫy NOT IN với NULL",
+            "Chia truy vấn phức tạp thành các bước có tên bằng WITH (CTE)",
+            "Duyệt dữ liệu dạng cây bằng WITH RECURSIVE",
+          ],
+          keyPoints: [
+            "Subquery vô hướng trả về 0 hàng → NULL; nhiều hàng → PostgreSQL báo lỗi, SQLite lấy hàng đầu",
+            "EXISTS/IN không làm nhân bản hàng như JOIN",
+            "NOT IN gặp NULL trong subquery sẽ không trả hàng nào — dùng NOT EXISTS",
+            "CTE chỉ sống trong một câu lệnh; CTE đệ quy cần điều kiện dừng",
+          ],
+          why: `Ở bài GROUP BY, bạn đã tính được tổng và trung bình. Nhưng câu hỏi thật thường có **hai bước**: "sản phẩm nào đắt hơn giá trung bình?", "học viên nào **chưa** làm bài quiz nào?", "bài này cần học những bài nào **trước** nó?".
+
+Mỗi câu hỏi như vậy cần kết quả của một truy vấn để làm đầu vào cho truy vấn khác. Truy vấn con (subquery) và CTE (\`WITH\`) là hai cách viết điều đó — CTE giúp đọc từ trên xuống thay vì đọc từ trong ra ngoài.`,
+          what: `**1. Subquery vô hướng** — một \`SELECT\` trong ngoặc trả về **một giá trị**, dùng được ở bất cứ đâu cần một giá trị.
+
+| Subquery trả về | PostgreSQL 18 | SQLite 3 |
+|---|---|---|
+| đúng 1 hàng | giá trị đó | giá trị đó |
+| 0 hàng | \`NULL\` | \`NULL\` |
+| nhiều hàng | **lỗi** | lấy **hàng đầu tiên** |
+
+Subquery **tương quan** nhắc tới cột của truy vấn ngoài (ví dụ \`p.id\`) và được tính lại cho từng hàng ngoài.
+
+**2. Subquery như một tập: \`EXISTS\`, \`IN\`, \`NOT IN\`**
+- \`EXISTS (…)\` chỉ hỏi "có ít nhất một hàng không" — cột trả về không quan trọng, nên hay viết \`EXISTS (SELECT 1 …)\`.
+- Lọc bằng \`EXISTS\`/\`IN\` giữ mỗi hàng ngoài **nhiều nhất một lần**; \`JOIN\` thì lặp hàng theo số dòng khớp.
+- **Bẫy:** \`x NOT IN (subquery)\` cho \`NULL\` (không phải TRUE) khi subquery có \`NULL\` mà không có giá trị bằng \`x\` → \`WHERE\` loại hết. Dùng \`NOT EXISTS\`, hoặc thêm \`WHERE cot IS NOT NULL\` trong subquery.
+
+**3. CTE — mệnh đề \`WITH\`**
+- \`WITH ten AS (SELECT …) SELECT … FROM ten\`: đặt tên cho một bước trung gian.
+- Tên chỉ tồn tại **trong đúng câu lệnh đó**; câu sau gọi lại sẽ báo không có bảng.
+- PostgreSQL thường tính một CTE **một lần** dù được tham chiếu nhiều lần.
+
+**4. CTE đệ quy — \`WITH RECURSIVE\`**
+- Dạng: *phần khởi đầu* \`UNION ALL\` *phần đệ quy* (phần đệ quy đọc lại chính CTE).
+- Database lặp phần đệ quy chừng nào còn sinh được hàng mới → **phải có điều kiện dừng**.
+- SQLite không cho dùng hàm gộp trong phần đệ quy.`,
+          how: `~~~sql
+-- products(id, name, price): pen 5, notebook 12, ruler 8, backpack 150
+-- order_items(order_id, product_id): (10,1), (10,2), (11,1), (12,NULL)
+
+-- 1) So với giá trị tổng hợp: đắt hơn trung bình (43.75)
+SELECT name FROM products WHERE price > (SELECT avg(price) FROM products) ORDER BY id;
+-- backpack
+
+-- 2) Subquery tương quan: số lần đặt của từng sản phẩm
+SELECT name, (SELECT count(*) FROM order_items oi WHERE oi.product_id = p.id)
+FROM products p ORDER BY p.id;
+-- pen|2, notebook|1, ruler|0, backpack|0
+
+-- 3) "Chưa từng được đặt": dùng NOT EXISTS (an toàn với NULL)
+SELECT name FROM products p
+WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)
+ORDER BY p.id;
+-- ruler, backpack
+
+-- 4) CTE: đặt tên cho bước trung gian
+WITH cheap AS (SELECT * FROM products WHERE price < 10)
+SELECT count(*), sum(price) FROM cheap;
+-- 2|13
+~~~
+
+Bốn câu trên cho cùng kết quả trên PostgreSQL 18 và SQLite 3.`,
+          visualExample: `~~~text
+ Bẫy NOT IN — order_items.product_id = {1, 2, 1, NULL}
+
+   sản phẩm   id NOT IN (1, 2, 1, NULL)            WHERE giữ lại?
+   pen    1   1 = 1 → có trong tập → FALSE         không
+   ruler  3   3 ≠ 1, 3 ≠ 2, 3 ≠ NULL → NULL (?)     không   ← tưởng là có!
+   backpack   tương tự ruler → NULL                 không
+
+   ⇒ SELECT count(*) … NOT IN (…)            = 0
+   ⇒ NOT IN (… WHERE product_id IS NOT NULL) = 2
+   ⇒ NOT EXISTS (…)                          → ruler, backpack
+
+ WITH RECURSIVE — chuỗi bài tiên quyết của 'subquery'
+   khởi đầu : 4 subquery  (depth 0)
+   vòng 1   : 3 group-by  (depth 1)   ← bài có id = prereq_id của hàng vừa có
+   vòng 2   : 2 join      (depth 2)
+   vòng 3   : 1 select    (depth 3)   prereq_id = NULL → vòng sau không có hàng → dừng
+~~~`,
+          realExample: `Trang lộ trình của Nova cần biết **mọi** bài phải học trước một bài (trực tiếp lẫn gián tiếp). Với bảng \`lessons(id, name, prereq_id)\`, một câu CTE đệ quy làm được việc đó:
+
+~~~sql
+WITH RECURSIVE chain(id, name, prereq_id, depth) AS (
+  SELECT id, name, prereq_id, 0 FROM lessons WHERE id = 4
+  UNION ALL
+  SELECT l.id, l.name, l.prereq_id, c.depth + 1
+  FROM lessons l JOIN chain c ON l.id = c.prereq_id
+)
+SELECT depth, name FROM chain ORDER BY depth;
+-- 0|subquery, 1|group-by, 2|join, 3|select
+~~~
+
+Còn câu "học viên nào chưa làm quiz nào?" là đúng mẫu \`NOT EXISTS\`. Nếu viết bằng \`NOT IN\` mà cột liên kết có thể NULL, báo cáo sẽ lặng lẽ trả về danh sách rỗng — một lỗi rất khó phát hiện.`,
+          summary: `- Subquery vô hướng: 1 giá trị; 0 hàng → NULL; nhiều hàng → PostgreSQL lỗi, SQLite lấy hàng đầu.
+- Subquery tương quan được tính lại cho từng hàng ngoài.
+- \`EXISTS\`/\`IN\` lọc mà không nhân bản hàng; \`JOIN\` thì có.
+- \`NOT IN\` + NULL trong subquery → 0 hàng. Ưu tiên \`NOT EXISTS\`.
+- \`WITH\` đặt tên cho bước trung gian, chỉ trong một câu lệnh. \`WITH RECURSIVE\` = khởi đầu \`UNION ALL\` đệ quy, cần điều kiện dừng.`,
+          checklist: [
+            "Mình viết được subquery so với avg/max",
+            "Mình giải thích được vì sao NOT IN có thể trả về 0 hàng",
+            "Mình viết lại được truy vấn lồng thành WITH",
+            "Mình viết được CTE đệ quy có điều kiện dừng",
+          ],
+          tags: ["sql", "subquery", "cte", "database"],
+          flashcards: [
+            ["Subquery vô hướng không trả hàng nào thì sao?", "Giá trị là NULL, không phải lỗi. Dùng COALESCE nếu cần 0."],
+            ["Subquery vô hướng trả nhiều hàng?", "PostgreSQL báo lỗi; SQLite lấy hàng đầu tiên."],
+            ["EXISTS kiểm tra điều gì?", "Subquery có ít nhất một hàng hay không; nội dung cột không quan trọng."],
+            ["Vì sao NOT IN có thể trả về 0 hàng?", "Nếu subquery có NULL, x NOT IN (…) cho NULL thay vì TRUE với các giá trị không khớp."],
+            ["IN (subquery) khác JOIN ở số hàng thế nào?", "IN giữ mỗi hàng ngoài nhiều nhất một lần; JOIN lặp theo số dòng khớp."],
+            ["Tên CTE tồn tại bao lâu?", "Chỉ trong đúng câu lệnh có mệnh đề WITH."],
+            ["Cấu trúc CTE đệ quy?", "Phần khởi đầu UNION ALL phần đệ quy (đọc lại chính CTE), kèm điều kiện dừng."],
+          ],
+          quiz: [
+            { type: "PREDICT_OUTPUT", prompt: "products: pen 5, notebook 12, ruler 8, backpack 150. order_items có các product_id 1, 2, 1, NULL. Kết quả?", code: "SELECT name, (SELECT count(*) FROM order_items oi WHERE oi.product_id = p.id)\nFROM products p ORDER BY p.id;", options: ["pen|2, notebook|1, ruler|0, backpack|0", "pen|2, notebook|1", "pen|1, notebook|1, ruler|0, backpack|0", "pen|2, notebook|1, ruler|NULL, backpack|NULL"], answer: 0, explanation: "Subquery tương quan được tính cho từng sản phẩm; không có dòng khớp thì count(*) = 0 và sản phẩm vẫn xuất hiện.", topic: "Subquery vô hướng" },
+            { type: "PREDICT_OUTPUT", prompt: "Cùng dữ liệu (giá trung bình 43.75). Kết quả?", code: "SELECT name FROM products WHERE price > (SELECT avg(price) FROM products) ORDER BY id;", options: ["backpack", "notebook, backpack", "pen, ruler", "Lỗi: không dùng được avg trong WHERE"], answer: 0, explanation: "Subquery tính avg một lần rồi dùng như hằng số; chỉ backpack (150) lớn hơn 43.75.", topic: "Subquery vô hướng" },
+            { type: "PREDICT_OUTPUT", prompt: "Chạy trên SQLite 3 với cùng dữ liệu. Kết quả?", code: "SELECT (SELECT name FROM products ORDER BY id);", options: ["pen", "pen, notebook, ruler, backpack", "NULL", "Lỗi: subquery trả nhiều hàng"], answer: 0, explanation: "SQLite lấy hàng đầu tiên. Trên PostgreSQL, câu này báo lỗi more than one row returned by a subquery used as an expression.", topic: "Subquery vô hướng" },
+            { type: "PREDICT_OUTPUT", prompt: "Không có sản phẩm id = 99. Kết quả?", code: "SELECT coalesce((SELECT price FROM products WHERE id = 99), 0);", options: ["0", "NULL", "Không có hàng nào", "Lỗi: subquery không trả hàng"], answer: 0, explanation: "Subquery không có hàng nào cho NULL; coalesce đổi thành 0.", topic: "Subquery vô hướng" },
+            { type: "PREDICT_OUTPUT", prompt: "Cùng dữ liệu. Những sản phẩm nào được trả về?", code: "SELECT name FROM products p\nWHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)\nORDER BY p.id;", options: ["ruler, backpack", "pen, notebook", "ruler", "Không có hàng nào"], answer: 0, explanation: "pen và notebook có dòng đặt hàng; ruler và backpack không có nên NOT EXISTS đúng.", topic: "EXISTS / IN" },
+            { type: "PREDICT_OUTPUT", prompt: "order_items có một dòng product_id NULL. Kết quả?", code: "SELECT count(*) FROM products WHERE id NOT IN (SELECT product_id FROM order_items);", options: ["0", "2", "1", "Lỗi vì subquery có NULL"], answer: 0, explanation: "Với ruler và backpack, NOT IN cho NULL (không phải TRUE) nên không hàng nào qua WHERE. NOT EXISTS hoặc lọc IS NOT NULL sẽ cho 2.", topic: "EXISTS / IN" },
+            { type: "MCQ", prompt: "A: SELECT count(*) FROM products WHERE id IN (SELECT product_id FROM order_items);  B: SELECT count(*) FROM products p JOIN order_items oi ON oi.product_id = p.id;  Kết quả lần lượt?", options: ["A = 2, B = 3", "A = 3, B = 3", "A = 2, B = 2", "A = 0, B = 3"], answer: 0, explanation: "IN tính pen một lần; JOIN tạo một hàng cho mỗi cặp khớp nên pen xuất hiện hai lần.", topic: "EXISTS / IN" },
+            { type: "TRUE_FALSE", prompt: "Sau khi chạy WITH cheap AS (…) SELECT …; ta có thể dùng SELECT * FROM cheap; ở câu lệnh tiếp theo.", answer: 1, explanation: "Sai. Tên CTE chỉ tồn tại trong một câu lệnh; câu sau báo không có bảng cheap.", topic: "CTE" },
+            { type: "PREDICT_OUTPUT", prompt: "Kết quả?", code: "WITH RECURSIVE week(day_no) AS (\n  SELECT 1\n  UNION ALL\n  SELECT day_no + 1 FROM week WHERE day_no < 7\n)\nSELECT count(*), sum(day_no) FROM week;", options: ["7|28", "6|21", "8|36", "Chạy mãi không dừng"], answer: 0, explanation: "Bắt đầu từ 1, cộng 1 khi day_no < 7 nên sinh 1..7: 7 hàng, tổng 28.", topic: "CTE đệ quy" },
+            { type: "PREDICT_OUTPUT", prompt: "lessons: (1,'select',NULL), (2,'join',1), (3,'group-by',2), (4,'subquery',3), (5,'html',NULL). Kết quả của CTE chuỗi bài tiên quyết bắt đầu từ id = 4?", code: "WITH RECURSIVE chain(id, name, prereq_id, depth) AS (\n  SELECT id, name, prereq_id, 0 FROM lessons WHERE id = 4\n  UNION ALL\n  SELECT l.id, l.name, l.prereq_id, c.depth + 1\n  FROM lessons l JOIN chain c ON l.id = c.prereq_id\n)\nSELECT depth, name FROM chain ORDER BY depth;", options: ["0|subquery, 1|group-by, 2|join, 3|select", "0|subquery, 1|group-by", "0|select, 1|join, 2|group-by, 3|subquery", "0|subquery, 1|group-by, 2|join, 3|select, 4|html"], answer: 0, explanation: "Mỗi vòng lấy bài tiên quyết của bài vừa tìm; dừng ở select vì prereq_id là NULL. html không liên quan.", topic: "CTE đệ quy" },
+            { type: "FILL_BLANK", prompt: "Để tìm sản phẩm chưa từng được đặt mà không bị bẫy NULL, nên dùng NOT ____ (SELECT 1 FROM order_items …).", answer: ["exists"], explanation: "NOT EXISTS chỉ hỏi có dòng khớp hay không nên không bị ảnh hưởng bởi NULL.", topic: "EXISTS / IN" },
+          ],
+        },
+        {
+          slug: "chi-muc-index",
+          title: "Chỉ mục (index) & đọc kế hoạch truy vấn",
+          estMinutes: 15,
+          difficulty: "MEDIUM",
+          prerequisites: ["where-orderby-join", "them-sua-xoa-du-lieu"],
+          objectives: [
+            "Giải thích index giúp tìm hàng nhanh hơn quét cả bảng thế nào",
+            "Tạo index và đọc EXPLAIN / EXPLAIN QUERY PLAN",
+            "Dùng unique index để chặn dữ liệu trùng và hiểu cách nó xử lý NULL",
+            "Cân nhắc chi phí ghi trước khi thêm index",
+          ],
+          keyPoints: [
+            "Không có index phù hợp → database đọc toàn bộ bảng",
+            "Index tự cập nhật; bộ lập kế hoạch tự quyết có dùng hay không",
+            "Mỗi index làm INSERT/UPDATE/DELETE chậm hơn",
+            "Unique index chặn giá trị trùng nhưng mặc định cho phép nhiều NULL",
+          ],
+          why: `Khi bảng chỉ có vài chục hàng, mọi truy vấn đều nhanh. Khi bảng nhật ký học có vài triệu hàng, câu \`SELECT … WHERE user_id = 7\` mà phải đọc **cả bảng** sẽ chậm thấy rõ — và chậm hơn mỗi ngày dữ liệu tăng lên.
+
+Index giống mục lục cuối sách: thay vì lật từng trang, bạn tra mục lục rồi mở đúng trang. Nhưng mục lục cũng phải viết lại mỗi khi sách sửa — nên index không miễn phí.`,
+          what: `**1. Index là gì**
+- Cấu trúc dữ liệu phụ (mặc định là B-tree) sắp xếp giá trị của một hoặc nhiều cột, kèm vị trí hàng tương ứng.
+- Không có index phù hợp, database phải **quét toàn bộ bảng** (PostgreSQL: \`Seq Scan\`, SQLite: \`SCAN\`).
+- Sau khi tạo, index **tự cập nhật** theo bảng; bộ lập kế hoạch **tự chọn** có dùng hay không — với bảng nhỏ, đọc cả bảng có thể rẻ hơn.
+
+**2. Xem kế hoạch**
+
+| Hệ quản trị | Lệnh | Đọc kết quả |
+|---|---|---|
+| PostgreSQL | \`EXPLAIN (COSTS OFF) SELECT …\` | \`Seq Scan\` = đọc cả bảng; \`Index Scan\` / \`Bitmap Index Scan on <index>\` = dùng index |
+| SQLite | \`EXPLAIN QUERY PLAN SELECT …\` | \`SCAN\` = đọc cả bảng; \`SEARCH … USING INDEX\` = chỉ đọc một phần hàng |
+
+Định dạng output của SQLite có thể đổi giữa các phiên bản — đừng để code ứng dụng phụ thuộc vào nó.
+
+**3. Unique index**
+- Chặn hai hàng trùng giá trị ở các cột được đánh index.
+- Mặc định **nhiều NULL vẫn được phép** (NULL không bằng NULL). PostgreSQL có \`NULLS NOT DISTINCT\` để coi các NULL là bằng nhau.
+- Index nhiều cột chỉ chặn khi **mọi** cột đều trùng.
+- \`PRIMARY KEY\` và \`UNIQUE\` đã tự có unique index (PostgreSQL) — không tạo thêm index trùng.
+
+**4. Cái giá**
+- Mỗi index phải cập nhật khi \`INSERT\`/\`UPDATE\`/\`DELETE\` → ghi chậm hơn, tốn thêm dung lượng. Xóa index không dùng tới.
+- Index nhiều cột phát huy tốt nhất khi điều kiện lọc có các cột **đứng đầu** của index.`,
+          how: `~~~sql
+-- study_log(id, user_id, note) — chưa có index trên user_id
+EXPLAIN (COSTS OFF) SELECT note FROM study_log WHERE user_id = 7;
+-- Seq Scan on study_log
+--   Filter: (user_id = 7)
+
+CREATE INDEX study_log_user_idx ON study_log(user_id);
+
+-- SQLite: so sánh trước/sau khi tạo index
+EXPLAIN QUERY PLAN SELECT note FROM study_log WHERE user_id = 7;
+-- trước:  \`--SCAN study_log
+-- sau:    \`--SEARCH study_log USING INDEX study_log_user_idx (user_id=?)
+
+-- Unique index: mỗi email một tài khoản
+CREATE UNIQUE INDEX accounts_email_uq ON accounts(email);
+
+-- Unique theo cặp: mỗi học viên một dòng tiến độ cho mỗi bài
+CREATE UNIQUE INDEX progress_user_lesson_uq ON progress(user_id, lesson_id);
+~~~
+
+Đặt tên index theo mẫu \`<bảng>_<cột>_idx\` (hoặc \`_uq\` cho unique) để sau này biết ngay index dùng cho việc gì.`,
+          visualExample: `~~~text
+ Tìm user_id = 7 trong bảng 1.000.000 hàng
+
+ Không index (SCAN / Seq Scan)          Có index trên user_id (SEARCH / Index Scan)
+ ┌───┬───┬───┬─── … ───┬───┐            index (đã sắp xếp)        bảng
+ │ 1 │ 9 │ 7 │   …     │ 3 │            … 6 │ 7 │ 7 │ 8 …  ──►   chỉ mở đúng các hàng có 7
+ └───┴───┴───┴─── … ───┴───┘
+  đọc và kiểm tra TỪNG hàng              vài bước trong cây tìm kiếm
+
+ Unique index trên email (mặc định)
+   'an@nova.dev'  ✓
+   'an@nova.dev'  ✗ duplicate key
+   NULL           ✓
+   NULL           ✓   ← NULL không bằng NULL
+~~~`,
+          realExample: `Bảng \`LessonProgress\` của Nova có ràng buộc duy nhất \`(userId, lessonId)\` — Prisma tạo nó thành một **unique index nhiều cột**. Nhờ vậy:
+- mỗi học viên chỉ có một dòng tiến độ cho mỗi bài (thêm trùng sẽ bị database từ chối, kể cả khi hai yêu cầu đến cùng lúc);
+- câu tra cứu "tiến độ của học viên X ở bài Y" đi thẳng vào index thay vì đọc cả bảng.
+
+Ngược lại, thêm index cho mọi cột "cho chắc" sẽ làm chậm mỗi lần lưu tiến độ, mà phần lớn index đó không truy vấn nào dùng tới. Quy tắc thực tế: tạo index cho cột xuất hiện thường xuyên trong \`WHERE\`/\`JOIN\`, rồi kiểm lại bằng \`EXPLAIN\`.`,
+          summary: `- Không index → quét cả bảng. Index giúp tìm nhanh nhưng làm ghi chậm hơn.
+- Index tự cập nhật; bộ lập kế hoạch tự quyết có dùng hay không — kiểm bằng \`EXPLAIN\` / \`EXPLAIN QUERY PLAN\`.
+- SQLite: \`SCAN\` = cả bảng, \`SEARCH … USING INDEX\` = một phần.
+- Unique index chặn trùng; mặc định cho nhiều NULL; \`NULLS NOT DISTINCT\` (PostgreSQL) thì không.
+- Unique nhiều cột chỉ chặn khi mọi cột cùng trùng. PRIMARY KEY/UNIQUE đã có index sẵn.`,
+          checklist: [
+            "Mình tạo được index cho cột hay lọc",
+            "Mình đọc được Seq Scan/SCAN và Index Scan/SEARCH",
+            "Mình dự đoán được unique index xử lý NULL thế nào",
+            "Mình biết khi nào KHÔNG nên thêm index",
+          ],
+          tags: ["sql", "index", "performance", "database"],
+          flashcards: [
+            ["Không có index phù hợp, database tìm hàng thế nào?", "Đọc và kiểm tra toàn bộ bảng (Seq Scan / SCAN)."],
+            ["Tạo index xong có phải tự cập nhật nó không?", "Không. Database tự cập nhật index khi bảng thay đổi."],
+            ["Tạo index thì truy vấn có chắc chắn dùng nó không?", "Không. Bộ lập kế hoạch tự quyết; bảng nhỏ có thể vẫn quét tuần tự."],
+            ["SCAN và SEARCH trong EXPLAIN QUERY PLAN của SQLite?", "SCAN đọc cả bảng; SEARCH chỉ đọc một phần hàng (thường nhờ index)."],
+            ["Unique index có cho nhiều NULL không?", "Mặc định có (NULL không bằng NULL). PostgreSQL: NULLS NOT DISTINCT thì không."],
+            ["Có cần tạo index cho cột PRIMARY KEY không?", "Không. PostgreSQL đã tự tạo unique index cho PRIMARY KEY và UNIQUE."],
+          ],
+          quiz: [
+            { type: "MCQ", prompt: "SQLite 3, study_log đã có CREATE INDEX study_log_user_idx ON study_log(user_id). EXPLAIN QUERY PLAN SELECT note FROM study_log WHERE user_id = 7; cho dòng nào?", options: ["`--SEARCH study_log USING INDEX study_log_user_idx (user_id=?)", "`--SCAN study_log", "`--SEARCH study_log USING INTEGER PRIMARY KEY (rowid=?)", "`--SCAN study_log USING INDEX study_log_user_idx"], answer: 0, explanation: "SEARCH nghĩa là chỉ đọc một phần hàng nhờ index. Trước khi tạo index, kế hoạch là SCAN study_log.", topic: "EXPLAIN" },
+            { type: "TRUE_FALSE", prompt: "Trong PostgreSQL, sau khi tạo index ta phải tự chạy lệnh cập nhật index mỗi lần INSERT dữ liệu mới.", answer: 1, explanation: "Sai. Index được tự cập nhật khi bảng thay đổi.", topic: "Index" },
+            { type: "SCENARIO", prompt: "Bảng nhật ký học được ghi liên tục và hiếm khi tìm theo cột note. Có nên tạo index trên note \"cho chắc\" không?", options: ["Không — mỗi index làm thao tác ghi chậm hơn; chỉ tạo khi có truy vấn cần", "Có — index không có chi phí gì", "Có — index làm INSERT nhanh hơn", "Không — không thể tạo index trên cột text"], answer: 0, explanation: "Index phải được cập nhật theo mọi thay đổi của bảng; index không dùng tới chỉ làm chậm ghi.", topic: "Index" },
+            { type: "PREDICT_OUTPUT", prompt: "accounts có CREATE UNIQUE INDEX accounts_email_uq ON accounts(email). Câu INSERT thứ hai bị lỗi. Kết quả SELECT cuối?", code: "INSERT INTO accounts VALUES (1, 'an@nova.dev');\nINSERT INTO accounts VALUES (2, 'an@nova.dev');   -- lỗi\nINSERT INTO accounts VALUES (3, NULL), (4, NULL);\nSELECT count(*) FROM accounts WHERE email IS NULL;", options: ["2", "1", "0", "Lỗi: NULL bị trùng"], answer: 0, explanation: "Mặc định unique index không coi hai NULL là bằng nhau nên cả hai hàng NULL được thêm.", topic: "Unique index" },
+            { type: "PREDICT_OUTPUT", prompt: "progress có CREATE UNIQUE INDEX progress_user_lesson_uq ON progress(user_id, lesson_id). Câu INSERT thứ hai bị lỗi. Kết quả?", code: "INSERT INTO progress VALUES (1, 1), (1, 2), (2, 1);\nINSERT INTO progress VALUES (1, 1);   -- lỗi\nSELECT count(*) FROM progress;", options: ["3", "4", "1", "0"], answer: 0, explanation: "(1,2) và (2,1) chỉ trùng một cột nên được phép; (1,1) trùng cả hai cột nên bị từ chối.", topic: "Unique index" },
+            { type: "MCQ", prompt: "Bảng members(id int PRIMARY KEY, email text UNIQUE) trên PostgreSQL đã có những index nào mà không cần CREATE INDEX?", options: ["members_email_key và members_pkey", "Chỉ members_pkey", "Không có index nào", "Chỉ members_email_key"], answer: 0, explanation: "PostgreSQL tự tạo unique index cho PRIMARY KEY và ràng buộc UNIQUE.", topic: "Unique index" },
+            { type: "TRUE_FALSE", prompt: "Trên PostgreSQL, unique index tạo với NULLS NOT DISTINCT vẫn cho phép hai hàng có email NULL.", answer: 1, explanation: "Sai. NULLS NOT DISTINCT coi các NULL là bằng nhau nên hàng NULL thứ hai bị từ chối.", topic: "Unique index" },
+            { type: "FILL_BLANK", prompt: "Lệnh xem kế hoạch thực thi trong SQLite: EXPLAIN ____ PLAN SELECT …", answer: ["query"], explanation: "EXPLAIN QUERY PLAN cho biết SQLite quét cả bảng (SCAN) hay dùng index (SEARCH).", topic: "EXPLAIN" },
+          ],
+        },
+      ],
+    },
   ],
 };
 

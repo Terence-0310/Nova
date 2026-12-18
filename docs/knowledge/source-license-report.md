@@ -1,12 +1,12 @@
 # Source License Report
 
-> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.8, checksum `1d0cbd3fa890ebb3…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
+> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.14, checksum `62d22aedebbabc48…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
 
 Phân loại theo `docs/knowledge/licensing-policy.md`. "chưa rõ" = chưa xác minh được → **không được coi là cho phép**.
 
 ## Theo phân loại
 
-- COMMERCIAL_REUSE_ALLOWED: 41
+- COMMERCIAL_REUSE_ALLOWED: 54
 - UNKNOWN_LICENSE: 3
 
 ## Căn cứ (trích nguyên văn từ legal notice đã tải)
@@ -62,3 +62,16 @@ Phân loại theo `docs/knowledge/licensing-policy.md`. "chưa rõ" = chưa xác
 | `SRC-SQLITE-LANG-UPDATE` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |
 | `SRC-SQLITE-LANG-DELETE` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |
 | `SRC-SQLITE-LANG-AGGFUNC` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |
+| `SRC-POSTGRESQL-FUNCTIONS-SUBQUERY` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-POSTGRESQL-SQL-EXPRESSIONS` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-POSTGRESQL-QUERIES-WITH` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-POSTGRESQL-INDEXES-INTRO` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-POSTGRESQL-INDEXES-UNIQUE` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-POSTGRESQL-INDEXES-MULTICOLUMN` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-POSTGRESQL-SQL-CREATEINDEX` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-POSTGRESQL-USING-EXPLAIN` | PostgreSQL License (documentation) | COMMERCIAL_REUSE_ALLOWED | có | có | có | có | có | `SRC-POSTGRESQL-LEGALNOTICE` |
+| `SRC-SQLITE-LANG-EXPR` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |
+| `SRC-SQLITE-LANG-WITH` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |
+| `SRC-SQLITE-LANG-CREATEINDEX` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |
+| `SRC-SQLITE-EQP` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |
+| `SRC-SQLITE-QUERYPLANNER` | Public Domain | COMMERCIAL_REUSE_ALLOWED | có | có | có | không | có | `SRC-SQLITE-COPYRIGHT` |

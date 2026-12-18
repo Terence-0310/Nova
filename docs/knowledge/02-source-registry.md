@@ -1,16 +1,16 @@
 # 02 — Source Registry
 
-> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.8, checksum `1d0cbd3fa890ebb3…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
+> Tệp này được sinh tự động bởi `npm run kb:reports` từ dữ liệu trong `knowledge/` (dataset 0.1.14, checksum `62d22aedebbabc48…`). Không sửa tay — sửa dữ liệu rồi chạy lại.
 
 Tệp dữ liệu: `knowledge/catalog/sources.jsonl` (một nguồn một dòng; schema `SourceRecord` trong `knowledge/lib/schema.ts`). Nhật ký tải: `knowledge/catalog/fetch-log.jsonl`.
 
 ## Tổng quan
 
-- Tổng nguồn: **44**
+- Tổng nguồn: **57**
 - CONTENT_INSPECTED: 4
 - METADATA_VERIFIED: 1
-- EVIDENCE_EXTRACTED: 35
-- ACCESSIBLE: 4
+- EVIDENCE_EXTRACTED: 47
+- ACCESSIBLE: 5
 
 Ý nghĩa trạng thái: DISCOVERED (mới tìm thấy) · METADATA_VERIFIED (đã kiểm metadata, chưa đọc nội dung) · ACCESSIBLE (pipeline đã tải được) · CONTENT_INSPECTED (người/agent đã đọc nội dung) · EVIDENCE_EXTRACTED (đã trích bằng chứng và máy xác nhận trích đoạn có trong snapshot).
 
@@ -62,6 +62,19 @@ Tệp dữ liệu: `knowledge/catalog/sources.jsonl` (một nguồn một dòng;
 | `SRC-SQLITE-LANG-UPDATE` | [SQLite — UPDATE](https://www.sqlite.org/lang_update.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 | `SRC-SQLITE-LANG-DELETE` | [SQLite — DELETE](https://www.sqlite.org/lang_delete.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
 | `SRC-SQLITE-LANG-AGGFUNC` | [SQLite — Built-in Aggregate Functions](https://www.sqlite.org/lang_aggfunc.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-16 |
+| `SRC-POSTGRESQL-FUNCTIONS-SUBQUERY` | [PostgreSQL Documentation — Subquery Expressions](https://www.postgresql.org/docs/18/functions-subquery.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-POSTGRESQL-SQL-EXPRESSIONS` | [PostgreSQL Documentation — Value Expressions](https://www.postgresql.org/docs/18/sql-expressions.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-POSTGRESQL-QUERIES-WITH` | [PostgreSQL Documentation — WITH Queries (Common Table Expressions)](https://www.postgresql.org/docs/18/queries-with.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-POSTGRESQL-INDEXES-INTRO` | [PostgreSQL Documentation — Indexes: Introduction](https://www.postgresql.org/docs/18/indexes-intro.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-POSTGRESQL-INDEXES-UNIQUE` | [PostgreSQL Documentation — Unique Indexes](https://www.postgresql.org/docs/18/indexes-unique.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-POSTGRESQL-INDEXES-MULTICOLUMN` | [PostgreSQL Documentation — Multicolumn Indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-POSTGRESQL-SQL-CREATEINDEX` | [PostgreSQL Documentation — CREATE INDEX](https://www.postgresql.org/docs/18/sql-createindex.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | ACCESSIBLE | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-POSTGRESQL-USING-EXPLAIN` | [PostgreSQL Documentation — Using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html) | PostgreSQL Global Development Group | OFFICIAL_DOCS | A_PRIMARY | PostgreSQL 18 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-SQLITE-LANG-EXPR` | [SQLite — SQL Language Expressions](https://www.sqlite.org/lang_expr.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-SQLITE-LANG-WITH` | [SQLite — The WITH Clause](https://www.sqlite.org/lang_with.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-SQLITE-LANG-CREATEINDEX` | [SQLite — CREATE INDEX](https://www.sqlite.org/lang_createindex.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-SQLITE-EQP` | [SQLite — EXPLAIN QUERY PLAN](https://www.sqlite.org/eqp.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
+| `SRC-SQLITE-QUERYPLANNER` | [SQLite — Query Planning](https://www.sqlite.org/queryplanner.html) | SQLite Consortium / Hwaci | OFFICIAL_DOCS | A_PRIMARY | SQLite 3 | EVIDENCE_EXTRACTED | COMMERCIAL_REUSE_ALLOWED | 2026-12-18 |
 
 ## Ghi chú xác minh
 

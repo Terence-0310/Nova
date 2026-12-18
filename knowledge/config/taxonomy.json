@@ -3532,6 +3532,58 @@
     "SRC-POSTGRESQL-TUTORIAL-TRANSACTIONS",
     "SRC-SQLITE-LANG-TRANSACTION"
    ]
+  },
+  {
+   "id": "T-SQL-SUBQUERY",
+   "level": "TOPIC",
+   "parent_id": "M-SQL-FOUNDATION",
+   "title_vi": "Truy vấn con và CTE",
+   "title_en": "Subqueries and common table expressions",
+   "aliases": [
+    "subquery",
+    "truy vấn lồng",
+    "WITH",
+    "CTE"
+   ],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-POSTGRESQL-FUNCTIONS-SUBQUERY",
+    "SRC-POSTGRESQL-SQL-EXPRESSIONS",
+    "SRC-POSTGRESQL-QUERIES-WITH",
+    "SRC-SQLITE-LANG-EXPR",
+    "SRC-SQLITE-LANG-WITH"
+   ]
+  },
+  {
+   "id": "T-SQL-INDEX",
+   "level": "TOPIC",
+   "parent_id": "M-SQL-FOUNDATION",
+   "title_vi": "Chỉ mục (index) cơ bản",
+   "title_en": "Index basics",
+   "aliases": [
+    "index",
+    "chỉ mục",
+    "EXPLAIN"
+   ],
+   "cs2023_ka": [
+    "DM"
+   ],
+   "priority_batch": 1,
+   "status": "ACTIVE",
+   "source_ids": [
+    "SRC-POSTGRESQL-INDEXES-INTRO",
+    "SRC-POSTGRESQL-INDEXES-UNIQUE",
+    "SRC-POSTGRESQL-INDEXES-MULTICOLUMN",
+    "SRC-POSTGRESQL-SQL-CREATEINDEX",
+    "SRC-POSTGRESQL-USING-EXPLAIN",
+    "SRC-SQLITE-LANG-CREATEINDEX",
+    "SRC-SQLITE-EQP",
+    "SRC-SQLITE-QUERYPLANNER"
+   ]
   }
  ]
 }

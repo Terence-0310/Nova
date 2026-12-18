@@ -34,3 +34,13 @@
 {"rel_id":"REL-0034","from_id":"KU-SQL-AGG-002","to_id":"KU-SQL-JOIN-001","type":"RECOMMENDS","rationale_vi":"Thống kê thường gộp trên kết quả JOIN (ví dụ phụ thuộc hàm vào khóa chính).","review_status":"PENDING_REVIEW"}
 {"rel_id":"REL-0035","from_id":"KU-SQL-AGG-003","to_id":"KU-SQL-AGG-002","type":"REQUIRES","rationale_vi":"HAVING lọc các nhóm do GROUP BY tạo ra.","review_status":"PENDING_REVIEW"}
 {"rel_id":"REL-0036","from_id":"KU-SQL-AGG-003","to_id":"KU-SQL-QUERY-001","type":"REQUIRES","rationale_vi":"Phân biệt WHERE/HAVING dựa trên thứ tự xử lý logic của SELECT.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0037","from_id":"KU-SQL-SUBQ-001","to_id":"KU-SQL-AGG-001","type":"REQUIRES","rationale_vi":"Ví dụ subquery vô hướng điển hình so sánh với một hàm gộp (avg, max, count).","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0038","from_id":"KU-SQL-SUBQ-001","to_id":"LESSON:gom-nhom-group-by","type":"RECOMMENDS","rationale_vi":"Bài GROUP BY giới thiệu hàm gộp dùng trong subquery vô hướng.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0039","from_id":"KU-SQL-SUBQ-002","to_id":"KU-SQL-SUBQ-001","type":"REQUIRES","rationale_vi":"EXISTS/IN dựa trên khái niệm truy vấn con và subquery tương quan.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0040","from_id":"KU-SQL-SUBQ-002","to_id":"KU-SQL-JOIN-002","type":"CONTRASTS_WITH","rationale_vi":"Lọc bằng EXISTS/IN không nhân bản hàng như JOIN.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0041","from_id":"KU-SQL-CTE-001","to_id":"KU-SQL-SUBQ-001","type":"REQUIRES","rationale_vi":"CTE là cách đặt tên cho truy vấn con để dễ đọc.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0042","from_id":"KU-SQL-CTE-002","to_id":"KU-SQL-CTE-001","type":"EXTENDS","rationale_vi":"CTE đệ quy mở rộng mệnh đề WITH bằng RECURSIVE.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0043","from_id":"KU-SQL-CTE-002","to_id":"KU-SQL-JOIN-002","type":"REQUIRES","rationale_vi":"Phần đệ quy JOIN bảng gốc với chính CTE.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0044","from_id":"KU-SQL-INDEX-001","to_id":"LESSON:where-orderby-join","type":"REQUIRES","rationale_vi":"Index tăng tốc các điều kiện WHERE và JOIN đã học.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0045","from_id":"KU-SQL-INDEX-002","to_id":"KU-SQL-INDEX-001","type":"REQUIRES","rationale_vi":"Unique index là một loại index.","review_status":"PENDING_REVIEW"}
+{"rel_id":"REL-0046","from_id":"KU-SQL-INDEX-002","to_id":"KU-SQL-CONSTRAINT-001","type":"IMPLEMENTS","rationale_vi":"PRIMARY KEY và UNIQUE được thực thi bằng unique index.","review_status":"PENDING_REVIEW"}

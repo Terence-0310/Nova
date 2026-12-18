@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-16T07:20:01.495Z",
+  "generated_at": "2026-12-18T09:58:15.220Z",
   "schema_version": "1.0.0",
   "totals": {
     "errors": 0,
     "warnings": 0
   },
   "tests": {
-    "total": 98,
-    "executed": 98,
-    "pass": 98,
+    "total": 125,
+    "executed": 125,
+    "pass": 125,
     "fail": 0,
     "env_unavailable": 0,
     "not_run": []
@@ -235,6 +235,71 @@
     },
     {
       "ku_id": "KU-SQL-AGG-003",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 5,
+      "tests_passed": 5,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-SUBQ-001",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 6,
+      "tests_passed": 6,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-SUBQ-002",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 5,
+      "tests_passed": 5,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-CTE-001",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 3,
+      "tests_passed": 3,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-CTE-001-03"
+      ],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-CTE-002",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 5,
+      "tests_passed": 5,
+      "license_ok": true,
+      "untested_claims": [],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-INDEX-001",
+      "target": "PENDING_REVIEW",
+      "source_checked": true,
+      "tests_total": 3,
+      "tests_passed": 3,
+      "license_ok": true,
+      "untested_claims": [
+        "CL-SQL-INDEX-001-03",
+        "CL-SQL-INDEX-001-05"
+      ],
+      "errors": 0
+    },
+    {
+      "ku_id": "KU-SQL-INDEX-002",
       "target": "PENDING_REVIEW",
       "source_checked": true,
       "tests_total": 5,

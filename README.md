@@ -11,7 +11,7 @@ Toàn bộ nội dung trước đây nằm rải rác ở 3 trang HTML (`Nova-Ac
 | 15 bài Database Nova chuyên sâu L00–L14 (giữ nguyên định dạng HTML gốc) | `/modules` → "Nova DB" |
 | Lộ trình 11 chặng V00–V10: lab, boss cuối chặng, vấn đáp, XP và cấp độ, lịch theo số ngày | `/path` |
 
-Tổng cộng: 20 module, 69 bài, 11 chặng lộ trình, chia thành **2 lộ trình** (Nền tảng lập trình · Đồ án Nova) – người học chọn lộ trình khi bắt đầu và đổi bất cứ lúc nào. Ba file HTML gốc được giữ trong `legacy/` để đối chiếu; mỗi trang có thêm nút **⬇ Xuất tiến độ** để mang tiến độ cũ (localStorage) vào tài khoản qua trang `/import`.
+Tổng cộng: 20 module, 74 bài, 11 chặng lộ trình, chia thành **2 lộ trình** (Nền tảng lập trình · Đồ án Nova) – người học chọn lộ trình khi bắt đầu và đổi bất cứ lúc nào. Ba file HTML gốc được giữ trong `legacy/` để đối chiếu; mỗi trang có thêm nút **⬇ Xuất tiến độ** để mang tiến độ cũ (localStorage) vào tài khoản qua trang `/import`.
 
 Cách học được thiết kế quanh một vòng lặp rõ ràng (đoán trước → học bước nhỏ → thực hành → quiz có chấm → dạy lại → ôn ngắt quãng), giải thích ở `/method` kèm điểm thói quen cá nhân; trang Tổng quan xếp **kế hoạch 7 ngày** theo thời gian bạn có.
 
