@@ -1,0 +1,750 @@
+{
+  "reviewer_type": "AI_AGENT",
+  "note": "Kiểm chứng bằng AI agent (đối chiếu trích đoạn, test, đáp án) — không phải duyệt chuyên môn của con người.",
+  "report": "docs/knowledge/15-ai-verification-report.md",
+  "verified_at": "2026-12-18T09:58:13.192Z",
+  "dataset_version": "0.1.13",
+  "dataset_checksum": "f1203acd05611ad5fcebba2355f3ea94a23f522da945c7f73a2a00e237d062de",
+  "records": [
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-TXN-001",
+      "content_hash": "d18a74edbc069548e2510495b856c86c2a45fec7655d75dc62607033e4a368db"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-TXN-002",
+      "content_hash": "10559648e362042deb80b9035bae209352f1f6fe04cc341b6c0cd6737d956a1b"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-TXN-003",
+      "content_hash": "814f12ba2aaf93ddb3e60694a414c5e517d8660a803d6fbf897b199b832e8e23"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-TXN-004",
+      "content_hash": "742286cdc12e86e8824cefbee6ce858b88ca3c4edab59b3c07e7901dd905e14a"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-TXN-005",
+      "content_hash": "408a415ffccb8124b55f097f5c81ce5542f3b2e0a761cafe978a77576bc05821"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-QUERY-001",
+      "content_hash": "305039123266371c77e162b000175194b36fcf01bafdb49b8d0a7bcffa910160"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-QUERY-002",
+      "content_hash": "f6901d52303557a8f362f39683c0da8a040c57f1d531c16395618129367768c7"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-QUERY-003",
+      "content_hash": "db87efb853631ddefeb70718cc0a8ed27a6631af89d54e8fb33ed606e7e2f309"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-JOIN-001",
+      "content_hash": "65c9c85cf188ba8f270064e18b32901bfc8975e94e3b64ae3d99eef617964f14"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-JOIN-002",
+      "content_hash": "dba1311bf77f4cbd37f03cc2060105f537e588ac283b29b53562270ba12ca1fe"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-JOIN-003",
+      "content_hash": "0f42e655eb1dd69fd638d79ae592564b43589f2fdcf80fc0cfffb12cd0c7f5e2"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-CONSTRAINT-001",
+      "content_hash": "0f4b57c0d6ec7b824c0d1b5b0dbae54e1d9dc5407ad5b6deb1162dcebcba5390"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-CONSTRAINT-002",
+      "content_hash": "d888c9965f01d00135bc6ea34142ba7e928a90c94f4d1f04483b6eccd3707684"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-CONSTRAINT-003",
+      "content_hash": "c46f2696fecda198cc21d9b5c4d20857ad8b5afaf3e0fbaf39f7791defadaf6b"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-DML-001",
+      "content_hash": "9d042aad3bcf8c055a2d2c0487826b9e6d573c9ca9fea7e279a892d282c9f70d"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-DML-002",
+      "content_hash": "0c08009034b53ab712933d21e2836d6bf9a261319c216f962913748c450a8310"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-DML-003",
+      "content_hash": "d069c58fc76529c6cf28001885e5717dd9d246e9eab6e1300e605c519c3d0600"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-DML-004",
+      "content_hash": "eec8145612a1704b4603851d6ee1705d628d50237c9c97d55421f30383423666"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-AGG-001",
+      "content_hash": "03919e3d5b2a1a9cef50f3b4e12fe6b51ebaf85b979ae2731b24605240fbab47"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-AGG-002",
+      "content_hash": "76a98d15269765137388d1d9b4ef8b5780b4c7f34305e0a6ae349890deb55d4c"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-AGG-003",
+      "content_hash": "6b0e118f16c47492d8a8c27a9060990ea3ee53e168757eca3c8084988fc4764d"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-SUBQ-001",
+      "content_hash": "d6a7fca72c63b3edce93cc876213315fefd15d9dd4127c975d72e784370be1bd"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-SUBQ-002",
+      "content_hash": "f718cd53cca7ba0502a7c742a8e6972241b241f3e1e3104ad850d941481c6243"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-CTE-001",
+      "content_hash": "5075710abbf623cf2ca8fdb511355e9fd3ffff9911410e6c05679f87c4063a8c"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-CTE-002",
+      "content_hash": "6e2a9616e1f6aceb311ce24d0a28546a2a3bb86cfe7e873fd67b4522ea2995f4"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-INDEX-001",
+      "content_hash": "db28c77d430ce277bbea4744632b167f062f57b5e4adc35488725162a75e1ba8"
+    },
+    {
+      "type": "UNIT",
+      "id": "KU-SQL-INDEX-002",
+      "content_hash": "8b0f87fbe97268c79d7658b12a032317588017ea8f28febb7f41d1a919fab6b7"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0001",
+      "content_hash": "6c7ab9ae432eb43d34a7435c3cf017ac8734ba8fa81c774be9e1f8b8c65e3d40"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0002",
+      "content_hash": "c26720d6fe52c5c0606e48df5442378c234a6d15ada0ca42fee06a503b85f6fe"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0003",
+      "content_hash": "4b2d6bb88f6f50df71bcedfcf99d0e56533b45099f13c664c2a9da54b3feceb5"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0004",
+      "content_hash": "abee553fc2aa0402c534726f8b9a1c53afb4d35b8a21d342a28a9128c56f7968"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0005",
+      "content_hash": "6f9223cce968181e1f8c1943444ccc1ecac6dc004b3384113b39158ddb93d9cc"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0006",
+      "content_hash": "1d5e46fa9fc204b648a596ad95bbbcfe094a66ececd731ed4a0a59d5a224b830"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0007",
+      "content_hash": "96e5f98583ba291b3a128cd39e6dcaf3dab8cdce1dc2cf9442f678594a9caa4c"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0008",
+      "content_hash": "8c99eaa256ce16472cfba8f19c04bb8478ce57a40bd4468dfdb8da80b6736ee7"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0009",
+      "content_hash": "37cc77a566cf979ced769109cb600d49e24f1296178197cce4369a97b2df6d66"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0010",
+      "content_hash": "634fc29c04c2cf0ba0ce7dd12952763688640da799aea949215fa584fb88b600"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0011",
+      "content_hash": "8db82ec6c04d64d2d63ef8d09781de4049aa655bed2adc3f83b505e000bd15da"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0012",
+      "content_hash": "e2b287d5e21be90ed3d93c251f723890fa1758fc69ab0787db8370a9847a0b45"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0013",
+      "content_hash": "619f6eaa2d6ccf7cc719841bc1663b9c423d574b8940d0b66c1c8ae639f1f4f6"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0014",
+      "content_hash": "64f8d013baabc60377a23d1435aa439066e741be4d53412038815738fed456ab"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0015",
+      "content_hash": "e60704f494e7a95b3e27def12ad63ee8a80c95b7d81dbe2ea2ba8771e06ffdd9"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0016",
+      "content_hash": "5c3aa1fc7e447d29893c71400160246d2aa7794dde9c22d2590c91b60cd4430f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0017",
+      "content_hash": "ac207ad6182523a68425433ed6bac86d97805ac18b3dadfd40b0ce86cc033fe5"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0018",
+      "content_hash": "3f23d277e45989b79998598f297d3e5d7cfea6c3db7ec180ac4b193ec1c8eef8"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0019",
+      "content_hash": "548ab5860029ae7f81d49bc5357c3eaaa2dfed25a2e4be1c561ab5e4168e506c"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0020",
+      "content_hash": "4017e9dd442a8bf7cad95935db644b5051e670c213621ee984f46cced27e6f2e"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0021",
+      "content_hash": "5e1d6da2e46796f6b8486ea9f5e407cdd082004e90770eed0e71442013a7f283"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0022",
+      "content_hash": "b921cdfc011b66934a68980a0df208cdab986a49a2be30b7ba068dfff96b8f3c"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0023",
+      "content_hash": "a44756745cd2cc46ccde220ef851e432610dccb0388bdf3cc62172e3852e19a7"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0024",
+      "content_hash": "37f7bfca21aef35cbd8fef1aa577aefc963decd713446c22c7e963f8cb3a4f16"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0025",
+      "content_hash": "36fe363a40be1656226e177e374dfb283ca2d3f408c2cc786255a8cf3a249aad"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0026",
+      "content_hash": "348c1fcff9f73ed4fc33c21dc4877c2f12daae4a56a990135d623210a2349c0a"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLTXN-0027",
+      "content_hash": "e855a4ed7a88d816a5c014102c4c7e0dba172c2f0bc19ab89853b47da1f72a95"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0001",
+      "content_hash": "b7d4ccf964e938de64330f3c12459d64f028c0122728dc94abba31b730fe4d01"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0002",
+      "content_hash": "1240ff6bb011d130288377d40a10e36aba5b61316ee8412537eea03ab694edec"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0003",
+      "content_hash": "623599aad76a6f7267816df2524e72dab646bb89f21c241fbfe1d7fbddf8ca52"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0004",
+      "content_hash": "18f871ce15c8390dc3598443dd1007b2fc164b88e9b12126a0b50798ca6566b2"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0005",
+      "content_hash": "f6da51362439bd4f5dd5e1506ff228a7bf72ee039a852b1398a65b7a71c17c9e"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0006",
+      "content_hash": "27de42a59306603bfaa76991d7ce10a1def8c524dd023fd32ccb357a48f3b41e"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0007",
+      "content_hash": "f443b8ec441c569338a0529b94431f8f988a7c3d53f5ac8070cefee26401eaa1"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0008",
+      "content_hash": "68d602603562290f9bbf95233e515d7960c5eb948281098327f83dcb94bc9349"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0009",
+      "content_hash": "e4b8f50af625748b83d406ebc0df3396728d1dcb5c7322e471c06e013e9a9b9f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0010",
+      "content_hash": "e85366762b620514e4af824640806efd8534e1ef89c73871668c94dc3b868b0f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLQUERY-0011",
+      "content_hash": "6ba8160dd9fe77e80f7435fbd3d26b629bb8f7029a3a97ffc9d47ca2e29dad27"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0001",
+      "content_hash": "84a4fe240a9311b1a514707c15692f5ed4ab58c3e57d23065d5ecfdc9cca562a"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0002",
+      "content_hash": "2d4793f9df5c3aa90d3c88b59daa52a9612f7b5db695517db8f0492e13090c55"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0003",
+      "content_hash": "4ead0db2da083d5f344e8fa10ce37ccdcf641e50a4bf0b8d27e8982db68fc430"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0004",
+      "content_hash": "684c7f0669871f8d3a12f6d09cd8f5abf7e09e6b36ff8f9164c1696a6ee61a6d"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0005",
+      "content_hash": "960136384f7e587ec772591fe080a9a146373700a7cf60d0ad23f8c9270e44eb"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0006",
+      "content_hash": "f4266106e3f566edb7b9dab80a2b504c88a77180671dc797c03284056b908288"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0007",
+      "content_hash": "f2819e7c366624e837da3af0903453ec406eafd7b324fcd579071b17fd779f55"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0008",
+      "content_hash": "b6fed073697232eff7850c9a2adf41bc8dcad01335f5ab69656b01b89d342b9f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLJOIN-0009",
+      "content_hash": "650976bd05e54e51bcc92728efa2bd8b93fe7a860933ddf61117934d9c367d16"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0001",
+      "content_hash": "3cb3977986aec171278afe5c67aa82796aa9b7edf8054480c9d2d1ef1c4fc2e7"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0002",
+      "content_hash": "55be1f9023612e5fe046339bc01055bcf59e3279949034e0ca2819f869344317"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0003",
+      "content_hash": "a19ea209f15b19c8ee34da74216525b56a012f5d6e4c60b22f435a5738bdbba8"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0004",
+      "content_hash": "47c8a56fe8b8a808f697d1dedf812a35197d2094187b41c7c2e1072b7c1b036d"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0005",
+      "content_hash": "1c985e36be0351ac257544d7e76444e9908163cb2ea90cced3ec34edf36b702f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0006",
+      "content_hash": "7812f8a10e4c710b210c31133cf28c9ccb94a688c95dee7fd2f918ac0564bb97"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0007",
+      "content_hash": "0d3ee838b2bcb57fdba50b51ad9e6aca5fb173c7af3772377fddcd6e2686a4f9"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0008",
+      "content_hash": "ce1d5428d0926be785e1e1651b2df96a0f2c952ce59d5b3c4471a14f4eb09054"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCONSTR-0009",
+      "content_hash": "93f0d87e5ab3db9236620cf1cdf7dccc995652b3f5f35413236b4549014ca0de"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0001",
+      "content_hash": "d55b5e795c2d6879051001844098f63c064d7e801c88304dbdeec45825c204a5"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0002",
+      "content_hash": "8db6fc1cdcb7f0f80f8346a99e7ee5776c84827d49050bd35a902b6b454c03a6"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0003",
+      "content_hash": "d490fa187d39c4d8448ee72a8859320e92b44104cccdda23585bb330b726af38"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0004",
+      "content_hash": "cdec016e47b27f788a8f7a6484cab3d268feabc6845cdf1eb0d5a180aa8d2fc5"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0005",
+      "content_hash": "bcc66a961809f461c26805d3b916c8308729d1541166bb92b97e99dfee4561e3"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0006",
+      "content_hash": "cfd75f8ab638701b596dbbc8f4b187b0985ebaa494b59dd2c00522b66a461a1e"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0007",
+      "content_hash": "b863c08179c1da8f4e7de7ebe0ed5b9bf924eebb26f738a0d2a1b9cd16fa5ec4"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0008",
+      "content_hash": "f1ba2f387b9f970b7881c53ed73e855d94fdc71d79b560846f39aabfac9b28f4"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0009",
+      "content_hash": "d0ce6a3d816afae358e2736b7f355a07111f745bc1bb14f7c9d0e0916e6629d8"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0010",
+      "content_hash": "13091c49c72c5f9e6dcb9bf994793b04089050195d01c3a5d956cf324c7bf20f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0011",
+      "content_hash": "8e6e2532ece42d4a2450114de9d2cd41219da2f98cfaa2e3b370c85aa362c56a"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0012",
+      "content_hash": "012b79de1bc22838c58e9e8325fedc7464b0290afacfbea6ae5a066c7f121354"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0013",
+      "content_hash": "9ac6532f494db3444a774a5fee6029b86f558438ef7d49798233863dc7a0b943"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0014",
+      "content_hash": "2e66c403d6763996c2e802eac17fdda6355a2e1e57af5c306c2d0765f8d1d51b"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0015",
+      "content_hash": "7fc9601fc79b02dcb6368ba1d7318541231c48041ddbed6b763de185ba4c28fb"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0016",
+      "content_hash": "52afc195b451c0c194d2f5be03134a0234d9dc89926b7183fc6f4e1079e3a3d2"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLDML-0017",
+      "content_hash": "0285d0e592962e1198ee0561615cab49fed09057594fce33cd3e7622bfd1b992"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0001",
+      "content_hash": "7a02f7414ba64aec6484ff05797be53aaed26e7840c0a781c64b2aa1fde444e1"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0002",
+      "content_hash": "fa22d042c79d36523a166501ea0f56106eef46a5febe3c64a235739f8d466010"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0003",
+      "content_hash": "14cb4daecf43f5132a486f6e3796599ba0e71201ed8cc19f14690a580cf82264"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0004",
+      "content_hash": "55e2aa0946dee7a26df650f92032cfe4a7301b367afc695e6e3954e056efe02f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0005",
+      "content_hash": "d12ea91e1e2b8e953db93f94c3c3de876a6d4bde9957ee3eba83d9938254ac31"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0006",
+      "content_hash": "79fec7d4956b284e6fab7f524a8c24896e23cecd0c24f9fd342bf9a26b205cb6"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0007",
+      "content_hash": "b80ded7eedd2baa64576120281194d71bdfd4eb7fcbe5a87b1925427f031a84f"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0008",
+      "content_hash": "7fce391f4a54593716f540b942279ede4b523ace226e005558d22ecbe184b0d1"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0009",
+      "content_hash": "4cbfa8c611d80cc6a773549d997c5a5f940b8fc4f18ba20d28b9025cbde8e314"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0010",
+      "content_hash": "c81c28ba0700951da7544a75f816dfdb45fa0c5302e0fbb6f6249e3401f8b1ef"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0011",
+      "content_hash": "b241ceb0aca0f6928aa7d5a6ee7864c695b28c66aebf540163f37310ee7b9b19"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0012",
+      "content_hash": "7b77cc14a9ea0518b35b3e51191d15e9703ce7b9db96071f0f6195c37b2d2c22"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0013",
+      "content_hash": "9eabcd62994c833099565b8cd8010bcb316a86300e60a192ad5da45f553cb4df"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLAGG-0014",
+      "content_hash": "ab96cccdd82bab33521c8ff200d1150c1a91170420bc68a7e5857210693bf6bb"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0001",
+      "content_hash": "4c16eeb15cbafdc15a9ff35c6150e88f7fb9eb802bd63bcbf0c637bdd863e7fc"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0002",
+      "content_hash": "dfc786065d9fd85d1ff599c4b1d129851879540dae2f39ac7bc65c1d54e5ba6b"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0003",
+      "content_hash": "c97fa937cf6cfb087756844a7c64ae6cc47c0296127d33ab0b1cf286635a1ee0"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0004",
+      "content_hash": "a6e8e373375a703aea3d703dca269815ec7c84c07049ed6ed604fe89e9403fd4"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0005",
+      "content_hash": "594e8bddebc2d831c40ca614197658e9585111cec99783b91596a7b993dffc09"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0006",
+      "content_hash": "7c52f55c34053809cb530c727d4460638cbe9320e1938a5ed241e8cc0ee1b2de"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0007",
+      "content_hash": "76e5686c6ae60df681c1abd326b6189d380e8cde2740f685ee007664e5ad2d70"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLSUBQ-0008",
+      "content_hash": "2a6da155a0b152a7b441c0c72b0f1963b828e2fee4167191021f4e603783fd02"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCTE-0001",
+      "content_hash": "282d4ad3947d986ec43b8bc61c27756871091878d03745c4e6b0c5337417e35e"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCTE-0002",
+      "content_hash": "895f4f83c82521b02aed6fc34c509b9f39ed34247140bf40264aa7afa452c469"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCTE-0003",
+      "content_hash": "0d69c03c4ee4c4ef52ec063a402c16a84287f862f1890d81a9e59974af6b3708"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCTE-0004",
+      "content_hash": "bcfba21be480653637569242ef3a38e6f60a8e93bc9c00d87aa945978cf9238d"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCTE-0005",
+      "content_hash": "0f4b4cce13ce5ac8b20d11baf9b4214a449c801c622a06d7c2364214f71ab866"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLCTE-0006",
+      "content_hash": "2216f7f71b8698122d192333ccce3b00aa4697984e3bd41020cffed68a3068f4"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLIDX-0001",
+      "content_hash": "03e9cfea0be1717ac18277655081f9cd0b43599d39396eea865f7036645617ee"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLIDX-0002",
+      "content_hash": "9a1d35d233f0b185d132fc7b0fba4207e8bcb9d0565a1e728d61054af500bdac"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLIDX-0003",
+      "content_hash": "57b40b3ad79af84e5b9002b1cd2314856cce735ef8c167a6730555da2ef89cff"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLIDX-0004",
+      "content_hash": "0df0d2d8fb8bcbf7a242de4483bff53f87df2a7c5444ba8472681ab5f86f489c"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLIDX-0005",
+      "content_hash": "64a9b35f730abdcaa01ba6263bef9b82c53c944e0cc26fd57063940a2f0b3607"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLIDX-0006",
+      "content_hash": "71eefcfe570d9069b8ecf75d248b7baaa05e4d8ade9d597582495c03b509a510"
+    },
+    {
+      "type": "ASSESSMENT",
+      "id": "Q-SQLIDX-0007",
+      "content_hash": "155c3025d63be107c1eb285f5950671206a2fb35cb1f764598c22b61cf5ec77e"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLTXN-001",
+      "content_hash": "8cc17811d0dce1dbb1b33b0176a0ef768d2b8446746b29664c2bdd644788f272"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLTXN-002",
+      "content_hash": "ba25181601a1314e94f23fef93a455fb9638599f9888875b8f459ac3e934797f"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLTXN-003",
+      "content_hash": "e58bf46d22b08a9bdccf2713262c75c7f48bb8c5c809898dc599e57a371142c8"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLTXN-004",
+      "content_hash": "c2095e561837cafc2ad9e9779de97480e560cf677c3067e95c167e7af65d8fdf"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLQUERY-001",
+      "content_hash": "ae79d15091e1977117d123064a498b7c396364323e4f1d567915093869780ae0"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLJOIN-001",
+      "content_hash": "fa18483799514e90c3d5997703743dd3ba7d37778387332ac67abd1529d0b1d9"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLCONSTR-001",
+      "content_hash": "f6346e7af9ffdaf5dd72c697f5261cf1f74eaf9a4a3fd8ef8b14b48e79e60481"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLDML-001",
+      "content_hash": "4841cf80fc1e34ed155ae6f41b1ab76132658588f053eacd61e6f2d702502f38"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLDML-002",
+      "content_hash": "0b6cebc6f0982eb1c54483a2bcc75a774615112ccc6e58b0f5a4e6f6c44abae4"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLAGG-001",
+      "content_hash": "da77441e08ec4cd165889fe433a26396ac79b800ce0496a37af6f94034a7fb55"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLSUBQ-001",
+      "content_hash": "7497c6a81336882f002a498ef80b68753050f8df2b72db570cfa080345e6f4e3"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLCTE-001",
+      "content_hash": "ea45e0cb3e6c9ed4c5e6de14e70637435bf370b96df64c3a072dcd6b944a8f0f"
+    },
+    {
+      "type": "EXERCISE",
+      "id": "EX-SQLIDX-001",
+      "content_hash": "e1a790a790eb1ce1430f936b0b642d825f6262c5e48c8ecc8a39551bee3914fc"
+    }
+  ]
+}

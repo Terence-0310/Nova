@@ -4,14 +4,18 @@ import { getKnowledgeStats, listUnits } from "@/features/knowledge";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { ReviewStatusBadge } from "./status-badge";
+import { can } from "@/lib/auth/permissions";
+import { bulkReviewPreview } from "@/features/knowledge-bulk";
+import { BulkReview } from "./bulk-review";
 
 export const metadata = { title: "Kho tri thức" };
 export const dynamic = "force-dynamic";
 
 /** Data Quality Dashboard (§19): mọi số liệu đếm trực tiếp từ các bảng Knowledge* — không hardcode. */
 export default async function KnowledgeDashboard() {
-  await requirePermission("knowledge.read");
-  const [s, units] = await Promise.all([getKnowledgeStats(), listUnits()]);
+  const me = await requirePermission("knowledge.read");
+  const canReview = can(me.role, "knowledge.review");
+  const [s, units, bulk] = await Promise.all([getKnowledgeStats(), listUnits(), canReview ? bulkReviewPreview() : null]);
   const empty = s.records.units === 0 && s.sources.total === 0;
 
   const groups: { title: string; items: { l: string; v: number | string; hint?: string }[] }[] = [
@@ -60,6 +64,7 @@ export default async function KnowledgeDashboard() {
             <b>PREVIEW — chưa có chuyên gia phê duyệt.</b> Mức xác minh hiện có: {Object.entries(s.claimLevels).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"}.
             {" "}Bằng chứng do AI agent đối chiếu và máy kiểm tra trích đoạn khớp tài liệu gốc; trạng thái &quot;Đã duyệt&quot; chỉ xuất hiện khi admin ghi quyết định.
           </div>
+          {bulk && <BulkReview preview={bulk} />}
           {groups.map((g) => (
             <section key={g.title} className="mb-5">
               <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-muted">{g.title}</h2>
