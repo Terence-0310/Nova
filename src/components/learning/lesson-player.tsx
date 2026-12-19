@@ -16,6 +16,8 @@ import { LESSON_SECTIONS } from "@/lib/lesson-steps";
 import { FlipCard } from "./flip-card";
 import { QuizRunner, type ClientQuestion } from "./quiz-runner";
 import { NotesPanel, type NoteItem } from "./notes-panel";
+import { TryIt } from "./try-it";
+import type { TryIt as TryItData } from "../../../prisma/content/try-it";
 import type { LessonReference } from "@/features/knowledge";
 import { useClockSeconds, useStudyTimer, type StudyClock } from "./use-study-timer";
 
@@ -83,6 +85,8 @@ export interface LessonData {
   references: LessonReference[];
   /** Câu hỏi kiểm chứng (tri thức đã PUBLISHED). Rỗng thì không hiện mục này. */
   knowledgeQuestions: ClientQuestion[];
+  /** "Thử sức" sau bước giải thích cơ chế (chỉ một số bài có). Không tính điểm, không cộng XP. */
+  tryIt?: TryItData | null;
 }
 
 /** Các phần nội dung bài học. Bài dạng markdown được render sẵn ở server (react-markdown + tô màu code không tải về trình duyệt). */
@@ -180,7 +184,12 @@ export function LessonPlayer({
       case "what":
         return <LessonBody format={lesson.format} text={lesson.what} node={bodies.what} />;
       case "how":
-        return <LessonBody format={lesson.format} text={lesson.how} node={bodies.how} />;
+        return (
+          <>
+            <LessonBody format={lesson.format} text={lesson.how} node={bodies.how} />
+            {lesson.tryIt && <TryIt data={lesson.tryIt} />}
+          </>
+        );
       case "visual":
         return <LessonBody format={lesson.format} text={lesson.visualExample} node={bodies.visualExample} />;
       case "real":
@@ -286,6 +295,7 @@ export function LessonPlayer({
               lessonId={lesson.id}
               passScore={passScore}
               nextLessonSlug={nextLesson?.slug}
+              reviewStepLabel={meta(3).label}
               onFinished={(r) => r.lesson && setStatus(r.lesson.status as LessonStatus)}
             />
             {lesson.knowledgeQuestions.length > 0 && <KnowledgePractice lesson={lesson} />}
@@ -373,12 +383,17 @@ export function LessonPlayer({
           </article>
 
           {cur.key !== "quiz" && (
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <Button variant="ghost" onClick={() => go(nextVisible(section, -1))} disabled={section === firstStep}>
-                <ArrowLeft /> Quay lại
-              </Button>
-              <Button size="lg" onClick={() => go(nextStep)}>
-                {nextStep === 8 ? "Làm bài kiểm tra" : "Hiểu rồi, tiếp tục"} <ArrowRight />
+            <div className="mt-4 flex min-w-0 items-center justify-between gap-2 sm:gap-3">
+              {/* Bước đầu không có gì để lùi: ẩn hẳn để nút chính rộng ra (màn 320px không bị tràn) */}
+              {section !== firstStep ? (
+                <Button variant="ghost" onClick={() => go(nextVisible(section, -1))} aria-label="Quay lại bước trước" className="shrink-0 px-3 sm:px-4">
+                  <ArrowLeft /> <span className="hidden min-[380px]:inline">Quay lại</span>
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button size="lg" onClick={() => go(nextStep)} className="min-w-0 flex-1 whitespace-normal text-center sm:flex-none">
+                {nextStep === 8 ? "Làm bài kiểm tra" : "Hiểu rồi, tiếp tục"} <ArrowRight className="shrink-0" />
               </Button>
             </div>
           )}
@@ -405,8 +420,9 @@ export function LessonPlayer({
           </div>
         </div>
 
-        {!focus && (
-          <aside data-chrome className="space-y-4 xl:sticky xl:top-24 xl:self-start">
+        {/* Ẩn bằng CSS khi tập trung (không gỡ khỏi trang) để ghi chú đang gõ dở không mất */}
+        {(
+          <aside data-chrome hidden={focus} className="space-y-4 xl:sticky xl:top-24 xl:self-start">
             <div className="rounded-2xl border border-line bg-surface p-4">
               <NotesPanel lessonId={lesson.id} initial={notes} />
             </div>

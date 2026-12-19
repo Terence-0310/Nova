@@ -23,7 +23,7 @@ npm run dev
    - bật cụm ở cổng **5433**, chỉ nghe trên `localhost` (không đụng tới PostgreSQL mặc định ở cổng 5432);
    - tạo database `nova_academy` và ghi `DATABASE_URL` vào `.env`.
 3. `prisma generate` rồi `prisma migrate deploy`.
-4. `prisma/seed.ts`: nạp 19 module, 72 bài, 11 chặng lộ trình Nova và định nghĩa huy hiệu. Có `--demo` thì tạo thêm tài khoản demo.
+4. `prisma/seed.ts`: nạp 21 module, 78 bài, 11 chặng lộ trình Nova và định nghĩa huy hiệu. Có `--demo` thì tạo thêm tài khoản demo.
 
 Mở http://localhost:3000, bấm **Đăng ký**. Người đăng ký đầu tiên (khi hệ thống chưa có quản trị viên) được cấp quyền quản trị.
 

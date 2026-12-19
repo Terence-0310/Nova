@@ -10,14 +10,14 @@
    Tỉ lệ tương phản đã tính: docs/design/sky-blue-design-system.md#tuong-phan */
 :root {
   /* (1) Primitive */
-  --p-sky-100: #cfe5fa;     /* Primary Pastel Sky */
+  --p-sky-100: #d6eafb;     /* Nhấn pastel (brief 12/2026: #D6EAFB) */
   --p-sky-50: #eaf3fd;
   --p-sky-200: #a9cff4;     /* Secondary Soft Ocean */
-  --p-ocean-700: #234a76;   /* Primary Action Ocean Blue */
-  --p-navy-900: #1d3048;    /* Primary Text Deep Navy */
+  --p-ocean-700: #244d76;   /* Nút chính (brief 12/2026: #244D76) */
+  --p-navy-900: #192f46;    /* Chữ chính (brief 12/2026: #192F46) */
   --p-slate-600: #586c81;   /* Secondary Text */
   --p-border: #dfe8f2;
-  --p-app-bg: #f3f7fc;
+  --p-app-bg: #f5f8fc;      /* Nền (brief 12/2026: #F5F8FC) */
   --p-white: #ffffff;
   --p-mint-100: #d9eee7;
   --p-peach-100: #f8e4d3;
@@ -117,8 +117,33 @@
   --heat-4: #234a76;
 }
 
+/* Taskbar (rail desktop, ngăn kéo và thanh điều hướng di động) đã được duyệt: GIỮ NGUYÊN màu cũ khi bảng màu app đổi.
+   Biến CSS kế thừa giá trị đã tính, nên phải khai báo lại cả token ngữ nghĩa, không chỉ primitive.
+   Chỉ ở chế độ sáng — chế độ tối không đổi nên dùng thẳng token .dark. Kiểm chứng: tests/qa100/screens.spec.ts (dấu vân tay taskbar). */
+html:not(.dark) .taskbar-tokens {
+  --p-sky-100: #cfe5fa;
+  --p-ocean-700: #234a76;
+  --p-navy-900: #1d3048;
+  --p-app-bg: #f3f7fc;
+  --bg: #f3f7fc;
+  --headline: #1d3048;
+  --primary: #234a76;
+  --brand: #cfe5fa;
+  --brand-ink: #234a76;
+  --ocean-ink: #1d3048;
+  --reward-ink: #1d3048;
+  --ring: #234a76;
+  --info: #234a76;
+  --state-available: #234a76;
+  --state-current: #234a76;
+  --cat-programming: #cfe5fa;
+  --cat-programming-ink: #234a76;
+  --cat-other-ink: #1d3048;
+}
+
 .dark {
   --bg: #0e1622;
+  --info: #234a76; /* giữ đúng giá trị chế độ tối trước khi đổi bảng màu sáng 12/2026 */
   --sidebar-from: #173150;
   --sidebar-to: #112238;
   --sidebar-item: rgb(255 255 255 / 0.05);
@@ -344,9 +369,13 @@
 .lesson-prose th {
   padding: 0.5rem 0.75rem !important;
 }
-.text-size-sm .lesson-prose { font-size: 0.95rem; }
-.text-size-md .lesson-prose { font-size: 1.05rem; }
-.text-size-lg .lesson-prose { font-size: 1.2rem; }
+/* Chữ đọc bài 16–18px, giãn dòng ~1,6 (dễ đọc tiếng Việt có dấu); khung code là phần duy nhất được cuộn ngang */
+.lesson-prose { line-height: 1.65; overflow-wrap: anywhere; }
+.lesson-prose :where(pre) { max-width: 100%; overflow-x: auto; overflow-wrap: normal; }
+.lesson-prose :where(pre code) { overflow-wrap: normal; white-space: pre; }
+.text-size-sm .lesson-prose { font-size: 1rem; }
+.text-size-md .lesson-prose { font-size: 1.0625rem; }
+.text-size-lg .lesson-prose { font-size: 1.125rem; }
 
 /* highlight.js – theme tối giản hợp bảng màu */
 .hljs-keyword, .hljs-selector-tag, .hljs-built_in { color: var(--code-keyword); }

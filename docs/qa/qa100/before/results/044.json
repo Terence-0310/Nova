@@ -1,0 +1,46 @@
+{
+  "id": "044",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Xem hành trình",
+  "viewport": "430×932",
+  "expected": "Tìm “Biến và kiểu dữ liệu”, giải thích được điều kiện mở khóa trước và sau khi qua bài.",
+  "input": {
+    "account": "qa100-044-…@nova.test"
+  },
+  "steps": [
+    "Mở Hành trình, tìm “Biến và kiểu dữ liệu” và điều kiện mở khóa",
+    "Qua bài “Chương trình là gì?” (nộp quiz đúng 5/5 qua API)"
+  ],
+  "checks": [
+    {
+      "name": "Thấy “Biến và kiểu dữ liệu” kèm điều kiện: qua bài “Chương trình là gì?”",
+      "ok": true
+    },
+    {
+      "name": "Bài hiện tại và bài tiếp theo nằm trong màn hình đầu",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m | Expected: < \u001b[32m932\u001b[39m | Received:   \u001b[31m1364\u001b[39m"
+    },
+    {
+      "name": "Không tràn ngang ở Hành trình (430px)",
+      "ok": true
+    },
+    {
+      "name": "Nộp quiz đạt",
+      "ok": true
+    },
+    {
+      "name": "Sau khi qua bài: “Biến và kiểu dữ liệu” được nêu là đã đủ điều kiện",
+      "ok": true
+    }
+  ],
+  "actual": "Bài hiện tại và bài tiếp theo nằm trong màn hình đầu",
+  "status": "FAIL",
+  "blocked": null,
+  "shots": [
+    "shots/044-journey-before.png",
+    "shots/044-journey-after.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 3028
+}

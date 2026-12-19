@@ -33,7 +33,7 @@ const MINUTES = [
 ];
 const TIMES = ["07:00", "12:30", "19:00", "20:00", "21:00", "22:00"];
 
-export function OnboardingFlow({ modules, initialName }: { modules: M[]; initialName: string }) {
+export function OnboardingFlow({ modules, initialName, firstLessonMinutes }: { modules: M[]; initialName: string; firstLessonMinutes: Record<string, number> }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState(initialName);
   const [goal, setGoal] = useState("");
@@ -197,7 +197,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
                   Với <b>{minutes} phút/ngày</b>, 5 ngày/tuần, bạn sẽ xong chặng này trong khoảng <b>{weeks} tuần</b> (đã tính thời gian ôn tập).
                   {level === "REFRESH" && " Với phần đã biết, bạn có thể làm thẳng bài kiểm tra trong trang module để qua nhanh."}
                 </p>
-                <p className="mt-2 text-sm font-semibold text-headline">Hôm nay chỉ cần hoàn thành bài đầu tiên — khoảng 8 phút.</p>
+                <p className="mt-2 text-sm font-semibold text-headline">Hôm nay chỉ cần hoàn thành bài đầu tiên — khoảng {firstLessonMinutes[track === "NOVA" ? "NOVA" : "FOUNDATION"]} phút.</p>
               </div>
             </div>
           )}

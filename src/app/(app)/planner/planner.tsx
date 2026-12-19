@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ChevronLeft, ChevronRight, FolderKanban, Plus, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -73,15 +73,33 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Bộ lọc (tìm + dự án) giữ trong URL: tải lại, quay lại hay đổi chế độ xem vẫn còn
+  const [filtersReady, setFiltersReady] = useState(false);
   useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    const q = sp.get("q");
+    const pj = sp.get("project");
+    if (q) setQuery((x) => ({ ...x, q }));
+    if (pj === "NONE") setProject("NONE");
+    else if (pj && /^\d+$/.test(pj) && p.projects.some((x) => x.id === Number(pj))) setProject(Number(pj));
+    setFiltersReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!filtersReady) return;
     const u = new URL(location.href);
     u.searchParams.set("view", view);
     u.searchParams.set("day", day);
+    if (query.q.trim()) u.searchParams.set("q", query.q);
+    else u.searchParams.delete("q");
+    if (project !== "ALL") u.searchParams.set("project", String(project));
+    else u.searchParams.delete("project");
     u.searchParams.delete("task");
     u.searchParams.delete("lesson");
     u.searchParams.delete("new");
     history.replaceState(history.state, "", u);
-  }, [view, day]);
+  }, [view, day, query.q, project, filtersReady]);
 
   const scoped = useMemo(() => queryTasks(p.tasks, { ...DEFAULT_QUERY, status: "ALL", project, q: query.q, sort: "start" }), [p.tasks, project, query.q]);
   const conflicts = useMemo(() => findConflicts(p.tasks), [p.tasks]);
@@ -134,7 +152,21 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
     return null;
   }
 
+  // Gợi ý đang được lưu: bấm lần hai (bấm đúp, mạng chậm) không gửi thêm yêu cầu nào
+  const adding = useRef(new Set<string>());
+  const [addingKeys, setAddingKeys] = useState<string[]>([]);
   async function confirm(s: Suggestion) {
+    if (adding.current.has(s.key)) return;
+    adding.current.add(s.key);
+    setAddingKeys([...adding.current]);
+    try {
+      await confirmOne(s);
+    } finally {
+      adding.current.delete(s.key);
+      setAddingKeys([...adding.current]);
+    }
+  }
+  async function confirmOne(s: Suggestion) {
     const times = { scheduledStart: localDateTime(s.start), scheduledEnd: localDateTime(s.end) };
     const r = s.taskId
       ? await p.update(s.taskId, times)
@@ -155,7 +187,12 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
     <div className="space-y-4">
       <header className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold text-headline sm:text-3xl">Lịch & công việc</h1>
-        <Button onClick={() => newTask()}><Plus /> Thêm việc</Button>
+        <div className="flex items-center gap-3">
+          <span role="status" aria-live="polite" className="text-xs text-muted" data-testid="planner-saving">
+            {p.saving ? "Đang lưu…" : ""}
+          </span>
+          <Button onClick={() => newTask()}><Plus /> Thêm việc</Button>
+        </div>
       </header>
 
       {/* Hàng 1: chế độ xem (một dòng, cuộn ngang trên màn hẹp) · tìm + lọc dự án */}
@@ -215,7 +252,8 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
           <Timeline days={[day]} today={today} now={now} tasks={scoped} suggestions={showSuggest ? suggestions ?? [] : []} conflicts={conflicts}
             onOpen={open} onCreateAt={newTask} onMove={onMove} onResize={onResize} onConfirm={confirm} />
-          <div className="space-y-4">
+          {/* Màn hẹp: gợi ý giờ học lên trước lưới giờ để nằm trong tầm nhìn đầu tiên */}
+          <div className="order-first space-y-4 lg:order-none">
             <Card className="p-4" data-testid="smart-planner">
               <div className="flex items-center justify-between gap-2">
                 <p className="flex items-center gap-1.5 text-sm font-bold text-headline"><Sparkles className="h-4 w-4 text-brand-ink" aria-hidden /> Gợi ý giờ học</p>
@@ -240,7 +278,7 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
                           <p className="truncate text-sm font-semibold text-headline">{s.title}</p>
                           <p className="text-xs text-muted"><span className="tabular-nums">{hm(s.start)}–{hm(s.end)}</span> · {s.reason}</p>
                         </div>
-                        <Button size="sm" variant="secondary" onClick={() => confirm(s)} aria-label={`Thêm vào lịch: ${s.title}`}>Thêm</Button>
+                        <Button size="sm" variant="secondary" disabled={addingKeys.includes(s.key)} onClick={() => confirm(s)} aria-label={`Thêm vào lịch: ${s.title}`}>{addingKeys.includes(s.key) ? "Đang thêm…" : "Thêm"}</Button>
                       </li>
                     ))}
                   </ul>

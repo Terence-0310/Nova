@@ -1,0 +1,63 @@
+{
+  "id": "034",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Ôn thi",
+  "viewport": "430×932",
+  "expected": "Tìm Programming Fundamentals, lọc, mở bài và quay lại đúng danh sách.",
+  "input": {
+    "account": "qa100-034-…@nova.test",
+    "query": "programming",
+    "filter": "Chưa bắt đầu"
+  },
+  "steps": [
+    "Mở Khóa học, gõ “programming”, lọc Chưa bắt đầu",
+    "Tìm không dấu theo tên bài: “bien va kieu”",
+    "Mở khóa → mở bài đầu → quay về danh sách bằng nút “Tất cả khóa học”",
+    "Gõ từ khóa không có kết quả"
+  ],
+  "checks": [
+    {
+      "name": "Thấy khóa Programming Fundamentals",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Khóa học (430px)",
+      "ok": true
+    },
+    {
+      "name": "Tìm theo tên bài, không dấu, vẫn ra khóa chứa bài “Biến và kiểu dữ liệu”",
+      "ok": true
+    },
+    {
+      "name": "Vào trang khóa",
+      "ok": true
+    },
+    {
+      "name": "Mở được bài",
+      "ok": true
+    },
+    {
+      "name": "Quay lại vẫn giữ từ khóa",
+      "ok": true
+    },
+    {
+      "name": "Quay lại vẫn giữ bộ lọc Chưa bắt đầu",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAttribute\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed | Locator:  getByRole('button', { name: 'Chưa bắt đầu' }) | Expected: \u001b[32m\"\u001b[7mtru\u001b[27me\"\u001b[39m | Received: \u001b[31m\"\u001b[7mfals\u001b[27me\"\u001b[39m"
+    },
+    {
+      "name": "Trạng thái trống nêu lý do (từ khóa/bộ lọc đang dùng)",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed | Locator: getByText(/zzqx khong ton tai/).first() | Expected: visible | Timeout: 15000ms"
+    }
+  ],
+  "actual": "Quay lại vẫn giữ bộ lọc Chưa bắt đầu; Trạng thái trống nêu lý do (từ khóa/bộ lọc đang dùng)",
+  "status": "FAIL",
+  "blocked": null,
+  "shots": [
+    "shots/034-catalog-filtered.png",
+    "shots/034-catalog-back.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 32665
+}

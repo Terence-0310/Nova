@@ -15,7 +15,8 @@ import { ResolveButton } from "./resolve-button";
 export const metadata = { title: "Sổ lỗi sai" };
 
 function display(q: { type: string; options: string; answer: string }, value: string) {
-  if (q.type === "FILL_BLANK") return value || "(bỏ trống)";
+  if (value.trim() === "") return "(bỏ trống)"; // Number("") === 0 sẽ hiện nhầm thành lựa chọn A
+  if (q.type === "FILL_BLANK") return value;
   return parseJson<string[]>(q.options, [])[Number(value)] ?? "(bỏ trống)";
 }
 
@@ -62,11 +63,23 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
       </div>
 
       {items.length === 0 ? (
-        <EmptyState
-          icon={showResolved ? "Wrench" : "ShieldCheck"}
-          title={showResolved ? "Chưa khắc phục lỗi nào" : "Sổ lỗi sai đang trống"}
-          description={showResolved ? "Làm mini test từ câu sai để biến lỗi thành kiến thức." : "Khi làm sai câu nào trong bài kiểm tra, nó sẽ xuất hiện ở đây để bạn ôn lại."}
-        />
+        // Lời nhắn theo đúng dữ liệu của tài khoản: chưa từng sai ≠ đã sửa hết ≠ chưa sửa được câu nào
+        showResolved ? (
+          <EmptyState
+            icon="Wrench"
+            title="Chưa khắc phục câu nào"
+            description={openCount > 0 ? `Còn ${openCount} câu cần ôn. Làm lại đúng câu đó trong bài kiểm tra hoặc mini test là nó chuyển sang đây.` : "Khi bạn làm sai rồi làm lại đúng, câu đó sẽ hiện ở đây."}
+          />
+        ) : resolvedCount > 0 ? (
+          <EmptyState
+            icon="ShieldCheck"
+            title={`Bạn đã khắc phục cả ${resolvedCount} câu từng sai`}
+            description="Không còn câu sai nào cần ôn. Xem lại các câu đã sửa để nhớ lâu hơn."
+            action={<Link href="/mistakes?show=resolved" className={buttonVariants({ variant: "secondary" })}>Xem {resolvedCount} câu đã khắc phục</Link>}
+          />
+        ) : (
+          <EmptyState icon="ShieldCheck" title="Bạn chưa làm sai câu nào" description="Khi làm sai một câu trong bài kiểm tra, câu đó sẽ hiện ở đây kèm đáp án và lý do để bạn ôn lại." />
+        )
       ) : (
         <div className="space-y-5">
           {[...groups.values()].map((g) => (

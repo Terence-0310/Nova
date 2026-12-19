@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { Icon } from "@/components/ui/icon";
 import { Progress } from "@/components/ui/progress";
@@ -27,10 +27,35 @@ export interface CatalogModule {
   inProgress: boolean;
   prioritized: boolean;
   enrolled: boolean;
+  /** Tên bài + chủ đề (tag) của các bài trong khóa: tìm theo bài, không chỉ theo tên khóa. */
+  lessons: { title: string; tags: string }[];
 }
 
 type Status = "all" | "enrolled" | "progress" | "new" | "done";
 type Sort = "order" | "progress" | "short";
+type Duration = "ALL" | "short" | "medium" | "long";
+
+const DURATIONS: { id: Exclude<Duration, "ALL">; label: string; test: (min: number) => boolean }[] = [
+  { id: "short", label: "Dưới 1 giờ", test: (m) => m < 60 },
+  { id: "medium", label: "1–3 giờ", test: (m) => m >= 60 && m <= 180 },
+  { id: "long", label: "Trên 3 giờ", test: (m) => m > 180 },
+];
+
+/** Trạng thái bộ lọc: lưu ở URL (chia sẻ, tải lại) và sessionStorage (quay lại từ trang khóa/bài vẫn giữ). */
+interface Filters { q: string; track: "ALL" | "FOUNDATION" | "NOVA"; category: "ALL" | CourseCategory; status: Status; sort: Sort; level: string; dur: Duration }
+const DEFAULT_FILTERS: Filters = { q: "", track: "ALL", category: "ALL", status: "all", sort: "order", level: "ALL", dur: "ALL" };
+const STORE_KEY = "nova:catalog-filters";
+const FILTER_PARAMS: Record<keyof Filters, string> = { q: "q", track: "lo-trinh", category: "danh-muc", status: "trang-thai", sort: "sap-xep", level: "trinh-do", dur: "thoi-luong" };
+
+function readFilters(search: string): Partial<Filters> | null {
+  const sp = new URLSearchParams(search);
+  const out: Partial<Filters> = {};
+  for (const [k, p] of Object.entries(FILTER_PARAMS) as [keyof Filters, string][]) {
+    const v = sp.get(p);
+    if (v !== null) (out as Record<string, string>)[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
 
 const STATUS_OPTS: { id: Status; label: string }[] = [
   { id: "all", label: "Tất cả" },
@@ -44,11 +69,41 @@ const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/
 const progressOf = (m: CatalogModule): Exclude<Status, "all" | "enrolled"> => (m.percent === 100 ? "done" : m.done > 0 || m.inProgress ? "progress" : "new");
 
 export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule[]; trackTitles: Record<string, string> }) {
-  const [q, setQ] = useState("");
-  const [track, setTrack] = useState<"ALL" | "FOUNDATION" | "NOVA">("ALL");
-  const [category, setCategory] = useState<"ALL" | CourseCategory>("ALL");
-  const [status, setStatus] = useState<Status>("all");
-  const [sort, setSort] = useState<Sort>("order");
+  const [f, setF] = useState<Filters>(DEFAULT_FILTERS);
+  const { q, track, category, status, sort, level, dur } = f;
+  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => setF((x) => ({ ...x, [k]: v }));
+  const setQ = (v: string) => set("q", v);
+  const setTrack = (v: Filters["track"]) => set("track", v);
+  const setCategory = (v: Filters["category"]) => set("category", v);
+  const setStatus = (v: Status) => set("status", v);
+  const setSort = (v: Sort) => set("sort", v);
+
+  // Khôi phục bộ lọc sau khi hydrate (URL ưu tiên, sau đó bộ lọc của phiên trước) rồi mới bắt đầu ghi lại
+  const restored = useRef(false);
+  useEffect(() => {
+    let saved: Partial<Filters> | null = readFilters(location.search);
+    if (!saved) {
+      try {
+        saved = JSON.parse(sessionStorage.getItem(STORE_KEY) ?? "null");
+      } catch {}
+    }
+    if (saved) setF({ ...DEFAULT_FILTERS, ...saved });
+    restored.current = true;
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    const u = new URL(location.href);
+    for (const [k, p] of Object.entries(FILTER_PARAMS) as [keyof Filters, string][]) {
+      if (f[k] !== DEFAULT_FILTERS[k] && String(f[k]).trim() !== "") u.searchParams.set(p, String(f[k]));
+      else u.searchParams.delete(p);
+    }
+    history.replaceState(history.state, "", u);
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify(f));
+    } catch {}
+  }, [f]);
+
+  const levels = useMemo(() => [...new Set(modules.map((m) => m.level))], [modules]);
   // Ghi danh đã được server xác nhận trong phiên này (ghi đè giá trị ban đầu từ server)
   const [enrolledNow, setEnrolledNow] = useState<Record<string, boolean>>({});
   const isEnrolled = (m: CatalogModule) => enrolledNow[m.slug] ?? m.enrolled;
@@ -59,28 +114,54 @@ export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule
     return (Object.keys(CATEGORY_META) as CourseCategory[]).filter((c) => present.has(c));
   }, [modules]);
 
+  // Từ khóa khớp khi MỌI từ đều có trong tên/mô tả khóa hoặc tên/chủ đề một bài (không dấu, không phân biệt hoa thường)
+  const words = useMemo(() => norm(q.trim()).split(/\s+/).filter(Boolean), [q]);
+  const matchedLessons = useMemo(() => {
+    const out: Record<string, string[]> = {};
+    if (!words.length) return out;
+    for (const m of modules) {
+      const hits = m.lessons.filter((l) => {
+        const hay = norm(`${l.title} ${l.tags}`);
+        return words.every((w) => hay.includes(w));
+      });
+      if (hits.length) out[m.slug] = hits.map((l) => l.title);
+    }
+    return out;
+  }, [modules, words]);
+  const textMatch = (m: CatalogModule) => !words.length || words.every((w) => norm(`${m.title} ${m.description}`).includes(w)) || !!matchedLessons[m.slug];
+
   const list = useMemo(() => {
-    const nq = norm(q.trim());
+    const durTest = DURATIONS.find((d) => d.id === dur)?.test;
     const out = modules.filter(
       (m) =>
         (track === "ALL" || m.track === track) &&
         (category === "ALL" || courseCategory(m.slug) === category) &&
+        (level === "ALL" || m.level === level) &&
+        (!durTest || durTest(m.minutes)) &&
         (status === "all" || (status === "enrolled" ? (enrolledNow[m.slug] ?? m.enrolled) : progressOf(m) === status)) &&
-        (!nq || norm(`${m.title} ${m.description}`).includes(nq)),
+        textMatch(m),
     );
     // "order": giữ thứ tự lộ trình từ server (sort ổn định cho các tiêu chí khác)
     if (sort === "progress") out.sort((a, b) => b.percent - a.percent);
     else if (sort === "short") out.sort((a, b) => a.minutes - b.minutes);
     return out;
-  }, [modules, q, track, category, status, sort, enrolledNow]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modules, words, matchedLessons, track, category, level, dur, status, sort, enrolledNow]);
 
-  const filtered = q.trim() !== "" || track !== "ALL" || category !== "ALL" || status !== "all";
-  const reset = () => {
-    setQ("");
-    setTrack("ALL");
-    setCategory("ALL");
-    setStatus("all");
-  };
+  const filtered = q.trim() !== "" || track !== "ALL" || category !== "ALL" || status !== "all" || level !== "ALL" || dur !== "ALL";
+  const reset = () => setF((x) => ({ ...DEFAULT_FILTERS, sort: x.sort }));
+
+  /** Vì sao danh sách trống: nêu đúng từ khóa và các bộ lọc đang dùng. */
+  const reasons = [
+    q.trim() && `từ khóa “${q.trim()}”`,
+    track !== "ALL" && `lộ trình ${trackTitles[track]}`,
+    level !== "ALL" && `trình độ ${level}`,
+    dur !== "ALL" && `thời lượng ${DURATIONS.find((d) => d.id === dur)?.label.toLowerCase()}`,
+    status !== "all" && `trạng thái “${STATUS_OPTS.find((o) => o.id === status)?.label}”`,
+    category !== "ALL" && `danh mục ${CATEGORY_META[category].label}`,
+  ].filter(Boolean) as string[];
+  // Nếu chỉ riêng từ khóa đã khớp được khóa nào đó, nói rõ là bộ lọc đang loại chúng
+  const matchesWithoutFilters = q.trim() ? modules.filter(textMatch).length : 0;
   const enrolledCount = modules.filter(isEnrolled).length;
 
   // Theo lộ trình + mọi lộ trình: chia nhóm có tiêu đề, người mới thấy ngay đâu là phần nền tảng, đâu là đồ án.
@@ -124,6 +205,12 @@ export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule
               </span>
               <span className="font-display text-lg font-bold leading-snug text-headline group-hover:underline">{m.title}</span>
               <span className="mt-1 line-clamp-3 flex-1 text-sm text-paragraph">{m.description}</span>
+              {matchedLessons[m.slug] && (
+                <span className="mt-2 block text-xs text-paragraph">
+                  <b className="text-headline">Có bài:</b> {matchedLessons[m.slug].slice(0, 2).join(" · ")}
+                  {matchedLessons[m.slug].length > 2 && ` · +${matchedLessons[m.slug].length - 2}`}
+                </span>
+              )}
               <span className="mt-4 block">
                 <span className="mb-1.5 flex justify-between text-xs">
                   <span className="text-muted">
@@ -166,7 +253,7 @@ export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Tìm theo tên hoặc mô tả…"
+              placeholder="Tìm khóa, bài hoặc chủ đề (gõ không dấu cũng được)…"
               className="h-10 w-full rounded-xl border border-line bg-surface-2 pl-10 pr-3 text-sm text-headline placeholder:text-muted focus:border-brand-ink focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </label>
@@ -177,6 +264,28 @@ export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule
                 <option value="ALL">Mọi lộ trình</option>
                 <option value="FOUNDATION">{trackTitles.FOUNDATION}</option>
                 <option value="NOVA">{trackTitles.NOVA}</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm text-muted">
+              <span className="sr-only">Trình độ</span>
+              <select value={level} onChange={(e) => set("level", e.target.value)} className="h-10 rounded-xl border border-line bg-surface px-3 text-sm text-headline focus:border-brand-ink focus:outline-none">
+                <option value="ALL">Mọi trình độ</option>
+                {levels.map((l) => (
+                  <option key={l} value={l}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm text-muted">
+              <span className="sr-only">Thời lượng</span>
+              <select value={dur} onChange={(e) => set("dur", e.target.value as Duration)} className="h-10 rounded-xl border border-line bg-surface px-3 text-sm text-headline focus:border-brand-ink focus:outline-none">
+                <option value="ALL">Mọi thời lượng</option>
+                {DURATIONS.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.label}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="flex items-center gap-2 text-sm text-muted">
@@ -244,11 +353,24 @@ export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule
       </div>
 
       {list.length === 0 ? (
-        <EmptyState
-          icon="SearchX"
-          title={status === "enrolled" && !q && category === "ALL" && track === "ALL" ? "Bạn chưa ghi danh khóa nào" : "Không có khóa học phù hợp"}
-          description={status === "enrolled" && !q && category === "ALL" && track === "ALL" ? "Bấm “Ghi danh” trên một khóa, hoặc mở bài đầu tiên — khóa sẽ được ghi danh tự động." : "Thử bỏ bớt bộ lọc hoặc đổi từ khóa."}
-        />
+        status === "enrolled" && reasons.length === 1 ? (
+          <EmptyState icon="SearchX" title="Bạn chưa ghi danh khóa nào" description="Bấm “Ghi danh” trên một khóa, hoặc mở bài đầu tiên — khóa sẽ được ghi danh tự động." />
+        ) : (
+          <EmptyState
+            icon="SearchX"
+            title="Không có khóa học phù hợp"
+            description={
+              q.trim() && matchesWithoutFilters > 0
+                ? `Có ${matchesWithoutFilters} khóa khớp từ khóa “${q.trim()}” nhưng bị bộ lọc loại ra (${reasons.slice(1).join(", ")}).`
+                : `Không khóa hay bài nào khớp ${reasons.join(", ")}. Thử từ ngắn hơn, ví dụ “bien”, “sql”, “react”.`
+            }
+            action={
+              <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+                <X className="h-3.5 w-3.5" aria-hidden /> Xóa bộ lọc
+              </button>
+            }
+          />
+        )
       ) : (
         <div className="space-y-8">
           {groups.map((g) => (

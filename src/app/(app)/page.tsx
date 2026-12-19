@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowRight, Award, CalendarDays, Check, Clock, Play, Sparkles, Star, Zap } from "lucide-react";
+import { ArrowRight, Award, CalendarDays, Check, Clock, Play, Star, Zap } from "lucide-react";
 import { getUser } from "@/features/user";
 import { getDashboardData } from "@/features/stats";
 import { getRewardSummary } from "@/features/rewards";
@@ -60,11 +60,6 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <h1 className="font-display text-2xl font-extrabold leading-tight text-headline sm:text-3xl">Chào {user.name}</h1>
-        {d.roadmap.doneLessons === 0 && (
-          <Link href="/import" className="flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline">
-            <Sparkles className="h-4 w-4" aria-hidden /> Nhập tiến độ cũ
-          </Link>
-        )}
       </header>
 
       {/* ≥1280px: cột chính + cột phải. Màn hình nhỏ hơn xếp chồng: học tiếp → nhiệm vụ → phần còn lại. */}
@@ -92,7 +87,8 @@ export default async function DashboardPage() {
                   </p>
                   {next.status !== "NOT_STARTED" && <Progress value={stepProgress(next.maxSection)} className="mt-4 max-w-md bg-surface/70" label="Tiến độ bài" />}
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <Link href="/resume" className={buttonVariants({ size: "lg" })}>
+                    {/* Mở thẳng bài (bài tự mở đúng bước đã lưu) — không đi vòng qua trang chuyển hướng /resume */}
+                    <Link href={`/lessons/${next.slug}`} className={buttonVariants({ size: "lg" })}>
                       {next.status === "NOT_STARTED" ? "Bắt đầu học" : "Tiếp tục học"} <ArrowRight aria-hidden />
                     </Link>
                     {d.dueCards > 0 ? (
@@ -100,7 +96,7 @@ export default async function DashboardPage() {
                         Ôn {Math.min(5, d.dueCards)} thẻ
                       </Link>
                     ) : (
-                      <Link href="/quick-win" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                      <Link href={`/lessons/${next.slug}`} className={buttonVariants({ variant: "outline", size: "lg" })} title="Phiên ngắn: học một bước rồi dừng, lần sau mở lại đúng chỗ">
                         <Zap aria-hidden /> 5 phút
                       </Link>
                     )}
@@ -158,6 +154,16 @@ export default async function DashboardPage() {
             </ul>
           </section>
 
+          {/* Nhập tiến độ cũ: chỉ một dòng nhỏ cho người từng dùng bản HTML, không chiếm chỗ của việc chính */}
+          {d.roadmap.doneLessons === 0 && (
+            <p className="text-xs text-muted">
+              Từng học trên bản HTML cũ?{" "}
+              <Link href="/import" className="font-semibold text-brand-ink hover:underline">
+                Nhập tiến độ cũ
+              </Link>
+            </p>
+          )}
+
           {/* Tự giải thích (nhiệm vụ teach) */}
           <Card id="teach-back" className="rise scroll-mt-24" style={order(3)}>
             <CardHeader>
@@ -171,7 +177,7 @@ export default async function DashboardPage() {
 
         {/* ===== CỘT PHẢI ===== */}
         <aside className="flex min-w-0 flex-col gap-4" aria-label="Hôm nay">
-          {/* Nhiệm vụ hôm nay (sổ cái phần thưởng) */}
+          {/* Nhiệm vụ hôm nay + cấp độ trong MỘT thẻ (trước đây hai thẻ lặp XP) — số liệu từ sổ cái phần thưởng thật */}
           <Card className="rise" style={order(1)}>
             <CardHeader className="pb-2">
               <CardTitle>
@@ -195,6 +201,23 @@ export default async function DashboardPage() {
                   </li>
                 ))}
               </ul>
+              <Link href="/rewards" className="group mt-4 block rounded-xl border-t border-line pt-3">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="font-display font-bold text-headline">Cấp {r.level.level}</span>
+                  <span className="flex items-center gap-3 text-xs tabular-nums text-paragraph">
+                    <span className="flex items-center gap-1">
+                      <Zap className="h-3.5 w-3.5 text-brand-ink" aria-hidden /> {r.xp} XP
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Star className="h-3.5 w-3.5 fill-reward text-reward-text" aria-hidden /> {r.stars}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Award className="h-3.5 w-3.5 text-mint-ink" aria-hidden /> {d.achievementsUnlocked}/{d.achievementsTotal}
+                    </span>
+                  </span>
+                </div>
+                <Progress value={r.level.percent} size="sm" className="mt-2" barClassName="animate-bar-fill" label={`Tiến độ lên cấp ${r.level.level + 1}: ${r.level.intoLevel}/${r.level.levelSpan} XP`} />
+              </Link>
             </CardContent>
           </Card>
 
@@ -223,37 +246,6 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
 
-          {/* Cấp độ · XP · Nova Stars · huy hiệu (từ sổ cái thật) */}
-          <Card className="rise p-5" style={order(3)}>
-            <Link href="/rewards" className="group block rounded-xl">
-              <div className="flex items-center justify-between">
-                <p className="font-display text-base font-bold text-headline">Cấp {r.level.level}</p>
-                <span className="text-xs font-semibold tabular-nums text-muted">
-                  {r.level.intoLevel}/{r.level.levelSpan} XP
-                </span>
-              </div>
-              <Progress value={r.level.percent} className="mt-2" barClassName="animate-bar-fill" label={`Tiến độ lên cấp ${r.level.level + 1}`} />
-            </Link>
-            <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-              <Link href="/rewards" className="lift rounded-xl bg-brand-soft p-2.5">
-                <Zap className="mx-auto h-4 w-4 text-brand-ink" aria-hidden />
-                <p className="mt-1 font-display text-lg font-bold tabular-nums text-headline">{r.xp}</p>
-                <p className="text-[11px] text-paragraph">XP</p>
-              </Link>
-              <Link href="/rewards" className="lift rounded-xl bg-reward-soft p-2.5">
-                <Star className="mx-auto h-4 w-4 fill-reward text-reward-text" aria-hidden />
-                <p className="mt-1 font-display text-lg font-bold tabular-nums text-headline">{r.stars}</p>
-                <p className="text-[11px] text-reward-text">Nova Stars</p>
-              </Link>
-              <Link href="/analytics#achievements" className="lift rounded-xl bg-mint-soft p-2.5">
-                <Award className="mx-auto h-4 w-4 text-mint-ink" aria-hidden />
-                <p className="mt-1 font-display text-lg font-bold tabular-nums text-headline">
-                  {d.achievementsUnlocked}/{d.achievementsTotal}
-                </p>
-                <p className="text-[11px] text-mint-ink">Huy hiệu</p>
-              </Link>
-            </div>
-          </Card>
         </aside>
       </div>
     </div>

@@ -1,0 +1,96 @@
+{
+  "id": "089",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Quản lý giờ lẻ",
+  "viewport": "1440×900",
+  "expected": "Tạo 07:17–08:43, sửa qua ngày rồi xóa. Kiểm tra từng chế độ xem và dữ liệu sau tải lại.",
+  "input": {
+    "account": "qa100-089-…@nova.test",
+    "title": "Giờ lẻ 089",
+    "day": "2026-12-21",
+    "range": "07:17–08:43",
+    "edit": "2026-12-21 23:45 → 2026-12-22 00:20"
+  },
+  "steps": [
+    "Lịch ngày 2026-12-21 → Thêm việc Giờ lẻ 089 07:17–08:43",
+    "Sửa thành 2026-12-21 23:45 → 2026-12-22 00:20",
+    "Xóa có xác nhận"
+  ],
+  "checks": [
+    {
+      "name": "Thời lượng 86 phút",
+      "ok": true
+    },
+    {
+      "name": "Đã lưu",
+      "ok": true
+    },
+    {
+      "name": "Máy chủ lưu đúng 86 phút",
+      "ok": true
+    },
+    {
+      "name": "Chế độ Ngày: thấy việc sau khi tải lại",
+      "ok": true
+    },
+    {
+      "name": "Chế độ Tuần: thấy việc sau khi tải lại",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở lịch Tuần (1440px)",
+      "ok": true
+    },
+    {
+      "name": "Chế độ Tháng: thấy việc sau khi tải lại",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở lịch Tháng (1440px)",
+      "ok": true
+    },
+    {
+      "name": "Chế độ Kanban: thấy việc sau khi tải lại",
+      "ok": true
+    },
+    {
+      "name": "Chế độ Danh sách: thấy việc sau khi tải lại",
+      "ok": true
+    },
+    {
+      "name": "Hiện thời lượng 35 phút",
+      "ok": true
+    },
+    {
+      "name": "Lưu được việc qua ngày",
+      "ok": true
+    },
+    {
+      "name": "Máy chủ: 23:45 → 00:20 hôm sau (giờ VN)",
+      "ok": true
+    },
+    {
+      "name": "Ngày hôm sau cũng hiện phần tiếp nối",
+      "ok": true
+    },
+    {
+      "name": "Đóng form sau khi xóa",
+      "ok": true
+    },
+    {
+      "name": "Sau tải lại không còn việc",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/089-editor-86.png",
+    "shots/089-day-view.png",
+    "shots/089-editor-overnight.png",
+    "shots/089-after-delete.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 9166
+}

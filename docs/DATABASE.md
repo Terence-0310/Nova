@@ -38,7 +38,7 @@ User 1─n Reminder / Notification / SearchHistory
 ### Nội dung khóa học (seed từ `prisma/content/*.ts`)
 | Bảng | Vai trò | Trường đáng chú ý |
 |---|---|---|
-| `Module` | 19 module trong lộ trình: 11 module nền tảng + 7 module đồ án Nova + 1 module Database Nova chuyên sâu. `track = "ARCHIVED"`: module đã gỡ khỏi lộ trình nhưng giữ trong DB cũ để không mất tiến độ (hiện có `tu-duy-hoc-lai`) | `slug` (unique), `order`, `icon` (tên icon lucide), `level` |
+| `Module` | 21 module trong lộ trình: 13 module nền tảng + 7 module đồ án Nova + 1 module Database Nova chuyên sâu. `track = "ARCHIVED"`: module đã gỡ khỏi lộ trình nhưng giữ trong DB cũ để không mất tiến độ (hiện có `tu-duy-hoc-lai`) | `slug` (unique), `order`, `icon` (tên icon lucide), `level` |
 | `Chapter` | Chương trong module | `slug`, `order` |
 | `Lesson` | Bài học | `objectives`, `keyPoints`, `checklist` (JSON string[]); `why`, `what`, `how`, `visualExample`, `realExample`, `summary` (markdown); `estMinutes`, `difficulty`, `tags`; `kind` (CORE, PROJECT hoặc DEEP, dùng để đổi tên các bước học), `format` (`md`, hoặc `html` cho nội dung giữ nguyên từ trang HTML cũ), `source` (file tham khảo trong repo đồ án) |
 | `LessonPrerequisite` | Bài tiên quyết (n–n tự tham chiếu) | khóa chính (`lessonId`, `prerequisiteId`) |

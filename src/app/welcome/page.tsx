@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata = {
   title: "Nova Academy – học lập trình có lộ trình và phương pháp",
-  description: "Lộ trình học lập trình từ gốc và lộ trình đồ án Nova: bài 7–13 phút, quiz có chấm điểm, flashcards ôn ngắt quãng, sổ lỗi sai và lịch học kết hợp quản lý công việc.",
+  description: "Lộ trình học lập trình từ gốc và lộ trình đồ án Nova: bài học ngắn, quiz có chấm điểm, flashcards ôn ngắt quãng, sổ lỗi sai và lịch học kết hợp quản lý công việc.",
 };
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,10 @@ export default async function WelcomePage() {
     const lessons = ms.flatMap((m) => m.chapters.flatMap((c) => c.lessons));
     return { id, ...TRACKS[id], modules: ms, lessons: lessons.length, hours: Math.round(lessons.reduce((s, l) => s + l.estMinutes, 0) / 60) };
   });
+  // Khoảng thời lượng bài lấy từ dữ liệu (trung vị 80% bài ở giữa, bỏ vài bài đồ án dài bất thường)
+  const mins = modules.flatMap((m) => m.chapters.flatMap((c) => c.lessons.map((l) => l.estMinutes))).sort((a, b) => a - b);
+  const span = mins.length ? `${mins[Math.floor(mins.length * 0.1)]}–${mins[Math.min(mins.length - 1, Math.floor(mins.length * 0.9))]}` : "";
+  const totalLessons = mins.length;
   const cta = user ? { href: "/", label: "Vào học tiếp" } : { href: "/register", label: "Tạo tài khoản miễn phí" };
 
   return (
@@ -50,7 +54,7 @@ export default async function WelcomePage() {
             <p className="mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-ink">Học lập trình · có lộ trình · có phương pháp</p>
             <h1 className="font-display text-4xl font-extrabold leading-tight text-headline sm:text-5xl">Mỗi ngày một bước nhỏ, đến khi tự làm được.</h1>
             <p className="mt-4 max-w-xl text-lg text-paragraph">
-              Hai lộ trình rõ ràng, bài học 7–13 phút, quiz thật, flashcards ôn đúng lúc sắp quên, cùng lịch & công việc gợi ý giờ học vào khoảng rảnh của bạn. Tiến độ lưu trên máy chủ, đăng nhập ở đâu cũng học tiếp được.
+              Hai lộ trình rõ ràng, {totalLessons} bài học, phần lớn dài {span} phút, quiz thật, flashcards ôn đúng lúc sắp quên, cùng lịch & công việc gợi ý giờ học vào khoảng rảnh của bạn. Tiến độ lưu trên máy chủ, đăng nhập ở đâu cũng học tiếp được.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href={cta.href} className={buttonVariants({ size: "lg" })}>

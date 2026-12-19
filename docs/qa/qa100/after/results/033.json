@@ -1,0 +1,61 @@
+{
+  "id": "033",
+  "version": "feat/nova-learning-upgrade (sau khi sửa, 19/12/2026)",
+  "flow": "Ôn thi",
+  "viewport": "390×844",
+  "expected": "Tìm Programming Fundamentals, lọc, mở bài và quay lại đúng danh sách.",
+  "input": {
+    "account": "qa100-033-…@nova.test",
+    "query": "programming",
+    "filter": "Chưa bắt đầu"
+  },
+  "steps": [
+    "Mở Khóa học, gõ “programming”, lọc Chưa bắt đầu",
+    "Tìm không dấu theo tên bài: “bien va kieu”",
+    "Mở khóa → mở bài đầu → quay về danh sách bằng nút “Tất cả khóa học”",
+    "Gõ từ khóa không có kết quả"
+  ],
+  "checks": [
+    {
+      "name": "Thấy khóa Programming Fundamentals",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Khóa học (390px)",
+      "ok": true
+    },
+    {
+      "name": "Tìm theo tên bài, không dấu, vẫn ra khóa chứa bài “Biến và kiểu dữ liệu”",
+      "ok": true
+    },
+    {
+      "name": "Vào trang khóa",
+      "ok": true
+    },
+    {
+      "name": "Mở được bài",
+      "ok": true
+    },
+    {
+      "name": "Quay lại vẫn giữ từ khóa",
+      "ok": true
+    },
+    {
+      "name": "Quay lại vẫn giữ bộ lọc Chưa bắt đầu",
+      "ok": true
+    },
+    {
+      "name": "Trạng thái trống nêu lý do (từ khóa/bộ lọc đang dùng)",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/033-catalog-filtered.png",
+    "shots/033-catalog-back.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 3099
+}

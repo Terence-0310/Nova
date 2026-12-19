@@ -44,6 +44,7 @@ export function QuizRunner({
   passScore = 70,
   nextLessonSlug,
   onFinished,
+  reviewStepLabel = "Cách làm",
 }: {
   questions: ClientQuestion[];
   quizId?: number;
@@ -52,6 +53,8 @@ export function QuizRunner({
   passScore?: number;
   nextLessonSlug?: string | null;
   onFinished?: (r: Result) => void;
+  /** Tên bước giải thích cơ chế của bài (bài đồ án gọi là “Đọc code”) — lời nhắn khi điểm thấp dẫn về đúng bước đó. */
+  reviewStepLabel?: string;
 }) {
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
@@ -95,7 +98,7 @@ export function QuizRunner({
   };
 
   if (result) {
-    const msg = scoreMessage(result.score, passScore);
+    const msg = scoreMessage(result.score, passScore, reviewStepLabel);
     const passed = result.score >= passScore;
     return (
       <div className="space-y-5">
@@ -117,7 +120,9 @@ export function QuizRunner({
         <div className="space-y-3">
           {questions.map((x, i) => {
             const r = result.results.find((y) => y.questionId === x.id)!;
-            const givenText = x.options.length ? x.options[Number(r.given)] ?? "(bỏ trống)" : r.given || "(bỏ trống)";
+            // Câu bỏ trống gửi given = "" → không được hiểu thành lựa chọn A (Number("") === 0)
+            const blank = (r.given ?? "").trim() === "";
+            const givenText = blank ? "(bỏ trống)" : x.options.length ? (x.options[Number(r.given)] ?? "(bỏ trống)") : r.given;
             return (
               <div key={x.id} className={cn("rounded-2xl border p-4", r.correct ? "border-tertiary bg-secondary/50" : "border-danger/30 bg-danger-soft/50")}>
                 <div className="flex items-start gap-3">
@@ -126,11 +131,14 @@ export function QuizRunner({
                     <p className="text-sm font-semibold text-headline">
                       Câu {i + 1}. {x.prompt}
                     </p>
-                    {!r.correct && (
-                      <p className="mt-1 text-sm text-paragraph">
-                        Bạn chọn: <span className="font-medium line-through decoration-danger/60">{givenText}</span>
-                      </p>
+                    {x.code && (
+                      <pre tabIndex={0} className="mt-2 max-w-full overflow-x-auto rounded-xl bg-code-bg p-3 font-mono text-[13px] leading-relaxed text-code-ink">
+                        <code>{x.code}</code>
+                      </pre>
                     )}
+                    <p className="mt-1 text-sm text-paragraph">
+                      {blank ? "Bạn đã bỏ trống câu này." : <>Bạn chọn: <span className={cn("font-medium", !r.correct && "line-through decoration-danger/60")}>{givenText}</span></>}
+                    </p>
                     <p className="mt-1 text-sm text-paragraph">
                       Đáp án đúng: <b className="text-headline">{r.correctDisplay}</b>
                     </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Code2, NotebookPen, Pin, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,28 @@ export interface NoteItem {
 /** Ghi chú cá nhân gắn với một bài học (lưu SQLite). */
 export function NotesPanel({ lessonId, initial }: { lessonId: number; initial: NoteItem[] }) {
   const [notes, setNotes] = useState(initial);
-  const [open, setOpen] = useState(initial.length === 0);
+  // Thu gọn mặc định: ghi chú là công cụ phụ, không chen vào việc đọc bài
+  const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  // Bản nháp chưa lưu giữ theo bài trong phiên (bật/tắt tập trung, tải lại trang không mất chữ đang gõ)
+  const draftKey = `nova:note-draft:${lessonId}`;
+  useEffect(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(draftKey) ?? "null") as { title: string; content: string } | null;
+      if (d && (d.title || d.content)) {
+        setTitle(d.title);
+        setContent(d.content);
+        setOpen(true);
+      }
+    } catch {}
+  }, [draftKey]);
+  useEffect(() => {
+    try {
+      if (title || content) sessionStorage.setItem(draftKey, JSON.stringify({ title, content }));
+      else sessionStorage.removeItem(draftKey);
+    } catch {}
+  }, [draftKey, title, content]);
   const [type, setType] = useState("NOTE");
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
@@ -113,7 +132,7 @@ export function NotesPanel({ lessonId, initial }: { lessonId: number; initial: N
               <button onClick={() => togglePin(n)} aria-label="Ghim" className={cn("opacity-50 hover:opacity-100", n.pinned && "text-headline opacity-100")}>
                 <Pin className={cn("h-3.5 w-3.5", n.pinned && "fill-reward")} />
               </button>
-              <button onClick={() => remove(n.id)} aria-label="Xóa" className="opacity-0 transition-opacity hover:text-danger group-hover:opacity-60">
+              <button onClick={() => remove(n.id)} aria-label="Xóa" className="opacity-60 transition-opacity hover:text-danger focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-60">
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
             </div>

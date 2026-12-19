@@ -225,7 +225,7 @@ test.describe("dashboard & danh mục khóa học", () => {
       const [main, alt] = Array.from(el.querySelectorAll("a")).map((a) => getComputedStyle(a).backgroundColor);
       return { main, alt };
     });
-    expect(colors.main).toBe("rgb(35, 74, 118)"); // #234A76
+    expect(colors.main).toBe("rgb(36, 77, 118)"); // #244D76 (bảng màu 12/2026; taskbar vẫn giữ #234A76)
     expect(colors.alt).toBe("rgb(255, 255, 255)");
   });
 

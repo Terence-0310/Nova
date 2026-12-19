@@ -1,0 +1,762 @@
+{
+  "mobile-nav-390": [
+    {
+      "tag": "nav",
+      "label": "Điều hướng di động",
+      "box": [
+        0,
+        787,
+        390,
+        57
+      ],
+      "bg": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "1px rgb(223, 232, 242)",
+      "radius": "0px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Tổng quan",
+      "box": [
+        0,
+        788,
+        78,
+        56
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(35, 74, 118)",
+      "border": "0px rgb(35, 74, 118)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        29,
+        797,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(35, 74, 118)",
+      "border": "0px rgb(35, 74, 118)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Khóa học",
+      "box": [
+        78,
+        788,
+        78,
+        56
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        107,
+        797,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Hành trình",
+      "box": [
+        156,
+        788,
+        78,
+        56
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        185,
+        797,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Ôn tập",
+      "box": [
+        234,
+        788,
+        78,
+        56
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        263,
+        797,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "button",
+      "label": "Mở menu đầy đủ",
+      "box": [
+        312,
+        788,
+        78,
+        56
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        341,
+        797,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(88, 108, 129)",
+      "border": "0px rgb(88, 108, 129)",
+      "radius": "0px",
+      "font": "11px/500",
+      "shadow": "none",
+      "transition": "0s"
+    }
+  ],
+  "rail-1440": [
+    {
+      "tag": "aside",
+      "label": "A\n8\nAn · Cấp 2 · 190 XP · chuỗ",
+      "box": [
+        12,
+        12,
+        64,
+        876
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "linear-gradient(rgb(211, 230, 249), rgb(233, 242, 252))",
+      "color": "rgb(46, 69, 96)",
+      "border": "1px rgba(255, 255, 255, 0.75)",
+      "radius": "28px",
+      "font": "16px/400",
+      "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "NOVA Academy – Tổng quan",
+      "box": [
+        13,
+        29,
+        62,
+        36
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        31,
+        34,
+        26,
+        26
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(29, 48, 72)",
+      "border": "0px rgb(29, 48, 72)",
+      "radius": "0px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Tìm kiếm",
+      "box": [
+        22,
+        77,
+        44,
+        40
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        36,
+        89,
+        16,
+        16
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Tổng quan",
+      "box": [
+        22,
+        129,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(29, 48, 72)",
+      "border": "0px rgb(29, 48, 72)",
+      "radius": "3.35544e+07px",
+      "font": "14px/700",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        141,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(29, 48, 72)",
+      "border": "0px rgb(29, 48, 72)",
+      "radius": "0px",
+      "font": "14px/700",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Khóa học",
+      "box": [
+        22,
+        179,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        191,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Hành trình",
+      "box": [
+        22,
+        229,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        241,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Ôn tập (9)",
+      "box": [
+        22,
+        279,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        291,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Phần thưởng",
+      "box": [
+        22,
+        344,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        356,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Thành tích",
+      "box": [
+        22,
+        394,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        406,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Lịch & công việc",
+      "box": [
+        22,
+        444,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        456,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Tập trung",
+      "box": [
+        22,
+        494,
+        44,
+        44
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        34,
+        506,
+        20,
+        20
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "14px/600",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Kho kiến thức",
+      "box": [
+        24,
+        626,
+        40,
+        40
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "14px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        35,
+        637,
+        18,
+        18
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Lịch học & nhắc nhở (1)",
+      "box": [
+        24,
+        672,
+        40,
+        40
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "14px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        35,
+        683,
+        18,
+        18
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Phương pháp học",
+      "box": [
+        24,
+        718,
+        40,
+        40
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "14px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        35,
+        729,
+        18,
+        18
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "Cài đặt",
+      "box": [
+        24,
+        787,
+        40,
+        40
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "14px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0.12s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        35,
+        798,
+        18,
+        18
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "0px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "a",
+      "label": "A\n8\nAn · Cấp 2 · 190 XP · chuỗ",
+      "box": [
+        26,
+        835,
+        36,
+        36
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(46, 69, 96)",
+      "border": "0px rgb(46, 69, 96)",
+      "radius": "3.35544e+07px",
+      "font": "16px/400",
+      "shadow": "none",
+      "transition": "0s"
+    },
+    {
+      "tag": "svg",
+      "label": "",
+      "box": [
+        35,
+        863,
+        10,
+        10
+      ],
+      "bg": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "color": "rgb(122, 65, 20)",
+      "border": "0px rgb(122, 65, 20)",
+      "radius": "0px",
+      "font": "10px/700",
+      "shadow": "none",
+      "transition": "0s"
+    }
+  ]
+}

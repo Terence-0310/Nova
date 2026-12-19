@@ -1,0 +1,66 @@
+{
+  "id": "015",
+  "version": "feat/nova-learning-upgrade (sau khi sửa, 19/12/2026)",
+  "flow": "Học trong 5 phút",
+  "viewport": "768×1024",
+  "expected": "Mở phiên ngắn, dừng, tải lại rồi tiếp tục đúng bước. Không cộng trùng XP.",
+  "input": {
+    "account": "qa100-015-…@nova.test",
+    "xpAfterStep": 30,
+    "xpAfterRepeat": 30
+  },
+  "steps": [
+    "Tổng quan → bấm “5 phút” (phiên ngắn)",
+    "Học 1 bước: Hiểu rồi, tiếp tục",
+    "Dừng: tải lại trang",
+    "Lùi một bước rồi đi lại bước đã học",
+    "Quay lại Tổng quan: bài đang học hiện đúng bước và %"
+  ],
+  "checks": [
+    {
+      "name": "Có lối vào phiên ngắn trên Tổng quan",
+      "ok": true
+    },
+    {
+      "name": "Phiên ngắn mở đúng bài đang học",
+      "ok": true
+    },
+    {
+      "name": "Bước được lưu (POST progress 200)",
+      "ok": true
+    },
+    {
+      "name": "Đang ở bước 2/8",
+      "ok": true
+    },
+    {
+      "name": "Tải lại vẫn ở bước 2/8",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở bài học (768px)",
+      "ok": true
+    },
+    {
+      "name": "XP không cộng trùng (30 → 30)",
+      "ok": true
+    },
+    {
+      "name": "Tổng quan ghi “Đang ở bước Để làm gì · đã xong 13%”",
+      "ok": true
+    },
+    {
+      "name": "Nút Tiếp tục học mở đúng bước 2/8",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/015-lesson-after-reload.png",
+    "shots/015-resume.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 5587
+}

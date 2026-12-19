@@ -1,0 +1,54 @@
+{
+  "id": "080",
+  "version": "feat/nova-learning-upgrade (sau khi sửa, 19/12/2026)",
+  "flow": "Xếp giờ học",
+  "viewport": "1920×1080",
+  "expected": "Tạo khoảng bận, nhận gợi ý không trùng. Bấm hai lần vẫn chỉ tạo một buổi.",
+  "input": {
+    "account": "qa100-080-…@nova.test",
+    "day": "2026-12-20",
+    "busy": "08:00–09:00",
+    "free": "07:30–10:00",
+    "suggestion": "07:00–07:10"
+  },
+  "steps": [
+    "Tạo khoảng bận 08:00–09:00 ngày 2026-12-20",
+    "Mở lịch ngày, đặt khung rảnh 07:30–10:00, đọc gợi ý",
+    "Bấm Thêm hai lần liên tiếp"
+  ],
+  "checks": [
+    {
+      "name": "Có gợi ý giờ học",
+      "ok": true
+    },
+    {
+      "name": "Gợi ý nằm trong tầm nhìn đầu trang",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Lịch ngày (1920px)",
+      "ok": true
+    },
+    {
+      "name": "Gợi ý không trùng giờ bận và có lý do",
+      "ok": true
+    },
+    {
+      "name": "Chỉ tạo một buổi",
+      "ok": true
+    },
+    {
+      "name": "Không hiện lỗi trùng giờ khó hiểu cho người dùng",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/080-suggestions.png",
+    "shots/080-after-add.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 4421
+}

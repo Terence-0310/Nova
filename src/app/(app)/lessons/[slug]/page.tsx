@@ -7,6 +7,7 @@ import { parseJson } from "@/lib/utils";
 import { LessonPlayer, type LessonBodyKey } from "@/components/learning/lesson-player";
 import { Markdown } from "@/components/markdown";
 import type { LessonStatus } from "@/lib/progress-logic";
+import { TRY_IT } from "../../../../../prisma/content/try-it";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -74,6 +75,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
         quizId: lesson.quiz?.id ?? null,
         references,
         knowledgeQuestions,
+        tryIt: TRY_IT[lesson.slug] ?? null,
         // Không gửi đáp án xuống client – chấm điểm ở server
         questions: (lesson.quiz?.questions ?? []).map((q) => ({ id: q.id, type: q.type, prompt: q.prompt, code: q.code, options: parseJson(q.options, []), topic: q.topic })),
       }}

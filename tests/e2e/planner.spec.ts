@@ -195,6 +195,9 @@ test.describe("Giao diện Lịch & công việc", () => {
     await dlg.getByLabel("Ngày", { exact: true }).fill(day);
     await dlg.getByLabel("Bắt đầu", { exact: true }).fill("23:47");
     await dlg.getByLabel("Kết thúc", { exact: true }).fill("00:13");
+    // Kết thúc sớm hơn bắt đầu: không tự đoán là hôm sau, người dùng phải xác nhận ngày kết thúc
+    await expect(dlg.getByTestId("range-hint")).toContainText("Giờ kết thúc sớm hơn giờ bắt đầu");
+    await dlg.getByLabel(/Kết thúc vào hôm sau/).check();
     await expect(dlg.getByTestId("range-hint")).toHaveText("26 phút · kết thúc ngày hôm sau");
     await dlg.getByRole("button", { name: "Lưu" }).click();
     await expect(dlg).toBeHidden();
@@ -209,6 +212,7 @@ test.describe("Giao diện Lịch & công việc", () => {
     await expect(page.getByLabel("Trạng thái: Ôn khuya")).toHaveValue("DONE");
     // Giao diện đổi ngay (optimistic); chờ máy chủ lưu xong rồi mới tải lại để kiểm tra dữ liệu bền
     await expect.poll(async () => (await (await page.request.get("/api/planner/tasks")).json()).tasks.find((x: { title: string }) => x.title === "Ôn khuya").status).toBe("DONE");
+    await expect(page.getByTestId("planner-saving")).toHaveText("");
     await page.reload();
     await expect(page.getByLabel("Trạng thái: Ôn khuya")).toHaveValue("DONE");
   });
@@ -352,7 +356,8 @@ test.describe("Giao diện Lịch & công việc", () => {
     await page.goto(`/planner?view=week&day=${day}`);
     await expect(page.getByRole("button", { name: /^Họp nhóm, 14:05–15:00/ })).toBeVisible();
     await page.getByRole("tab", { name: "Tháng" }).click();
-    await expect(page.getByTestId("month").getByText("Họp nhóm")).toBeVisible();
+    // Lưới tháng (desktop) và danh sách việc của ngày (chỉ hiện trên di động) cùng có tiêu đề: lấy cái đang hiện
+    await expect(page.getByTestId("month").getByText("Họp nhóm").filter({ visible: true })).toBeVisible();
     await page.getByRole("tab", { name: "Thống kê" }).click();
     await expect(page.getByTestId("activity")).toContainText("Tạo công việc “Họp nhóm”");
   });
