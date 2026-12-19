@@ -153,7 +153,17 @@ npm test            # unit test
 npm run test:e2e    # E2E
 ```
 
-Test E2E tự tạo lại database `nova_e2e` trên cùng cụm PostgreSQL của `DATABASE_URL`. Database này có tài khoản demo. Test chạy dev server ở cổng **3100** với thư mục build riêng `.next-e2e`, nên **không đụng** vào dữ liệu thật. Lần đầu chạy cần `npx playwright install chromium`.
+Test E2E tự tạo lại database `nova_e2e` trên cùng cụm PostgreSQL của `DATABASE_URL`. Database này có tài khoản demo, nên test **không đụng** vào dữ liệu thật. Lần đầu chạy cần `npx playwright install chromium`.
+
+Mặc định, test chạy trên **bản build production** (`next build` rồi `next start`) ở cổng **3100**, thư mục build riêng `.next-e2e-prod`. Bước build mất khoảng 1–2 phút, nhưng kết quả ổn định.
+
+Khi đang viết test và cần lặp nhanh, có thể chạy trên dev server (thư mục build `.next-e2e`):
+
+```bash
+E2E_DEV=1 npx playwright test tests/e2e/<file>.spec.ts
+```
+
+Không dùng chế độ dev để đánh giá cả bộ test. Khi nhiều worker chạy song song, dev server của Next có lúc đọc manifest hoặc chunk đang ghi dở. Khi đó request trả 500 ("Unexpected end of JSON input"), chunk JS hỏng, và test fail ngẫu nhiên dù code không có lỗi.
 
 ## Xử lý sự cố
 
