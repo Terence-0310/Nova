@@ -20,26 +20,27 @@ import { KIND_DOT, KIND_TONE, PRIORITY_TONE, STATUS_TONE, hm, shortDate } from "
 
 const WEEKDAY = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
-function Meta({ t, now }: { t: PlannerTaskDto; now: Date }) {
+function Meta({ t, now, extra }: { t: PlannerTaskDto; now: Date; extra?: string }) {
   const prog = checklistProgress(t.checklist);
   const late = t.status !== "DONE" && t.dueAt && new Date(t.dueAt) < now;
   return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-      <Badge tone={PRIORITY_TONE[t.priority]}>{priorityLabel[t.priority]}</Badge>
+    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+      {t.priority !== "MEDIUM" && <Badge tone={PRIORITY_TONE[t.priority]}>Ưu tiên {priorityLabel[t.priority].toLowerCase()}</Badge>}
       {t.scheduledStart && <span className="tabular-nums">{shortDate(t.scheduledStart)}–{hm(t.scheduledEnd!)}</span>}
       {t.dueAt && <span className={cn("tabular-nums", late && "font-semibold text-danger")}>{late && <AlertTriangle className="mr-0.5 inline h-3 w-3" aria-hidden />}Hạn {shortDate(t.dueAt)}</span>}
       {prog.total > 0 && <span className="tabular-nums">☑ {prog.done}/{prog.total}</span>}
       {t.recurrence !== "NONE" && <Repeat className="h-3 w-3" aria-label="Lặp lại" />}
       {t.reminderMinutes !== null && <Bell className="h-3 w-3" aria-label="Có nhắc" />}
       {t.origin === "SMART" && <Sparkles className="h-3 w-3" aria-label="Từ gợi ý" />}
+      {extra && <span>· {extra}</span>}
     </div>
   );
 }
 
-const COLUMN_META: Record<Status, { hint: string; empty: string; accent: string }> = {
-  TODO: { hint: "Việc sẽ làm", empty: "Chưa có việc cần làm. Thêm nhanh ở ô bên dưới.", accent: "bg-muted" },
-  DOING: { hint: "Tối đa 1–3 việc để dễ tập trung", empty: "Kéo một việc vào đây khi bạn bắt đầu làm.", accent: "bg-brand-ink" },
-  DONE: { hint: "Đã hoàn thành", empty: "Việc xong sẽ nằm ở đây.", accent: "bg-state-completed" },
+const COLUMN_META: Record<Status, { empty: string; accent: string }> = {
+  TODO: { empty: "Chưa có việc cần làm.", accent: "bg-muted" },
+  DOING: { empty: "Kéo một việc vào đây khi bạn bắt đầu làm.", accent: "bg-brand-ink" },
+  DONE: { empty: "Việc xong sẽ nằm ở đây.", accent: "bg-state-completed" },
 };
 const PRI_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 } as const;
 const DONE_PREVIEW = 20;
@@ -69,7 +70,7 @@ export function Board({ tasks, now, onOpen, onStatus, onNew, onQuickAdd }: {
   const sorted = (s: Status) => {
     const col = tasks.filter((t) => t.status === s);
     if (s === "DONE") return col.sort((a, b) => (b.completedAt ?? b.updatedAt).localeCompare(a.completedAt ?? a.updatedAt));
-    return col.sort((a, b) => Number(late(b)) - Number(late(a)) || PRI_ORDER[a.priority] - PRI_ORDER[b.priority] || (a.dueAt ?? "9").localeCompare(b.dueAt ?? "9") || b.id - a.id);
+    return col.sort((a, b) => Number(late(b)) - Number(late(a)) || PRI_ORDER[a.priority] - PRI_ORDER[b.priority] || (a.dueAt ?? "9").localeCompare(b.dueAt ?? "9") || (a.scheduledStart ?? "9").localeCompare(b.scheduledStart ?? "9") || b.id - a.id);
   };
   async function submitQuick(e: FormEvent) {
     e.preventDefault();
@@ -107,13 +108,12 @@ export function Board({ tasks, now, onOpen, onStatus, onNew, onQuickAdd }: {
             onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
             onDrop={(e) => drop(e, s)}
             className={cn("flex min-h-48 flex-col rounded-2xl border border-line bg-surface-2 p-3 transition-colors", over === s && "border-brand-ink bg-brand-soft/40 ring-2 ring-brand-strong")}>
-            <header className="mb-2 px-1">
+            <header className="mb-3 px-1">
               <h2 className="flex items-center gap-2 text-sm font-bold text-headline">
                 <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", meta.accent)} />
                 {statusLabel[s]}
                 <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs tabular-nums text-muted">{col.length}</span>
               </h2>
-              <p className="mt-0.5 text-[11px] text-muted">{meta.hint}</p>
             </header>
             {col.length === 0 ? (
               <p className={cn("flex flex-1 items-center justify-center rounded-xl border-2 border-dashed border-line p-4 text-center text-xs text-muted", dragging !== null && "border-brand-strong text-brand-ink")}>
@@ -157,7 +157,13 @@ export function Board({ tasks, now, onOpen, onStatus, onNew, onQuickAdd }: {
   );
 }
 
-export function Month({ day, today, tasks, onPick, onMoveDay }: { day: string; today: string; tasks: PlannerTaskDto[]; onPick: (d: string) => void; onMoveDay: (t: PlannerTaskDto, days: number) => void }) {
+/**
+ * Tháng: màn rộng hiện tối đa 3 việc mỗi ô (bấm để mở, kéo sang ô khác để dời ngày);
+ * màn hẹp chỉ hiện chấm màu — chạm ô để xem ngày đó.
+ */
+export function Month({ day, today, tasks, onPick, onOpen, onMoveDay }: {
+  day: string; today: string; tasks: PlannerTaskDto[]; onPick: (d: string) => void; onOpen: (t: PlannerTaskDto) => void; onMoveDay: (t: PlannerTaskDto, days: number) => void;
+}) {
   const cells = monthGrid(day);
   const month = day.slice(0, 7);
   return (
@@ -168,6 +174,7 @@ export function Month({ day, today, tasks, onPick, onMoveDay }: { day: string; t
           const items = tasks
             .filter((t) => t.scheduledStart && t.scheduledEnd && intervalOnDay({ start: t.scheduledStart, end: t.scheduledEnd }, c))
             .sort((a, b) => a.scheduledStart!.localeCompare(b.scheduledStart!));
+          const inMonth = c.slice(0, 7) === month;
           return (
             <div key={c}
               onDragOver={(e) => e.preventDefault()}
@@ -178,19 +185,29 @@ export function Month({ day, today, tasks, onPick, onMoveDay }: { day: string; t
                 const diff = Math.round((Date.parse(c) - Date.parse(from)) / 86_400_000);
                 if (t && diff) onMoveDay(t, diff);
               }}
-              className={cn("min-h-24 border-b border-r border-line p-1.5 text-left [&:nth-child(7n)]:border-r-0", c.slice(0, 7) !== month && "bg-surface-2/60")}>
-              <button type="button" onClick={() => onPick(c)} aria-label={`Xem ngày ${c}`}
-                className={cn("mb-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums hover:bg-brand-soft", c === today ? "bg-primary text-primary-ink" : c.slice(0, 7) === month ? "text-headline" : "text-muted")}>
+              onClick={(e) => { if (!(e.target as HTMLElement).closest("button")) onPick(c); }}
+              className={cn("min-h-16 cursor-pointer border-b border-r border-line p-1 text-left transition-colors hover:bg-surface-2/60 sm:min-h-28 sm:p-1.5 [&:nth-child(7n)]:border-r-0", !inMonth && "bg-surface-2/50")}>
+              <button type="button" onClick={() => onPick(c)} aria-label={`Xem ngày ${Number(c.slice(8))}/${Number(c.slice(5, 7))}${items.length ? `, ${items.length} việc` : ""}`}
+                className={cn("inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-xs font-semibold tabular-nums hover:bg-brand-soft", c === today ? "bg-primary text-primary-ink hover:bg-primary" : inMonth ? "text-headline" : "text-muted")}>
                 {Number(c.slice(8))}
               </button>
-              <ul className="space-y-0.5">
+              {/* Màn hẹp: chấm màu */}
+              {items.length > 0 && (
+                <div className="mt-1 flex flex-wrap gap-0.5 px-1 sm:hidden" aria-hidden>
+                  {items.slice(0, 4).map((t) => <span key={t.id} className={cn("h-1.5 w-1.5 rounded-full", KIND_DOT[t.kind], t.status === "DONE" && "opacity-40")} />)}
+                </div>
+              )}
+              {/* Màn rộng: tên việc, bấm để mở */}
+              <ul className="mt-1 hidden space-y-0.5 sm:block">
                 {items.slice(0, 3).map((t) => (
-                  <li key={t.id} draggable={plannerDay(t.scheduledStart!) === c} onDragStart={(e) => e.dataTransfer.setData("text/plain", `${t.id}|${c}`)}
-                    className={cn("truncate rounded px-1 py-0.5 text-[11px]", KIND_TONE[t.kind], t.status === "DONE" && "line-through opacity-60")} title={`${hm(t.scheduledStart!)} ${t.title}`}>
-                    <span className="tabular-nums">{hm(t.scheduledStart!)}</span> {t.title}
+                  <li key={t.id} draggable={plannerDay(t.scheduledStart!) === c} onDragStart={(e) => e.dataTransfer.setData("text/plain", `${t.id}|${c}`)}>
+                    <button type="button" onClick={() => onOpen(t)} title={`${hm(t.scheduledStart!)} ${t.title}`}
+                      className={cn("block w-full truncate rounded px-1 py-0.5 text-left text-[11px] hover:brightness-95", KIND_TONE[t.kind], t.status === "DONE" && "line-through opacity-60")}>
+                      <span className="tabular-nums">{hm(t.scheduledStart!)}</span> {t.title}
+                    </button>
                   </li>
                 ))}
-                {items.length > 3 && <li><button type="button" onClick={() => onPick(c)} className="px-1 text-[11px] font-semibold text-brand-ink hover:underline">+{items.length - 3}</button></li>}
+                {items.length > 3 && <li><button type="button" onClick={() => onPick(c)} className="px-1 text-[11px] font-semibold text-brand-ink hover:underline">+{items.length - 3} việc</button></li>}
               </ul>
             </div>
           );
@@ -200,13 +217,57 @@ export function Month({ day, today, tasks, onPick, onMoveDay }: { day: string; t
   );
 }
 
+/** Tuần trên màn hẹp: danh sách theo ngày thay cho lưới 7 cột (không đọc được ở 390px). */
+export function WeekAgenda({ days, today, tasks, conflicts, onOpen, onAdd }: {
+  days: string[]; today: string; tasks: PlannerTaskDto[]; conflicts: Set<number>; onOpen: (t: PlannerTaskDto) => void; onAdd: (day: string) => void;
+}) {
+  return (
+    <ol className="space-y-2 sm:hidden" data-testid="week-agenda">
+      {days.map((d, i) => {
+        const items = tasks
+          .filter((t) => t.scheduledStart && t.scheduledEnd && intervalOnDay({ start: t.scheduledStart, end: t.scheduledEnd }, d))
+          .sort((a, b) => a.scheduledStart!.localeCompare(b.scheduledStart!));
+        const isToday = d === today;
+        return (
+          <li key={d} className={cn("rounded-2xl border bg-surface px-3 py-2.5", isToday ? "border-brand-strong" : "border-line")}>
+            <div className="flex items-center justify-between gap-2">
+              <p className={cn("text-sm font-bold", isToday ? "text-brand-ink" : "text-headline")}>
+                {WEEKDAY[i]} <span className="tabular-nums">{Number(d.slice(8))}/{Number(d.slice(5, 7))}</span>
+                {isToday && <span className="ml-1.5 text-xs font-semibold">· Hôm nay</span>}
+                {items.length === 0 && <span className="ml-2 text-xs font-normal text-muted">Trống</span>}
+              </p>
+              <button type="button" onClick={() => onAdd(d)} aria-label={`Thêm việc ngày ${Number(d.slice(8))}/${Number(d.slice(5, 7))}`} className="rounded-full p-1 text-brand-ink hover:bg-brand-soft">
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+            {items.length > 0 && (
+              <ul className="mt-2 space-y-1">
+                {items.map((t) => (
+                  <li key={t.id}>
+                    <button type="button" onClick={() => onOpen(t)}
+                      className={cn("flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2", conflicts.has(t.id) && "ring-2 ring-danger")}>
+                      <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", KIND_DOT[t.kind])} />
+                      <span className="w-[88px] shrink-0 text-xs tabular-nums text-paragraph">{hm(t.scheduledStart!)}–{hm(t.scheduledEnd!)}</span>
+                      <span className={cn("min-w-0 flex-1 truncate font-medium text-headline", t.status === "DONE" && "text-muted line-through")}>{t.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function List({ tasks, query, setQuery, projects, now, onOpen, onToggle }: {
   tasks: PlannerTaskDto[]; query: TaskQuery; setQuery: (q: TaskQuery) => void; projects: PlannerProjectDto[]; now: Date;
   onOpen: (t: PlannerTaskDto) => void; onToggle: (t: PlannerTaskDto) => void;
 }) {
   return (
     <div className="space-y-3" data-testid="list">
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap [&>select]:min-w-0 sm:[&>select]:w-auto">
         <Select aria-label="Lọc trạng thái" className="w-auto" value={query.status} onChange={(e) => setQuery({ ...query, status: e.target.value as TaskQuery["status"] })}>
           <option value="OPEN">Chưa xong</option><option value="ALL">Mọi trạng thái</option>
           {STATUSES.map((s) => <option key={s} value={s}>{statusLabel[s]}</option>)}
@@ -229,18 +290,18 @@ export function List({ tasks, query, setQuery, projects, now, onOpen, onToggle }
             const href = studyHref(t);
             return (
               <li key={t.id} className="flex items-start gap-3 px-4 py-3" data-task={t.id}>
-                <button type="button" onClick={() => onToggle(t)} aria-label={t.status === "DONE" ? `Đánh dấu chưa xong: ${t.title}` : `Đánh dấu xong: ${t.title}`} className="mt-0.5 text-brand-ink">
+                <button type="button" onClick={() => onToggle(t)} aria-label={t.status === "DONE" ? `Đánh dấu chưa xong: ${t.title}` : `Đánh dấu xong: ${t.title}`} className="mt-0.5 shrink-0 text-brand-ink">
                   {t.status === "DONE" ? <CheckCircle2 className="h-5 w-5" /> : <Circle className="h-5 w-5" />}
                 </button>
                 <div className="min-w-0 flex-1">
-                  <button type="button" onClick={() => onOpen(t)} className={cn("text-left text-sm font-semibold text-headline hover:underline", t.status === "DONE" && "line-through opacity-70")}>{t.title}</button>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <Badge tone={STATUS_TONE[t.status]}>{statusLabel[t.status]}</Badge>
-                    <span className="text-xs text-muted">{kindLabel[t.kind]}{t.projectId && ` · ${projects.find((p) => p.id === t.projectId)?.name ?? ""}`}</span>
+                  <div className="flex items-center gap-2">
+                    <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", KIND_DOT[t.kind])} title={kindLabel[t.kind]} />
+                    <button type="button" onClick={() => onOpen(t)} className={cn("min-w-0 truncate text-left text-sm font-semibold text-headline hover:underline", t.status === "DONE" && "line-through opacity-70")}>{t.title}</button>
+                    {t.status === "DOING" && <Badge tone={STATUS_TONE.DOING}>{statusLabel.DOING}</Badge>}
                   </div>
-                  <Meta t={t} now={now} />
+                  <Meta t={t} now={now} extra={t.projectId ? projects.find((p) => p.id === t.projectId)?.name : undefined} />
                 </div>
-                {href && <Link href={href} className="text-brand-ink" aria-label={`Mở: ${t.title}`}><ExternalLink className="h-4 w-4" /></Link>}
+                {href && <Link href={href} className="mt-0.5 shrink-0 text-brand-ink" aria-label={`Mở: ${t.title}`}><ExternalLink className="h-4 w-4" /></Link>}
               </li>
             );
           })}

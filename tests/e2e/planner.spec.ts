@@ -356,4 +356,60 @@ test.describe("Giao diện Lịch & công việc", () => {
     await page.getByRole("tab", { name: "Thống kê" }).click();
     await expect(page.getByTestId("activity")).toContainText("Tạo công việc “Họp nhóm”");
   });
+  test("form không kéo con trỏ về ô Tên khi trang đồng bộ lại; Tháng bấm việc để mở; tiêu đề tuần thẳng cột", async ({ page }) => {
+    const r = page.request;
+    await freshUser(r, "ux");
+    const day = vnDay(2);
+    const t = await first(r, { title: "Ôn mạng máy tính", kind: "STUDY", scheduledStart: `${day}T14:05`, scheduledEnd: `${day}T15:00` });
+
+    // Đang gõ ô Kết thúc thì trang tải lại dữ liệu (quay lại tab) → con trỏ vẫn ở ô Kết thúc
+    await openDay(page, day);
+    await page.getByRole("button", { name: "Thêm việc" }).click();
+    const end = page.getByRole("dialog").getByLabel("Kết thúc", { exact: true });
+    await end.click();
+    const synced = page.waitForResponse((res) => res.url().endsWith("/api/planner/tasks") && res.request().method() === "GET");
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await synced;
+    await page.waitForTimeout(300);
+    await expect(end).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+
+    // Tháng: bấm tên việc mở đúng việc đó
+    await page.goto(`/planner?view=month&day=${day}`);
+    await page.getByTestId("month").getByRole("button", { name: /Ôn mạng máy tính/ }).click();
+    await expect(page.getByRole("dialog").getByLabel("Tên", { exact: true })).toHaveValue("Ôn mạng máy tính");
+    await page.keyboard.press("Escape");
+
+    // Tuần: tiêu đề ngày nằm thẳng cột với cột giờ của chính ngày đó
+    await page.goto(`/planner?view=week&day=${day}`);
+    const block = page.locator(`[data-task="${t.id}"]`);
+    await expect(block).toBeVisible();
+    const col = await page.locator(`[data-day="${day}"]`).boundingBox();
+    const head = await page.getByTestId("timeline").locator(".sticky > div").nth((new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7).boundingBox();
+    expect(Math.abs(col!.x + col!.width / 2 - (head!.x + head!.width / 2))).toBeLessThan(2);
+    expect(Math.abs(col!.width - head!.width)).toBeLessThan(2);
+  });
+
+  test("di động: tuần hiện dạng danh sách theo ngày, chạm để mở; tháng chạm ngày để xem ngày; không cuộn ngang", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const r = page.request;
+    await freshUser(r, "mobile");
+    const day = vnDay(1);
+    await first(r, { title: "Học bài HTTP", kind: "STUDY", scheduledStart: `${day}T19:00`, scheduledEnd: `${day}T20:00` });
+    await page.goto(`/planner?view=week&day=${day}`);
+    const agenda = page.getByTestId("week-agenda");
+    await expect(agenda).toBeVisible();
+    await expect(page.getByTestId("timeline")).toBeHidden();
+    await agenda.getByRole("button", { name: /Học bài HTTP/ }).click();
+    await expect(page.getByRole("dialog").getByLabel("Tên", { exact: true })).toHaveValue("Học bài HTTP");
+    await page.keyboard.press("Escape");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+    await page.getByRole("tab", { name: "Tháng" }).click();
+    await page.getByTestId("month").getByRole("button", { name: new RegExp(`^Xem ngày ${Number(day.slice(8))}/${Number(day.slice(5, 7))}, 1 việc`) }).click();
+    await expect(page.getByRole("tab", { name: "Ngày" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("button", { name: /^Học bài HTTP, 19:00–20:00/ })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ChevronLeft, ChevronRight, FolderKanban, Plus, Search, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,16 +10,16 @@ import { TimeInput } from "@/components/ui/time-input";
 import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
 import {
-  DEFAULT_QUERY, findConflicts, localDateTime, moveInterval, plannerStats, queryTasks, resizeInterval, shiftDay, studyHref, studyTypeLabel, weekStart,
+  DEFAULT_QUERY, KINDS, findConflicts, kindLabel, localDateTime, moveInterval, plannerStats, queryTasks, resizeInterval, shiftDay, studyHref, weekStart,
   type LessonChoice, type PlannerProjectDto, type PlannerTaskDto, type Status, type TaskQuery,
 } from "@/lib/planner";
 import type { Suggestion } from "@/lib/smart-planner";
 import { FREE_WINDOW_KEY, parseFreeWindow, planVsActual } from "@/lib/planner-today";
 import { usePlanner, call } from "./use-planner";
 import { Timeline } from "./timeline";
-import { Board, List, Month, Stats } from "./views";
+import { Board, List, Month, Stats, WeekAgenda } from "./views";
 import { TaskEditor, blankDraft, draftOf, payloadOf, type Draft } from "./editor";
-import { dayTitle, hm, monthTitle } from "./ui";
+import { KIND_DOT, dayTitle, hm, monthTitle, shortDay } from "./ui";
 
 export type View = "day" | "week" | "month" | "board" | "list" | "stats";
 const VIEWS: { id: View; label: string }[] = [
@@ -102,6 +102,10 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
     void call<{ activity: { id: number; message: string; createdAt: string }[] }>("/api/planner/activity", "GET").then((r) => r.ok && setActivity(r.data.activity));
   }, [view, p.tasks]);
 
+  const saveWin = (w: { from: string; to: string }) => {
+    setWin(w);
+    localStorage.setItem(FREE_WINDOW_KEY, JSON.stringify(w));
+  };
   const step = (n: number) => setDay((d) => (view === "month" ? shiftDay(d.slice(0, 8) + "01", n > 0 ? 32 : -1).slice(0, 8) + "01" : shiftDay(d, n * (view === "week" ? 7 : 1))));
   const open = (t: PlannerTaskDto) => setEditor({ task: t, draft: draftOf(t, day) });
   const newTask = (d = day, minute?: number) => setEditor({ task: null, draft: blankDraft(d, minute ?? (d === today ? Math.min(23 * 60, Math.ceil((Number(localDateTime(now).slice(11, 13)) * 60 + Number(localDateTime(now).slice(14))) / 15) * 15) : 9 * 60)) });
@@ -149,44 +153,59 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-bold text-headline sm:text-3xl">Lịch & công việc</h1>
         <Button onClick={() => newTask()}><Plus /> Thêm việc</Button>
       </header>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="Chế độ xem" className="flex flex-wrap gap-1 rounded-xl bg-surface-2 p-1">
-          {VIEWS.map((v) => (
-            <button key={v.id} role="tab" type="button" aria-selected={view === v.id} onClick={() => setView(v.id)}
-              className={cn("rounded-lg px-3 py-1.5 text-sm font-semibold", view === v.id ? "bg-surface text-headline shadow-sm" : "text-muted hover:text-headline")}>
-              {v.label}
-            </button>
-          ))}
+      {/* Hàng 1: chế độ xem (một dòng, cuộn ngang trên màn hẹp) · tìm + lọc dự án */}
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0 [scrollbar-width:none]">
+          <div role="tablist" aria-label="Chế độ xem" className="inline-flex items-center gap-1 whitespace-nowrap rounded-xl bg-surface-2 p-1">
+            {VIEWS.map((v) => (
+              <Fragment key={v.id}>
+                {v.id === "board" && <span aria-hidden className="mx-1 h-5 w-px bg-line" />}
+                <button role="tab" type="button" aria-selected={view === v.id} onClick={() => setView(v.id)}
+                  className={cn("rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors", view === v.id ? "bg-surface text-headline shadow-sm" : "text-muted hover:text-headline")}>
+                  {v.label}
+                </button>
+              </Fragment>
+            ))}
+          </div>
         </div>
-        {dated && (
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" onClick={() => step(-1)} aria-label="Trước"><ChevronLeft /></Button>
-            <Button variant="outline" size="sm" onClick={() => setDay(today)}>Hôm nay</Button>
-            <Button variant="ghost" size="icon" onClick={() => step(1)} aria-label="Sau"><ChevronRight /></Button>
-            <span className="ml-1 text-sm font-semibold capitalize text-headline" data-testid="range-title">
-              {view === "day" ? dayTitle(day) : view === "week" ? `${dayTitle(week[0])} – ${dayTitle(week[6])}` : monthTitle(day)}
-            </span>
-          </div>
-        )}
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <div className="relative">
+        <div className="flex items-center gap-2 lg:ml-auto">
+          <div className="relative min-w-0 flex-1 lg:w-52 lg:flex-none">
             <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-            <Input aria-label="Tìm công việc" placeholder="Tìm…" value={query.q} onChange={(e) => setQuery({ ...query, q: e.target.value })} className="h-9 w-44 pl-8" />
+            <Input aria-label="Tìm công việc" placeholder="Tìm việc…" value={query.q} onChange={(e) => setQuery({ ...query, q: e.target.value })} className="h-9 w-full pl-8" />
           </div>
-          <Select aria-label="Lọc dự án" className="h-9 w-auto" value={String(project)} onChange={(e) => setProject(e.target.value === "ALL" || e.target.value === "NONE" ? e.target.value : Number(e.target.value))}>
+          <Select aria-label="Lọc dự án" className="h-9 w-36 shrink-0 sm:w-44" value={String(project)} onChange={(e) => setProject(e.target.value === "ALL" || e.target.value === "NONE" ? e.target.value : Number(e.target.value))}>
             <option value="ALL">Mọi dự án</option><option value="NONE">Không thuộc dự án</option>
             {p.projects.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
           </Select>
-          <Button variant="ghost" size="icon" aria-label="Quản lý dự án" onClick={() => setProjectsOpen((o) => !o)}><FolderKanban /></Button>
+          <Button variant="ghost" size="icon" aria-label="Quản lý dự án" title="Quản lý dự án" aria-expanded={projectsOpen} onClick={() => setProjectsOpen((o) => !o)}><FolderKanban /></Button>
         </div>
       </div>
 
       {projectsOpen && <Projects projects={p.projects} save={p.saveProject} remove={p.deleteProject} onClose={() => setProjectsOpen(false)} />}
+
+      {/* Hàng 2 (Ngày/Tuần/Tháng): điều hướng thời gian · chú thích màu */}
+      {dated && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon" onClick={() => step(-1)} aria-label="Trước"><ChevronLeft /></Button>
+            <Button variant="outline" size="sm" onClick={() => setDay(today)} disabled={view === "day" ? day === today : view === "week" ? week.includes(today) : day.slice(0, 7) === today.slice(0, 7)}>Hôm nay</Button>
+            <Button variant="ghost" size="icon" onClick={() => step(1)} aria-label="Sau"><ChevronRight /></Button>
+            <span className="ml-2 font-display text-base font-bold capitalize text-headline" data-testid="range-title">
+              {view === "day" ? dayTitle(day) : view === "week" ? `${shortDay(week[0])} – ${shortDay(week[6])}` : monthTitle(day)}
+            </span>
+          </div>
+          <ul className="flex items-center gap-3 text-xs text-paragraph" aria-label="Chú thích màu">
+            {KINDS.map((k) => (
+              <li key={k} className="flex items-center gap-1.5"><span aria-hidden className={cn("h-2 w-2 rounded-full", KIND_DOT[k])} />{kindLabel[k]}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {conflicts.size > 0 && (
         <p role="status" className="flex items-center gap-2 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger"><AlertTriangle className="h-4 w-4" aria-hidden /> {conflicts.size} công việc đang trùng giờ (viền đỏ).</p>
@@ -202,11 +221,11 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
                 <p className="flex items-center gap-1.5 text-sm font-bold text-headline"><Sparkles className="h-4 w-4 text-brand-ink" aria-hidden /> Gợi ý giờ học</p>
                 <label className="flex items-center gap-1.5 text-xs text-muted"><input type="checkbox" checked={showSuggest} onChange={(e) => setShowSuggest(e.target.checked)} /> Hiện trên lịch</label>
               </div>
-              <p className="mt-2 text-xs text-muted">Khung giờ rảnh</p>
-              <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                <TimeInput aria-label="Rảnh từ" value={win.from} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, from: v }; setWin(w); localStorage.setItem(FREE_WINDOW_KEY, JSON.stringify(w)); }} />
+              <div className="mt-3 flex items-center gap-1.5 text-xs text-muted">
+                <span className="shrink-0">Rảnh</span>
+                <TimeInput aria-label="Rảnh từ" value={win.from} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => saveWin({ ...win, from: v })} />
                 –
-                <TimeInput aria-label="Rảnh đến" value={win.to} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, to: v }; setWin(w); localStorage.setItem(FREE_WINDOW_KEY, JSON.stringify(w)); }} />
+                <TimeInput aria-label="Rảnh đến" value={win.to} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => saveWin({ ...win, to: v })} />
               </div>
               {suggestions === null ? (
                 <p className="mt-3 text-sm text-muted">Đang tính…</p>
@@ -216,10 +235,10 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
                 <>
                   <ul className="mt-3 space-y-2">
                     {suggestions.map((s) => (
-                      <li key={s.key} className="flex items-center gap-2 rounded-xl border-2 border-dashed border-line p-2" data-suggestion-item>
+                      <li key={s.key} className="flex items-center gap-2 rounded-xl border border-dashed border-brand-ink/40 p-2.5" data-suggestion-item>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold text-headline">{s.title}</p>
-                          <p className="text-xs text-muted"><span className="tabular-nums">{hm(s.start)}–{hm(s.end)}</span> · {s.reason}{s.studyType && ` · ${studyTypeLabel[s.studyType]}`}</p>
+                          <p className="text-xs text-muted"><span className="tabular-nums">{hm(s.start)}–{hm(s.end)}</span> · {s.reason}</p>
                         </div>
                         <Button size="sm" variant="secondary" onClick={() => confirm(s)} aria-label={`Thêm vào lịch: ${s.title}`}>Thêm</Button>
                       </li>
@@ -228,17 +247,17 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
                   {suggestions.length > 1 && <Button size="sm" variant="ghost" className="mt-2 w-full" onClick={confirmAll}>Thêm tất cả</Button>}
                 </>
               )}
-              <p className="mt-2 text-[11px] text-muted">Gợi ý (viền nét đứt) chưa nằm trong lịch cho tới khi bạn bấm Thêm.</p>
             </Card>
             <Card className="p-4">
               <p className="text-sm font-bold text-headline">Chưa xếp giờ <span className="tabular-nums text-muted">{unscheduled.length}</span></p>
               {unscheduled.length === 0 ? <p className="mt-2 text-sm text-muted">Trống.</p> : (
-                <ul className="mt-2 space-y-1.5">
+                <ul className="mt-2 space-y-0.5">
                   {unscheduled.slice(0, 8).map((t) => {
                     const href = studyHref(t);
                     return (
                       <li key={t.id} className="flex items-center gap-2 text-sm">
-                        <button type="button" className="min-w-0 flex-1 truncate text-left text-headline hover:underline" onClick={() => open(t)}>{t.title}</button>
+                        <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", KIND_DOT[t.kind])} />
+                        <button type="button" className="min-w-0 flex-1 truncate rounded py-1 text-left text-headline hover:underline" onClick={() => open(t)}>{t.title}</button>
                         {href && <Link href={href} className="text-xs font-semibold text-brand-ink hover:underline">Mở</Link>}
                       </li>
                     );
@@ -249,8 +268,15 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
           </div>
         </div>
       )}
-      {view === "week" && <Timeline days={week} today={today} now={now} tasks={scoped} suggestions={[]} conflicts={conflicts} onOpen={open} onCreateAt={newTask} onMove={onMove} onResize={onResize} onConfirm={confirm} />}
-      {view === "month" && <Month day={day} today={today} tasks={scoped} onPick={(d) => { setDay(d); setView("day"); }} onMoveDay={(t, n) => onMove(t, n * 1440)} />}
+      {view === "week" && (
+        <>
+          <div className="hidden sm:block">
+            <Timeline days={week} today={today} now={now} tasks={scoped} suggestions={[]} conflicts={conflicts} onOpen={open} onCreateAt={newTask} onMove={onMove} onResize={onResize} onConfirm={confirm} />
+          </div>
+          <WeekAgenda days={week} today={today} tasks={scoped} conflicts={conflicts} onOpen={open} onAdd={(d) => newTask(d)} />
+        </>
+      )}
+      {view === "month" && <Month day={day} today={today} tasks={scoped} onPick={(d) => { setDay(d); setView("day"); }} onOpen={open} onMoveDay={(t, n) => onMove(t, n * 1440)} />}
       {view === "board" && <Board tasks={scoped} now={now} onOpen={open} onStatus={onStatus} onNew={() => newTask()}
         onQuickAdd={async (title) => (await p.create({ title, description: "", kind: "PERSONAL", priority: "MEDIUM", status: "TODO", projectId: typeof project === "number" ? project : null, lessonId: null, studyType: null, scheduledStart: "", scheduledEnd: "", dueAt: "", estimateMinutes: null, reminderMinutes: null, checklist: [] })).ok} />}
       {view === "list" && <List tasks={queryTasks(p.tasks, { ...query, project })} query={query} setQuery={setQuery} projects={p.projects} now={now} onOpen={open} onToggle={(t) => onStatus(t, t.status === "DONE" ? "TODO" : "DONE")} />}

@@ -136,10 +136,14 @@ export function TaskEditor({
   const panel = useRef<HTMLDivElement>(null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
 
+  // onClose đổi mỗi lần trang cha render lại (đồng hồ mỗi phút, đồng bộ khi quay lại tab…): giữ trong ref để
+  // effect dưới chỉ chạy MỘT lần khi mở — nếu không, focus bị kéo về ô Tên giữa lúc đang gõ ô khác.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     panel.current?.querySelector<HTMLInputElement>("input[name=title]")?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     window.addEventListener("keydown", onKey);
     // Giờ luôn là giờ Việt Nam; nếu máy đang ở múi giờ khác thì nói rõ để không nhầm.
     setForeignTz(new Date().getTimezoneOffset() !== -APP_TZ_OFFSET_MIN);
@@ -147,7 +151,7 @@ export function TaskEditor({
       window.removeEventListener("keydown", onKey);
       prev?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
   const range = d.timed && !d.multiDay ? composeRange(d.day, d.startTime, d.endTime) : null;
   const multiSpan = d.timed && d.multiDay && d.startAt && d.endAt ? durationMinutes({ start: d.startAt + ":00+07:00", end: d.endAt + ":00+07:00" }) : null;

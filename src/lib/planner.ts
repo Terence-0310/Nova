@@ -427,6 +427,7 @@ export function queryTasks(tasks: PlannerTaskDto[], q: TaskQuery): PlannerTaskDt
         : q.sort === "due" ? nullsLast(a.dueAt, b.dueAt)
         : q.sort === "priority" ? PRI_RANK[a.priority] - PRI_RANK[b.priority]
         : ms(b.updatedAt) - ms(a.updatedAt);
-      return r || PRI_RANK[a.priority] - PRI_RANK[b.priority] || b.id - a.id;
+      // Hòa nhau (vd. cùng không có hạn chót) → theo giờ bắt đầu (chưa xếp giờ ở cuối) → ưu tiên → việc mới trước
+      return r || (q.sort === "start" ? 0 : nullsLast(a.scheduledStart, b.scheduledStart)) || PRI_RANK[a.priority] - PRI_RANK[b.priority] || b.id - a.id;
     });
 }

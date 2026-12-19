@@ -117,16 +117,17 @@ export function Timeline({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-      {days.length > 1 && (
-        <div className="grid border-b border-line pl-12" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
-          {days.map((d, i) => (
-            <div key={d} className={cn("py-2 text-center text-xs font-semibold", d === today ? "text-brand-ink" : "text-muted")}>
-              {WEEKDAY[i]} <span className={cn("ml-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 tabular-nums", d === today && "bg-primary text-primary-ink")}>{Number(d.slice(8))}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      <div ref={scroller} role="region" aria-label="Lịch theo giờ" tabIndex={0} className="relative max-h-[68vh] overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="timeline">
+      <div ref={scroller} role="region" aria-label="Lịch theo giờ" tabIndex={0} className="relative max-h-[70vh] overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-ring" data-testid="timeline">
+        {/* Tiêu đề ngày nằm TRONG vùng cuộn (sticky) nên luôn thẳng cột kể cả khi trình duyệt hiện thanh cuộn */}
+        {days.length > 1 && (
+          <div className="sticky top-0 z-40 grid border-b border-line bg-surface pl-12" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+            {days.map((d, i) => (
+              <div key={d} className={cn("py-2 text-center text-xs font-semibold", d === today ? "text-brand-ink" : "text-muted")}>
+                {WEEKDAY[i]} <span className={cn("ml-1 inline-flex h-6 min-w-6 items-center justify-center rounded-full px-1 tabular-nums", d === today && "bg-primary text-primary-ink")}>{Number(d.slice(8))}</span>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="relative flex" style={{ height: 1440 * PX }}>
           <div className="w-12 shrink-0 select-none border-r border-line">
             {HOURS.map((h) => (
@@ -245,7 +246,7 @@ export function Timeline({
           </div>
         </div>
       </div>
-      <p className="border-t border-line px-3 py-1.5 text-[11px] text-muted">Kéo để dời (Alt: từng phút) · kéo mép dưới để đổi độ dài · nhấp đúp ô trống để thêm · ↑↓ dời 5 phút (Shift: 1 phút)</p>
+      <p className="hidden border-t border-line px-3 py-1.5 text-[11px] text-muted sm:block">Kéo để dời · kéo mép dưới để đổi độ dài · nhấp đúp chỗ trống để thêm việc</p>
     </div>
   );
 }

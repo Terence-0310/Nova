@@ -17,6 +17,8 @@ export { hhmm as hm } from "@/lib/planner-today";
 const dayFmt = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "numeric", month: "numeric", timeZone: APP_TZ });
 const monthFmt = new Intl.DateTimeFormat("vi-VN", { month: "long", year: "numeric", timeZone: APP_TZ });
 export const dayTitle = (day: string) => dayFmt.format(new Date(`${day}T12:00:00+07:00`));
+/** "T2 14/12" — gọn cho tiêu đề tuần. */
+export const shortDay = (day: string) => `${["CN", "T2", "T3", "T4", "T5", "T6", "T7"][new Date(`${day}T12:00:00Z`).getUTCDay()]} ${Number(day.slice(8))}/${Number(day.slice(5, 7))}`;
 export const monthTitle = (day: string) => monthFmt.format(new Date(`${day}T12:00:00+07:00`));
 export const shortDate = (iso: string) => {
   const t = localDateTime(iso);

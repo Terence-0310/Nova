@@ -211,6 +211,18 @@ describe("liên kết, tiến độ, thống kê, tìm kiếm", () => {
     expect(queryTasks(tasks, { ...DEFAULT_QUERY, project: 7 }).map((t) => t.id)).toEqual([2]);
     expect(queryTasks(tasks, { ...DEFAULT_QUERY, project: "NONE", kind: "PERSONAL" }).map((t) => t.id)).toEqual([1]);
   });
+
+  it("queryTasks: hòa hạn chót (hoặc ưu tiên) thì theo giờ bắt đầu, việc chưa xếp giờ xuống cuối", () => {
+    const tasks = [
+      dto({ id: 1, title: "Mua sách" }),
+      dto({ id: 2, title: "Chạy bộ", scheduledStart: "2026-12-19T10:00:00.000Z", scheduledEnd: "2026-12-19T10:40:00.000Z" }),
+      dto({ id: 3, title: "Nộp báo cáo", dueAt: "2026-12-18T10:00:00.000Z" }),
+      dto({ id: 4, title: "Ôn SQL", scheduledStart: "2026-12-19T00:30:00.000Z", scheduledEnd: "2026-12-19T01:15:00.000Z" }),
+      dto({ id: 5, title: "Học HTTP", scheduledStart: "2026-12-20T12:00:00.000Z", scheduledEnd: "2026-12-20T13:00:00.000Z" }),
+    ];
+    expect(queryTasks(tasks, DEFAULT_QUERY).map((t) => t.id)).toEqual([3, 4, 2, 5, 1]);
+    expect(queryTasks(tasks, { ...DEFAULT_QUERY, sort: "priority" }).map((t) => t.id)).toEqual([4, 2, 5, 3, 1]);
+  });
 });
 
 describe("Smart Planner", () => {
