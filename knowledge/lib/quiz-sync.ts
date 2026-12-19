@@ -7,7 +7,7 @@
  *   AttemptAnswer / MistakeRecord trỏ tới câu bằng onDelete: Cascade, xóa là mất dữ liệu người học.
  * Idempotent: gọi nhiều lần cho cùng kết quả.
  */
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 
 /** Kiểu câu của bộ chấm NOVA (src/lib/grading.ts). */
 export type NovaQuestionType = "MCQ" | "TRUE_FALSE" | "FILL_BLANK" | "PREDICT_OUTPUT" | "CODE_READING" | "SCENARIO";
@@ -67,7 +67,27 @@ export const kbKey = (questionId: string) => `kb:${questionId}`;
 
 export interface SyncReport { published: number; retired: number; skipped: { questionId: string; reason: string }[] }
 
+/** Khóa advisory riêng cho đồng bộ quiz tri thức (7201–7203 đã dùng ở streak-shield, đăng ký, quản trị người dùng). */
+const SYNC_LOCK = 7204;
+
+/**
+ * Đồng bộ chạy TUẦN TỰ (pg_advisory_xact_lock trong một transaction). Hai quản trị viên duyệt cùng lúc thì mỗi lần
+ * duyệt gọi một lần đồng bộ toàn bộ; nếu chạy song song:
+ * - cả hai cùng thấy câu chưa có → cùng tạo → bên sau lỗi trùng khóa kbQuestionId (P2002) → API trả 500;
+ * - lần đồng bộ đọc dữ liệu cũ có thể ẩn (retiredAt) đúng câu mà lần kia vừa xuất bản.
+ * Có khóa, lần đồng bộ sau chờ lần trước xong rồi mới đọc trạng thái (READ COMMITTED: thấy dữ liệu mới nhất).
+ */
 export async function syncKnowledgeQuiz(prisma: PrismaClient): Promise<SyncReport> {
+  return prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${SYNC_LOCK}::int)`;
+      return syncLocked(tx);
+    },
+    { maxWait: 60_000, timeout: 120_000 },
+  );
+}
+
+async function syncLocked(prisma: Prisma.TransactionClient): Promise<SyncReport> {
   const [assessments, links, units] = await Promise.all([
     prisma.knowledgeAssessment.findMany({ orderBy: { questionId: "asc" } }),
     prisma.knowledgeLessonLink.findMany(),
