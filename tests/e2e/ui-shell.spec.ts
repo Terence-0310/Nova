@@ -70,8 +70,12 @@ test.describe("điều hướng", () => {
     await page.keyboard.press("Escape");
     await expect(review).toBeFocused();
     await expect(reviewMenu).toHaveCount(0);
+    // → mở lại menu rồi chuyển focus vào mục đầu ở khung hình kế tiếp (requestAnimationFrame):
+    // chờ focus tới đúng mục rồi mới bấm phím tiếp, nếu không ↓/Enter có thể rơi vào icon "Ôn tập" → mở /review
     await page.keyboard.press("ArrowRight");
+    await expect(reviewMenu.getByRole("link", { name: /^Flashcards/ })).toBeFocused();
     await page.keyboard.press("ArrowDown");
+    await expect(reviewMenu.getByRole("link", { name: /^Sổ lỗi sai/ })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/mistakes$/);
 
