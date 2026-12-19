@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
 import { fail, handle, ok, readJson } from "@/lib/api-server";
 import { normalizeTrack } from "@/lib/tracks";
+import { getResumeTarget } from "@/features/progress";
 
 interface Body {
   name?: string;
@@ -40,8 +41,10 @@ export const POST = handle(async (req: Request) => {
   const streakTime = `${String(Math.floor(later / 60)).padStart(2, "0")}:${String(later % 60).padStart(2, "0")}`;
   await prisma.reminder.updateMany({ where: { userId: user.id, type: "STUDY_TIME" }, data: { time } });
   await prisma.reminder.updateMany({ where: { userId: user.id, type: "STREAK_KEEPER" }, data: { time: streakTime } });
+  // Thời lượng bài đầu lấy từ dữ liệu bài học thật (không ghi cứng)
+  const first = await getResumeTarget(user.id);
   await prisma.notification.create({
-    data: { userId: user.id, type: "SYSTEM", title: "Chào mừng đến Nova Academy 🎉", body: `Mục tiêu của bạn: ${minutes} phút/ngày. Hôm nay chỉ cần hoàn thành bài đầu tiên — khoảng 7 phút.`, link: "/resume" },
+    data: { userId: user.id, type: "SYSTEM", title: "Chào mừng đến Nova Academy 🎉", body: `Mục tiêu của bạn: ${minutes} phút/ngày. Hôm nay chỉ cần học bài “${first?.lesson.title ?? "đầu tiên"}” — khoảng ${first?.lesson.estMinutes ?? 10} phút.`, link: "/resume" },
   });
   await prisma.activityLog.create({ data: { userId: user.id, type: "ONBOARDING", message: "Thiết lập lộ trình học cá nhân" } });
   return ok();

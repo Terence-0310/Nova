@@ -1,0 +1,69 @@
+{
+  "id": "096",
+  "version": "feat/nova-learning-upgrade (sau khi sửa, 19/12/2026)",
+  "flow": "Dùng Kanban",
+  "viewport": "1024×768",
+  "expected": "Thêm thẻ, chuyển Cần làm → Đang làm → Xong. Mở lại và đối chiếu danh sách, thống kê.",
+  "input": {
+    "account": "qa100-096-…@nova.test",
+    "title": "Kanban 096"
+  },
+  "steps": [
+    "Mở Kanban trống → thêm nhanh thẻ",
+    "Chuyển sang Đang làm",
+    "Chuyển sang Xong",
+    "Chờ hết “Đang lưu…” (như người dùng thấy) → tải lại, đối chiếu Danh sách, Thống kê"
+  ],
+  "checks": [
+    {
+      "name": "Trạng thái trống có một hành động tạo việc rõ ràng",
+      "ok": true
+    },
+    {
+      "name": "Thẻ nằm ở Cần làm",
+      "ok": true
+    },
+    {
+      "name": "Thẻ ở Đang làm",
+      "ok": true
+    },
+    {
+      "name": "Thẻ ở Xong",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Kanban (1024px)",
+      "ok": true
+    },
+    {
+      "name": "Hiện trạng thái lưu rồi xong",
+      "ok": true
+    },
+    {
+      "name": "Sau tải lại thẻ vẫn ở Xong",
+      "ok": true
+    },
+    {
+      "name": "Máy chủ: DONE và có thời điểm hoàn thành",
+      "ok": true
+    },
+    {
+      "name": "Danh sách hiện việc đã xong",
+      "ok": true
+    },
+    {
+      "name": "Thống kê ghi nhận việc hoàn thành",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/096-board-empty.png",
+    "shots/096-board-done.png",
+    "shots/096-stats.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 2910
+}

@@ -1,0 +1,66 @@
+{
+  "id": "007",
+  "version": "feat/nova-learning-upgrade (sau khi sửa, 19/12/2026)",
+  "flow": "Bắt đầu từ số 0",
+  "viewport": "1280×720",
+  "expected": "Đăng ký, chọn mục tiêu và mở đúng bài đầu. Lộ trình không có bài trùng.",
+  "input": {
+    "account": "tài khoản mới đăng ký qua giao diện",
+    "goal": "Lấy lại nền tảng lập trình",
+    "level": "Gần như bắt đầu từ số 0"
+  },
+  "steps": [
+    "Mở /register, nhập tên, email, mật khẩu, bấm Tạo tài khoản",
+    "Thiết lập: tên → mục tiêu “Lấy lại nền tảng lập trình” → giữ mức “bắt đầu từ số 0” → các bước còn lại → Vào học ngay",
+    "Bấm Bắt đầu học trên Tổng quan",
+    "Đối chiếu lộ trình Nền tảng trong DB: không có bài trùng slug hay trùng tên"
+  ],
+  "checks": [
+    {
+      "name": "Đăng ký xong chuyển tới thiết lập",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở thiết lập (1280px)",
+      "ok": true
+    },
+    {
+      "name": "Thấy lộ trình đề xuất",
+      "ok": true
+    },
+    {
+      "name": "Vào Tổng quan",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Tổng quan (1280px)",
+      "ok": true
+    },
+    {
+      "name": "Mở đúng bài đầu “Chương trình là gì?”",
+      "ok": true
+    },
+    {
+      "name": "Bài mở ở bước 1/8",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở bài học (1280px)",
+      "ok": true
+    },
+    {
+      "name": "Lộ trình không có bài trùng",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/007-onboarding.png",
+    "shots/007-dashboard.png",
+    "shots/007-lesson.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 4528
+}

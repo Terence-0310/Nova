@@ -17,14 +17,14 @@ Thay thế Pastel Edition (lavender). Tệp tham chiếu `NOVA_Academy_Sky_Blue_
 
 | Token | Mã | Vai trò trong brief |
 |---|---|---|
-| `--p-sky-100` | `#CFE5FA` | Primary Pastel Sky |
+| `--p-sky-100` | `#D6EAFB` | Primary Pastel Sky (12/2026; trước là `#CFE5FA`) |
 | `--p-sky-50` | `#EAF3FD` | Sky nhạt (nền phụ) |
 | `--p-sky-200` | `#A9CFF4` | Secondary Soft Ocean |
-| `--p-ocean-700` | `#234A76` | Primary Action Ocean Blue |
-| `--p-navy-900` | `#1D3048` | Primary Text Deep Navy |
+| `--p-ocean-700` | `#244D76` | Primary Action Ocean Blue (12/2026; trước là `#234A76`) |
+| `--p-navy-900` | `#192F46` | Primary Text Deep Navy (12/2026; trước là `#1D3048`) |
 | `--p-slate-600` | `#586C81` | Secondary Text |
 | `--p-border` | `#DFE8F2` | Border |
-| `--p-app-bg` | `#F3F7FC` | Application Background |
+| `--p-app-bg` | `#F5F8FC` | Application Background (12/2026; trước là `#F3F7FC`) |
 | `--p-white` | `#FFFFFF` | Surface |
 | `--p-mint-100` | `#D9EEE7` | Success Pastel Mint |
 | `--p-peach-100` | `#F8E4D3` | Review Soft Peach |
@@ -125,3 +125,11 @@ Tính bằng công thức độ chói tương đối WCAG 2.x trên mã màu tok
 - Mọi token ngữ nghĩa có giá trị riêng trong `.dark`; không đảo màu bằng filter.
 - `reward` (vàng) giữ nguyên ở hai chế độ; chữ trên nó luôn là navy.
 - Màu cứng còn lại có chủ đích: HTML email trong `src/server/mail.ts` (email không dùng CSS variable).
+
+## Khóa màu taskbar (12/2026)
+
+Bảng màu 12/2026 (`#F5F8FC` nền · `#FFFFFF` bề mặt · `#D6EAFB` nhấn · `#244D76` nút chính · `#192F46` chữ) chỉ áp cho vùng nội dung. Taskbar (rail desktop, ngăn kéo, thanh điều hướng di động, flyout, tooltip) phải giữ nguyên 100% như trước.
+
+Biến CSS kế thừa **giá trị đã tính**, nên chỉ đổi primitive ở `:root` là taskbar cũng đổi màu. Vì vậy các phần tử taskbar trong `src/components/layout/app-shell.tsx` mang class `taskbar-tokens`, và `globals.css` có quy tắc `html:not(.dark) .taskbar-tokens` khai báo lại các token ngữ nghĩa taskbar dùng (`--bg`, `--headline`, `--primary`, `--brand`, `--brand-ink`, `--ring`…) bằng mã màu cũ (`#CFE5FA`, `#234A76`, `#1D3048`, `#F3F7FC`). Chế độ tối không đổi.
+
+Kiểm chứng: `tests/qa100/screens.spec.ts` ghi `taskbar-fingerprint.json` (vị trí, kích thước, màu nền, gradient, màu chữ, viền, bo góc, cỡ chữ, bóng, thời lượng chuyển động của từng phần tử taskbar ở 1440 px và 390 px). `tests/qa100/report.mjs` so bản trước/sau và ghi kết quả vào `docs/qa/qa100/KET-QUA-100-CA.md`. Khi thêm token mới mà taskbar dùng, nhớ khai báo lại trong `.taskbar-tokens`.

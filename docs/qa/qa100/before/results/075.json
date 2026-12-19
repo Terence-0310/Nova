@@ -1,0 +1,57 @@
+{
+  "id": "075",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Xếp giờ học",
+  "viewport": "768×1024",
+  "expected": "Tạo khoảng bận, nhận gợi ý không trùng. Bấm hai lần vẫn chỉ tạo một buổi.",
+  "input": {
+    "account": "qa100-075-…@nova.test",
+    "day": "2026-12-20",
+    "busy": "08:00–09:00",
+    "free": "07:30–10:00",
+    "suggestion": "07:00–07:10"
+  },
+  "steps": [
+    "Tạo khoảng bận 08:00–09:00 ngày 2026-12-20",
+    "Mở lịch ngày, đặt khung rảnh 07:30–10:00, đọc gợi ý",
+    "Bấm Thêm hai lần liên tiếp"
+  ],
+  "checks": [
+    {
+      "name": "Có gợi ý giờ học",
+      "ok": true
+    },
+    {
+      "name": "Gợi ý nằm trong tầm nhìn đầu trang",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Lịch ngày (768px)",
+      "ok": true
+    },
+    {
+      "name": "Gợi ý không trùng giờ bận và có lý do",
+      "ok": true
+    },
+    {
+      "name": "Chỉ tạo một buổi",
+      "ok": true
+    },
+    {
+      "name": "Không hiện lỗi trùng giờ khó hiểu cho người dùng",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m | Expected: \u001b[32m0\u001b[39m | Received: \u001b[31m1\u001b[39m"
+    }
+  ],
+  "actual": "Không hiện lỗi trùng giờ khó hiểu cho người dùng",
+  "status": "FAIL",
+  "blocked": null,
+  "shots": [
+    "shots/075-suggestions.png",
+    "shots/075-after-add.png"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "durationMs": 4277
+}

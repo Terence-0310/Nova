@@ -213,7 +213,39 @@ export function Month({ day, today, tasks, onPick, onOpen, onMoveDay }: {
           );
         })}
       </div>
+      {/* Màn hẹp chỉ có chỗ cho chấm màu: liệt kê việc của ngày đang chọn ngay dưới lưới để vẫn đọc được tên và giờ */}
+      <MonthDayAgenda day={day} tasks={tasks} onOpen={onOpen} />
     </div>
+  );
+}
+
+function MonthDayAgenda({ day, tasks, onOpen }: { day: string; tasks: PlannerTaskDto[]; onOpen: (t: PlannerTaskDto) => void }) {
+  const items = tasks
+    .filter((t) => t.scheduledStart && t.scheduledEnd && intervalOnDay({ start: t.scheduledStart, end: t.scheduledEnd }, day))
+    .sort((a, b) => a.scheduledStart!.localeCompare(b.scheduledStart!));
+  return (
+    <section className="border-t border-line p-3 sm:hidden" aria-label={`Việc ngày ${Number(day.slice(8))}/${Number(day.slice(5, 7))}`}>
+      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">
+        Ngày {Number(day.slice(8))}/{Number(day.slice(5, 7))} · {items.length} việc
+      </p>
+      {items.length === 0 ? (
+        <p className="text-sm text-muted">Chưa có việc nào. Chạm một ngày có chấm màu để xem.</p>
+      ) : (
+        <ul className="space-y-1">
+          {items.map((t) => (
+            <li key={t.id}>
+              <button type="button" onClick={() => onOpen(t)} className={cn("flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-surface-2", t.status === "DONE" && "line-through opacity-60")}>
+                <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", KIND_DOT[t.kind])} />
+                <span className="w-[92px] shrink-0 tabular-nums text-xs text-paragraph">
+                  {hm(t.scheduledStart!)}–{hm(t.scheduledEnd!)}
+                </span>
+                <span className="min-w-0 flex-1 truncate font-medium text-headline">{t.title}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -10,11 +10,12 @@ export default async function OnboardingPage() {
   const modules = await prisma.module.findMany({
     where: LISTED_MODULE,
     orderBy: { order: "asc" },
-    include: { chapters: { include: { lessons: { select: { estMinutes: true } } } } },
+    include: { chapters: { orderBy: { order: "asc" }, include: { lessons: { orderBy: { order: "asc" }, select: { estMinutes: true } } } } },
   });
   return (
     <OnboardingFlow
       initialName={user.name === "Bạn" ? "" : user.name}
+      firstLessonMinutes={Object.fromEntries(["FOUNDATION", "NOVA"].map((t) => [t, modules.find((m) => m.track === t)?.chapters[0]?.lessons[0]?.estMinutes ?? 10]))}
       modules={modules.map((m) => ({
         slug: m.slug,
         title: m.title,

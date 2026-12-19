@@ -30,8 +30,23 @@ export function usePlanner(initial: { tasks: PlannerTaskDto[]; projects: Planner
   const ref = useRef(tasks);
   ref.current = tasks;
   const queue = useRef(new Map<number, Promise<unknown>>());
+  // Phiên bản mới nhất máy chủ đã trả về, ghi NGAY (không chờ render): lần sửa xếp hàng kế tiếp đọc ở đây,
+  // nếu đọc từ state/ref sẽ gửi phiên bản cũ khi người dùng đổi trạng thái hai lần liên tiếp → 409 giả.
+  const versions = useRef(new Map<number, number>());
+  // Số lần sửa lạc quan đang chờ máy chủ: hiện “Đang lưu…” và cảnh báo khi đóng/tải lại trang lúc còn thay đổi chưa lưu
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!pending) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [pending]);
 
   const upsert = useCallback((list: PlannerTaskDto[]) => {
+    for (const t of list) if ((versions.current.get(t.id) ?? -1) < t.version) versions.current.set(t.id, t.version);
     setTasks((prev) => {
       const m = new Map(prev.map((t) => [t.id, t]));
       for (const t of list) m.set(t.id, t);
@@ -66,18 +81,21 @@ export function usePlanner(initial: { tasks: PlannerTaskDto[]; projects: Planner
     if (optimistic && before) upsert([{ ...before, ...optimistic }]);
     const run = async () => {
       const latest = ref.current.find((t) => t.id === id);
-      const r = await call<{ tasks: PlannerTaskDto[] }>(`/api/planner/tasks/${id}`, "PATCH", { ...patch, version: latest?.version ?? before?.version, scope });
+      const version = Math.max(versions.current.get(id) ?? -1, latest?.version ?? before?.version ?? -1);
+      const r = await call<{ tasks: PlannerTaskDto[] }>(`/api/planner/tasks/${id}`, "PATCH", { ...patch, version, scope });
       if (r.ok) upsert(r.data.tasks);
       else {
+        // Máy chủ từ chối → hoàn tác hiển thị lạc quan về đúng trạng thái máy chủ đang giữ
         const fresh = r.body.task as PlannerTaskDto | undefined;
         if (fresh) upsert([fresh]);
-        else if (before) upsert([before]);
+        else if (before) setTasks((prev) => prev.map((t) => (t.id === id ? before : t)));
         onError(r.error);
       }
       return r;
     };
     const prev = queue.current.get(id) ?? Promise.resolve();
-    const next = prev.then(run, run);
+    setPending((n) => n + 1);
+    const next = prev.then(run, run).finally(() => setPending((n) => n - 1));
     queue.current.set(id, next);
     return next;
   }, [upsert, onError]);
@@ -103,7 +121,7 @@ export function usePlanner(initial: { tasks: PlannerTaskDto[]; projects: Planner
     return r;
   }, [onError]);
 
-  return { tasks, projects, create, update, remove, refresh, saveProject, deleteProject, call };
+  return { tasks, projects, saving: pending > 0, create, update, remove, refresh, saveProject, deleteProject, call };
 }
 
 export { call };

@@ -30,7 +30,37 @@ const BUTTONS: { rating: Rating; label: string; hint: string; key: string; cls: 
   { rating: "EASY", label: "Dễ", hint: "nhớ ngay", key: "4", cls: "bg-reward text-reward-ink border-stroke hover:brightness-95" },
 ];
 
-export function ReviewSession({ cards: initial, dueTotal, mode }: { cards: Card[]; dueTotal: number; mode: string }) {
+/** Số liệu thật để chọn đúng lời nhắn khi không có thẻ để ôn (mỗi tài khoản một tình huống). */
+export interface ReviewContext {
+  /** Tổng số thẻ đã vào lịch ôn của tài khoản. */
+  totalCards: number;
+  /** Lượt ôn đã làm hôm nay (một thẻ có thể ôn nhiều lượt). */
+  reviewsToday: number;
+  /** Lần đến hạn gần nhất (ISO), null nếu chưa có thẻ. */
+  nextDueAt: string | null;
+}
+
+function emptyCopy(mode: string, ctx: ReviewContext): { icon: string; title: string; description: string } {
+  if (ctx.totalCards === 0)
+    return {
+      icon: "Layers",
+      title: "Bạn chưa có thẻ nhớ nào",
+      description: "Thẻ nhớ được tạo khi bạn học tới bước “Thẻ nhớ” của một bài. Học tiếp bài đang dở để có những thẻ đầu tiên.",
+    };
+  if (mode === "forgotten") return { icon: "ShieldCheck", title: "Chưa có thẻ nào bị quên", description: `Trong ${ctx.totalCards} thẻ, chưa thẻ nào bị chấm “Quên”.` };
+  const next = ctx.nextDueAt
+    ? new Date(ctx.nextDueAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+    : null;
+  if (ctx.reviewsToday > 0)
+    return {
+      icon: "CalendarCheck",
+      title: "Đã ôn hết thẻ đến hạn",
+      description: `Hôm nay bạn đã ôn ${ctx.reviewsToday} lượt.${next ? ` Thẻ kế tiếp đến hạn lúc ${next}.` : ""}`,
+    };
+  return { icon: "CalendarCheck", title: "Chưa có thẻ nào đến hạn", description: `Bạn có ${ctx.totalCards} thẻ.${next ? ` Thẻ kế tiếp đến hạn lúc ${next}.` : ""}` };
+}
+
+export function ReviewSession({ cards: initial, dueTotal, mode, context }: { cards: Card[]; dueTotal: number; mode: string; context: ReviewContext }) {
   const [queue, setQueue] = useState<Card[]>(initial);
   const [flipped, setFlipped] = useState(false);
   const [done, setDone] = useState(0);
@@ -82,15 +112,10 @@ export function ReviewSession({ cards: initial, dueTotal, mode }: { cards: Card[
     if (total > 0 && queue.length === 0) router.refresh();
   }, [queue.length, total, router]);
 
-  if (total === 0)
-    return (
-      <EmptyState
-        icon="CalendarCheck"
-        title={mode === "forgotten" ? "Chưa có thẻ nào bị quên" : "Không có thẻ nào đến hạn 🎉"}
-        description={mode === "forgotten" ? "Tuyệt — trí nhớ của bạn đang rất ổn." : "Bạn đã ôn đủ cho hôm nay. Học bài mới để có thêm flashcards nhé."}
-        action={<Link href="/resume" className={buttonVariants({})}>Học tiếp bài đang dở</Link>}
-      />
-    );
+  if (total === 0) {
+    const copy = emptyCopy(mode, context);
+    return <EmptyState icon={copy.icon} title={copy.title} description={copy.description} action={<Link href="/resume" className={buttonVariants({})}>Học tiếp bài đang dở</Link>} />;
+  }
 
   if (!card)
     return (

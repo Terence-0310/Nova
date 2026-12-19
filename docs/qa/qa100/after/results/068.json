@@ -1,0 +1,64 @@
+{
+  "id": "068",
+  "version": "feat/nova-learning-upgrade (sau khi sửa, 19/12/2026)",
+  "flow": "Ôn thẻ",
+  "viewport": "1366×768",
+  "expected": "Từ tài khoản chưa có thẻ, học đến bước thẻ nhớ. Ôn 1 trong 4 thẻ, tải lại còn 3 thẻ đến hạn.",
+  "input": {
+    "account": "qa100-068-…@nova.test"
+  },
+  "steps": [
+    "Tài khoản chưa có thẻ mở Ôn tập",
+    "Học bài đầu tới bước Thẻ nhớ",
+    "Mở Ôn tập: có 4 thẻ đến hạn, ôn 1 thẻ (Nhớ)",
+    "Tải lại"
+  ],
+  "checks": [
+    {
+      "name": "Không báo “đã ôn đủ” khi chưa có thẻ nào",
+      "ok": true
+    },
+    {
+      "name": "Nêu đúng: chưa có thẻ, thẻ có khi học tới bước Thẻ nhớ",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Ôn tập trống (1366px)",
+      "ok": true
+    },
+    {
+      "name": "Đến bước Thẻ nhớ",
+      "ok": true
+    },
+    {
+      "name": "4 thẻ đến hạn",
+      "ok": true
+    },
+    {
+      "name": "Lưu lượt ôn",
+      "ok": true
+    },
+    {
+      "name": "Còn 3 thẻ đến hạn",
+      "ok": true
+    },
+    {
+      "name": "Tách rõ: lượt ôn hôm nay 1, tổng 4 thẻ",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Ôn tập (1366px)",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/068-review-empty.png",
+    "shots/068-lesson-cards.png",
+    "shots/068-review-after.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 5585
+}

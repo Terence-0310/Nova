@@ -1,0 +1,69 @@
+{
+  "id": "097",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Dùng Kanban",
+  "viewport": "1280×720",
+  "expected": "Thêm thẻ, chuyển Cần làm → Đang làm → Xong. Mở lại và đối chiếu danh sách, thống kê.",
+  "input": {
+    "account": "qa100-097-…@nova.test",
+    "title": "Kanban 097"
+  },
+  "steps": [
+    "Mở Kanban trống → thêm nhanh thẻ",
+    "Chuyển sang Đang làm",
+    "Chuyển sang Xong",
+    "Tải lại và đối chiếu Danh sách, Thống kê"
+  ],
+  "checks": [
+    {
+      "name": "Trạng thái trống có một hành động tạo việc rõ ràng",
+      "ok": true
+    },
+    {
+      "name": "Thẻ nằm ở Cần làm",
+      "ok": true
+    },
+    {
+      "name": "Thẻ ở Đang làm",
+      "ok": true
+    },
+    {
+      "name": "Thẻ ở Xong",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Kanban (1280px)",
+      "ok": true
+    },
+    {
+      "name": "Sau tải lại thẻ vẫn ở Xong",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed | Locator: getByRole('region', { name: 'Xong' }).or(locator('section[aria-label=\"Xong\"]')).first().getByText('Kanban 097') | Expected: visible | Timeout: 15000ms"
+    },
+    {
+      "name": "Máy chủ: DONE và có thời điểm hoàn thành",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m | Expected: \u001b[32m\"DO\u001b[7mNE\u001b[27m\"\u001b[39m | Received: \u001b[31m\"DO\u001b[7mING\u001b[27m\"\u001b[39m"
+    },
+    {
+      "name": "Danh sách hiện việc đã xong",
+      "ok": true
+    },
+    {
+      "name": "Thống kê ghi nhận việc hoàn thành",
+      "ok": true
+    }
+  ],
+  "actual": "Sau tải lại thẻ vẫn ở Xong; Máy chủ: DONE và có thời điểm hoàn thành",
+  "status": "FAIL",
+  "blocked": null,
+  "shots": [
+    "shots/097-board-empty.png",
+    "shots/097-board-done.png",
+    "shots/097-stats.png"
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "durationMs": 17645
+}

@@ -1,0 +1,68 @@
+{
+  "id": "061",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Ôn thẻ",
+  "viewport": "320×568",
+  "expected": "Từ tài khoản chưa có thẻ, học đến bước thẻ nhớ. Ôn 1 trong 4 thẻ, tải lại còn 3 thẻ đến hạn.",
+  "input": {
+    "account": "qa100-061-…@nova.test"
+  },
+  "steps": [
+    "Tài khoản chưa có thẻ mở Ôn tập",
+    "Học bài đầu tới bước Thẻ nhớ",
+    "Mở Ôn tập: có 4 thẻ đến hạn, ôn 1 thẻ (Nhớ)",
+    "Tải lại"
+  ],
+  "checks": [
+    {
+      "name": "Không báo “đã ôn đủ” khi chưa có thẻ nào",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m | Expected pattern: not \u001b[32m/ôn đủ/i\u001b[39m | Received string:      \u001b[31m\"Ôn tập\u001b[39m | \u001b[31mĐến hạn(0)\u001b[39m"
+    },
+    {
+      "name": "Nêu đúng: chưa có thẻ, thẻ có khi học tới bước Thẻ nhớ",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed | Locator: getByText(/chưa có thẻ/i).first() | Expected: visible | Timeout: 15000ms"
+    },
+    {
+      "name": "Không tràn ngang ở Ôn tập trống (320px)",
+      "ok": false,
+      "detail": "trang rộng hơn màn hình 5px | \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m | Expected: <= \u001b[32m0\u001b[39m | Received:    \u001b[31m5\u001b[39m"
+    },
+    {
+      "name": "Đến bước Thẻ nhớ",
+      "ok": true
+    },
+    {
+      "name": "4 thẻ đến hạn",
+      "ok": true
+    },
+    {
+      "name": "Lưu lượt ôn",
+      "ok": true
+    },
+    {
+      "name": "Còn 3 thẻ đến hạn",
+      "ok": true
+    },
+    {
+      "name": "Tách rõ: lượt ôn hôm nay 1, tổng 4 thẻ",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở Ôn tập (320px)",
+      "ok": false,
+      "detail": "trang rộng hơn màn hình 4px | \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThanOrEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m | Expected: <= \u001b[32m0\u001b[39m | Received:    \u001b[31m4\u001b[39m"
+    }
+  ],
+  "actual": "Không báo “đã ôn đủ” khi chưa có thẻ nào; Nêu đúng: chưa có thẻ, thẻ có khi học tới bước Thẻ nhớ; Không tràn ngang ở Ôn tập trống (320px); Không tràn ngang ở Ôn tập (320px)",
+  "status": "FAIL",
+  "blocked": null,
+  "shots": [
+    "shots/061-review-empty.png",
+    "shots/061-lesson-cards.png",
+    "shots/061-review-after.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 25909
+}

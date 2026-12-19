@@ -6,12 +6,12 @@ Toàn bộ nội dung trước đây nằm rải rác ở 3 trang HTML (`Nova-Ac
 
 | Nội dung | Ở đâu trong app |
 |---|---|
-| 11 module lập trình nền tảng (27 bài), vào thẳng bài "Chương trình là gì?" | `/roadmap`, `/modules` |
+| 13 module lập trình nền tảng (33 bài, gồm "JavaScript thực hành – Tự làm lịch học" và 3 bài mẫu SQL · Git · Dart "Lịch học thực chiến"), vào thẳng bài "Chương trình là gì?" | `/roadmap`, `/modules` |
 | 30 bài đồ án Nova (7 module: nghiệp vụ, SQL, Docker/Flyway, DB chuyên sâu, Spring Boot, Flutter, triển khai) | `/modules` → "Nova 01…07" |
 | 15 bài Database Nova chuyên sâu L00–L14 (giữ nguyên định dạng HTML gốc) | `/modules` → "Nova DB" |
 | Lộ trình 11 chặng V00–V10: lab, boss cuối chặng, vấn đáp, XP và cấp độ, lịch theo số ngày | `/path` |
 
-Tổng cộng: 19 module, 72 bài, 11 chặng lộ trình, chia thành **2 lộ trình** (Nền tảng lập trình · Đồ án Nova) – người học chọn lộ trình khi bắt đầu và đổi bất cứ lúc nào. Ba file HTML gốc được giữ trong `legacy/` để đối chiếu; mỗi trang có thêm nút **⬇ Xuất tiến độ** để mang tiến độ cũ (localStorage) vào tài khoản qua trang `/import`.
+Tổng cộng: 21 module, 78 bài, 11 chặng lộ trình, chia thành **2 lộ trình** (Nền tảng lập trình · Đồ án Nova) – người học chọn lộ trình khi bắt đầu và đổi bất cứ lúc nào. Ba file HTML gốc được giữ trong `legacy/` để đối chiếu; mỗi trang có thêm nút **⬇ Xuất tiến độ** để mang tiến độ cũ (localStorage) vào tài khoản qua trang `/import`.
 
 Cách học được thiết kế quanh một vòng lặp rõ ràng (đoán trước → học bước nhỏ → thực hành → quiz có chấm → dạy lại → ôn ngắt quãng), giải thích ở `/method` kèm điểm thói quen cá nhân; trang Tổng quan gộp **lịch hôm nay** (việc đã xếp giờ, việc cần chú ý, thời gian rảnh còn lại, phút học thật so với mục tiêu) từ cùng dữ liệu với `/planner`.
 

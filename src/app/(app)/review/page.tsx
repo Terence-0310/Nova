@@ -54,16 +54,16 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
       <PageHeader
         title={sp.quick ? "5 thẻ nhanh" : mode === "forgotten" ? "Ôn lại phần đã quên" : "Ôn tập"}
         actions={
-          <nav aria-label="Chế độ ôn" className="flex w-full gap-1 rounded-xl bg-surface-2 p-1 sm:w-auto">
+          <nav aria-label="Chế độ ôn" className="grid w-full grid-cols-3 gap-1 rounded-xl bg-surface-2 p-1 sm:flex sm:w-auto">
             {modes.map((m) => (
               <Link
                 key={m.href}
                 href={m.href}
                 aria-current={m.on ? "page" : undefined}
-                className={cn("flex-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-center text-sm sm:px-3 font-semibold transition-colors sm:flex-none", m.on ? "bg-surface text-brand-ink shadow-[var(--shadow-card)]" : "text-muted hover:text-headline")}
+                className={cn("min-w-0 rounded-lg px-1.5 py-1.5 text-center text-[13px] font-semibold leading-tight transition-colors sm:px-3 sm:text-sm", m.on ? "bg-surface text-brand-ink shadow-[var(--shadow-card)]" : "text-muted hover:text-headline")}
               >
                 {m.label}
-                {m.count != null && <span className="ml-1 tabular-nums">({m.count})</span>}
+                {m.count != null && <span className="tabular-nums"> ({m.count})</span>}
               </Link>
             ))}
           </nav>
@@ -81,6 +81,11 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
               state: { ease: s.ease, intervalDays: s.intervalDays, repetitions: s.repetitions, lapses: s.lapses },
             }))}
             dueTotal={dueTotal}
+            context={{
+              totalCards: allStates.length,
+              reviewsToday: todayReviews,
+              nextDueAt: allStates.length ? new Date(Math.min(...allStates.map((s) => s.dueAt.getTime()))).toISOString() : null,
+            }}
           />
         </div>
         <aside className="space-y-4">
@@ -101,7 +106,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
               </div>
             </dl>
             <p className="mt-3 text-xs text-muted">
-              Tổng {allStates.length} thẻ. &ldquo;Nhớ chắc&rdquo; là thẻ đã nhớ đúng nhiều lần, lần ôn sau cách ≥ 7 ngày.
+              Tổng {allStates.length} thẻ. &ldquo;Đã ôn&rdquo; đếm số lượt chấm thẻ hôm nay (một thẻ có thể ôn nhiều lượt). &ldquo;Nhớ chắc&rdquo; là thẻ đã nhớ đúng nhiều lần, lần ôn sau cách ≥ 7 ngày.
             </p>
           </Card>
           <Card className="p-5">

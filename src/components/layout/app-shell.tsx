@@ -146,7 +146,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
         {/* Sidebar desktop (≥1024px): rail icon cố định 64px; rê chuột vào icon chỉ hiện tên, không bung thanh */}
         <aside
           data-chrome
-          className="fixed bottom-3 left-3 top-3 z-30 hidden w-16 overflow-hidden [contain:layout_paint] rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] lg:flex"
+          className="taskbar-tokens fixed bottom-3 left-3 top-3 z-30 hidden w-16 overflow-hidden [contain:layout_paint] rounded-[28px] border border-sidebar-item-border bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-card)] lg:flex"
         >
           <Sidebar items={PRIMARY_NAV} actions={actions} settings={SETTINGS_NAV} current={current} badges={badges} variant="rail" onSearch={search} onTip={showTip} profile={profile} />
         </aside>
@@ -158,7 +158,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
               data-nav-flyout
               role="group"
               aria-label={tip.label}
-              className="fixed z-50 min-w-[13rem] rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden"
+              className="taskbar-tokens fixed z-50 min-w-[13rem] rounded-2xl border border-line bg-surface p-1.5 shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden"
               style={{ top: tip.top, left: tip.left }}
               onMouseEnter={keepTip}
               onMouseLeave={() => showTip(null)}
@@ -188,7 +188,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
               </ul>
             </div>
           ) : (
-            <div role="tooltip" className="pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden" style={{ top: tip.top, left: tip.left }}>
+            <div role="tooltip" className="taskbar-tokens pointer-events-none fixed z-50 -translate-y-1/2 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-pop)] animate-fade-in max-lg:hidden" style={{ top: tip.top, left: tip.left }}>
               {tip.label}
             </div>
           ))}
@@ -197,7 +197,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
         {drawer && (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu điều hướng">
             <button type="button" aria-label="Đóng menu" tabIndex={-1} className="absolute inset-0 bg-primary/40 animate-fade-in" onClick={closeDrawer} />
-            <div ref={drawerRef} className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-float)] animate-drawer-in">
+            <div ref={drawerRef} className="taskbar-tokens absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-[linear-gradient(180deg,var(--sidebar-from),var(--sidebar-to))] shadow-[var(--shadow-float)] animate-drawer-in">
               <button type="button" onClick={closeDrawer} aria-label="Đóng menu" className="absolute right-3 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-sidebar-item text-headline hover:bg-surface">
                 <X className="h-5 w-5" aria-hidden />
               </button>
@@ -316,7 +316,7 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
         </div>
 
         {/* Thanh dưới di động: 4 đích chính + nút Menu mở drawer đầy đủ */}
-        <nav data-chrome className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden" aria-label="Điều hướng di động">
+        <nav data-chrome className="taskbar-tokens fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden" aria-label="Điều hướng di động">
           <ul className="grid grid-cols-5">
             {MOBILE_NAV.map((item) => {
               const active = mobileCurrent === item.href;

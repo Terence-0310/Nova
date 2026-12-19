@@ -4,12 +4,15 @@ import { webFundamentals, htmlCss, reactNext } from "./03-web";
 import { backend, sql, git } from "./04-backend-data";
 import { oop, problemSolving } from "./05-oop-ps";
 import { NOVA_MODULES } from "./nova";
+import { jsPractice } from "./06-js-practice";
+import { lichHocMau } from "./07-lich-hoc-mau";
 import type { ModuleContent } from "./types";
 
 /** Thứ tự module trong lộ trình. Thêm module mới: tạo file nội dung rồi thêm vào đây. */
 export const MODULES: ModuleContent[] = [
   programmingFundamentals,
   javascript,
+  jsPractice,
   typescript,
   webFundamentals,
   htmlCss,
@@ -19,6 +22,7 @@ export const MODULES: ModuleContent[] = [
   git,
   oop,
   problemSolving,
+  lichHocMau,
   ...NOVA_MODULES,
 ];
 

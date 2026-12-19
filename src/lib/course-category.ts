@@ -21,6 +21,8 @@ export const COURSE_CATEGORY: Readonly<Record<string, CourseCategory>> = {
   // Nền tảng
   "programming-fundamentals": "programming",
   "javascript-fundamentals": "programming",
+  "js-thuc-hanh-lich-hoc": "programming",
+  "lich-hoc-sql-git-offline": "programming",
   "typescript-basics": "programming",
   "web-fundamentals": "web",
   "html-css-basics": "web",

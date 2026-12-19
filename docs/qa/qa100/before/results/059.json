@@ -1,0 +1,78 @@
+{
+  "id": "059",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Học và thi lại",
+  "viewport": "1440×900",
+  "expected": "Thử sức sai rồi đúng. Nộp quiz 1/5 rồi 5/5. Kiểm tra 4 lỗi đã sửa, tiến độ, XP và bài tiếp.",
+  "input": {
+    "account": "qa100-059-…@nova.test"
+  },
+  "steps": [
+    "Mở bài đầu, làm phần Thử sức: chọn sai rồi chọn đúng",
+    "Làm quiz lần 1: chỉ câu 1 đúng → 1/5",
+    "Làm lại: đúng cả 5 câu → 5/5",
+    "Mở Sổ lỗi sai",
+    "Học tiếp từ Tổng quan"
+  ],
+  "checks": [
+    {
+      "name": "Bài có mục Thử sức",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed | Locator: getByTestId('try-it') | Expected: visible | Timeout: 5000ms"
+    },
+    {
+      "name": "Kết quả 1/5",
+      "ok": true
+    },
+    {
+      "name": "Khi chữa bài có hiện lại đoạn code của câu có code",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeGreaterThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m | Expected: > \u001b[32m0\u001b[39m | Received:   \u001b[31m0\u001b[39m"
+    },
+    {
+      "name": "Lời nhắn không nhắc “HOW”",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m | Expected pattern: not \u001b[32m/\\bHOW\\b/\u001b[39m | Received string:      \u001b[31m\"Về bài học\u001b[39m | \u001b[31mChương trình là gì? Input → Xử lý → Output\u001b[39m"
+    },
+    {
+      "name": "Không tràn ngang ở kết quả quiz (1440px)",
+      "ok": true
+    },
+    {
+      "name": "Kết quả 5/5",
+      "ok": true
+    },
+    {
+      "name": "Có 4 câu đã khắc phục",
+      "ok": true
+    },
+    {
+      "name": "Tab Cần ôn không báo “trống” như chưa từng sai mà nêu 4 câu đã sửa",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed | Locator: getByText(/khắc phục cả 4|đã sửa 4|4 câu đã khắc phục/i).first() | Expected: visible | Timeout: 15000ms"
+    },
+    {
+      "name": "Tiến độ: bài ở trạng thái Đã qua/Đã vững",
+      "ok": true
+    },
+    {
+      "name": "XP qua bài được ghi đúng một lần",
+      "ok": true
+    },
+    {
+      "name": "Học tiếp mở bài “Biến và kiểu dữ liệu”",
+      "ok": false,
+      "detail": "\u001b[2mexpect(\u001b[22m\u001b[31mpage\u001b[39m\u001b[2m).\u001b[22mtoHaveURL\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed | Expected pattern: \u001b[32m/\\/lessons\\/bien-va-kieu-du-lieu/\u001b[39m | Received string:  \u001b[31m\"http://localhost:3100/resume\"\u001b[39m | Timeout: 15000ms"
+    }
+  ],
+  "actual": "Bài có mục Thử sức; Khi chữa bài có hiện lại đoạn code của câu có code; Lời nhắn không nhắc “HOW”; Tab Cần ôn không báo “trống” như chưa từng sai mà nêu 4 câu đã sửa; Học tiếp mở bài “Biến và kiểu dữ liệu”",
+  "status": "FAIL",
+  "blocked": null,
+  "shots": [
+    "shots/059-quiz-1of5.png",
+    "shots/059-quiz-5of5.png",
+    "shots/059-mistakes.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 43575
+}

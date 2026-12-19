@@ -10,7 +10,12 @@ export const metadata = { title: "Khám phá khóa học" };
 
 export default async function ModulesPage() {
   const user = await getUser();
-  const [r, enrollments] = await Promise.all([getRoadmap(user.id), prisma.enrollment.findMany({ where: { userId: user.id }, select: { moduleId: true } })]);
+  const [r, enrollments, lessonTags] = await Promise.all([
+    getRoadmap(user.id),
+    prisma.enrollment.findMany({ where: { userId: user.id }, select: { moduleId: true } }),
+    prisma.lesson.findMany({ select: { slug: true, tags: true } }),
+  ]);
+  const tagsOf = new Map(lessonTags.map((l) => [l.slug, l.tags]));
   const enrolled = new Set(enrollments.map((e) => e.moduleId));
   const focus = parseJson<string[]>(user.focusAreas, []);
   // Thứ tự hiển thị trong từng lộ trình (Module 1, 2, …) — đúng với thứ tự học
@@ -30,6 +35,7 @@ export default async function ModulesPage() {
     inProgress: m.inProgress,
     prioritized: focus.includes(m.slug),
     enrolled: enrolled.has(m.id),
+    lessons: m.chapters.flatMap((c) => c.lessons.map((l) => ({ title: l.title, tags: tagsOf.get(l.slug) ?? "" }))),
   }));
   return (
     <div>

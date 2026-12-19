@@ -1,0 +1,71 @@
+{
+  "id": "023",
+  "version": "06ed685 (bản gốc, trước khi sửa)",
+  "flow": "Vừa học vừa làm",
+  "viewport": "390×844",
+  "expected": "Thêm việc từ Tổng quan. Đúng ngày, loại và giờ khi mở lại trong lịch.",
+  "input": {
+    "account": "qa100-023-…@nova.test",
+    "title": "Học nhóm SQL 023",
+    "kind": "Học tập",
+    "day": "2026-12-20",
+    "start": "19:05",
+    "end": "19:50"
+  },
+  "steps": [
+    "Tổng quan → Thêm việc",
+    "Nhập “Học nhóm SQL 023”, loại Học tập, ngày 2026-12-20, 19:05–19:50, Lưu",
+    "Mở lại lịch ngày 2026-12-20 sau khi tải lại, mở việc vừa tạo"
+  ],
+  "checks": [
+    {
+      "name": "Mở form Công việc mới",
+      "ok": true
+    },
+    {
+      "name": "Thời lượng hiện ngay 45 phút",
+      "ok": true
+    },
+    {
+      "name": "Không tràn ngang ở form công việc (390px)",
+      "ok": true
+    },
+    {
+      "name": "Lưu thành công, form đóng",
+      "ok": true
+    },
+    {
+      "name": "Việc hiện trên lịch ngày",
+      "ok": true
+    },
+    {
+      "name": "Đúng loại Học tập",
+      "ok": true
+    },
+    {
+      "name": "Đúng ngày",
+      "ok": true
+    },
+    {
+      "name": "Đúng giờ bắt đầu 19:05",
+      "ok": true
+    },
+    {
+      "name": "Đúng giờ kết thúc 19:50",
+      "ok": true
+    },
+    {
+      "name": "Dữ liệu máy chủ đúng (UTC 12:05–12:50)",
+      "ok": true
+    }
+  ],
+  "actual": "Đạt mọi điều kiện",
+  "status": "PASS",
+  "blocked": null,
+  "shots": [
+    "shots/023-editor.png",
+    "shots/023-planner-day.png"
+  ],
+  "consoleErrors": [],
+  "durationMs": 3473
+}

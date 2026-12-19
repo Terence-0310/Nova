@@ -32,6 +32,8 @@ export interface Draft {
   day: string;
   startTime: string;
   endTime: string;
+  /** Giờ kết thúc sớm hơn giờ bắt đầu chỉ hợp lệ khi người dùng xác nhận rõ là ngày hôm sau (không tự đoán). */
+  endsNextDay: boolean;
   startAt: string;
   endAt: string;
   dueAt: string;
@@ -47,7 +49,7 @@ export function blankDraft(day: string, startMinute = 9 * 60, length = 60): Draf
   const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   return {
     title: "", description: "", kind: "PERSONAL", priority: "MEDIUM", status: "TODO", studyType: null, projectId: null, lessonId: null,
-    timed: true, multiDay: false, day, startTime: hhmm(startMinute), endTime: hhmm(startMinute + length), startAt: "", endAt: "", dueAt: "",
+    timed: true, multiDay: false, day, startTime: hhmm(startMinute), endTime: hhmm(startMinute + length), endsNextDay: startMinute + length >= 24 * 60, startAt: "", endAt: "", dueAt: "",
     estimateMinutes: "", reminderMinutes: "", recurrence: "NONE", recurrenceUntil: shiftDay(day, 27), checklist: [], origin: "MANUAL",
   };
 }
@@ -59,7 +61,7 @@ export function draftOf(t: PlannerTaskDto, fallbackDay: string): Draft {
   return {
     ...blankDraft(s ? s.slice(0, 10) : fallbackDay),
     title: t.title, description: t.description, kind: t.kind, priority: t.priority, status: t.status, studyType: t.studyType, projectId: t.projectId, lessonId: t.lessonId,
-    timed: !!s, multiDay: multi, startTime: s ? s.slice(11) : "09:00", endTime: e ? e.slice(11) : "10:00", startAt: s, endAt: e,
+    timed: !!s, multiDay: multi, startTime: s ? s.slice(11) : "09:00", endTime: e ? e.slice(11) : "10:00", endsNextDay: !!(s && e && e.slice(0, 10) !== s.slice(0, 10)), startAt: s, endAt: e,
     dueAt: t.dueAt ? localDateTime(t.dueAt) : "", estimateMinutes: t.estimateMinutes?.toString() ?? "", reminderMinutes: t.reminderMinutes?.toString() ?? "",
     recurrence: t.recurrence, checklist: t.checklist.map(({ text, done }) => ({ text, done })), origin: t.origin,
   };
@@ -78,6 +80,7 @@ export function payloadOf(d: Draft, creating: boolean): { body: Record<string, u
     } else {
       const r = composeRange(d.day, d.startTime, d.endTime);
       if (!r) return { error: "Giờ bắt đầu và kết thúc phải khác nhau." };
+      if (r.nextDay && !d.endsNextDay) return { error: "Giờ kết thúc sớm hơn giờ bắt đầu. Nếu việc kéo qua nửa đêm, đánh dấu “Kết thúc vào hôm sau”." };
       scheduledStart = r.start;
       scheduledEnd = r.end;
     }
@@ -244,9 +247,25 @@ export function TaskEditor({
                 {multiSpan > 0 ? `Kéo dài ${formatSpan(multiSpan)}` : "Kết thúc phải sau bắt đầu."}
               </p>
             )}
-            {range && (
+            {range && range.nextDay && (
+              <label className="flex items-center gap-2 text-sm text-headline">
+                <input type="checkbox" checked={d.endsNextDay} onChange={(e) => set("endsNextDay", e.target.checked)} />
+                Kết thúc vào hôm sau ({Number(shiftDay(d.day, 1).slice(8))}/{Number(shiftDay(d.day, 1).slice(5, 7))})
+              </label>
+            )}
+            {range && (!range.nextDay || d.endsNextDay) && (
               <p className="text-xs text-muted" data-testid="range-hint">
                 {durationMinutes({ start: range.start + ":00+07:00", end: range.end + ":00+07:00" })} phút{range.nextDay && " · kết thúc ngày hôm sau"}
+              </p>
+            )}
+            {range && range.nextDay && !d.endsNextDay && (
+              <p className="text-xs font-semibold text-danger" data-testid="range-hint" role="alert">
+                Giờ kết thúc sớm hơn giờ bắt đầu. Đánh dấu ô trên nếu việc kéo qua nửa đêm.
+              </p>
+            )}
+            {d.timed && !d.multiDay && d.startTime === d.endTime && (
+              <p className="text-xs font-semibold text-danger" data-testid="range-hint" role="alert">
+                Thời lượng bằng 0: giờ kết thúc phải khác giờ bắt đầu.
               </p>
             )}
             {d.timed && foreignTz && <p className="text-xs text-peach-ink" data-testid="tz-hint">Giờ nhập và hiển thị theo giờ Việt Nam (UTC+7), khác múi giờ máy bạn.</p>}

@@ -47,10 +47,10 @@ export function scorePercent(correct: number, total: number): number {
   return Math.round((correct / total) * 100);
 }
 
-export function scoreMessage(score: number, passScore = 70): { title: string; body: string } {
+export function scoreMessage(score: number, passScore = 70, reviewStep = "Cách làm"): { title: string; body: string } {
   if (score === 100) return { title: "Tuyệt đối! 🎯", body: "Bạn nắm bài này rất chắc. Đây là chiến thắng đáng ghi nhận." };
   if (score >= 90) return { title: "Rất vững!", body: "Gần như hoàn hảo. Lướt lại câu sai là xong." };
   if (score >= passScore) return { title: "Qua bài rồi!", body: "Bạn đã hiểu phần trọng tâm. Các câu sai đã được lưu vào Sổ lỗi sai để ôn nhẹ sau." };
   if (score >= 40) return { title: "Sắp được rồi", body: "Bạn đã hiểu một phần. Đọc lại phần tóm tắt 2 phút rồi thử lại nhé — lần sau sẽ khác." };
-  return { title: "Không sao cả", body: "Sai là một phần của học. Xem giải thích từng câu, rồi quay lại phần HOW của bài — chỉ mất vài phút." };
+  return { title: "Không sao cả", body: `Sai là một phần của học. Xem giải thích từng câu, rồi đọc lại bước “${reviewStep}” của bài — chỉ mất vài phút.` };
 }
