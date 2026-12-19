@@ -75,17 +75,22 @@ services:
       - |
         set -o pipefail
         umask 077
+        # Khi Docker khởi động lại (restart: unless-stopped), container này có thể chạy trước khi db nhận kết nối
+        # (depends_on chỉ áp dụng lúc `compose up`). Nên luôn chờ db sẵn sàng, và nếu lỗi thì thử lại sau 5 phút
+        # thay vì đợi tới chu kỳ 24 giờ sau.
         while true; do
+          until pg_isready -h db -U nova -d nova_academy -q; do sleep 5; done
           f=/backups/nova-docker-$$(date +%Y%m%d-%H%M%S).dump.enc
           if pg_dump -h db -U nova -d nova_academy -Fc \
               | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -salt -pass env:BACKUP_PASSPHRASE -out "$$f.partial" \
             && mac=$$(openssl dgst -sha256 -hmac "$$BACKUP_PASSPHRASE" -r "$$f.partial" | cut -d' ' -f1) \
             && echo "$$mac" > "$$f.hmac" && mv "$$f.partial" "$$f"; then
             echo "backup ok (mã hóa): $$f"
+            sleep 86400
           else
-            echo "backup LỖI"
+            echo "backup LỖI, thử lại sau 5 phút"
+            sleep 300
           fi
-          sleep 86400
         done
 
   # Địa chỉ HTTPS công khai tạm thời qua Cloudflare (không cần tài khoản). Xem địa chỉ: npm run tunnel:url
