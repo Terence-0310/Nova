@@ -11,7 +11,7 @@ import { useToast } from "@/components/toast";
 import { api } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
-interface L { slug: string; title: string; module: string; section: number; maxSection: number; estMinutes: number; sectionLabel: string; sectionCount: number }
+interface L { slug: string; title: string; module: string; section: number; maxSection: number; estMinutes: number; sectionLabel: string; progress: number }
 
 export function FocusRoom({ lesson, pomodoro, breakMin, todayMinutes, goal }: { lesson: L | null; pomodoro: number; breakMin: number; todayMinutes: number; goal: number }) {
   const [phase, setPhase] = useState<"focus" | "break">("focus");
@@ -95,11 +95,13 @@ export function FocusRoom({ lesson, pomodoro, breakMin, todayMinutes, goal }: { 
         <Card className="border border-line p-5">
           <p className="text-xs font-bold uppercase tracking-wider text-muted">Bài bạn đang học</p>
           <div className="mt-2 flex flex-wrap items-center gap-4">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
               <p className="text-sm text-muted">{lesson.module}</p>
               <p className="font-display text-lg font-bold text-headline">{lesson.title}</p>
-              <p className="text-sm text-paragraph">Bước tiếp: <b>{lesson.sectionLabel}</b> ({lesson.section + 1}/{lesson.sectionCount})</p>
-              <Progress value={(lesson.maxSection / lesson.sectionCount) * 100} size="sm" className="mt-2 max-w-sm" />
+              <p className="text-sm text-paragraph">
+                Đang ở bước <b>{lesson.sectionLabel}</b> · đã xong {lesson.progress}%
+              </p>
+              <Progress value={lesson.progress} size="sm" className="mt-2 max-w-sm" label="Tiến độ bài đang học" />
             </div>
             <Link href={`/lessons/${lesson.slug}`} className={buttonVariants({})} onClick={() => localStorage.setItem("nova:focus", "1")}>
               Học trong chế độ tập trung <ArrowRight />

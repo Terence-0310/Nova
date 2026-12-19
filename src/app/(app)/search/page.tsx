@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
-import { normalizeText, snippetAround } from "@/lib/utils";
+import { htmlToText, normalizeText, snippetAround } from "@/lib/utils";
 
 export const metadata = { title: "Tìm kiếm" };
 
@@ -37,12 +37,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     ]);
     modules = M.filter((m) => has(m.title, m.description));
     units = K.filter((k) => has(k.titleVi, k.termEn, k.definitionVi)).map((k) => ({ kuId: k.kuId, title: k.titleVi, term: k.termEn, definition: k.definitionVi, lessonSlug: k.lessonLinks[0]?.lessonSlug ?? null }));
-    lessons = L.filter((l) => has(l.title, l.tags, l.keyPoints, l.summary, l.why, l.what, l.how, l.chapter.module.title)).map((l) => ({
-      slug: l.slug,
-      title: l.title,
-      module: l.chapter.module.title,
-      text: snippetAround([l.summary, l.what, l.how, l.why].find((t) => normalizeText(t).includes(nq)) ?? l.summary, q),
-    }));
+    // Bài dạng HTML (Database Nova): tìm và trích trên chữ thuần, không khớp nhầm vào thẻ/thuộc tính, không lộ mã HTML
+    lessons = L.map((l) => {
+      const txt = (s: string) => (l.format === "html" ? htmlToText(s) : s);
+      return { l, body: [l.summary, l.what, l.how, l.why].map(txt) };
+    })
+      .filter(({ l, body }) => has(l.title, l.tags, l.keyPoints, ...body, l.chapter.module.title))
+      .map(({ l, body }) => ({
+        slug: l.slug,
+        title: l.title,
+        module: l.chapter.module.title,
+        text: snippetAround(body.find((t) => normalizeText(t).includes(nq)) ?? body[0], q),
+      }));
     notes = N.filter((n) => has(n.title, n.content));
     cards = C.filter((c) => has(c.front, c.back)).map((c) => ({ id: c.id, front: c.front, back: c.back, lesson: c.lesson?.title ?? null }));
     resources = R.filter((r) => has(r.title, r.description, r.tags, r.url));

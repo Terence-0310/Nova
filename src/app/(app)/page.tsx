@@ -4,7 +4,7 @@ import { ArrowRight, Award, CalendarDays, Check, Clock, Play, Sparkles, Star, Za
 import { getUser } from "@/features/user";
 import { getDashboardData } from "@/features/stats";
 import { getRewardSummary } from "@/features/rewards";
-import { SECTION_COUNT } from "@/features/progress";
+import { stepLabel, stepProgress } from "@/lib/lesson-steps";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { buttonVariants } from "@/components/ui/button";
@@ -86,11 +86,11 @@ export default async function DashboardPage() {
                     </span>
                     {next.status !== "NOT_STARTED" && (
                       <span className="tabular-nums">
-                        Phần {Math.min(next.currentSection + 1, SECTION_COUNT)}/{SECTION_COUNT}
+                        Đang ở bước {stepLabel(next.currentSection)} · đã xong {stepProgress(next.maxSection)}%
                       </span>
                     )}
                   </p>
-                  {next.status !== "NOT_STARTED" && <Progress value={(next.maxSection / SECTION_COUNT) * 100} className="mt-4 max-w-md bg-surface/70" label="Tiến độ bài" />}
+                  {next.status !== "NOT_STARTED" && <Progress value={stepProgress(next.maxSection)} className="mt-4 max-w-md bg-surface/70" label="Tiến độ bài" />}
                   <div className="mt-6 flex flex-wrap gap-3">
                     <Link href="/resume" className={buttonVariants({ size: "lg" })}>
                       {next.status === "NOT_STARTED" ? "Bắt đầu học" : "Tiếp tục học"} <ArrowRight aria-hidden />

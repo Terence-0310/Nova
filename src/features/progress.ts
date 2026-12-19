@@ -4,18 +4,8 @@ import { LISTED_MODULE, TRACKS, inTrack, normalizeTrack, type ActiveTrack, type 
 import { deriveStatus, isDone, percent, pickNextLesson, type LessonStatus } from "@/lib/progress-logic";
 import { syncRewards } from "./rewards";
 
-export const LESSON_SECTIONS = [
-  { key: "intro", label: "Mục tiêu" },
-  { key: "why", label: "WHY" },
-  { key: "what", label: "WHAT" },
-  { key: "how", label: "HOW" },
-  { key: "visual", label: "Ví dụ trực quan" },
-  { key: "real", label: "Ví dụ thực tế" },
-  { key: "summary", label: "Tóm tắt" },
-  { key: "flashcards", label: "Flashcards" },
-  { key: "quiz", label: "Kiểm tra" },
-] as const;
-export const SECTION_COUNT = LESSON_SECTIONS.length;
+export { LESSON_SECTIONS, SECTION_COUNT } from "@/lib/lesson-steps";
+import { SECTION_COUNT } from "@/lib/lesson-steps";
 
 export interface RoadmapLesson {
   id: number;

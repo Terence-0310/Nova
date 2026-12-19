@@ -83,7 +83,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
       {/* Notification center */}
-      <div className="order-2 lg:order-1">
+      <div className="order-1">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex gap-1">
             <Button size="sm" variant={filter === "all" ? "secondary" : "ghost"} onClick={() => setFilter("all")}>Tất cả ({items.length})</Button>
@@ -123,7 +123,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
       </div>
 
       {/* Reminder settings */}
-      <div className="order-1 space-y-4 lg:order-2">
+      <div className="order-2 space-y-4">
         <Card>
           <CardHeader>
             <div>

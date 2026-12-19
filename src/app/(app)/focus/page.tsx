@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
-import { getResumeTarget, LESSON_SECTIONS, SECTION_COUNT } from "@/features/progress";
+import { getResumeTarget } from "@/features/progress";
+import { stepLabel, stepProgress } from "@/lib/lesson-steps";
 import { dayKey } from "@/lib/dates";
 import { FocusRoom } from "./focus-room";
 
@@ -18,7 +19,7 @@ export default async function FocusPage({ searchParams }: { searchParams: Promis
   const today = await prisma.streakRecord.findUnique({ where: { userId_date: { userId: user.id, date: dayKey() } } });
   return (
     <FocusRoom
-      lesson={lesson ? { ...lesson, sectionLabel: LESSON_SECTIONS[Math.min(lesson.section, SECTION_COUNT - 1)].label, sectionCount: SECTION_COUNT } : null}
+      lesson={lesson ? { ...lesson, sectionLabel: stepLabel(lesson.section), progress: stepProgress(lesson.maxSection) } : null}
       pomodoro={user.settings.pomodoroMinutes}
       breakMin={user.settings.breakMinutes}
       todayMinutes={today?.minutes ?? 0}

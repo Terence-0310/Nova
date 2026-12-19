@@ -12,28 +12,14 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/components/toast";
 import { useFocusMode } from "@/components/layout/app-shell";
 import { STATUS_META, type LessonStatus } from "@/lib/progress-logic";
+import { LESSON_SECTIONS } from "@/lib/lesson-steps";
 import { FlipCard } from "./flip-card";
 import { QuizRunner, type ClientQuestion } from "./quiz-runner";
 import { NotesPanel, type NoteItem } from "./notes-panel";
 import type { LessonReference } from "@/features/knowledge";
 import { useClockSeconds, useStudyTimer, type StudyClock } from "./use-study-timer";
 
-/**
- * Chỉ số bước (0–8) là khóa lưu tiến độ trong DB (currentSection/maxSection) — không đổi thứ tự hay số lượng.
- * Bước 0 ("intro") không còn là một màn riêng: mục tiêu bài hiện gọn ngay đầu bước nội dung đầu tiên,
- * để người học mở bài là vào thẳng kiến thức.
- */
-const SECTIONS = [
-  { key: "intro", label: "Mục tiêu", hint: "Bài này giúp bạn điều gì" },
-  { key: "why", label: "Để làm gì", hint: "Học cái này để làm gì" },
-  { key: "what", label: "Là gì", hint: "Bản chất là gì" },
-  { key: "how", label: "Cách làm", hint: "Hoạt động thế nào" },
-  { key: "visual", label: "Hình dung", hint: "Nhìn bằng hình" },
-  { key: "real", label: "Ví dụ thật", hint: "Gặp ở đâu ngoài đời" },
-  { key: "summary", label: "Tóm tắt", hint: "Chốt lại và tự kiểm tra" },
-  { key: "flashcards", label: "Thẻ nhớ", hint: "Tự gợi nhớ" },
-  { key: "quiz", label: "Kiểm tra", hint: "Chấm điểm thật" },
-] as const;
+const SECTIONS = LESSON_SECTIONS;
 
 type SectionKey = (typeof SECTIONS)[number]["key"];
 type SectionMeta = { label: string; hint: string; title: string };

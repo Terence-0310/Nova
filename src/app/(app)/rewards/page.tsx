@@ -96,43 +96,8 @@ export default async function RewardsPage() {
         </Card>
       </div>
 
-      {/* Đổi Nova Stars */}
-      <section aria-labelledby="shop-h" className="rise" style={order(3)}>
-        <h2 id="shop-h" className="mb-3 font-display text-lg font-bold text-headline">
-          Đổi Nova Stars
-        </h2>
-        <Card className="overflow-hidden" data-testid="shield-offer">
-          <div className="grid gap-5 p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:p-6">
-            <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand text-brand-ink shadow-[var(--shadow-card)]">
-              <ShieldCheck className="h-8 w-8" aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display text-lg font-bold text-headline">Khiên chuỗi</p>
-                <span className="inline-flex items-center gap-1 rounded-full bg-reward-soft px-2.5 py-0.5 text-xs font-bold text-reward-text">
-                  <Star className="h-3.5 w-3.5 fill-reward" aria-hidden /> {SHIELD_PRICE_STARS}
-                </span>
-              </div>
-              <ul className="mt-2 space-y-1 text-sm text-paragraph">
-                <li>Mỗi khiên giữ chuỗi qua <b className="text-headline">1 ngày</b> lỡ học.</li>
-                <li>Dùng khi bạn <b className="text-headline">quay lại học</b> và đủ khiên cho mọi ngày đã lỡ.</li>
-                <li>Giữ tối đa {SHIELD_MAX_OWNED} khiên cùng lúc.</li>
-              </ul>
-              <div className="mt-4">
-                <BuyShieldButton stars={r.stars} owned={shields.owned} />
-              </div>
-            </div>
-          </div>
-          {shields.used.length > 0 && (
-            <div className="border-t border-line bg-surface-2/60 px-5 py-3 text-xs text-paragraph sm:px-6">
-              Khiên đã giữ chuỗi cho ngày: {shields.used.slice(-6).map(dm).join(", ")}
-              {shields.used.length > 6 ? ` và ${shields.used.length - 6} ngày trước đó` : ""}
-            </div>
-          )}
-        </Card>
-      </section>
-
-      <div className="rise grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" style={order(4)}>
+      {/* Việc làm được ngay (nhiệm vụ) đứng trước; đổi sao bên cạnh — không còn khối khiên trải hết bề ngang */}
+      <div className="rise grid gap-4 lg:grid-cols-2" style={order(3)}>
         <Card>
           <CardHeader>
             <div>
@@ -157,7 +122,74 @@ export default async function RewardsPage() {
             ))}
           </CardContent>
         </Card>
+        <section aria-labelledby="shop-h">
+          <Card className="h-full overflow-hidden" data-testid="shield-offer">
+            <h2 id="shop-h" className="px-5 pt-5 font-display text-base font-semibold text-headline">
+              Đổi Nova Stars
+            </h2>
+            <div className="grid gap-5 p-5 sm:grid-cols-[auto_minmax(0,1fr)]">
+              <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand text-brand-ink shadow-[var(--shadow-card)]">
+                <ShieldCheck className="h-8 w-8" aria-hidden />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-display text-lg font-bold text-headline">Khiên chuỗi</p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-reward-soft px-2.5 py-0.5 text-xs font-bold text-reward-text">
+                    <Star className="h-3.5 w-3.5 fill-reward" aria-hidden /> {SHIELD_PRICE_STARS}
+                  </span>
+                </div>
+                <ul className="mt-2 space-y-1 text-sm text-paragraph">
+                  <li>Mỗi khiên giữ chuỗi qua <b className="text-headline">1 ngày</b> lỡ học.</li>
+                  <li>Dùng khi bạn <b className="text-headline">quay lại học</b> và đủ khiên cho mọi ngày đã lỡ.</li>
+                  <li>Giữ tối đa {SHIELD_MAX_OWNED} khiên cùng lúc.</li>
+                </ul>
+                <div className="mt-4">
+                  <BuyShieldButton stars={r.stars} owned={shields.owned} />
+                </div>
+              </div>
+            </div>
+            {shields.used.length > 0 && (
+              <div className="border-t border-line bg-surface-2/60 px-5 py-3 text-xs text-paragraph sm:px-6">
+                Khiên đã giữ chuỗi cho ngày: {shields.used.slice(-6).map(dm).join(", ")}
+                {shields.used.length > 6 ? ` và ${shields.used.length - 6} ngày trước đó` : ""}
+              </div>
+            )}
+          </Card>
+        </section>
+      </div>
 
+      <div className="rise grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" style={order(4)}>
+        <Card>
+          <CardHeader>
+            <div>
+              <CardTitle>Lịch sử gần đây</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {r.recent.length === 0 ? (
+              <EmptyState icon="Gift" title="Chưa có phần thưởng nào" className="py-6" />
+            ) : (
+              <ul className="divide-y divide-line" data-testid="reward-history">
+                {r.recent.map((e) => (
+                  <li key={e.id} className="flex items-center gap-3 py-2.5 text-sm">
+                    {/* Di động: tên phần thưởng xuống dòng thay vì bị cắt; thời gian nằm dưới tên */}
+                    <span className="min-w-0 flex-1 text-headline sm:truncate">
+                      {e.label}
+                      <span className="block text-xs text-muted sm:hidden">{formatRelative(e.createdAt)}</span>
+                    </span>
+                    {e.xp > 0 && <span className="shrink-0 font-semibold text-brand-ink">+{e.xp} XP</span>}
+                    {e.stars !== 0 && (
+                      <span className={cn("shrink-0 font-semibold tabular-nums", e.stars > 0 ? "text-reward-text" : "text-paragraph")}>
+                        {e.stars > 0 ? `+${e.stars}` : `−${-e.stars}`} sao
+                      </span>
+                    )}
+                    <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{formatRelative(e.createdAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <div>
@@ -186,38 +218,6 @@ export default async function RewardsPage() {
           </CardContent>
         </Card>
       </div>
-
-      <Card className="rise" style={order(5)}>
-        <CardHeader>
-          <div>
-            <CardTitle>Lịch sử gần đây</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {r.recent.length === 0 ? (
-            <EmptyState icon="Gift" title="Chưa có phần thưởng nào" className="py-6" />
-          ) : (
-            <ul className="divide-y divide-line" data-testid="reward-history">
-              {r.recent.map((e) => (
-                <li key={e.id} className="flex items-center gap-3 py-2.5 text-sm">
-                  {/* Di động: tên phần thưởng xuống dòng thay vì bị cắt; thời gian nằm dưới tên */}
-                  <span className="min-w-0 flex-1 text-headline sm:truncate">
-                    {e.label}
-                    <span className="block text-xs text-muted sm:hidden">{formatRelative(e.createdAt)}</span>
-                  </span>
-                  {e.xp > 0 && <span className="shrink-0 font-semibold text-brand-ink">+{e.xp} XP</span>}
-                  {e.stars !== 0 && (
-                    <span className={cn("shrink-0 font-semibold tabular-nums", e.stars > 0 ? "text-reward-text" : "text-paragraph")}>
-                      {e.stars > 0 ? `+${e.stars}` : `−${-e.stars}`} sao
-                    </span>
-                  )}
-                  <span className="hidden w-24 shrink-0 text-right text-xs text-muted sm:block">{formatRelative(e.createdAt)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
     </div>
   );
 }

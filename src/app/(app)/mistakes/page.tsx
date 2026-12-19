@@ -71,8 +71,9 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
         <div className="space-y-5">
           {[...groups.values()].map((g) => (
             <Card key={g.lesson.slug} className="overflow-hidden">
-              <div className="flex flex-wrap items-center gap-3 border-b border-line bg-secondary/40 px-5 py-4">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-secondary/40 px-5 py-4">
+                {/* Tên bài chiếm trọn một hàng trên màn hẹp, nút xuống hàng dưới (không bóp tên còn một chữ mỗi dòng) */}
+                <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                   <p className="text-xs text-muted">{g.lesson.chapter.module.title}</p>
                   <p className="font-display font-semibold text-headline">{g.lesson.title}</p>
                 </div>
@@ -92,7 +93,7 @@ export default async function MistakesPage({ searchParams }: { searchParams: Pro
                 {g.items.map((m) => (
                   <li key={m.id} className="px-5 py-4">
                     <div className="flex flex-wrap items-start gap-2">
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
                         <div className="mb-1 flex flex-wrap gap-1.5">
                           <Badge tone="mint">{QUESTION_TYPE_LABEL[m.question.type as QuestionType]}</Badge>
                           <Badge tone="outline">{m.topic}</Badge>

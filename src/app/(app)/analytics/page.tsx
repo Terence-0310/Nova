@@ -53,19 +53,6 @@ export default async function AnalyticsPage() {
         ))}
       </div>
 
-      <Card data-testid="analytics-plan">
-        <CardHeader>
-          <div>
-            <CardTitle>Kế hoạch và thực tế · 7 ngày qua</CardTitle>
-            <CardDescription>Dự kiến lấy từ Lịch & công việc; thực tế là phút học thật. <Link href="/planner?view=stats" className="font-semibold text-brand-ink hover:underline">Xem chi tiết</Link></CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <PlanVsActualSummary data={plan} overdue={planStats.overdue} onTimeRate={planStats.onTimeRate} />
-          <PlanVsActualChart data={plan} goalMinutes={s.dailyGoalMinutes} />
-        </CardContent>
-      </Card>
-
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
@@ -112,6 +99,20 @@ export default async function AnalyticsPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Kế hoạch (Lịch & công việc) đứng sau số liệu học thật: người chưa dùng lịch không thấy một khối toàn số 0 ngay đầu trang */}
+      <Card data-testid="analytics-plan">
+        <CardHeader>
+          <div>
+            <CardTitle>Kế hoạch và thực tế · 7 ngày qua</CardTitle>
+            <CardDescription>Dự kiến lấy từ Lịch & công việc; thực tế là phút học thật. <Link href="/planner?view=stats" className="font-semibold text-brand-ink hover:underline">Xem chi tiết</Link></CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <PlanVsActualSummary data={plan} overdue={planStats.overdue} onTimeRate={planStats.onTimeRate} />
+          <PlanVsActualChart data={plan} goalMinutes={s.dailyGoalMinutes} />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
