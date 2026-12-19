@@ -20,9 +20,9 @@ export function addMonths({ year, month }: YearMonth, delta: number): YearMonth 
 }
 
 export function monthCells({ year, month }: YearMonth): (string | null)[] {
-  const first = new Date(year, month, 1);
-  const days = new Date(year, month + 1, 0).getDate();
-  const lead = (first.getDay() + 6) % 7; // CN=0 → 6, T2=1 → 0
+  // Phép tính lịch thuần trên UTC: không phụ thuộc múi giờ máy
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const lead = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7; // CN=0 → 6, T2=1 → 0
   const cells: (string | null)[] = Array.from({ length: lead }, () => null);
   for (let d = 1; d <= days; d++) cells.push(`${year}-${pad(month + 1)}-${pad(d)}`);
   while (cells.length % 7) cells.push(null);

@@ -8,6 +8,7 @@
  *
  *  ease luôn nằm trong [1.3, 3.0]. Interval tối đa 365 ngày.
  */
+import { addDays, startOfDay } from "./dates";
 
 export type Rating = "AGAIN" | "HARD" | "GOOD" | "EASY";
 export const RATINGS: Rating[] = ["AGAIN", "HARD", "GOOD", "EASY"];
@@ -60,9 +61,8 @@ export function schedule(state: SrsState, rating: Rating, now: Date = new Date()
   }
 
   intervalDays = Math.min(MAX_INTERVAL, intervalDays);
-  const due = new Date(now);
-  due.setDate(due.getDate() + intervalDays);
-  due.setHours(4, 0, 0, 0); // đến hạn từ 4h sáng ngày đó
+  // Đến hạn từ 4h sáng (giờ Việt Nam) của ngày thứ `intervalDays` kể từ hôm nay
+  const due = new Date(addDays(startOfDay(now), intervalDays).getTime() + 4 * 3_600_000);
 
   return { ease, intervalDays, repetitions, lapses, dueAt: due };
 }

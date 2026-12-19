@@ -27,7 +27,7 @@ function primaryAction(n: JourneyNode): { label: string; href: string } | null {
   }
 }
 
-function Body({ node, onClose, titleId }: { node: JourneyNode; onClose: () => void; titleId: string }) {
+function Body({ node, onClose, titleId }: { node: JourneyNode; onClose?: () => void; titleId: string }) {
   const I = nodeIcon(node);
   const s = STATE_STYLE[node.state];
   const l = node.lesson;
@@ -46,9 +46,11 @@ function Body({ node, onClose, titleId }: { node: JourneyNode; onClose: () => vo
             {node.title}
           </h3>
         </div>
+        {onClose && (
         <button type="button" onClick={onClose} aria-label="Đóng chi tiết" className="-mr-1 -mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-headline">
           <X className="h-5 w-5" aria-hidden />
         </button>
+        )}
       </div>
 
       {l ? (
@@ -113,14 +115,14 @@ function Body({ node, onClose, titleId }: { node: JourneyNode; onClose: () => vo
             </p>
           )}
 
-          <div className="flex flex-col gap-2 sm:flex-row lg:flex-col xl:flex-row">
+          <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
             {action && (
-              <Link href={action.href} className={cn(buttonVariants({ variant: node.state === "LOCKED" ? "outline" : "primary" }), "flex-1")}>
+              <Link href={action.href} className={cn(buttonVariants({ variant: node.state === "LOCKED" ? "outline" : "primary" }), "sm:flex-1 lg:flex-none")}>
                 {action.label} <ArrowRight aria-hidden />
               </Link>
             )}
             {l.hasQuiz && node.state !== "LOCKED" && (
-              <Link href={`/quiz/${l.slug}`} className={cn(buttonVariants({ variant: "secondary" }), "flex-1")}>
+              <Link href={`/quiz/${l.slug}`} className={cn(buttonVariants({ variant: "secondary" }), "sm:flex-1 lg:flex-none")}>
                 Làm bài kiểm tra
               </Link>
             )}
@@ -152,7 +154,7 @@ function Body({ node, onClose, titleId }: { node: JourneyNode; onClose: () => vo
  * Chi tiết nút: panel bên phải (desktop, ≥1024px) hoặc bottom sheet (di động).
  * Bottom sheet: Esc để đóng, khóa cuộn nền, trả focus về nút đã mở.
  */
-export function NodeDetailPanel({ node, onClose, desktop }: { node: JourneyNode | null; onClose: () => void; desktop: boolean }) {
+export function NodeDetailPanel({ node, fallback, onClose, desktop }: { node: JourneyNode | null; fallback?: JourneyNode | null; onClose: () => void; desktop: boolean }) {
   const sheet = useRef<HTMLDivElement>(null);
   const titleId = "journey-node-title";
 
@@ -176,6 +178,9 @@ export function NodeDetailPanel({ node, onClose, desktop }: { node: JourneyNode 
       <aside aria-labelledby={node ? titleId : undefined} aria-live="polite" className="sticky top-24 rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-[var(--shadow-card)]">
         {node ? (
           <Body node={node} onClose={onClose} titleId={titleId} />
+        ) : fallback ? (
+          // Chưa chọn chặng: hiện sẵn chặng đang học để thấy ngay điều kiện mở khóa và bước kế tiếp
+          <Body node={fallback} titleId={titleId} />
         ) : (
           <div className="py-6 text-center text-sm text-muted">
             <p className="font-semibold text-headline">Chọn một chặng trên bản đồ</p>

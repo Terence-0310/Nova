@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ExternalLink, Plus, Trash2, X } from "lucide-react";
+import { ChevronDown, ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { TimeInput } from "@/components/ui/time-input";
@@ -14,6 +14,7 @@ import {
   shiftDay, statusLabel, studyHref, studyTypeLabel, type ChecklistItem, type Kind, type LessonChoice, type PlannerProjectDto, type PlannerTaskDto,
   type Priority, type Recurrence, type Status, type StudyType,
 } from "@/lib/planner";
+import { APP_TZ_OFFSET_MIN } from "@/lib/dates";
 
 export interface Draft {
   title: string;
@@ -94,6 +95,25 @@ export function payloadOf(d: Draft, creating: boolean): { body: Record<string, u
 
 const REMINDERS = [["", "Không nhắc"], ["0", "Đúng giờ"], ["5", "Trước 5 phút"], ["10", "Trước 10 phút"], ["15", "Trước 15 phút"], ["30", "Trước 30 phút"], ["60", "Trước 1 giờ"], ["1440", "Trước 1 ngày"]] as const;
 
+/** Có giá trị nào ở phần nâng cao khác mặc định không (để mở sẵn khi sửa). */
+export function hasAdvanced(d: Draft): boolean {
+  return d.priority !== "MEDIUM" || d.status !== "TODO" || d.projectId !== null || !!d.dueAt || !!d.estimateMinutes || !!d.reminderMinutes || d.checklist.length > 0 || !!d.description.trim() || d.recurrence !== "NONE";
+}
+
+/** Tóm tắt phần nâng cao khi đang thu gọn — người dùng vẫn thấy đã đặt gì. */
+function advancedSummary(d: Draft, projects: PlannerProjectDto[]): string {
+  const parts = [
+    d.priority !== "MEDIUM" && `Ưu tiên ${priorityLabel[d.priority].toLowerCase()}`,
+    d.status !== "TODO" && statusLabel[d.status],
+    d.projectId !== null && projects.find((p) => p.id === d.projectId)?.name,
+    d.dueAt && `Hạn ${d.dueAt.slice(8, 10)}/${d.dueAt.slice(5, 7)} ${d.dueAt.slice(11)}`,
+    d.reminderMinutes && REMINDERS.find(([v]) => v === d.reminderMinutes)?.[1],
+    d.recurrence !== "NONE" && recurrenceLabel[d.recurrence],
+    d.checklist.length > 0 && `${d.checklist.length} việc con`,
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : "Ưu tiên, hạn chót, nhắc nhở, lặp lại, dự án, việc con, ghi chú";
+}
+
 export function TaskEditor({
   task, initial, projects, lessons, onClose, onSave, onDelete,
 }: {
@@ -111,6 +131,8 @@ export function TaskEditor({
   const [future, setFuture] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [newItem, setNewItem] = useState("");
+  const [advanced, setAdvanced] = useState(() => hasAdvanced(initial));
+  const [foreignTz, setForeignTz] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
 
@@ -119,6 +141,8 @@ export function TaskEditor({
     panel.current?.querySelector<HTMLInputElement>("input[name=title]")?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
+    // Giờ luôn là giờ Việt Nam; nếu máy đang ở múi giờ khác thì nói rõ để không nhầm.
+    setForeignTz(new Date().getTimezoneOffset() !== -APP_TZ_OFFSET_MIN);
     return () => {
       window.removeEventListener("keydown", onKey);
       prev?.focus?.();
@@ -129,6 +153,7 @@ export function TaskEditor({
   const multiSpan = d.timed && d.multiDay && d.startAt && d.endAt ? durationMinutes({ start: d.startAt + ":00+07:00", end: d.endAt + ":00+07:00" }) : null;
   const href = task ? studyHref(task) : null;
   const series = !!task?.seriesId;
+  const lesson = d.lessonId !== null ? lessons.find((l) => l.id === d.lessonId) : undefined;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -150,7 +175,7 @@ export function TaskEditor({
         <form onSubmit={submit} className="space-y-4">
           <div>
             <Label htmlFor="pt-title">Tên</Label>
-            <Input id="pt-title" name="title" value={d.title} maxLength={200} required onChange={(e) => set("title", e.target.value)} />
+            <Input id="pt-title" name="title" value={d.title} maxLength={200} required placeholder="Việc gì cần làm?" onChange={(e) => set("title", e.target.value)} />
           </div>
 
           <div role="radiogroup" aria-label="Loại" className="flex gap-1 rounded-xl bg-surface-2 p-1">
@@ -180,9 +205,12 @@ export function TaskEditor({
                     setD((x) => ({ ...x, lessonId: id, title: x.title || (l?.title ?? ""), estimateMinutes: x.estimateMinutes || (l ? String(l.minutes) : "") }));
                   }}>
                     <option value="">Không chọn</option>
-                    {lessons.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
+                    {lessons.map((l) => <option key={l.id} value={l.id}>{l.title}{l.done ? " · đã học" : l.ready === false ? " · chưa đủ điều kiện" : ""}</option>)}
                   </Select>
                 </div>
+              )}
+              {lesson && lesson.ready === false && !lesson.done && (
+                <p className="text-xs text-peach-ink sm:col-span-2" role="note">Bài này chưa đủ điều kiện tiên quyết. Bạn vẫn xếp lịch được, nhưng nên học bài nền trước.</p>
               )}
             </div>
           )}
@@ -193,6 +221,7 @@ export function TaskEditor({
               <label className="flex items-center gap-2"><input type="checkbox" checked={d.timed} onChange={(e) => set("timed", e.target.checked)} /> Xếp giờ</label>
               {d.timed && <label className="flex items-center gap-2"><input type="checkbox" checked={d.multiDay} onChange={(e) => setD((x) => ({ ...x, multiDay: e.target.checked, startAt: x.startAt || `${x.day}T${x.startTime}`, endAt: x.endAt || `${x.day}T${x.endTime}` }))} /> Nhiều ngày</label>}
             </div>
+            {!d.timed && <p className="text-xs text-muted">Việc chưa có giờ nằm ở Danh sách và Kanban. Smart Planner có thể gợi ý giờ cho việc có hạn chót.</p>}
             {d.timed && !d.multiDay && (
               <div className="grid grid-cols-[1.4fr_1fr_1fr] gap-2">
                 <div><Label htmlFor="pt-day">Ngày</Label><Input id="pt-day" type="date" value={d.day} required onChange={(e) => set("day", e.target.value)} /></div>
@@ -216,79 +245,94 @@ export function TaskEditor({
                 {durationMinutes({ start: range.start + ":00+07:00", end: range.end + ":00+07:00" })} phút{range.nextDay && " · kết thúc ngày hôm sau"}
               </p>
             )}
-            {d.timed && (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div>
-                  <Label htmlFor="pt-rem">Nhắc nhở</Label>
-                  <Select id="pt-rem" value={d.reminderMinutes} onChange={(e) => set("reminderMinutes", e.target.value)}>
-                    {REMINDERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </Select>
-                </div>
-                {!task && (
-                  <div>
-                    <Label htmlFor="pt-rec">Lặp lại</Label>
-                    <Select id="pt-rec" value={d.recurrence} onChange={(e) => set("recurrence", e.target.value as Recurrence)}>
-                      {RECURRENCES.map((r) => <option key={r} value={r}>{recurrenceLabel[r]}</option>)}
-                    </Select>
-                  </div>
-                )}
-                {!task && d.recurrence !== "NONE" && (
-                  <div><Label htmlFor="pt-until">Lặp đến ngày</Label><Input id="pt-until" type="date" value={d.recurrenceUntil} required onChange={(e) => set("recurrenceUntil", e.target.value)} /></div>
-                )}
-              </div>
-            )}
+            {d.timed && foreignTz && <p className="text-xs text-peach-ink" data-testid="tz-hint">Giờ nhập và hiển thị theo giờ Việt Nam (UTC+7), khác múi giờ máy bạn.</p>}
           </fieldset>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div>
-              <Label htmlFor="pt-pri">Ưu tiên</Label>
-              <Select id="pt-pri" value={d.priority} onChange={(e) => set("priority", e.target.value as Priority)}>
-                {PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabel[p]}</option>)}
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="pt-status">Trạng thái</Label>
-              <Select id="pt-status" value={d.status} onChange={(e) => set("status", e.target.value as Status)}>
-                {STATUSES.map((s) => <option key={s} value={s}>{statusLabel[s]}</option>)}
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="pt-proj">Dự án</Label>
-              <Select id="pt-proj" value={d.projectId ?? ""} onChange={(e) => set("projectId", e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Không</option>
-                {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-              </Select>
-            </div>
-          </div>
+          <div className="rounded-xl border border-line">
+            <button type="button" aria-expanded={advanced} aria-controls="pt-advanced" onClick={() => setAdvanced((v) => !v)}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left hover:bg-surface-2">
+              <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted transition-transform", advanced && "rotate-180")} aria-hidden />
+              <span className="text-sm font-semibold text-headline">Tùy chọn nâng cao</span>
+              {!advanced && <span className="min-w-0 flex-1 truncate text-right text-xs text-muted">{advancedSummary(d, projects)}</span>}
+            </button>
+            {advanced && (
+              <div id="pt-advanced" className="space-y-4 border-t border-line p-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div>
+                    <Label htmlFor="pt-pri">Ưu tiên</Label>
+                    <Select id="pt-pri" value={d.priority} onChange={(e) => set("priority", e.target.value as Priority)}>
+                      {PRIORITIES.map((p) => <option key={p} value={p}>{priorityLabel[p]}</option>)}
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="pt-status">Trạng thái</Label>
+                    <Select id="pt-status" value={d.status} onChange={(e) => set("status", e.target.value as Status)}>
+                      {STATUSES.map((s) => <option key={s} value={s}>{statusLabel[s]}</option>)}
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="pt-proj">Dự án</Label>
+                    <Select id="pt-proj" value={d.projectId ?? ""} onChange={(e) => set("projectId", e.target.value ? Number(e.target.value) : null)}>
+                      <option value="">Không</option>
+                      {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                    </Select>
+                  </div>
+                </div>
 
-          <div className="grid gap-3 sm:grid-cols-[1.7fr_1fr]">
-            <div><Label htmlFor="pt-due">Hạn chót</Label><DateTimeInput id="pt-due" label="Hạn chót" value={d.dueAt} defaultTime="23:59" onChange={(v) => set("dueAt", v)} /></div>
-            <div><Label htmlFor="pt-est">Dự kiến (phút)</Label><Input id="pt-est" type="number" min={1} max={1440} step={1} inputMode="numeric" value={d.estimateMinutes} onChange={(e) => set("estimateMinutes", e.target.value)} /></div>
-          </div>
+                <div className="grid gap-3 sm:grid-cols-[1.7fr_1fr]">
+                  <div><Label htmlFor="pt-due">Hạn chót</Label><DateTimeInput id="pt-due" label="Hạn chót" value={d.dueAt} defaultTime="23:59" onChange={(v) => set("dueAt", v)} /></div>
+                  <div><Label htmlFor="pt-est">Dự kiến (phút)</Label><Input id="pt-est" type="number" min={1} max={1440} step={1} inputMode="numeric" value={d.estimateMinutes} onChange={(e) => set("estimateMinutes", e.target.value)} /></div>
+                </div>
 
-          <div>
-            <Label>Việc con</Label>
-            <ul className="space-y-1.5" aria-label="Việc con">
-              {d.checklist.map((c, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <input type="checkbox" checked={c.done} aria-label={`Xong: ${c.text}`} onChange={(e) => set("checklist", d.checklist.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)))} />
-                  <Input value={c.text} maxLength={200} aria-label={`Việc con ${i + 1}`} className="h-8" onChange={(e) => set("checklist", d.checklist.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
-                  <Button type="button" variant="ghost" size="sm" aria-label={`Xóa việc con ${i + 1}`} onClick={() => set("checklist", d.checklist.filter((_, j) => j !== i))}><X /></Button>
-                </li>
-              ))}
-            </ul>
-            {d.checklist.length < 50 && (
-              <div className="mt-1.5 flex gap-2">
-                <Input value={newItem} maxLength={200} placeholder="Thêm việc con" aria-label="Thêm việc con" className="h-8"
-                  onChange={(e) => setNewItem(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (newItem.trim()) { set("checklist", [...d.checklist, { text: newItem.trim(), done: false }]); setNewItem(""); } } }} />
-                <Button type="button" variant="outline" size="sm" aria-label="Thêm" onClick={() => { if (newItem.trim()) { set("checklist", [...d.checklist, { text: newItem.trim(), done: false }]); setNewItem(""); } }}><Plus /></Button>
+                {d.timed && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div>
+                      <Label htmlFor="pt-rem">Nhắc nhở</Label>
+                      <Select id="pt-rem" value={d.reminderMinutes} onChange={(e) => set("reminderMinutes", e.target.value)}>
+                        {REMINDERS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                      </Select>
+                    </div>
+                    {!task && (
+                      <div>
+                        <Label htmlFor="pt-rec">Lặp lại</Label>
+                        <Select id="pt-rec" value={d.recurrence} onChange={(e) => set("recurrence", e.target.value as Recurrence)}>
+                          {RECURRENCES.map((r) => <option key={r} value={r}>{recurrenceLabel[r]}</option>)}
+                        </Select>
+                      </div>
+                    )}
+                    {!task && d.recurrence !== "NONE" && (
+                      <div><Label htmlFor="pt-until">Lặp đến ngày</Label><Input id="pt-until" type="date" value={d.recurrenceUntil} required onChange={(e) => set("recurrenceUntil", e.target.value)} /></div>
+                    )}
+                  </div>
+                )}
+
+                <div>
+                  <Label>Việc con</Label>
+                  <ul className="space-y-1.5" aria-label="Việc con">
+                    {d.checklist.map((c, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        <input type="checkbox" checked={c.done} aria-label={`Xong: ${c.text}`} onChange={(e) => set("checklist", d.checklist.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)))} />
+                        <Input value={c.text} maxLength={200} aria-label={`Việc con ${i + 1}`} className="h-8" onChange={(e) => set("checklist", d.checklist.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))} />
+                        <Button type="button" variant="ghost" size="sm" aria-label={`Xóa việc con ${i + 1}`} onClick={() => set("checklist", d.checklist.filter((_, j) => j !== i))}><X /></Button>
+                      </li>
+                    ))}
+                  </ul>
+                  {d.checklist.length < 50 && (
+                    <div className="mt-1.5 flex gap-2">
+                      <Input value={newItem} maxLength={200} placeholder="Thêm việc con" aria-label="Thêm việc con" className="h-8"
+                        onChange={(e) => setNewItem(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (newItem.trim()) { set("checklist", [...d.checklist, { text: newItem.trim(), done: false }]); setNewItem(""); } } }} />
+                      <Button type="button" variant="outline" size="sm" aria-label="Thêm" onClick={() => { if (newItem.trim()) { set("checklist", [...d.checklist, { text: newItem.trim(), done: false }]); setNewItem(""); } }}><Plus /></Button>
+                    </div>
+                  )}
+                </div>
+
+                <div><Label htmlFor="pt-desc">Ghi chú</Label><Textarea id="pt-desc" rows={2} maxLength={2000} value={d.description} onChange={(e) => set("description", e.target.value)} /></div>
               </div>
             )}
           </div>
 
-          <div><Label htmlFor="pt-desc">Ghi chú</Label><Textarea id="pt-desc" rows={2} maxLength={2000} value={d.description} onChange={(e) => set("description", e.target.value)} /></div>
-
+          {d.kind === "STUDY" && d.status === "DONE" && <p className="text-xs text-muted">Đánh dấu xong chỉ áp dụng cho việc trên lịch. Tiến độ bài học chỉ tính khi bạn học và làm quiz trong bài.</p>}
           {series && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={future} onChange={(e) => setFuture(e.target.checked)} /> Áp dụng cho các lần lặp sau</label>}
           {error && <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>}
 

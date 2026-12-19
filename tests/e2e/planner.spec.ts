@@ -144,10 +144,16 @@ test.describe("API Lịch & công việc", () => {
     expect([after.xp, after.stars, after.events]).toEqual([before.xp, before.stars, before.events]);
     expect(e2eSql(`select count(*) from "LessonProgress" lp join "User" u on u.id = lp."userId" where u.email = '${email}'`)).toBe(progressBefore);
 
+    // Bài duy nhất đủ điều kiện của người mới đã được xếp ở trên, nên Smart Planner không còn bài nào để gợi ý
+    // (bài chưa đủ điều kiện tiên quyết không được gợi ý). Thêm một việc có hạn chót để luôn có gợi ý xếp giờ.
+    await first(r, { title: "Nộp bài tập", scheduledStart: "", scheduledEnd: "", dueAt: `${vnDay(1)}T20:00` });
     const count = async () => (await (await r.get("/api/planner/tasks")).json()).tasks.length;
     const n = await count();
     const sug = await (await r.get(`/api/planner/suggestions?day=${vnDay(1)}&from=07:00&to=22:30`)).json();
     expect(sug.suggestions.length).toBeGreaterThan(0);
+    expect(sug.suggestions.some((s: { title: string }) => s.title === "Nộp bài tập")).toBe(true);
+    const lockedIds = e2eSql(`select distinct "lessonId" from "LessonPrerequisite"`).split("\n").map(Number);
+    for (const s of sug.suggestions as { lessonId: number | null }[]) if (s.lessonId) expect(lockedIds).not.toContain(s.lessonId);
     expect(await count()).toBe(n);
     expect((await r.get(`/api/planner/suggestions?day=2031-13-01`)).status()).toBe(400);
   });
@@ -266,6 +272,9 @@ test.describe("Giao diện Lịch & công việc", () => {
     await dlg.getByLabel("Kết thúc – giờ").fill("06:30");
     await expect(dlg.getByTestId("range-hint")).toHaveText("Kéo dài 1 ngày 8 giờ 15 phút");
 
+    // Hạn chót nằm trong "Tùy chọn nâng cao" (form tạo nhanh chỉ hiện trường cần thiết)
+    await expect(dlg.getByLabel("Hạn chót", { exact: true })).toBeHidden();
+    await dlg.getByRole("button", { name: /Tùy chọn nâng cao/ }).click();
     // Hạn chót: chọn ngày thì giờ mặc định 23:59; sửa giờ; có nút xóa
     await dlg.getByLabel("Hạn chót", { exact: true }).fill(after(3));
     await expect(dlg.getByLabel("Hạn chót – giờ")).toHaveValue("23:59");
@@ -282,6 +291,8 @@ test.describe("Giao diện Lịch & công việc", () => {
 
     await page.goto(`/planner?view=day&day=${day}&task=${saved.id}`);
     const edit = page.getByRole("dialog");
+    // Việc đã có hạn chót → phần nâng cao tự mở khi sửa
+    await expect(edit.getByRole("button", { name: /Tùy chọn nâng cao/ })).toHaveAttribute("aria-expanded", "true");
     await expect(edit.getByLabel("Nhiều ngày")).toBeChecked();
     await expect(edit.getByLabel("Kết thúc – giờ")).toHaveValue("06:30");
     await expect(edit.getByLabel("Hạn chót – giờ")).toHaveValue("17:00");

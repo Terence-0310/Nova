@@ -5,6 +5,7 @@ import { api } from "@/lib/api-client";
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { formatDateTime } from "@/lib/dates";
 
 type Counts = { UNIT: number; ASSESSMENT: number; EXERCISE: number; total: number };
 export type BulkPreview = {
@@ -51,7 +52,7 @@ export function BulkReview({ preview }: { preview: BulkPreview }) {
     <Card className="mb-5 p-5" data-testid="bulk-review">
       <h2 className="font-display text-lg font-bold text-headline">Duyệt hàng loạt theo báo cáo kiểm chứng</h2>
       <p className="mt-1 text-sm text-paragraph">
-        Báo cáo <code>{v.report}</code> (dataset {v.datasetVersion}, {new Date(v.verifiedAt).toLocaleString("vi-VN")}) do <b>AI agent</b> kiểm chứng:
+        Báo cáo <code>{v.report}</code> (dataset {v.datasetVersion}, {formatDateTime(v.verifiedAt)}) do <b>AI agent</b> kiểm chứng:
         đối chiếu trích đoạn tài liệu gốc, test chạy thật và đáp án. Đây không phải duyệt chuyên môn của con người — quyết định bạn bấm ở đây được ghi tên bạn.
         Chỉ những mục có nội dung <b>đúng y như lúc kiểm chứng</b> mới được duyệt hàng loạt.
       </p>

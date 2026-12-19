@@ -45,15 +45,16 @@ test("dashboard hiển thị tiến độ và nút tiếp tục học", async ({
 test("resume mở đúng bài và lưu bước học sau khi tải lại", async ({ page }) => {
   await page.goto("/resume");
   await expect(page).toHaveURL(/\/lessons\/ham-function/);
-  await expect(page.getByText(/Bước 4\/9/)).toBeVisible();
+  // Bài mở thẳng vào nội dung (không còn màn "Mục tiêu" riêng) → 8 bước; bài demo đang ở bước "Cách làm"
+  await expect(page.getByText(/Bước 3\/8/)).toBeVisible();
   // đồng hồ học bắt đầu chạy = React đã hydrate xong
   await expect(page.getByTitle("Thời gian học thật trong phiên này")).not.toHaveText(/0:00/);
   const saved = page.waitForResponse((r) => r.url().includes("/progress") && r.request().method() === "POST" && (r.request().postData() ?? "").includes('"section"'));
   await page.getByRole("button", { name: /Hiểu rồi, tiếp tục/ }).click();
-  await expect(page.getByText(/Bước 5\/9/)).toBeVisible();
+  await expect(page.getByText(/Bước 4\/8/)).toBeVisible();
   expect((await saved).ok()).toBe(true);
   await page.reload();
-  await expect(page.getByText(/Bước 5\/9/)).toBeVisible();
+  await expect(page.getByText(/Bước 4\/8/)).toBeVisible();
 });
 
 test("làm quiz: chấm điểm thật, câu sai vào Sổ lỗi sai", async ({ page }) => {
@@ -74,13 +75,15 @@ test("làm quiz: chấm điểm thật, câu sai vào Sổ lỗi sai", async ({ 
   await expect(page.getByText("Hàm (function) – đóng gói hành động").first()).toBeVisible();
 });
 
-test("ôn flashcard: lật thẻ và chấm Good", async ({ page }) => {
+test("ôn flashcard: lật thẻ, chấm \"Nhớ\" (nhãn tiếng Việt kèm thời gian ôn lại)", async ({ page }) => {
   await page.goto("/review?limit=5");
   await page.waitForLoadState("networkidle"); // chờ hydrate trên dev server
   const counter = page.getByText(/^0\/\d+$/);
   await expect(counter).toBeVisible();
   await page.getByRole("button", { name: /Hiện đáp án/ }).click();
-  await page.getByRole("button", { name: /^Good/ }).click();
+  const good = page.getByRole("button", { name: /^Nhớ/ });
+  await expect(good).toContainText(/ôn lại sau \d+ (phút|ngày|tháng)/);
+  await good.click();
   await expect(page.getByText(/^1\/\d+$/)).toBeVisible();
 });
 
@@ -121,6 +124,32 @@ test("bắt đầu lại → onboarding → vào dashboard", async ({ page }) =>
   await expect(page).toHaveURL("http://localhost:3100/");
   await expect(page.getByText(/Tester/).first()).toBeVisible();
   await expect(page.getByRole("link", { name: /Bắt đầu học/ })).toBeVisible();
+});
+
+test("người mới vào thẳng bài lập trình đầu tiên: không có bài phân tích 'vì sao mất gốc', bài mở ngay vào nội dung", async ({ page }) => {
+  // IP thử nghiệm riêng (RFC 5737): giới hạn 5 lượt đăng ký/giờ/IP không ăn vào lượt của các test khác
+  const ip = `203.0.113.${1 + Math.floor(Math.random() * 250)}`;
+  const reg = await page.request.post("/api/auth/register", { data: { name: "Mới", email: `e2e-first-${Date.now()}@nova.test`, password: "matkhau123" }, headers: { "x-forwarded-for": ip } });
+  expect(reg.ok()).toBe(true);
+  expect((await page.request.post("/api/onboarding", { data: { name: "Mới", level: "ZERO" } })).ok()).toBe(true);
+
+  // Bài kế tiếp là "Chương trình là gì?" và đủ điều kiện ngay (không còn bài tiên quyết)
+  await page.goto("/resume");
+  await expect(page).toHaveURL(/\/lessons\/chuong-trinh-la-gi/);
+  await expect(page.getByRole("heading", { level: 1, name: /Chương trình là gì/ })).toBeVisible();
+  // Mở ra là bước nội dung 1/8, mục tiêu bài nằm gọn trong bước này; không có màn "Mục tiêu" và không có "Nên xem trước"
+  await expect(page.getByText(/Bước 1\/8/)).toBeVisible();
+  await expect(page.getByText("Học xong bài này, bạn sẽ")).toBeVisible();
+  await expect(page.getByText(/Nên xem trước/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Bước \d+: Mục tiêu/ })).toHaveCount(0);
+
+  // Module "Tư duy học lập trình lại từ đầu" không còn ở danh mục, tìm kiếm hay hành trình
+  await page.goto("/modules");
+  await expect(page.locator("article[data-course]").first()).toBeVisible();
+  await expect(page.getByText("Tư duy học lập trình lại từ đầu")).toHaveCount(0);
+  await expect(page.locator('article[data-course="programming-fundamentals"]')).toContainText("Module 1");
+  await page.goto("/search?q=tu%20duy%20hoc%20lai");
+  await expect(page.getByText("Tư duy học lập trình lại từ đầu")).toHaveCount(0);
 });
 
 test("đăng ký tài khoản mới: dữ liệu tách biệt hoàn toàn với tài khoản khác", async ({ page }) => {
@@ -232,7 +261,7 @@ test("nhập tiến độ cũ từ localStorage: xem trước rồi gộp vào t
   expect(junk.status()).toBe(422);
 });
 
-test("chọn lộ trình, kế hoạch 7 ngày và trang phương pháp", async ({ page }) => {
+test("chọn lộ trình, lịch tháng trên Tổng quan và trang phương pháp", async ({ page }) => {
   await login(page);
   await page.request.patch("/api/settings", { data: { activeTrack: "NOVA" } });
   await page.goto("/roadmap");

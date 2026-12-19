@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/db";
-import { addDays, dayKey } from "@/lib/dates";
+import { addDays, dayKey, startOfDay } from "@/lib/dates";
 import { evaluateHabits } from "@/lib/method";
 
 /** Chỉ số tuân thủ phương pháp học của một người dùng. */
 export async function getMethodReport(userId: number) {
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const today = startOfDay(now);
   const from28 = dayKey(addDays(today, -27));
   const [settings, records, quizzes7, overdueCards, totalCards, mistakesTotal, mistakesResolved, teachNotes14] = await Promise.all([
     prisma.userSettings.findUnique({ where: { userId }, select: { weeklyGoalDays: true, dailyGoalMinutes: true } }),

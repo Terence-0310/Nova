@@ -22,11 +22,12 @@ interface Card {
   state: SrsState;
 }
 
-const BUTTONS: { rating: Rating; label: string; key: string; cls: string }[] = [
-  { rating: "AGAIN", label: "Again", key: "1", cls: "bg-danger-soft text-danger border-danger/40 hover:bg-danger hover:text-white" },
-  { rating: "HARD", label: "Hard", key: "2", cls: "bg-peach-soft text-peach-ink border-peach-ink/30 hover:bg-peach" },
-  { rating: "GOOD", label: "Good", key: "3", cls: "bg-secondary text-headline border-tertiary hover:bg-tertiary" },
-  { rating: "EASY", label: "Easy", key: "4", cls: "bg-reward text-reward-ink border-stroke hover:brightness-95" },
+/** Nhãn tiếng Việt kèm mô tả ngắn ngay trên nút: người học không phải nhớ quy ước Again/Hard/Good/Easy. */
+const BUTTONS: { rating: Rating; label: string; hint: string; key: string; cls: string }[] = [
+  { rating: "AGAIN", label: "Quên", hint: "không nhớ ra", key: "1", cls: "bg-danger-soft text-danger border-danger/40 hover:bg-danger hover:text-white" },
+  { rating: "HARD", label: "Khó", hint: "nhớ chật vật", key: "2", cls: "bg-peach-soft text-peach-ink border-peach-ink/30 hover:bg-peach" },
+  { rating: "GOOD", label: "Nhớ", hint: "nghĩ một chút", key: "3", cls: "bg-secondary text-headline border-tertiary hover:bg-tertiary" },
+  { rating: "EASY", label: "Dễ", hint: "nhớ ngay", key: "4", cls: "bg-reward text-reward-ink border-stroke hover:brightness-95" },
 ];
 
 export function ReviewSession({ cards: initial, dueTotal, mode }: { cards: Card[]; dueTotal: number; mode: string }) {
@@ -121,43 +122,48 @@ export function ReviewSession({ cards: initial, dueTotal, mode }: { cards: Card[
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-3 flex items-center gap-3">
         <Progress value={(done / total) * 100} className="flex-1" label="Tiến độ phiên ôn" />
-        <span className="text-sm font-semibold text-headline">
+        <span className="text-sm font-semibold tabular-nums text-headline">
           {done}/{total}
         </span>
       </div>
       {card.lesson && (
-        <p className="mb-2 text-sm text-muted">
-          Từ bài:{" "}
-          <Link href={`/lessons/${card.lesson.slug}`} className="underline">
+        <p className="mb-2 truncate text-sm text-muted">
+          Từ bài{" "}
+          <Link href={`/lessons/${card.lesson.slug}`} className="font-medium text-paragraph underline underline-offset-2 hover:text-headline">
             {card.lesson.title}
           </Link>
         </p>
       )}
       <FlipCard key={card.id + "-" + queue.length} front={card.front} back={card.back} flipped={flipped} onFlip={() => setFlipped((f) => !f)} minH="min-h-64" />
 
-      <div className="mt-5">
+      <div className="mt-4">
         {!flipped ? (
           <Button size="lg" className="w-full" onClick={() => setFlipped(true)}>
             <Eye /> Hiện đáp án <span className="hidden text-xs opacity-70 sm:inline">(Space)</span>
           </Button>
         ) : (
-          <div className="animate-slide-up grid grid-cols-4 gap-2">
-            {BUTTONS.map((b) => (
-              <button
-                key={b.rating}
-                disabled={busy}
-                onClick={() => rate(b.rating)}
-                className={cn("flex flex-col items-center rounded-xl border-2 px-2 py-2.5 font-semibold transition-colors disabled:opacity-60", b.cls)}
-              >
-                <span>{b.label}</span>
-                <span className="text-[11px] font-medium opacity-80">{previewLabel(card.state, b.rating)}</span>
-              </button>
-            ))}
-          </div>
+          <>
+            <p className="mb-2 text-center text-sm font-semibold text-headline">Bạn nhớ thẻ này thế nào?</p>
+            <div className="animate-slide-up grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Chấm mức nhớ">
+              {BUTTONS.map((b) => (
+                <button
+                  key={b.rating}
+                  disabled={busy}
+                  onClick={() => rate(b.rating)}
+                  aria-keyshortcuts={b.key}
+                  className={cn("flex flex-col items-center rounded-xl border-2 px-2 py-2.5 transition-colors disabled:opacity-60", b.cls)}
+                >
+                  <span className="font-semibold">{b.label}</span>
+                  <span className="text-[11px] font-medium opacity-80">{b.hint}</span>
+                  <span className="mt-1 rounded-full bg-surface/70 px-2 text-[11px] font-semibold tabular-nums">ôn lại sau {previewLabel(card.state, b.rating)}</span>
+                </button>
+              ))}
+            </div>
+          </>
         )}
-        <p className="mt-3 text-center text-xs text-muted">Phím tắt: Space để lật · 1 Again · 2 Hard · 3 Good · 4 Easy</p>
+        <p className="mt-3 hidden text-center text-xs text-muted sm:block">Phím tắt: Space lật thẻ · 1 Quên · 2 Khó · 3 Nhớ · 4 Dễ</p>
       </div>
     </div>
   );

@@ -172,7 +172,7 @@ export function JourneyMap({ modules, currentLessonId, sectionCount, selectable 
             <JourneyPath nodes={journey.nodes} selectedKey={selected} onSelect={setSelected} registerNode={registerNode} maxColumns={maxColumns} />
             <JourneyLegend className="mt-2 border-t border-line pt-4" />
           </div>
-          <NodeDetailPanel node={selectedNode} onClose={close} desktop={desktop && detail === "side"} />
+          <NodeDetailPanel node={selectedNode} fallback={journey.nodes[currentNodeIndex(journey.nodes)] ?? null} onClose={close} desktop={desktop && detail === "side"} />
         </div>
       )}
     </div>

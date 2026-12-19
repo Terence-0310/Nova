@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { ReviewStatusBadge, TestBadge } from "../status-badge";
 import { ReviewActions } from "./review-actions";
 import type { KnowledgeUnit as KU, Assessment } from "../../../../../../knowledge/lib/schema";
+import { formatDateTime } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ kuId: string }> };
@@ -102,7 +103,7 @@ export default async function UnitDetail({ params }: Props) {
                 <div className="mb-1 flex items-center gap-2"><span className="font-semibold text-headline">{e.title_vi}</span>{e.engine && <Badge tone="outline">{e.engine}</Badge>}{r ? <TestBadge result={r.result} /> : <TestBadge result="NOT_TESTED" />}</div>
                 <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-headline/5 p-3 text-xs"><code>{e.code}</code></pre>
                 <p className="mt-2 text-sm">{e.explanation_vi}</p>
-                {r && <p className="mt-1 text-xs text-muted">{r.testCaseId} · {r.engine} {r.engineVersion} · {r.ranAt.toLocaleString("vi-VN")}</p>}
+                {r && <p className="mt-1 text-xs text-muted">{r.testCaseId} · {r.engine} {r.engineVersion} · {formatDateTime(r.ranAt)}</p>}
               </Card>
             );
           })}
@@ -129,7 +130,7 @@ export default async function UnitDetail({ params }: Props) {
         <Card className="space-y-3 p-4">
           {canReview ? <ReviewActions kuId={unit.kuId} status={unit.reviewStatus} /> : <p className="text-sm text-muted">Bạn chỉ có quyền xem; việc kiểm duyệt cần quyền “{PERMISSIONS["knowledge.review"]}”.</p>}
           <ul className="text-sm">
-            {d.reviews.map((r) => <li key={r.id}>{r.createdAt.toLocaleString("vi-VN")} · <b>{r.decision}</b> bởi {r.reviewer?.name ?? "(tài khoản đã xóa)"}{r.note ? ` — ${r.note}` : ""}{r.contentHash !== unit.contentHash ? " (đã hết hiệu lực do nội dung thay đổi)" : ""}</li>)}
+            {d.reviews.map((r) => <li key={r.id}>{formatDateTime(r.createdAt)} · <b>{r.decision}</b> bởi {r.reviewer?.name ?? "(tài khoản đã xóa)"}{r.note ? ` — ${r.note}` : ""}{r.contentHash !== unit.contentHash ? " (đã hết hiệu lực do nội dung thay đổi)" : ""}</li>)}
             {d.reviews.length === 0 && <li className="text-muted">Chưa có quyết định kiểm duyệt nào của người.</li>}
           </ul>
         </Card>

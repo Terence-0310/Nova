@@ -7,7 +7,8 @@
  * Nội dung được upsert theo slug/key nên chạy lại an toàn, KHÔNG đụng tới tiến độ của người dùng.
  */
 import { prisma } from "../src/lib/db";
-import { MODULES } from "./content";
+import { ARCHIVED_MODULE_SLUGS, MODULES } from "./content";
+import { ARCHIVED_TRACK } from "../src/lib/tracks";
 import { NOVA_STAGES } from "./content/nova";
 import { normalizeEmail, passwordProblem } from "../src/lib/auth/password";
 import type { QuestionContent } from "./content/types";
@@ -16,7 +17,7 @@ import { recomputeLessonStatus, SECTION_COUNT } from "../src/features/progress";
 import { createAccount } from "../src/features/user";
 import { schedule, type Rating, type SrsState } from "../src/lib/srs";
 import { isCorrect, scorePercent } from "../src/lib/grading";
-import { addDays, dayKey } from "../src/lib/dates";
+import { addDays, dayKey, endOfDay, startOfDay } from "../src/lib/dates";
 
 const args = new Set(process.argv.slice(2));
 const DEMO = args.has("--demo");
@@ -101,6 +102,9 @@ async function seedContent() {
     }
   }
 
+  // Module đã gỡ khỏi lộ trình: không xóa (giữ tiến độ, ghi chú, thẻ của người đã học), chỉ ẩn khỏi mọi danh sách
+  await prisma.module.updateMany({ where: { slug: { in: ARCHIVED_MODULE_SLUGS } }, data: { track: ARCHIVED_TRACK, order: 1000 } });
+
   for (const [slug, prereqs] of pendingPrereqs) {
     const lessonId = slugToId.get(slug)!;
     await prisma.lessonPrerequisite.deleteMany({ where: { lessonId } });
@@ -175,9 +179,8 @@ async function seedDemo(userId: number) {
   const rand = rng(42);
   const now = new Date();
   const at = (daysAgo: number, hour: number, min = 0) => {
-    const d = addDays(now, -daysAgo);
-    d.setHours(hour, min, 0, 0);
-    return d;
+    // hour:min giờ Việt Nam của ngày cách đây `daysAgo` ngày
+    return new Date(startOfDay(addDays(now, -daysAgo)).getTime() + (hour * 60 + min) * 60_000);
   };
 
   await prisma.user.update({
@@ -196,15 +199,15 @@ async function seedDemo(userId: number) {
   // Kịch bản: [ngày trước, slug, kết quả]
   type Plan = { daysAgo: number; slug: string; wrong?: number; sections?: number; minutes: number };
   const plan: Plan[] = [
-    { daysAgo: 16, slug: "hoc-lai-tu-goc", wrong: 0, minutes: 12 },
-    { daysAgo: 15, slug: "active-recall-spaced-repetition", wrong: 1, minutes: 10 },
-    { daysAgo: 14, slug: "chuong-trinh-la-gi", wrong: 0, minutes: 14 },
-    { daysAgo: 13, slug: "bien-va-kieu-du-lieu", wrong: 1, minutes: 15 },
-    { daysAgo: 10, slug: "dieu-kien-va-vong-lap", wrong: 2, minutes: 16 },
+    { daysAgo: 16, slug: "chuong-trinh-la-gi", wrong: 0, minutes: 12 },
+    { daysAgo: 15, slug: "bien-va-kieu-du-lieu", wrong: 1, minutes: 10 },
+    { daysAgo: 14, slug: "dieu-kien-va-vong-lap", wrong: 0, minutes: 14 },
+    { daysAgo: 13, slug: "git-commit", wrong: 1, minutes: 15 },
+    { daysAgo: 10, slug: "chia-nho-bai-toan", wrong: 2, minutes: 16 },
     { daysAgo: 8, slug: "go-url", wrong: 1, minutes: 12 },
     { daysAgo: 5, slug: "ham-function", sections: 3, minutes: 12 },
   ];
-  const fullChecklist = new Set(["hoc-lai-tu-goc", "chuong-trinh-la-gi"]);
+  const fullChecklist = new Set(["chuong-trinh-la-gi", "bien-va-kieu-du-lieu"]);
   const completedLessonDays = new Map<number, number>(); // lessonId -> daysAgo
 
   for (const p of plan) {
@@ -306,7 +309,7 @@ async function seedDemo(userId: number) {
     await prisma.flashcardState.create({ data: { userId, flashcardId, ease: s.ease, intervalDays: s.intervalDays, repetitions: s.repetitions, lapses: s.lapses, dueAt: s.dueAt, lastReviewedAt: s.last } });
   }
   // Thẻ đến hạn trong hôm nay → ôn được ngay (demo không phụ thuộc giờ chạy seed)
-  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+  const endOfToday = endOfDay(now);
   await prisma.flashcardState.updateMany({ where: { userId, dueAt: { gt: now, lte: endOfToday } }, data: { dueAt: now } });
 
   // Một phiên Focus (Pomodoro) và một buổi đọc lại bài cần ôn
@@ -352,7 +355,7 @@ async function seedDemo(userId: number) {
   });
   await prisma.bookmark.createMany({
     data: [
-      { userId, lessonId: await lessonId("active-recall-spaced-repetition"), createdAt: at(15, 21) },
+      { userId, lessonId: await lessonId("bien-va-kieu-du-lieu"), createdAt: at(15, 21) },
       { userId, lessonId: await lessonId("dieu-kien-va-vong-lap"), createdAt: at(10, 21) },
     ],
   });

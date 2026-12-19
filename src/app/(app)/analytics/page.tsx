@@ -2,6 +2,10 @@ import Link from "next/link";
 import { Award, Lock } from "lucide-react";
 import { getUser } from "@/features/user";
 import { getAnalytics } from "@/features/stats";
+import { getPlanReport } from "@/features/planner";
+import { plannerDay, plannerStats, shiftDay } from "@/lib/planner";
+import { planVsActual } from "@/lib/planner-today";
+import { PlanVsActualChart, PlanVsActualSummary } from "@/components/planner/plan-vs-actual";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -9,7 +13,7 @@ import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ActivityHeatmap } from "@/components/heatmap";
 import { MinutesBarChart, ScoreLineChart } from "@/components/charts-lazy";
-import { formatMinutes } from "@/lib/dates";
+import { formatDate, formatMinutes } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Tiến độ & thành tích" };
@@ -18,7 +22,11 @@ const TYPE_LABEL: Record<string, string> = { LESSON: "Đọc bài", QUIZ: "Kiể
 
 export default async function AnalyticsPage() {
   const user = await getUser();
-  const a = await getAnalytics(user.id);
+  const today = plannerDay();
+  const [a, report] = await Promise.all([getAnalytics(user.id), getPlanReport(user.id, shiftDay(today, -6), today)]);
+  // Kế hoạch ↔ thực tế 7 ngày qua: cùng nguồn và cùng hàm tính với tab Thống kê của Lịch & công việc
+  const plan = planVsActual(report.tasks, report.studied, report.days);
+  const planStats = plannerStats(report.tasks, new Date(), report.days[0], today);
   const s = user.settings;
   const weekDiff = a.week.thisWeekMinutes - a.week.lastWeekMinutesToDate;
   const unlocked = a.achievements.filter((x) => x.unlockedAt).length;
@@ -44,6 +52,19 @@ export default async function AnalyticsPage() {
           </Card>
         ))}
       </div>
+
+      <Card data-testid="analytics-plan">
+        <CardHeader>
+          <div>
+            <CardTitle>Kế hoạch và thực tế · 7 ngày qua</CardTitle>
+            <CardDescription>Dự kiến lấy từ Lịch & công việc; thực tế là phút học thật. <Link href="/planner?view=stats" className="font-semibold text-brand-ink hover:underline">Xem chi tiết</Link></CardDescription>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <PlanVsActualSummary data={plan} overdue={planStats.overdue} onTimeRate={planStats.onTimeRate} />
+          <PlanVsActualChart data={plan} goalMinutes={s.dailyGoalMinutes} />
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -156,7 +177,7 @@ export default async function AnalyticsPage() {
                 <p className="font-semibold text-headline">{x.title}</p>
                 <p className="text-xs text-paragraph">{x.description}</p>
                 {x.unlockedAt ? (
-                  <p className="mt-1 text-[11px] font-semibold text-success">Mở khóa {new Date(x.unlockedAt).toLocaleDateString("vi-VN")}</p>
+                  <p className="mt-1 text-[11px] font-semibold text-success">Mở khóa {formatDate(x.unlockedAt)}</p>
                 ) : (
                   <div className="mt-1.5 flex items-center gap-2">
                     <Progress value={(x.current / x.threshold) * 100} size="sm" />

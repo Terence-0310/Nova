@@ -23,7 +23,7 @@ npm run dev
    - bật cụm ở cổng **5433**, chỉ nghe trên `localhost` (không đụng tới PostgreSQL mặc định ở cổng 5432);
    - tạo database `nova_academy` và ghi `DATABASE_URL` vào `.env`.
 3. `prisma generate` rồi `prisma migrate deploy`.
-4. `prisma/seed.ts`: nạp 20 module, 69 bài, 11 chặng lộ trình Nova và định nghĩa huy hiệu. Có `--demo` thì tạo thêm tài khoản demo.
+4. `prisma/seed.ts`: nạp 19 module, 72 bài, 11 chặng lộ trình Nova và định nghĩa huy hiệu. Có `--demo` thì tạo thêm tài khoản demo.
 
 Mở http://localhost:3000, bấm **Đăng ký**. Người đăng ký đầu tiên (khi hệ thống chưa có quản trị viên) được cấp quyền quản trị.
 
@@ -36,7 +36,7 @@ Không tìm thấy PostgreSQL? Đặt biến `PG_BIN` trỏ tới thư mục `bi
 | Biến | Ý nghĩa |
 |---|---|
 | `DATABASE_URL` | Chuỗi kết nối PostgreSQL. Production nên thêm `?sslmode=require` |
-| `TZ` | Múi giờ dùng để tính "hôm nay", streak và nhắc học. Mặc định `Asia/Ho_Chi_Minh` |
+| `TZ` | Không bắt buộc. App luôn tính ngày giờ theo `Asia/Ho_Chi_Minh` (UTC+7) trong `src/lib/dates.ts`, bất kể giá trị này; biến chỉ ảnh hưởng log |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Tài khoản quản trị tạo sẵn khi chạy seed. Nếu tài khoản đã tồn tại thì seed chỉ cấp quyền, không đổi mật khẩu |
 | `ALLOW_SIGNUP` | `false` để đóng đăng ký công khai |
 | `COOKIE_SECURE` | `auto` (mặc định): cookie phiên có cờ Secure khi trang được mở qua HTTPS (kể cả sau Cloudflare/proxy), không có khi mở qua http://localhost. `true`/`false` để ép |

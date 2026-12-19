@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LISTED_MODULE } from "@/lib/tracks";
 import { BookMarked, BookOpen, Layers, LibraryBig, Link2, NotebookText, Search } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { getUser } from "@/features/user";
@@ -26,11 +27,11 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   if (q) {
     // Dữ liệu nhỏ → lọc trong bộ nhớ để hỗ trợ tìm không dấu ("bien" khớp "biến")
     const [L, N, C, R, M, K] = await Promise.all([
-      prisma.lesson.findMany({ include: { chapter: { include: { module: true } } } }),
+      prisma.lesson.findMany({ where: { chapter: { module: LISTED_MODULE } }, include: { chapter: { include: { module: true } } } }),
       prisma.note.findMany({ where: { userId: user.id } }),
       prisma.flashcard.findMany({ where: { OR: [{ userCreated: false }, { ownerId: user.id }] }, include: { lesson: { select: { title: true } } } }),
       prisma.resource.findMany({ where: { userId: user.id } }),
-      prisma.module.findMany({ orderBy: { order: "asc" }, select: { slug: true, title: true, description: true } }),
+      prisma.module.findMany({ where: LISTED_MODULE, orderBy: { order: "asc" }, select: { slug: true, title: true, description: true } }),
       // Chỉ đơn vị tri thức đã được admin XUẤT BẢN; mọi trạng thái khác không bao giờ hiện cho học viên
       prisma.knowledgeUnit.findMany({ where: { reviewStatus: "PUBLISHED", retiredAt: null }, select: { kuId: true, titleVi: true, termEn: true, definitionVi: true, lessonLinks: { select: { lessonSlug: true }, take: 1 } } }),
     ]);

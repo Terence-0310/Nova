@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { LISTED_MODULE } from "@/lib/tracks";
 import { getUser } from "@/features/user";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
@@ -16,7 +17,7 @@ export default async function VaultPage({ searchParams }: { searchParams: Promis
     prisma.resource.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { lesson: { select: { title: true, slug: true } } } }),
     prisma.bookmark.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, include: { lesson: { select: { title: true, slug: true, estMinutes: true, chapter: { select: { module: { select: { title: true } } } } } } } }),
     prisma.flashcardState.findMany({ where: { userId: user.id }, orderBy: { flashcard: { createdAt: "desc" } }, include: { flashcard: { include: { lesson: { select: { title: true } } } } } }),
-    prisma.lesson.findMany({ select: { id: true, title: true }, orderBy: [{ chapter: { module: { order: "asc" } } }, { chapter: { order: "asc" } }, { order: "asc" }] }),
+    prisma.lesson.findMany({ where: { chapter: { module: LISTED_MODULE } }, select: { id: true, title: true }, orderBy: [{ chapter: { module: { order: "asc" } } }, { chapter: { order: "asc" } }, { order: "asc" }] }),
     prisma.note.count({ where: { userId: user.id, createdAt: { gte: weekAgo } } }),
     prisma.resource.count({ where: { userId: user.id, createdAt: { gte: weekAgo } } }),
   ]);

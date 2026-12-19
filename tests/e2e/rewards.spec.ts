@@ -26,11 +26,9 @@ async function freshUser(request: APIRequestContext, tag: string) {
 function e2eSql(sql: string) {
   return execFileSync(process.execPath, ["scripts/e2e-sql.mjs", sql], { encoding: "utf8" }).trim();
 }
-/** YYYY-MM-DD theo giờ máy, cách hôm nay `offset` ngày — giống dayKey() của server (cùng máy). */
+/** YYYY-MM-DD theo giờ Việt Nam (UTC+7 cố định, không DST), cách hôm nay `offset` ngày — giống dayKey() của server bất kể TZ của máy. */
 function localDay(offset: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return new Date(Date.now() + 7 * 3_600_000 + offset * 86_400_000).toISOString().slice(0, 10);
 }
 const buy = (request: APIRequestContext, requestId: string) => request.post("/api/rewards/shield", { data: { requestId } });
 const summary = async (request: APIRequestContext) => (await (await request.get("/api/rewards")).json()) as Summary;

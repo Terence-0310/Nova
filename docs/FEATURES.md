@@ -7,8 +7,8 @@ Ký hiệu trạng thái: ✅ hoàn thành, dùng với dữ liệu thật · �
 | # | Tính năng | Trang | Trạng thái |
 |---|---|---|---|
 | 1 | **Onboarding 7 bước**: chào mừng, tên, mục tiêu, trình độ, phút mỗi ngày, chọn lộ trình (Nền tảng / Đồ án Nova / cả hai) và mảng ưu tiên, giờ nhắc, rồi đề xuất lộ trình cá nhân | `/onboarding` | ✅ |
-| 2 | **Dashboard**: nút "Tiếp tục bài đang học", mục tiêu hôm nay, streak (cảnh báo khi sắp mất), số thẻ đến hạn, phút học 14 ngày, so sánh tuần này với tuần trước, lỗi sai cần ôn, hoạt động gần đây, phản tư cuối ngày, **kế hoạch 7 ngày** (xếp bài dở dang → cần ôn → bài mới theo phút/ngày và số ngày học/tuần, chừa thời gian ôn thẻ đến hạn, ước tính ngày xong lộ trình) | `/` | ✅ |
-| 3 | **Lộ trình theo track**: 2 lộ trình (Nền tảng lập trình 12 module, Đồ án Nova 8 module); đổi lộ trình đang học ngay trên trang; bài gợi ý tiếp theo chọn trong lộ trình đang học; module, chương, bài; 5 trạng thái; % tiến độ; cảnh báo bài nên học trước | `/roadmap`, `/modules`, `/modules/[slug]` | ✅ |
+| 2 | **Dashboard**: nút "Tiếp tục bài đang học", mục tiêu hôm nay, streak (cảnh báo khi sắp mất), số thẻ đến hạn, phút học 14 ngày, so sánh tuần này với tuần trước, lỗi sai cần ôn, hoạt động gần đây, phản tư cuối ngày, khối **Hôm nay** đọc từ Lịch & công việc (việc trong ngày theo giờ, gồm việc qua nửa đêm; việc quá hạn/sắp tới hạn/ưu tiên cao; thời gian rảnh còn lại trong khung giờ rảnh; phút học thật so với mục tiêu; đánh dấu xong ngay tại chỗ), lịch tháng chấm ngày có học thật và ngày có việc trên lịch. Gợi ý giờ học nằm ở Smart Planner (`/planner`). Kế hoạch 7 ngày tự sinh trước đây đã bỏ vì là nguồn lịch thứ hai không khớp với lịch thật | `/` | ✅ |
+| 3 | **Lộ trình theo track**: 2 lộ trình (Nền tảng lập trình 11 module, Đồ án Nova 8 module); đổi lộ trình đang học ngay trên trang; bài gợi ý tiếp theo chọn trong lộ trình đang học; module, chương, bài; 5 trạng thái; % tiến độ; cảnh báo bài nên học trước | `/roadmap`, `/modules`, `/modules/[slug]` | ✅ |
 | 4 | **Bài học 9 bước**: mục tiêu và ý chính, WHY, WHAT, HOW, ví dụ trực quan, ví dụ thực tế, tóm tắt và checklist, flashcards, kiểm tra. Lưu từng bước; ghi chú và bookmark ngay trong bài; đồng hồ học thật | `/lessons/[slug]` | ✅ |
 | 5 | **Resume / Quick win**: mở đúng bài và đúng bước; hoặc ôn nhanh 5 thẻ | `/resume`, `/quick-win` | ✅ |
 | 6 | **Quiz 6 dạng** (trắc nghiệm, đúng/sai, điền khuyết, dự đoán output, đọc code, tình huống). Chấm ở server, có giải thích từng câu, lịch sử, làm lại, điểm cao nhất và gần nhất | `/quiz/[slug]` | ✅ |
@@ -42,8 +42,8 @@ Ký hiệu trạng thái: ✅ hoàn thành, dùng với dữ liệu thật · �
 5. **Tài nguyên kiểu FILE chỉ lưu đường dẫn hoặc URL**, không upload file vào app.
 6. **Dark mode là giao diện phụ**. Giao diện được thiết kế chính cho bảng màu sáng bắt buộc.
 7. **Dữ liệu demo là dữ liệu mô phỏng** (người học "An", 16 ngày, 14 ngày có hoạt động). Nó được tạo qua đúng các hàm nghiệp vụ thật, nhưng không phải lịch sử của bạn. Chỉ có khi chạy `npm run setup:demo` (tài khoản `demo@nova.academy`). Không bật trên máy chủ thật.
-8. **Nội dung**: 74 bài trong 20 module. Gồm 29 bài nền tảng (24 bài đầu: 4 flashcard, 5 câu quiz; 5 bài SQL mới về DML, GROUP BY, transaction nâng cao, subquery/CTE và index: 5–8 flashcard, 7–11 câu quiz) và 45 bài đồ án Nova (5–15 câu quiz, flashcard sinh từ khái niệm hoặc câu hỏi).
-9. Ngày được tính theo **múi giờ của máy chủ** (biến `TZ`, mặc định `Asia/Ho_Chi_Minh`) cho mọi người dùng.
+8. **Nội dung**: 72 bài trong 19 module. Lộ trình nền tảng bắt đầu thẳng bằng bài "Chương trình là gì?" (đã gỡ module "Tư duy học lập trình lại từ đầu": người học đã biết mình mất gốc, không cần bài phân tích lý do; dữ liệu cũ của module được giữ nguyên, chỉ ẩn). Gồm 27 bài nền tảng (22 bài đầu: 4 flashcard, 5 câu quiz; 5 bài SQL mới về DML, GROUP BY, transaction nâng cao, subquery/CTE và index: 5–8 flashcard, 7–11 câu quiz) và 45 bài đồ án Nova (5–15 câu quiz, flashcard sinh từ khái niệm hoặc câu hỏi).
+9. Ngày và giờ luôn tính theo **giờ Việt Nam cố định** (`Asia/Ho_Chi_Minh`, UTC+7) cho mọi người dùng, ở cả máy chủ lẫn trình duyệt. Biến `TZ` của máy chủ và múi giờ của thiết bị không làm lệch "hôm nay", streak, lịch hay nhắc học (một module duy nhất: `src/lib/dates.ts`).
 
 ---
 

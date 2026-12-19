@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { LISTED_MODULE } from "@/lib/tracks";
 import { BookOpenCheck, Brain, Flame, Map } from "lucide-react";
 import { LogoBadge } from "@/components/brand/logo";
 import { getOptionalUser } from "@/features/user";
@@ -13,7 +14,7 @@ const POINTS = [
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   if (await getOptionalUser()) redirect("/");
-  const [lessons, modules] = await Promise.all([prisma.lesson.count(), prisma.module.count()]);
+  const [lessons, modules] = await Promise.all([prisma.lesson.count({ where: { chapter: { module: LISTED_MODULE } } }), prisma.module.count({ where: LISTED_MODULE })]);
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <section className="relative hidden flex-col justify-between overflow-hidden bg-brand p-12 text-headline lg:flex">

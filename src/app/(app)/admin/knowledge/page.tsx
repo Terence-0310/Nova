@@ -7,6 +7,7 @@ import { ReviewStatusBadge } from "./status-badge";
 import { can } from "@/lib/auth/permissions";
 import { bulkReviewPreview } from "@/features/knowledge-bulk";
 import { BulkReview } from "./bulk-review";
+import { formatDateTime } from "@/lib/dates";
 
 export const metadata = { title: "Kho tri thức" };
 export const dynamic = "force-dynamic";
@@ -113,7 +114,7 @@ export default async function KnowledgeDashboard() {
                 <tbody>
                   {s.runs.map((r) => (
                     <tr key={r.id} className="border-b border-line/60 last:border-0">
-                      <td className="p-3">{r.id}</td><td className="p-3">{r.startedAt.toLocaleString("vi-VN")}</td><td className="p-3">{r.status}</td>
+                      <td className="p-3">{r.id}</td><td className="p-3">{formatDateTime(r.startedAt)}</td><td className="p-3">{r.status}</td>
                       <td className="p-3">{r.datasetVersion}</td><td className="p-3 font-mono text-xs">{r.checksum.slice(0, 12)}…</td>
                     </tr>
                   ))}

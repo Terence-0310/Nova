@@ -1,4 +1,5 @@
 /** Logic quyết định có bắn nhắc nhở hay không – thuần, dễ test. */
+import { minuteOfDayVN, vnParts } from "./dates";
 
 export type ReminderType = "STUDY_TIME" | "FLASHCARD_DUE" | "RESUME_LESSON" | "STREAK_KEEPER";
 
@@ -37,10 +38,9 @@ export function isDue(r: ReminderRow, now: Date, today: string): boolean {
   if (!r.enabled) return false;
   if (r.lastFiredDate === today) return false;
   const days = r.days.split(",").filter(Boolean).map(Number);
-  if (!days.includes(now.getDay())) return false;
+  if (!days.includes(vnParts(now).weekday)) return false;
   const [h, m] = r.time.split(":").map(Number);
-  const minutesNow = now.getHours() * 60 + now.getMinutes();
-  return minutesNow >= h * 60 + m;
+  return minuteOfDayVN(now) >= h * 60 + m;
 }
 
 /** Quá giờ nhắc lâu hơn khoảng này thì bỏ lượt hôm nay thay vì gửi muộn (ví dụ máy chủ vừa khởi động lại lúc tối). */
@@ -48,7 +48,7 @@ export const STALE_AFTER_MIN = 180;
 
 export function isStale(r: ReminderRow, now: Date): boolean {
   const [h, m] = r.time.split(":").map(Number);
-  return now.getHours() * 60 + now.getMinutes() - (h * 60 + m) > STALE_AFTER_MIN;
+  return minuteOfDayVN(now) - (h * 60 + m) > STALE_AFTER_MIN;
 }
 
 /** Điều kiện nội dung: chỉ nhắc khi thật sự cần → tránh spam, tránh áp lực. */

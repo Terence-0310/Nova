@@ -19,7 +19,6 @@ export const CATEGORY_META: Record<CourseCategory, { label: string; tile: string
 
 export const COURSE_CATEGORY: Readonly<Record<string, CourseCategory>> = {
   // Nền tảng
-  "tu-duy-hoc-lai": "other",
   "programming-fundamentals": "programming",
   "javascript-fundamentals": "programming",
   "typescript-basics": "programming",

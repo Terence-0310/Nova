@@ -1,12 +1,13 @@
 import { prisma } from "@/lib/db";
-import { addDays, dayKey, lastNDays, shiftDayKey, startOfWeek } from "@/lib/dates";
+import { addDays, dayKey, formatDate, lastNDays, shiftDayKey, startOfDay, startOfWeek } from "@/lib/dates";
 import { weeklyConsistency } from "@/lib/streak";
 import { isMature } from "@/lib/srs";
 import { ACHIEVEMENTS } from "@/lib/achievements-def";
 import { getRoadmap } from "./progress";
 import { getAchievementMetrics } from "./achievements";
 import { ensureDailyGoal } from "./activity";
-import { getWeekPlan } from "./plan";
+import { getPlannerOverview } from "./planner";
+import { plannerDay, shiftDay } from "@/lib/planner";
 import { getStreakView } from "./streak-shield";
 
 function isActive(r: { minutes: number; sectionsDone: number; cardsReviewed: number; quizzesTaken: number }) {
@@ -37,8 +38,9 @@ export async function getWeekComparison(userId: number) {
 export async function getDashboardData(userId: number) {
   const now = new Date();
   const today = dayKey(now);
+  const plannerToday = plannerDay(now);
 
-  const [roadmap, records, settings, goal, dueCards, mistakes, activity, achievementsUnlocked, reflection, enrollments, view] = await Promise.all([
+  const [roadmap, records, settings, goal, dueCards, mistakes, activity, achievementsUnlocked, reflection, enrollments, view, planner] = await Promise.all([
     getRoadmap(userId),
     prisma.streakRecord.findMany({ where: { userId }, orderBy: { date: "asc" } }),
     prisma.userSettings.findUnique({ where: { userId } }),
@@ -47,14 +49,15 @@ export async function getDashboardData(userId: number) {
     prisma.mistakeRecord.findMany({ where: { userId, resolved: false, question: { retiredAt: null } }, include: { lesson: { select: { title: true, slug: true } } } }),
     prisma.activityLog.findMany({ where: { userId, NOT: { type: { startsWith: "PLANNER" } } }, orderBy: { createdAt: "desc" }, take: 5 }),
     prisma.userAchievement.count({ where: { userId } }),
-    prisma.note.findFirst({ where: { userId, type: "REFLECTION", createdAt: { gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()) } } }),
+    prisma.note.findFirst({ where: { userId, type: "REFLECTION", createdAt: { gte: startOfDay(now) } } }),
     prisma.enrollment.findMany({ where: { userId }, select: { moduleId: true, createdAt: true } }),
     getStreakView(userId),
+    // Lịch thật (PlannerTask) cho khối "Hôm nay" và lịch tháng: 6 tuần trước → ~2 tháng tới
+    getPlannerOverview(userId, shiftDay(plannerToday, -42), shiftDay(plannerToday, 62)),
   ]);
 
   const active = records.filter(isActive);
   const { streak, shields } = view;
-  const plan = await getWeekPlan(userId, roadmap, settings);
   const todayRec = records.find((r) => r.date === today);
 
   // Chủ đề còn yếu: gom lỗi chưa khắc phục theo bài + bài NEEDS_REVIEW
@@ -92,7 +95,8 @@ export async function getDashboardData(userId: number) {
 
   return {
     roadmap,
-    plan,
+    planner,
+    plannerToday,
     streak,
     shields,
     settings,
@@ -165,7 +169,7 @@ export async function getAnalytics(userId: number) {
       n: i + 1,
       score: a.score,
       label: a.kind === "MISTAKE_REVIEW" ? "Ôn lỗi sai" : a.kind === "KNOWLEDGE_PRACTICE" ? `Kiểm chứng · ${a.quiz?.lesson.title ?? ""}` : a.quiz?.lesson.title ?? "Quiz",
-      date: a.createdAt.toLocaleDateString("vi-VN"),
+      date: formatDate(a.createdAt),
     })),
     avgScore: attempts.length ? Math.round(attempts.reduce((s, a) => s + a.score, 0) / attempts.length) : null,
     cards: {

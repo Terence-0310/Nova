@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Markdown } from "@/components/markdown";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/toast";
-import { formatRelative } from "@/lib/dates";
+import { formatDate, formatRelative } from "@/lib/dates";
 import { cn, normalizeText } from "@/lib/utils";
 
 interface Note { id: number; title: string; content: string; type: string; language: string | null; pinned: boolean; lessonId: number | null; lesson: { title: string; slug: string } | null; updatedAt: string; createdAt: string }
@@ -294,7 +294,7 @@ export function VaultClient(props: { initialTab: string; highlightNote: number |
                 <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                   {c.userCreated ? <Badge tone="yellow">Thẻ của bạn</Badge> : c.lesson && <Badge tone="outline">{c.lesson}</Badge>}
                   <span>{c.repetitions === 0 ? "Thẻ mới" : `Nhắc lại sau ${c.intervalDays} ngày`}</span>
-                  <span>· ôn {new Date(c.dueAt) <= new Date() ? "hôm nay" : new Date(c.dueAt).toLocaleDateString("vi-VN")}</span>
+                  <span>· ôn {new Date(c.dueAt) <= new Date() ? "hôm nay" : formatDate(c.dueAt)}</span>
                   {c.userCreated && <button onClick={() => confirm("Xóa thẻ?") && run(() => api(`/api/flashcards/${c.id}`, "DELETE"), "Đã xóa thẻ")} className="ml-auto opacity-0 hover:text-danger group-hover:opacity-100" aria-label="Xóa thẻ"><Trash2 className="h-3.5 w-3.5" /></button>}
                 </div>
               </Card>

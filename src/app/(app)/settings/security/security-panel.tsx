@@ -10,6 +10,7 @@ import { GOOGLE_ERRORS, GoogleButton, GoogleMark } from "@/components/auth/googl
 import { useToast } from "@/components/toast";
 import { api } from "@/lib/api-client";
 import { EmailText } from "@/components/email-text";
+import { formatDate } from "@/lib/dates";
 
 interface Props {
   email: string;
@@ -123,7 +124,7 @@ export function SecurityPanel(p: Props) {
             </div>
           ) : p.mfa ? (
             <>
-              <p className="text-sm text-paragraph">Bật từ {new Date(p.mfa.since).toLocaleDateString("vi-VN")} · Còn <strong>{p.mfa.recoveryLeft}</strong> mã khôi phục chưa dùng.</p>
+              <p className="text-sm text-paragraph">Bật từ {formatDate(p.mfa.since)} · Còn <strong>{p.mfa.recoveryLeft}</strong> mã khôi phục chưa dùng.</p>
               {manage ? (
                 <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
                   <div>

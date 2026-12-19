@@ -1,11 +1,16 @@
 "use client";
 
-import { useState, type DragEvent } from "react";
+import { useState, type DragEvent, type FormEvent } from "react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { AlertTriangle, Bell, CheckCircle2, Circle, ExternalLink, Repeat, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Select } from "@/components/ui/input";
+import { Input, Select } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PlanVsActualChart, PlanVsActualSummary } from "@/components/planner/plan-vs-actual";
+import type { PlanVsActual } from "@/lib/planner-today";
 import { cn } from "@/lib/utils";
 import {
   KINDS, PRIORITIES, STATUSES, checklistProgress, intervalOnDay, kindLabel, monthGrid, plannerDay, priorityLabel, statusLabel, studyHref,
@@ -31,39 +36,120 @@ function Meta({ t, now }: { t: PlannerTaskDto; now: Date }) {
   );
 }
 
-export function Board({ tasks, now, onOpen, onStatus }: { tasks: PlannerTaskDto[]; now: Date; onOpen: (t: PlannerTaskDto) => void; onStatus: (t: PlannerTaskDto, s: Status) => void }) {
+const COLUMN_META: Record<Status, { hint: string; empty: string; accent: string }> = {
+  TODO: { hint: "Việc sẽ làm", empty: "Chưa có việc cần làm. Thêm nhanh ở ô bên dưới.", accent: "bg-muted" },
+  DOING: { hint: "Tối đa 1–3 việc để dễ tập trung", empty: "Kéo một việc vào đây khi bạn bắt đầu làm.", accent: "bg-brand-ink" },
+  DONE: { hint: "Đã hoàn thành", empty: "Việc xong sẽ nằm ở đây.", accent: "bg-state-completed" },
+};
+const PRI_ORDER = { HIGH: 0, MEDIUM: 1, LOW: 2 } as const;
+const DONE_PREVIEW = 20;
+
+/**
+ * Kanban 3 cột. Kéo thả bằng chuột; trên cảm ứng và bàn phím dùng ô chọn trạng thái trên thẻ.
+ * Trong cột: quá hạn và ưu tiên cao lên trước; cột Xong mới nhất lên trước và thu gọn khi dài.
+ */
+export function Board({ tasks, now, onOpen, onStatus, onNew, onQuickAdd }: {
+  tasks: PlannerTaskDto[]; now: Date; onOpen: (t: PlannerTaskDto) => void; onStatus: (t: PlannerTaskDto, s: Status) => void;
+  onNew: () => void; onQuickAdd: (title: string) => Promise<boolean>;
+}) {
   const [over, setOver] = useState<Status | null>(null);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [showAllDone, setShowAllDone] = useState(false);
+  const [quick, setQuick] = useState("");
+  const [adding, setAdding] = useState(false);
   const drop = (e: DragEvent, s: Status) => {
     e.preventDefault();
     setOver(null);
+    setDragging(null);
     const id = Number(e.dataTransfer.getData("text/plain"));
     const t = tasks.find((x) => x.id === id);
     if (t && t.status !== s) onStatus(t, s);
   };
+  const late = (t: PlannerTaskDto) => t.status !== "DONE" && !!t.dueAt && new Date(t.dueAt) < now;
+  const sorted = (s: Status) => {
+    const col = tasks.filter((t) => t.status === s);
+    if (s === "DONE") return col.sort((a, b) => (b.completedAt ?? b.updatedAt).localeCompare(a.completedAt ?? a.updatedAt));
+    return col.sort((a, b) => Number(late(b)) - Number(late(a)) || PRI_ORDER[a.priority] - PRI_ORDER[b.priority] || (a.dueAt ?? "9").localeCompare(b.dueAt ?? "9") || b.id - a.id);
+  };
+  async function submitQuick(e: FormEvent) {
+    e.preventDefault();
+    const title = quick.trim();
+    if (!title || adding) return;
+    setAdding(true);
+    if (await onQuickAdd(title)) setQuick("");
+    setAdding(false);
+  }
+
+  if (tasks.length === 0) {
+    return (
+      <div data-testid="board">
+        <EmptyState icon="ClipboardCheck" title="Bảng công việc đang trống"
+          description="Ghi ra việc cần làm, kéo sang “Đang làm” khi bắt đầu và sang “Xong” khi hoàn thành. Bắt đầu bằng một việc nhỏ."
+          action={
+            <form onSubmit={submitQuick} className="flex w-full max-w-sm gap-2">
+              <Input aria-label="Thêm nhanh việc cần làm" placeholder="Ví dụ: Ôn 10 thẻ SQL" value={quick} maxLength={200} onChange={(e) => setQuick(e.target.value)} />
+              <Button type="submit" disabled={adding || !quick.trim()}><Plus /> Thêm</Button>
+            </form>
+          } />
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4 md:grid-cols-3" data-testid="board">
       {STATUSES.map((s) => {
-        const col = tasks.filter((t) => t.status === s);
+        const col = sorted(s);
+        const shown = s === "DONE" && !showAllDone ? col.slice(0, DONE_PREVIEW) : col;
+        const meta = COLUMN_META[s];
         return (
           <section key={s} aria-label={statusLabel[s]}
-            onDragOver={(e) => { e.preventDefault(); setOver(s); }} onDragLeave={() => setOver(null)} onDrop={(e) => drop(e, s)}
-            className={cn("min-h-40 rounded-2xl border border-line bg-surface-2 p-3 transition-colors", over === s && "border-brand-ink bg-brand-soft/40")}>
-            <h2 className="mb-2 flex items-center justify-between px-1 text-sm font-bold text-headline">{statusLabel[s]} <span className="tabular-nums text-muted">{col.length}</span></h2>
-            <ul className="space-y-2">
-              {col.map((t) => (
-                <li key={t.id} draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(t.id)); e.dataTransfer.effectAllowed = "move"; }}
-                  className="cursor-grab rounded-xl border border-line bg-surface p-3 shadow-sm active:cursor-grabbing" data-task={t.id}>
-                  <div className="flex items-start gap-2">
-                    <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", KIND_DOT[t.kind])} aria-hidden />
-                    <button type="button" onClick={() => onOpen(t)} className={cn("min-w-0 flex-1 text-left text-sm font-semibold text-headline hover:underline", t.status === "DONE" && "line-through opacity-70")}>{t.title}</button>
-                    <Select aria-label={`Trạng thái: ${t.title}`} value={t.status} onChange={(e) => onStatus(t, e.target.value as Status)} className="h-7 w-auto px-1.5 py-0 text-xs">
-                      {STATUSES.map((x) => <option key={x} value={x}>{statusLabel[x]}</option>)}
-                    </Select>
-                  </div>
-                  <Meta t={t} now={now} />
-                </li>
-              ))}
-            </ul>
+            onDragOver={(e) => { e.preventDefault(); if (over !== s) setOver(s); }}
+            onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(null); }}
+            onDrop={(e) => drop(e, s)}
+            className={cn("flex min-h-48 flex-col rounded-2xl border border-line bg-surface-2 p-3 transition-colors", over === s && "border-brand-ink bg-brand-soft/40 ring-2 ring-brand-strong")}>
+            <header className="mb-2 px-1">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-headline">
+                <span aria-hidden className={cn("h-2.5 w-2.5 rounded-full", meta.accent)} />
+                {statusLabel[s]}
+                <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs tabular-nums text-muted">{col.length}</span>
+              </h2>
+              <p className="mt-0.5 text-[11px] text-muted">{meta.hint}</p>
+            </header>
+            {col.length === 0 ? (
+              <p className={cn("flex flex-1 items-center justify-center rounded-xl border-2 border-dashed border-line p-4 text-center text-xs text-muted", dragging !== null && "border-brand-strong text-brand-ink")}>
+                {dragging !== null ? "Thả vào đây" : meta.empty}
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {shown.map((t) => (
+                  <li key={t.id} draggable
+                    onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(t.id)); e.dataTransfer.effectAllowed = "move"; setDragging(t.id); }}
+                    onDragEnd={() => { setDragging(null); setOver(null); }}
+                    className={cn("cursor-grab rounded-xl border bg-surface p-3 shadow-sm transition-opacity active:cursor-grabbing", late(t) ? "border-danger/50" : "border-line", dragging === t.id && "opacity-50")} data-task={t.id}>
+                    <div className="flex items-start gap-2">
+                      <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", KIND_DOT[t.kind])} aria-hidden title={kindLabel[t.kind]} />
+                      <button type="button" onClick={() => onOpen(t)} className={cn("min-w-0 flex-1 break-words text-left text-sm font-semibold text-headline hover:underline", t.status === "DONE" && "line-through opacity-70")}>{t.title}</button>
+                      <Select aria-label={`Trạng thái: ${t.title}`} value={t.status} onChange={(e) => onStatus(t, e.target.value as Status)} className="h-7 w-auto px-1.5 py-0 text-xs">
+                        {STATUSES.map((x) => <option key={x} value={x}>{statusLabel[x]}</option>)}
+                      </Select>
+                    </div>
+                    <Meta t={t} now={now} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {s === "DONE" && col.length > DONE_PREVIEW && (
+              <Button variant="ghost" size="sm" className="mt-2" onClick={() => setShowAllDone((v) => !v)}>
+                {showAllDone ? "Thu gọn" : `Xem thêm ${col.length - DONE_PREVIEW} việc`}
+              </Button>
+            )}
+            {s === "TODO" && (
+              <form onSubmit={submitQuick} className="mt-2 flex gap-1.5">
+                <Input aria-label="Thêm nhanh việc cần làm" placeholder="+ Thêm nhanh" value={quick} maxLength={200} className="h-8 bg-surface" onChange={(e) => setQuick(e.target.value)} />
+                <Button type="submit" size="sm" variant="secondary" disabled={adding || !quick.trim()} aria-label="Thêm"><Plus /></Button>
+              </form>
+            )}
+            {s === "TODO" && <button type="button" onClick={onNew} className="mt-1.5 self-start px-1 text-xs font-semibold text-brand-ink hover:underline">Thêm việc có giờ, hạn chót…</button>}
           </section>
         );
       })}
@@ -164,47 +250,42 @@ export function List({ tasks, query, setQuery, projects, now, onOpen, onToggle }
   );
 }
 
-export function Stats({ stats, studied, activity }: { stats: PlannerStats; studied: number; activity: { id: number; message: string; createdAt: string }[] | null }) {
-  const tiles = [
-    ["Đã xong tuần này", stats.doneInRange],
-    ["Chưa xong", stats.open],
-    ["Quá hạn", stats.overdue],
-    ["Đúng hạn", stats.onTimeRate === null ? "—" : `${stats.onTimeRate}%`],
-  ] as const;
+export function Stats({ stats, plan, activity }: { stats: PlannerStats; plan: PlanVsActual; activity: { id: number; message: string; createdAt: string }[] | null }) {
   const max = Math.max(1, ...Object.values(stats.byKind));
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" data-testid="stats">
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {tiles.map(([l, v]) => (
-            <Card key={l} className="p-4"><p className="text-xs text-muted">{l}</p><p className="mt-1 font-display text-2xl font-bold tabular-nums text-headline">{v}</p></Card>
-          ))}
+    <div className="space-y-4" data-testid="stats">
+      <PlanVsActualSummary data={plan} overdue={stats.overdue} onTimeRate={stats.onTimeRate} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <Card className="p-4">
+            <p className="text-sm font-bold text-headline">Học thật và lịch học · tuần này</p>
+            <p className="mb-3 mt-0.5 text-xs text-muted">Phút học thật đến từ bài học, quiz, flashcards và phiên tập trung — không từ việc đánh dấu xong.</p>
+            <PlanVsActualChart data={plan} />
+          </Card>
+          <Card className="p-4">
+            <p className="text-sm font-bold text-headline">Thời gian đã xếp lịch theo loại</p>
+            <div className="mt-3 space-y-2">
+              {KINDS.map((k) => (
+                <div key={k} className="flex items-center gap-3 text-xs">
+                  <span className="w-20 text-muted">{kindLabel[k]}</span>
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"><span className={cn("block h-full rounded-full", KIND_DOT[k])} style={{ width: `${(stats.byKind[k] / max) * 100}%` }} /></span>
+                  <span className="w-16 text-right tabular-nums text-headline">{Math.round(stats.byKind[k])} phút</span>
+                </div>
+              ))}
+            </div>
+          </Card>
         </div>
         <Card className="p-4">
-          <p className="text-sm font-bold text-headline">Giờ học tuần này</p>
-          <p className="mt-1 text-sm text-paragraph"><b className="tabular-nums text-headline">{studied}</b> phút đã học · <b className="tabular-nums text-headline">{stats.plannedStudyMinutes}</b> phút đã xếp lịch</p>
-          <p className="mt-0.5 text-xs text-muted">Phút đã học lấy từ hoạt động học thật, không từ việc đánh dấu xong.</p>
-          <div className="mt-4 space-y-2">
-            {KINDS.map((k) => (
-              <div key={k} className="flex items-center gap-3 text-xs">
-                <span className="w-20 text-muted">{kindLabel[k]}</span>
-                <span className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"><span className={cn("block h-full rounded-full", KIND_DOT[k])} style={{ width: `${(stats.byKind[k] / max) * 100}%` }} /></span>
-                <span className="w-16 text-right tabular-nums text-headline">{Math.round(stats.byKind[k])} phút</span>
-              </div>
-            ))}
-          </div>
+          <p className="mb-2 text-sm font-bold text-headline">Nhật ký</p>
+          {activity === null ? <p className="text-sm text-muted">Đang tải…</p> : activity.length === 0 ? <p className="text-sm text-muted">Chưa có hoạt động.</p> : (
+            <ul className="space-y-2 text-sm" data-testid="activity">
+              {activity.map((a) => (
+                <li key={a.id} className="flex gap-3"><span className="w-24 shrink-0 tabular-nums text-xs text-muted">{shortDate(a.createdAt)}</span><span className="text-paragraph">{a.message}</span></li>
+              ))}
+            </ul>
+          )}
         </Card>
       </div>
-      <Card className="p-4">
-        <p className="mb-2 text-sm font-bold text-headline">Nhật ký</p>
-        {activity === null ? <p className="text-sm text-muted">Đang tải…</p> : activity.length === 0 ? <p className="text-sm text-muted">Chưa có hoạt động.</p> : (
-          <ul className="space-y-2 text-sm" data-testid="activity">
-            {activity.map((a) => (
-              <li key={a.id} className="flex gap-3"><span className="w-24 shrink-0 tabular-nums text-xs text-muted">{shortDate(a.createdAt)}</span><span className="text-paragraph">{a.message}</span></li>
-            ))}
-          </ul>
-        )}
-      </Card>
     </div>
   );
 }

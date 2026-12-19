@@ -8,6 +8,7 @@ import { parseJson } from "@/lib/utils";
 import { QuizRunner } from "@/components/learning/quiz-runner";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
+import { formatDateTime } from "@/lib/dates";
 
 export const metadata = { title: "Kiểm tra" };
 
@@ -46,7 +47,7 @@ export default async function QuizPage({ params }: { params: Promise<{ slug: str
           <ul className="divide-y divide-line text-sm">
             {history.map((h) => (
               <li key={h.id} className="flex justify-between py-2">
-                <span className="text-paragraph">{h.createdAt.toLocaleString("vi-VN")}</span>
+                <span className="text-paragraph">{formatDateTime(h.createdAt)}</span>
                 <span className="font-semibold text-headline">
                   {h.score}% · {h.correctCount}/{h.total}
                 </span>

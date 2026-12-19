@@ -4,21 +4,21 @@ import { LogoBadge } from "@/components/brand/logo";
 import { prisma } from "@/lib/db";
 import { getOptionalUser } from "@/features/user";
 import { METHOD_STEPS } from "@/lib/method";
-import { TRACKS, type TrackId } from "@/lib/tracks";
+import { LISTED_MODULE, TRACKS, type TrackId } from "@/lib/tracks";
 import { Icon } from "@/components/ui/icon";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export const metadata = {
   title: "Nova Academy – học lập trình có lộ trình và phương pháp",
-  description: "Lộ trình học lập trình từ gốc và lộ trình đồ án Nova: bài 7–13 phút, quiz có chấm điểm, flashcards ôn ngắt quãng, sổ lỗi sai và kế hoạch 7 ngày.",
+  description: "Lộ trình học lập trình từ gốc và lộ trình đồ án Nova: bài 7–13 phút, quiz có chấm điểm, flashcards ôn ngắt quãng, sổ lỗi sai và lịch học kết hợp quản lý công việc.",
 };
 export const dynamic = "force-dynamic";
 
 export default async function WelcomePage() {
   const [user, modules] = await Promise.all([
     getOptionalUser(),
-    prisma.module.findMany({ orderBy: { order: "asc" }, select: { slug: true, title: true, icon: true, track: true, chapters: { select: { lessons: { select: { estMinutes: true } } } } } }),
+    prisma.module.findMany({ where: LISTED_MODULE, orderBy: { order: "asc" }, select: { slug: true, title: true, icon: true, track: true, chapters: { select: { lessons: { select: { estMinutes: true } } } } } }),
   ]);
   const catalog = (Object.keys(TRACKS) as TrackId[]).map((id) => {
     const ms = modules.filter((m) => (m.track === "NOVA" ? "NOVA" : "FOUNDATION") === id);
@@ -50,7 +50,7 @@ export default async function WelcomePage() {
             <p className="mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-ink">Học lập trình · có lộ trình · có phương pháp</p>
             <h1 className="font-display text-4xl font-extrabold leading-tight text-headline sm:text-5xl">Mỗi ngày một bước nhỏ, đến khi tự làm được.</h1>
             <p className="mt-4 max-w-xl text-lg text-paragraph">
-              Hai lộ trình rõ ràng, bài học 7–13 phút, quiz thật, flashcards ôn đúng lúc sắp quên và kế hoạch 7 ngày tự xếp theo thời gian của bạn. Tiến độ lưu trên máy chủ, đăng nhập ở đâu cũng học tiếp được.
+              Hai lộ trình rõ ràng, bài học 7–13 phút, quiz thật, flashcards ôn đúng lúc sắp quên, cùng lịch & công việc gợi ý giờ học vào khoảng rảnh của bạn. Tiến độ lưu trên máy chủ, đăng nhập ở đâu cũng học tiếp được.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href={cta.href} className={buttonVariants({ size: "lg" })}>
@@ -124,7 +124,7 @@ export default async function WelcomePage() {
           <div className={cn("rounded-[var(--radius-xl)] bg-brand-soft p-8 text-center")}>
             <h2 className="font-display text-2xl font-bold text-headline">Bắt đầu trong 1 phút</h2>
             <ul className="mx-auto mt-4 grid max-w-2xl gap-2 text-left text-sm text-paragraph sm:grid-cols-3">
-              {["Chọn lộ trình & mục tiêu phút/ngày", "Nhận kế hoạch 7 ngày đầu tiên", "Nhập tiến độ cũ từ các trang HTML nếu có"].map((s) => (
+              {["Chọn lộ trình & mục tiêu phút/ngày", "Xếp buổi học đầu tiên vào lịch", "Nhập tiến độ cũ từ các trang HTML nếu có"].map((s) => (
                 <li key={s} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-state-completed" aria-hidden /> {s}
                 </li>

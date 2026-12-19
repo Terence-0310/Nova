@@ -50,7 +50,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
 
   // Lộ trình đề xuất: nền tảng bắt buộc + mảng ưu tiên, ước tính số tuần theo phút/ngày
   const novaSlugs = modules.filter((m) => m.track === "NOVA").map((m) => m.slug);
-  const foundationBase = level === "REFRESH" ? ["programming-fundamentals"] : ["tu-duy-hoc-lai", "programming-fundamentals"];
+  const foundationBase = ["programming-fundamentals"];
   const base = track === "NOVA" ? novaSlugs.slice(0, 2) : track === "ALL" ? [...foundationBase, novaSlugs[0]] : foundationBase;
   const fallback = track === "NOVA" ? novaSlugs.slice(2, 4) : ["javascript-fundamentals", "web-fundamentals"];
   const planSlugs = [...new Set([...base, ...(focus.length ? focus : fallback)])];
@@ -121,7 +121,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
           {step === 3 && (
             <div>
               <h2 className="font-display text-2xl font-bold">Bạn đang ở mức nào?</h2>
-              <p className="mt-1 text-paragraph">Không có câu trả lời sai. Mất gốc là điểm xuất phát rất bình thường.</p>
+              <p className="mt-1 text-paragraph">Không có câu trả lời sai.</p>
               <div className="mt-6 space-y-3">
                 {LEVELS.map((l) => (
                   <button key={l.v} onClick={() => setLevel(l.v)} className={option(level === l.v)}>
@@ -161,7 +161,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
               <h3 className="mt-6 font-display text-lg font-bold">Muốn ưu tiên mảng nào?</h3>
               <p className="mt-1 text-sm text-paragraph">Chọn tối đa 3. Bỏ trống nếu chưa chắc — Nova sẽ đề xuất.</p>
               <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                {modules.filter((m) => m.slug !== "tu-duy-hoc-lai" && (track === "ALL" || m.track === track)).map((m) => {
+                {modules.filter((m) => track === "ALL" || m.track === track).map((m) => {
                   const on = focus.includes(m.slug);
                   return (
                     <button key={m.slug} onClick={() => toggleFocus(m.slug)} className={cn(option(on), "items-center p-3")} aria-pressed={on}>
@@ -197,7 +197,7 @@ export function OnboardingFlow({ modules, initialName }: { modules: M[]; initial
                   Với <b>{minutes} phút/ngày</b>, 5 ngày/tuần, bạn sẽ xong chặng này trong khoảng <b>{weeks} tuần</b> (đã tính thời gian ôn tập).
                   {level === "REFRESH" && " Với phần đã biết, bạn có thể làm thẳng bài kiểm tra trong trang module để qua nhanh."}
                 </p>
-                <p className="mt-2 text-sm font-semibold text-headline">Hôm nay chỉ cần hoàn thành bài đầu tiên — khoảng 7 phút.</p>
+                <p className="mt-2 text-sm font-semibold text-headline">Hôm nay chỉ cần hoàn thành bài đầu tiên — khoảng 8 phút.</p>
               </div>
             </div>
           )}

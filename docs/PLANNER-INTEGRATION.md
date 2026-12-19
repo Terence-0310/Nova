@@ -80,6 +80,28 @@ Mã nguồn: `src/lib/planner.ts`, có unit test.
 - **Đánh dấu xong một việc chỉ ghi `completedAt`.** Không tạo XP, Nova Stars, `StudySession` hay `LessonProgress`. Có test E2E kiểm tra XP, sao, số sự kiện thưởng và tiến độ bài không đổi. Tiến độ học vẫn chỉ đến từ việc học thật trong bài, quiz và flashcards.
 - Thống kê "phút đã học" lấy từ `StreakRecord` (do việc học thật ghi), không lấy từ số việc đã đánh dấu xong.
 
+## 4b. Một nguồn dữ liệu cho Tổng quan, Lịch, Kanban, Danh sách và Thống kê
+
+Mọi nơi hiển thị công việc hay lịch đều đọc bảng `PlannerTask` và tính bằng cùng các hàm thuần trong `src/lib/planner.ts` và `src/lib/planner-today.ts`:
+
+| Nơi | Đọc | Ghi |
+|---|---|---|
+| Tổng quan (`/`): khối **Hôm nay** và lịch tháng | `getPlannerOverview` (việc có giờ trong 6 tuần trước → 2 tháng tới, việc chưa xong có hạn chót hoặc ưu tiên cao) | `PATCH /api/planner/tasks/:id` kèm `version`, rồi tải lại dữ liệu trang |
+| Lịch & công việc (`/planner`): Ngày/Tuần/Tháng/Kanban/Danh sách/Thống kê | `getPlanner` + `usePlanner` (một state cho mọi chế độ xem) | API planner, cập nhật lạc quan |
+| Thành tích (`/analytics`): **Kế hoạch và thực tế · 7 ngày qua** | `getPlanReport` | — |
+
+- **Thời gian rảnh** (`freeTime`): khung giờ rảnh người dùng chọn (mặc định 07:00–22:30, lưu trong trình duyệt ở khóa `nova_planner_window`, dùng chung cho Smart Planner và Tổng quan) trừ hợp các việc đã xếp giờ; hôm nay thì bỏ phần đã qua.
+- **Cần chú ý** (`priorityTasks`): việc chưa xong, thứ tự quá hạn → hạn hôm nay → hạn trong 48 giờ → ưu tiên cao.
+- **Dự kiến ≠ thực tế ≠ kết quả** (`planVsActual`): "dự kiến" là phút đã xếp lịch (tách riêng việc học), "thực tế" là phút học thật từ `StreakRecord`, "kết quả" là số việc xong trên số việc bắt đầu trong khoảng, số quá hạn và tỉ lệ xong đúng hạn. Việc qua nửa đêm được tính phút cho cả hai ngày nhưng chỉ đếm là một việc (ở ngày bắt đầu).
+- Kế hoạch 7 ngày tự sinh trên Tổng quan (`src/lib/plan-logic.ts`, `src/features/plan.ts`) đã bị gỡ: nó là nguồn lịch thứ hai, không khớp với việc người dùng đã xếp.
+
+### Giao diện
+
+- **Form công việc**: phần trên chỉ có tên, loại, bài học (với việc học) và thời gian. Ưu tiên, trạng thái, dự án, hạn chót, thời lượng dự kiến, nhắc nhở, lặp lại, việc con và ghi chú nằm trong "Tùy chọn nâng cao" (thu gọn kèm tóm tắt; tự mở khi sửa việc đã có các giá trị đó). Bài chưa đủ điều kiện tiên quyết có nhãn "chưa đủ điều kiện" và lời khuyên. Máy không ở UTC+7 thì form ghi rõ giờ là giờ Việt Nam.
+- **Lịch Ngày/Tuần**: khi mở, tự cuộn để việc đang diễn ra/kế tiếp nằm trong khung (việc còn xa hơn 4 giờ thì cuộn thẳng tới việc đó); ngày khác hôm nay cuộn tới việc sớm nhất. Nhấp đúp lên một việc không còn mở thêm form việc mới.
+- **Kanban**: bảng trống có hướng dẫn và ô thêm nhanh; mỗi cột có mô tả, cột trống có chỗ thả; trong cột, việc quá hạn và ưu tiên cao lên trước; cột Xong mới nhất lên trước và thu gọn sau 20 việc; ô thêm nhanh ở cột "Cần làm" tạo việc chưa xếp giờ (theo dự án đang lọc).
+- **Thống kê**: ba nhóm Dự kiến · Thực tế · Kết quả, biểu đồ học thật (cột đặc) so với lịch học (khung nét đứt) theo ngày, có tooltip và dạng bảng.
+
 ## 5. Smart Planner
 
 `src/lib/smart-planner.ts` (hàm thuần, có test) và `GET /api/planner/suggestions?day&from&to`.
@@ -89,7 +111,7 @@ Mã nguồn: `src/lib/planner.ts`, có unit test.
   - Mọi việc đã xếp giờ, coi là khoảng bận.
   - Việc chưa xếp giờ có hạn chót, ưu tiên và thời lượng dự kiến.
   - Số flashcards đến hạn và số lỗi sai chưa sửa.
-  - Bài cần ôn lại (NEEDS_REVIEW, tức kiến thức chưa vững), bài đang học dở và bài tiếp theo trên lộ trình đang theo.
+  - Bài cần ôn lại (NEEDS_REVIEW, tức kiến thức chưa vững), bài đang học dở và bài tiếp theo trên lộ trình đang theo. "Bài tiếp theo" chỉ gồm bài đã đủ điều kiện tiên quyết (`nextLessonCandidates`).
   - Mục tiêu phút/ngày, phút đã học hôm nay và việc học đã xếp.
 - **Thứ tự ưu tiên:**
   1. Việc có hạn chót trong 2 ngày tới. Luôn được xếp.
@@ -134,6 +156,8 @@ Mã nguồn: `src/lib/planner.ts`, có unit test.
   - Giờ Việt Nam, 07:17–08:43, 23:47–00:13, nửa mở và nối tiếp, kéo thả.
   - Lặp lại, kiểm tra dữ liệu (gán hàng loạt, XSS, giới hạn), thống kê, tìm kiếm không dấu.
   - Smart Planner.
+- `tests/unit/planner-today.test.ts` (unit): thời gian rảnh (phút lẻ, chồng nhau, qua nửa đêm, đã qua), lịch trong ngày, việc kế tiếp, việc ưu tiên, dự kiến ↔ thực tế, điều kiện tiên quyết của Smart Planner.
+- `tests/e2e/unified.spec.ts`: Tổng quan đọc lịch thật (07:17–08:43, 23:45–00:20, quá hạn), đánh dấu xong ở Tổng quan đồng bộ sau tải lại sang Kanban, Thống kê và Thành tích mà không cộng XP hay tiến độ bài; Kanban trống/thêm nhanh/kéo thả; form tạo nhanh; bài chưa đủ điều kiện; trình duyệt ở New York vẫn lưu đúng giờ Việt Nam.
 - `tests/e2e/planner.spec.ts` (API và giao diện thật, chạy trên DB `nova_e2e`):
   - Phút lẻ, qua nửa đêm, trùng giờ.
   - Đồng thời (5 request; hai lần sửa cùng phiên bản), chuỗi lặp.

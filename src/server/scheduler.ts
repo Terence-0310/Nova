@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { dayKey, vnParts } from "@/lib/dates";
 import { checkReminders } from "@/features/reminders";
 import { deliver } from "./delivery";
 
@@ -31,8 +32,8 @@ export async function sweepReminders(now = new Date()) {
 
 /** Dọn dẹp mỗi ngày một lần: phiên hết hạn, mã đặt lại mật khẩu cũ, thông báo đã đọc quá 90 ngày. */
 async function maintenance(now: Date) {
-  const day = now.toISOString().slice(0, 10);
-  if (g.__novaMaintDay === day || now.getHours() < 3) return;
+  const day = dayKey(now);
+  if (g.__novaMaintDay === day || vnParts(now).hour < 3) return;
   g.__novaMaintDay = day;
   await prisma.authSession.deleteMany({ where: { expiresAt: { lt: now } } });
   await prisma.passwordResetToken.deleteMany({ where: { OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }] } });

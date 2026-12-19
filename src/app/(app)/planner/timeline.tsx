@@ -5,6 +5,7 @@ import { Bell, Repeat, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { checklistProgress, intervalOnDay, localDateTime, minuteOfDay, plannerDay, snapDelta, type PlannerTaskDto } from "@/lib/planner";
 import type { Suggestion } from "@/lib/smart-planner";
+import { nextUp } from "@/lib/planner-today";
 import { KIND_TONE, hm } from "./ui";
 
 const PX = 1; // 1px = 1 phút → 60px mỗi giờ
@@ -56,11 +57,25 @@ export function Timeline({
   const [drag, setDrag] = useState<Drag | null>(null);
 
   useEffect(() => {
-    // Cuộn tới giờ hiện tại (nếu đang xem hôm nay) hoặc 07:00
+    // Đưa việc sắp tới vào vùng nhìn thấy: đang xem hôm nay → việc đang diễn ra/kế tiếp (không có thì giờ hiện tại);
+    // ngày khác → việc sớm nhất trong các ngày đang xem (không có thì 07:00).
     const el = scroller.current;
     if (!el) return;
-    const focus = days.includes(today) ? Math.max(0, minuteOfDay(now) - 90) : 7 * 60;
-    el.scrollTop = Math.max(0, focus * PX - 12);
+    const parts = (list: PlannerTaskDto[]) =>
+      days.flatMap((d) => list.flatMap((t) => (t.scheduledStart && t.scheduledEnd ? [intervalOnDay({ start: t.scheduledStart, end: t.scheduledEnd }, d)] : [])).filter((p) => p !== null));
+    let focus: number;
+    if (days.includes(today)) {
+      const next = nextUp(tasks, now);
+      const part = next ? parts([next])[0] : undefined;
+      const nowMinute = minuteOfDay(now);
+      // Việc kế tiếp trong vòng 4 giờ: giữ cả vạch "bây giờ" lẫn việc đó trong khung; xa hơn thì cuộn thẳng tới việc.
+      focus = !part ? nowMinute : part.startMinute - nowMinute <= 240 ? Math.min(part.startMinute, nowMinute) : part.startMinute;
+    } else {
+      const starts = parts(tasks).map((p) => p!.startMinute);
+      focus = starts.length ? Math.min(...starts) : 7 * 60;
+    }
+    el.scrollTop = Math.max(0, (focus - 45) * PX);
+    // Chỉ khi đổi ngày đang xem (không giật màn hình mỗi lần sửa việc)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [days.join(",")]);
 
@@ -139,6 +154,8 @@ export function Timeline({
                   data-day={day}
                   className={cn("relative border-r border-line last:border-r-0", day === today && "bg-brand-soft/20")}
                   onDoubleClick={(e) => {
+                    // Nhấp đúp lên một việc/gợi ý là mở việc đó, không tạo việc mới chồng lên
+                    if ((e.target as HTMLElement).closest("[data-task],[data-suggestion]")) return;
                     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
                     onCreateAt(day, Math.min(1435, Math.max(0, Math.floor((e.clientY - r.top) / PX / 5) * 5)));
                   }}

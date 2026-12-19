@@ -11,12 +11,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ReflectionForm } from "./reflection-form";
-import { LearningCalendar, type CalendarPlan } from "./learning-calendar";
+import { LearningCalendar, type CalendarItem } from "./learning-calendar";
+import { TodayPanel } from "./today-panel";
 import { HeroIllustration } from "./hero-illustration";
 import { cn } from "@/lib/utils";
 import { dayKey, formatRelative } from "@/lib/dates";
 import { ACTIVE_TRACKS } from "@/lib/tracks";
 import { CATEGORY_META, courseCategory } from "@/lib/course-category";
+import { intervalOnDay, shiftDay } from "@/lib/planner";
+import { dayRange, hhmm } from "@/lib/planner-today";
 
 export const metadata = { title: "Tổng quan" };
 
@@ -42,10 +45,16 @@ export default async function DashboardPage() {
         .slice(0, 2)
         .map((m) => ({ slug: m.slug, title: m.title, icon: m.icon, done: m.done, total: m.total, percent: m.percent, mastered: 0 }));
 
-  // Lịch: kế hoạch 7 ngày theo ngày
-  const plan: Record<string, CalendarPlan> = Object.fromEntries(
-    d.plan.days.map((x) => [x.date, { study: x.study, minutes: x.minutes, reviewCards: x.reviewCards, lessons: x.lessons.map((l) => ({ slug: l.slug, title: l.title })) }]),
-  );
+  // Lịch tháng: việc đã xếp giờ theo ngày — cùng nguồn với Lịch & công việc (việc qua nửa đêm hiện ở cả hai ngày)
+  const scheduled: Record<string, CalendarItem[]> = {};
+  for (const day of dayRange(shiftDay(d.plannerToday, -42), shiftDay(d.plannerToday, 62))) {
+    for (const t of d.planner) {
+      if (!t.scheduledStart || !t.scheduledEnd || !intervalOnDay({ start: t.scheduledStart, end: t.scheduledEnd }, day)) continue;
+      (scheduled[day] ??= []).push({ id: t.id, title: t.title, time: `${hhmm(t.scheduledStart)}–${hhmm(t.scheduledEnd)}`, study: t.kind === "STUDY", done: t.status === "DONE" });
+    }
+  }
+  // Khối "Hôm nay": việc chạm hôm nay + việc cần chú ý (hạn chót gần / quá hạn / ưu tiên cao)
+  const todayTasks = d.planner.filter((t) => (t.scheduledStart && t.scheduledEnd && intervalOnDay({ start: t.scheduledStart, end: t.scheduledEnd }, d.plannerToday)) || (t.status !== "DONE" && (t.dueAt || t.priority === "HIGH")));
 
   return (
     <div className="space-y-6">
@@ -104,8 +113,12 @@ export default async function DashboardPage() {
             <HeroIllustration className="hidden w-44 sm:block lg:w-52" />
           </section>
 
+          <div className="rise" style={order(1)}>
+            <TodayPanel today={d.plannerToday} tasks={todayTasks} studiedMinutes={d.today.minutes} goalMinutes={goalMin} />
+          </div>
+
           {/* Tiến độ của bạn */}
-          <section aria-labelledby="dash-courses" className="rise" style={order(1)}>
+          <section aria-labelledby="dash-courses" className="rise" style={order(2)}>
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 id="dash-courses" className="font-display text-lg font-bold text-headline">
                 {enrolled ? "Tiến độ của bạn" : "Bắt đầu từ đây"}
@@ -145,7 +158,7 @@ export default async function DashboardPage() {
             </ul>
           </section>
 
-          <div className="rise grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0" style={order(2)}>
+          <div className="rise grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0" style={order(3)}>
             {/* Tự giải thích (nhiệm vụ teach) */}
             <Card id="teach-back" className="scroll-mt-24">
               <CardHeader>
@@ -214,7 +227,7 @@ export default async function DashboardPage() {
                   <CalendarDays className="h-[18px] w-[18px] text-brand-ink" aria-hidden /> Lịch học
                 </CardTitle>
                 <CardDescription>
-                  {trackLabel} · {d.plan.dailyMinutes} phút/ngày
+                  {trackLabel} · {goalMin} phút/ngày
                 </CardDescription>
               </div>
               <Link href="/planner" className="shrink-0 text-sm font-semibold text-brand-ink hover:underline">
@@ -225,7 +238,7 @@ export default async function DashboardPage() {
               <LearningCalendar
                 today={dayKey()}
                 days={d.days}
-                plan={plan}
+                scheduled={scheduled}
                 goalMinutes={goalMin}
                 shielded={Object.fromEntries([...d.shields.used.map((x) => [x, "used"] as const), ...d.shields.pending.map((x) => [x, "pending"] as const)])}
               />

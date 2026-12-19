@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { decideReminders, isDue, validDays, type ReminderContext, type ReminderRow } from "@/lib/reminder-logic";
 
-const now = new Date(2026, 11, 3, 20, 30); // Thứ Năm 20:30
+const now = new Date("2026-12-03T20:30:00+07:00"); // Thứ Năm 20:30 giờ Việt Nam (không phụ thuộc múi giờ máy)
 const today = "2026-12-03";
 const ctx: ReminderContext = {
   now, today, remindersEnabled: true, firedToday: 0, maxPerDay: 3,

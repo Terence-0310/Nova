@@ -121,7 +121,7 @@ Bài chưa đủ tiên quyết vẫn mở được (người học có quyền c
 - Server gọi `recordActivity({seconds})`. Giây được dồn vào `secondsBuffer`, đủ 60 thì cộng thành 1 phút, nên không mất phần lẻ.
 
 ### 5.2 Ngày hoạt động
-`StreakRecord` lưu một bản ghi cho mỗi ngày (`date = YYYY-MM-DD` theo giờ máy). Một ngày được tính là **có học** nếu có ít nhất một trong các mục sau: `minutes > 0`, `sectionsDone > 0`, `cardsReviewed > 0`, `quizzesTaken > 0`.
+`StreakRecord` lưu một bản ghi cho mỗi ngày (`date = YYYY-MM-DD` theo giờ Việt Nam cố định, `dayKey()` trong `src/lib/dates.ts`). Một ngày được tính là **có học** nếu có ít nhất một trong các mục sau: `minutes > 0`, `sectionsDone > 0`, `cardsReviewed > 0`, `quizzesTaken > 0`.
 
 ### 5.3 Streak (`computeStreak`, src/lib/streak.ts)
 - Nếu hôm nay đã học: đếm số ngày liên tiếp lùi từ hôm nay.
@@ -157,7 +157,7 @@ Quy tắc:
 - Không có thưởng cho đăng nhập hay tải trang: `GET /api/rewards` chỉ đọc.
 - Ghi thưởng xảy ra ở `recordActivity`, ở `recomputeLessonStatus` (khi vừa qua bài hoặc vừa lên MASTERED) và khi lưu ghi chú tự giải thích.
 - Phần thưởng đã ghi không bị thu hồi. Bỏ tick rồi tick lại không được cộng lần hai.
-- Ngày tính theo giờ server, nên đổi múi giờ ở máy người dùng không lấy thêm được ngày thưởng.
+- Ngày tính theo giờ Việt Nam cố định ở server (`src/lib/dates.ts`), nên đổi múi giờ ở máy người dùng không lấy thêm được ngày thưởng.
 - Cấp độ: cần 50·L·(L−1) XP để đạt cấp L.
 - XP ghi nhận hoạt động; thành thạo chỉ dựa trên trạng thái MASTERED (có bằng chứng).
 - Dữ liệu có từ trước khi có sổ cái: chạy `npm run rewards:backfill` một lần sau migration `rewards_enrollment`. Chạy lại an toàn.

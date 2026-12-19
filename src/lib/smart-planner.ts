@@ -128,3 +128,11 @@ export function suggestDay(input: SmartInput): Suggestion[] {
 
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
+
+/**
+ * Bài mới để gợi ý: chưa bắt đầu VÀ đã đủ điều kiện tiên quyết (khóa mềm của lộ trình), theo thứ tự lộ trình.
+ * Bài chưa đủ điều kiện vẫn mở xem trước được, nhưng Smart Planner không tự đẩy người học vào đó.
+ */
+export function nextLessonCandidates(lessons: { id: number; status: string; ready: boolean }[], limit = 3): number[] {
+  return lessons.filter((l) => l.status === "NOT_STARTED" && l.ready).slice(0, limit).map((l) => l.id);
+}

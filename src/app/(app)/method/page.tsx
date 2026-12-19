@@ -21,7 +21,7 @@ const LEVEL: Record<HabitLevel, { label: string; tone: "teal" | "yellow" | "warn
 };
 
 const SESSION = [
-  { min: "2–3'", title: "Ôn thẻ đến hạn", body: "Mở Ôn flashcards, làm 5 thẻ. Đây là phần khởi động, không cần nghĩ nhiều.", href: "/review?limit=5" },
+  { min: "2–3'", title: "Ôn thẻ đến hạn", body: "Mở Ôn tập, làm 5 thẻ. Đây là phần khởi động, không cần nghĩ nhiều.", href: "/review?limit=5" },
   { min: "7–13'", title: "Học tiếp một phần bài", body: "Bấm “Tiếp tục” – bắt đầu bằng câu đoán, đọc ví dụ, tự gõ lại code.", href: "/resume" },
   { min: "3–5'", title: "Làm quiz cuối bài", body: "Chưa đạt điểm qua bài thì đọc lời giải, câu sai tự vào Sổ lỗi sai.", href: "/roadmap" },
   { min: "2'", title: "Dạy lại & phản tư", body: "Viết 3–5 câu giải thích lại bằng lời của bạn, hoặc phản tư nhanh trên Tổng quan.", href: "/" },

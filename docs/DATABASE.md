@@ -7,7 +7,7 @@
 - **Schema:** `prisma/schema.prisma`. **Migration:** `prisma/migrations/` (bắt đầu từ `init_postgres`).
 - Xem trực quan bằng `npm run db:studio`, hoặc DBeaver/pgAdmin với thông tin trong `DATABASE_URL`.
 
-Các trường danh sách vẫn được lưu dưới dạng **chuỗi JSON** (kiểu `text`) như thời dùng SQLite, ví dụ `objectives`, `options` và `checklistState`. Code đọc chúng bằng `parseJson()` trong `src/lib/utils.ts`. Ngày dùng cho thống kê được lưu ở dạng chuỗi `YYYY-MM-DD` theo giờ máy. Cách này giúp gom dữ liệu theo ngày và tính streak, không phụ thuộc múi giờ của `DateTime`.
+Các trường danh sách vẫn được lưu dưới dạng **chuỗi JSON** (kiểu `text`) như thời dùng SQLite, ví dụ `objectives`, `options` và `checklistState`. Code đọc chúng bằng `parseJson()` trong `src/lib/utils.ts`. Ngày dùng cho thống kê được lưu ở dạng chuỗi `YYYY-MM-DD` theo giờ Việt Nam cố định (`dayKey()` trong `src/lib/dates.ts`, không phụ thuộc biến `TZ` của máy chủ). Cách này giúp gom dữ liệu theo ngày và tính streak, không phụ thuộc múi giờ của `DateTime`.
 
 ## Sơ đồ quan hệ
 
@@ -38,7 +38,7 @@ User 1─n Reminder / Notification / SearchHistory
 ### Nội dung khóa học (seed từ `prisma/content/*.ts`)
 | Bảng | Vai trò | Trường đáng chú ý |
 |---|---|---|
-| `Module` | 20 module: 12 module nền tảng + 7 module đồ án Nova + 1 module Database Nova chuyên sâu | `slug` (unique), `order`, `icon` (tên icon lucide), `level` |
+| `Module` | 19 module trong lộ trình: 11 module nền tảng + 7 module đồ án Nova + 1 module Database Nova chuyên sâu. `track = "ARCHIVED"`: module đã gỡ khỏi lộ trình nhưng giữ trong DB cũ để không mất tiến độ (hiện có `tu-duy-hoc-lai`) | `slug` (unique), `order`, `icon` (tên icon lucide), `level` |
 | `Chapter` | Chương trong module | `slug`, `order` |
 | `Lesson` | Bài học | `objectives`, `keyPoints`, `checklist` (JSON string[]); `why`, `what`, `how`, `visualExample`, `realExample`, `summary` (markdown); `estMinutes`, `difficulty`, `tags`; `kind` (CORE, PROJECT hoặc DEEP, dùng để đổi tên các bước học), `format` (`md`, hoặc `html` cho nội dung giữ nguyên từ trang HTML cũ), `source` (file tham khảo trong repo đồ án) |
 | `LessonPrerequisite` | Bài tiên quyết (n–n tự tham chiếu) | khóa chính (`lessonId`, `prerequisiteId`) |

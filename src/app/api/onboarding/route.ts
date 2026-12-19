@@ -36,8 +36,8 @@ export const POST = handle(async (req: Request) => {
   });
   // Nhắc học chính theo giờ người dùng chọn; nhắc giữ streak 90 phút sau đó
   const [h, m] = time.split(":").map(Number);
-  const later = new Date(2000, 0, 1, h, m + 90);
-  const streakTime = `${String(later.getHours()).padStart(2, "0")}:${String(later.getMinutes()).padStart(2, "0")}`;
+  const later = (h * 60 + m + 90) % 1440;
+  const streakTime = `${String(Math.floor(later / 60)).padStart(2, "0")}:${String(later % 60).padStart(2, "0")}`;
   await prisma.reminder.updateMany({ where: { userId: user.id, type: "STUDY_TIME" }, data: { time } });
   await prisma.reminder.updateMany({ where: { userId: user.id, type: "STREAK_KEEPER" }, data: { time: streakTime } });
   await prisma.notification.create({

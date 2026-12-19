@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { parseJson } from "@/lib/utils";
-import { TRACKS, inTrack, normalizeTrack, type ActiveTrack, type TrackId } from "@/lib/tracks";
+import { LISTED_MODULE, TRACKS, inTrack, normalizeTrack, type ActiveTrack, type TrackId } from "@/lib/tracks";
 import { deriveStatus, isDone, percent, pickNextLesson, type LessonStatus } from "@/lib/progress-logic";
 import { syncRewards } from "./rewards";
 
@@ -44,6 +44,7 @@ export interface RoadmapLesson {
 export async function getRoadmap(userId: number) {
   const [modules, progress, settings] = await Promise.all([
     prisma.module.findMany({
+      where: LISTED_MODULE,
       orderBy: { order: "asc" },
       include: {
         chapters: {

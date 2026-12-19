@@ -11,6 +11,7 @@ import { FLYOUT_SELECTOR, Sidebar, type ShowTip } from "./sidebar";
 import { NotificationBell } from "./notification-bell";
 import { ReminderEngine } from "./reminder-engine";
 import { NavigationProgress } from "./navigation-progress";
+import { NavSkeleton } from "./nav-skeleton";
 import { api } from "@/lib/api-client";
 import { EmailText } from "@/components/email-text";
 
@@ -308,7 +309,10 @@ export function AppShell({ data, children }: { data: ShellData; children: React.
             </div>
           )}
 
-          <main className={cn("mx-auto w-full min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:px-8", focus ? "max-w-3xl" : "max-w-[1440px]")}>{children}</main>
+          <main className={cn("relative mx-auto w-full min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-12 lg:px-8", focus ? "max-w-3xl" : "max-w-[1440px]")}>
+            {children}
+            <NavSkeleton />
+          </main>
         </div>
 
         {/* Thanh dưới di động: 4 đích chính + nút Menu mở drawer đầy đủ */}

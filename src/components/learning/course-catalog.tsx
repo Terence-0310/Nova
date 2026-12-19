@@ -83,6 +83,78 @@ export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule
   };
   const enrolledCount = modules.filter(isEnrolled).length;
 
+  // Theo lộ trình + mọi lộ trình: chia nhóm có tiêu đề, người mới thấy ngay đâu là phần nền tảng, đâu là đồ án.
+  // Các cách sắp xếp khác là một danh sách phẳng (nhóm sẽ phá thứ tự người dùng vừa chọn).
+  const groups = useMemo(() => {
+    if (sort !== "order" || track !== "ALL") return [{ key: "all", title: "", items: list }];
+    return (["FOUNDATION", "NOVA"] as const)
+      .map((t) => ({ key: t, title: trackTitles[t], items: list.filter((m) => m.track === t) }))
+      .filter((g) => g.items.length > 0);
+  }, [list, sort, track, trackTitles]);
+
+  const renderCard = (m: CatalogModule, i: number, grouped: boolean) => {
+    const cat = CATEGORY_META[courseCategory(m.slug)];
+    const enrolled = isEnrolled(m);
+    const cta = m.percent === 100 ? "Ôn lại" : m.done || m.inProgress ? "Học tiếp" : "Xem khóa học";
+    return (
+      <li key={m.slug} className="rise" style={{ "--i": i } as CSSProperties}>
+        <article
+          data-course={m.slug}
+          className={cn(
+            "lift flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border bg-surface shadow-[var(--shadow-card)]",
+            enrolled ? "border-brand-strong" : "border-line",
+          )}
+        >
+          {/* Phần trên: link tới trang khóa học (không chứa nút để tránh lồng phần tử tương tác) */}
+          <Link href={`/modules/${m.slug}`} className="group flex flex-1 flex-col focus-visible:outline-offset-[-2px]">
+            <span aria-hidden className={cn("h-1.5", cat.band)} />
+            <span className="flex flex-1 flex-col p-5 pb-4">
+              <span className="flex items-start justify-between gap-3">
+                <span className={cn("flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-[var(--dur-normal)] group-hover:scale-105", cat.tile)}>
+                  <Icon name={m.icon} className="h-6 w-6" aria-hidden />
+                </span>
+                <span className="flex flex-wrap justify-end gap-1.5">
+                  {m.prioritized && <Badge tone="yellow">Ưu tiên</Badge>}
+                  {m.percent === 100 && <Badge tone="mint">Hoàn thành</Badge>}
+                  <Badge tone="outline">{m.level}</Badge>
+                </span>
+              </span>
+              <span className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">
+                {cat.label}{grouped ? "" : ` · ${trackTitles[m.track]}`} · Module {m.order}
+              </span>
+              <span className="font-display text-lg font-bold leading-snug text-headline group-hover:underline">{m.title}</span>
+              <span className="mt-1 line-clamp-3 flex-1 text-sm text-paragraph">{m.description}</span>
+              <span className="mt-4 block">
+                <span className="mb-1.5 flex justify-between text-xs">
+                  <span className="text-muted">
+                    {m.total} bài · {formatMinutes(m.minutes)}
+                  </span>
+                  <span className="font-bold tabular-nums text-headline">{m.percent}%</span>
+                </span>
+                <Progress value={m.percent} size="sm" label={`Tiến độ ${m.title}`} />
+              </span>
+              <span className="mt-3 flex items-center gap-1 text-sm font-semibold text-brand-ink">
+                {cta} <ArrowRight className="h-4 w-4 transition-transform duration-[var(--dur-normal)] group-hover:translate-x-1" aria-hidden />
+              </span>
+            </span>
+          </Link>
+          {/* Phần dưới: ghi danh (nút thật, gọi API) */}
+          <div className="flex min-h-14 items-center border-t border-line bg-surface-2/60 px-5 py-2.5">
+            <EnrollButton
+              key={`${m.slug}:${enrolled}`}
+              slug={m.slug}
+              title={m.title}
+              enrolled={enrolled}
+              size="sm"
+              onChange={(v) => setEnrolledNow((s) => ({ ...s, [m.slug]: v }))}
+            />
+          </div>
+        </article>
+      </li>
+    );
+  };
+
+
   return (
     <div>
       <div className="mb-5 space-y-3 rounded-[var(--radius-card)] border border-line bg-surface p-3 sm:p-4">
@@ -178,69 +250,24 @@ export function CourseCatalog({ modules, trackTitles }: { modules: CatalogModule
           description={status === "enrolled" && !q && category === "ALL" && track === "ALL" ? "Bấm “Ghi danh” trên một khóa, hoặc mở bài đầu tiên — khóa sẽ được ghi danh tự động." : "Thử bỏ bớt bộ lọc hoặc đổi từ khóa."}
         />
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {list.map((m, i) => {
-            const cat = CATEGORY_META[courseCategory(m.slug)];
-            const enrolled = isEnrolled(m);
-            const cta = m.percent === 100 ? "Ôn lại" : m.done || m.inProgress ? "Học tiếp" : "Xem khóa học";
-            return (
-              <li key={m.slug} className="rise" style={{ "--i": i } as CSSProperties}>
-                <article
-                  data-course={m.slug}
-                  className={cn(
-                    "lift flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border bg-surface shadow-[var(--shadow-card)]",
-                    enrolled ? "border-brand-strong" : "border-line",
-                  )}
-                >
-                  {/* Phần trên: link tới trang khóa học (không chứa nút để tránh lồng phần tử tương tác) */}
-                  <Link href={`/modules/${m.slug}`} className="group flex flex-1 flex-col focus-visible:outline-offset-[-2px]">
-                    <span aria-hidden className={cn("h-1.5", cat.band)} />
-                    <span className="flex flex-1 flex-col p-5 pb-4">
-                      <span className="flex items-start justify-between gap-3">
-                        <span className={cn("flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-[var(--dur-normal)] group-hover:scale-105", cat.tile)}>
-                          <Icon name={m.icon} className="h-6 w-6" aria-hidden />
-                        </span>
-                        <span className="flex flex-wrap justify-end gap-1.5">
-                          {m.prioritized && <Badge tone="yellow">Ưu tiên</Badge>}
-                          {m.percent === 100 && <Badge tone="mint">Hoàn thành</Badge>}
-                          <Badge tone="outline">{m.level}</Badge>
-                        </span>
-                      </span>
-                      <span className="mt-4 text-xs font-semibold uppercase tracking-wide text-muted">
-                        {cat.label} · {trackTitles[m.track]} · Module {m.order}
-                      </span>
-                      <span className="font-display text-lg font-bold leading-snug text-headline group-hover:underline">{m.title}</span>
-                      <span className="mt-1 line-clamp-3 flex-1 text-sm text-paragraph">{m.description}</span>
-                      <span className="mt-4 block">
-                        <span className="mb-1.5 flex justify-between text-xs">
-                          <span className="text-muted">
-                            {m.total} bài · {formatMinutes(m.minutes)}
-                          </span>
-                          <span className="font-bold tabular-nums text-headline">{m.percent}%</span>
-                        </span>
-                        <Progress value={m.percent} size="sm" label={`Tiến độ ${m.title}`} />
-                      </span>
-                      <span className="mt-3 flex items-center gap-1 text-sm font-semibold text-brand-ink">
-                        {cta} <ArrowRight className="h-4 w-4 transition-transform duration-[var(--dur-normal)] group-hover:translate-x-1" aria-hidden />
-                      </span>
-                    </span>
-                  </Link>
-                  {/* Phần dưới: ghi danh (nút thật, gọi API) */}
-                  <div className="flex min-h-14 items-center border-t border-line bg-surface-2/60 px-5 py-2.5">
-                    <EnrollButton
-                      key={`${m.slug}:${enrolled}`}
-                      slug={m.slug}
-                      title={m.title}
-                      enrolled={enrolled}
-                      size="sm"
-                      onChange={(v) => setEnrolledNow((s) => ({ ...s, [m.slug]: v }))}
-                    />
-                  </div>
-                </article>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="space-y-8">
+          {groups.map((g) => (
+            <section key={g.key} aria-labelledby={g.title ? `track-${g.key}` : undefined} data-track-group={g.key}>
+              {g.title && (
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h2 id={`track-${g.key}`} className="font-display text-lg font-bold text-headline">
+                    {g.title}
+                  </h2>
+                  <p className="text-sm tabular-nums text-muted">
+                    {g.items.filter((m) => m.percent === 100).length}/{g.items.length} khóa hoàn thành · {g.items.reduce((n, m) => n + m.done, 0)}/
+                    {g.items.reduce((n, m) => n + m.total, 0)} bài
+                  </p>
+                </div>
+              )}
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{g.items.map((m, i) => renderCard(m, i, !!g.title))}</ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   );

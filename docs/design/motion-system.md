@@ -45,6 +45,14 @@
 | `.animate-bar-fill` | `scaleX` 0→1, 500ms, trễ 120ms | thanh tiến độ khóa học và cấp độ; dùng `scaleX`, không đổi `width` |
 | `.press` | `scale(0.98)` khi nhấn | thẻ khóa học, nhiệm vụ; `Button` dùng `active:scale-[0.98]` |
 | `.lift` | dịch lên 2px và bóng đậm hơn khi hover | chỉ trên thiết bị có hover thật (`@media (hover: hover)`) |
+| `[data-loading]` + `.nav-skeleton` | mờ dần vào 160ms, nhịp opacity 1.6s | skeleton khi chuyển trang chậm (`src/components/layout/nav-skeleton.tsx`); tắt khi `prefers-reduced-motion` |
+
+### Chuyển trang: thanh tiến trình rồi skeleton
+
+- Không dùng `loading.tsx`/Suspense: React 19 giữ fallback tối thiểu ~300ms nên mọi lần chuyển trang sẽ chậm thêm.
+- `navigation-progress.tsx` bắt cú bấm link nội bộ. Sau **150ms** chưa xong thì hiện thanh mảnh ở mép trên. Sau **400ms** (`SKELETON_AFTER_MS`) thì `NavSkeleton` phủ lên `<main>` một skeleton đúng dạng trang đích (`shapeFor` trong `src/lib/nav-shape.ts`: dashboard, lưới, đọc bài, lịch, danh sách). Sidebar và thanh dưới nằm ngoài `<main>` nên giữ nguyên và vẫn bấm được.
+- Trang mới về (URL đổi) thì cả hai biến mất ngay. Điều hướng nhanh không bao giờ thấy skeleton. Tối đa 8 giây thì tự bỏ.
+- E2E `ui-shell.spec.ts` kiểm tra: mạng chậm 900ms có thanh rồi skeleton dạng `grid`; điều hướng nhanh thì nếu skeleton có hiện cũng chỉ sau ≥ 400ms và trước khi trang mới xong.
 
 ### Ô chọn của lịch học (`learning-calendar.tsx`)
 
@@ -58,7 +66,7 @@ Xem `sidebar-implementation.md`. Capsule chỉ trượt trong 400ms sau khi đ�
 ## 4. Kiểm thử chuyển động
 
 - `tests/e2e/a11y.spec.ts` và `visual.spec.ts` đo ở **trạng thái cuối**. Hàm `settle()`:
-  1. chờ skeleton `loading.tsx` (`[data-loading]`) biến mất;
+  1. chờ skeleton chuyển trang (`[data-loading]`) biến mất;
   2. chờ mọi animation hữu hạn kết thúc thật (`getAnimations().finished`).
   - Không chờ bằng một khoảng thời gian cố định.
   - Quá 5 giây mà còn hiệu ứng chưa xong thì test **fail** và liệt kê hiệu ứng bị kẹt.

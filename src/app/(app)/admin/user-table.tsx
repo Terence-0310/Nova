@@ -10,6 +10,7 @@ import { api } from "@/lib/api-client";
 import { useToast } from "@/components/toast";
 import { ROLE_INFO, decideUserAction, toRole, type Permission, type UserAction } from "@/lib/auth/permissions";
 import { EmailText } from "@/components/email-text";
+import { formatDate } from "@/lib/dates";
 
 interface Row {
   id: number;
@@ -25,7 +26,7 @@ interface Row {
   attempts: number;
 }
 
-const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("vi-VN") : "—");
+const fmt = (iso: string | null) => (iso ? formatDate(iso) : "—");
 
 export function UserTable({ users, meId, myPermissions, adminCount, totalLessons }: { users: Row[]; meId: number; myPermissions: Permission[]; adminCount: number; totalLessons: number }) {
   const [q, setQ] = useState("");

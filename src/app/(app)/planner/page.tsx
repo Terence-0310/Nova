@@ -8,7 +8,7 @@ export const metadata = { title: "Lịch & công việc" };
 const VIEWS: View[] = ["day", "week", "month", "board", "list", "stats"];
 const id = (v?: string) => (v && /^\d{1,10}$/.test(v) ? Number(v) : null);
 
-export default async function PlannerPage({ searchParams }: { searchParams: Promise<{ day?: string; view?: string; task?: string; lesson?: string }> }) {
+export default async function PlannerPage({ searchParams }: { searchParams: Promise<{ day?: string; view?: string; task?: string; lesson?: string; new?: string }> }) {
   const [user, q] = await Promise.all([getUser(), searchParams]);
   const today = plannerDay();
   const last = Array.from({ length: 42 }, (_, i) => shiftDay(today, i - 35));
@@ -21,7 +21,8 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
       initialView={VIEWS.includes(q.view as View) ? (q.view as View) : "day"}
       openTaskId={id(q.task)}
       newLessonId={id(q.lesson)}
-      lessons={roadmap.lessons.map((l) => ({ id: l.id, title: l.title, slug: l.slug, minutes: l.estMinutes }))}
+      openNew={q.new === "1"}
+      lessons={roadmap.lessons.map((l) => ({ id: l.id, title: l.title, slug: l.slug, minutes: l.estMinutes, ready: l.ready, done: l.status === "PASSED" || l.status === "MASTERED" }))}
       studied={studied}
     />
   );

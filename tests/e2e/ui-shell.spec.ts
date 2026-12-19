@@ -412,7 +412,7 @@ test.describe("NOVA Journey Map", () => {
   });
 });
 
-test("chuyển trang: không skeleton giữ 300ms; mạng nhanh không nhấp nháy, mạng chậm có thanh tiến trình", async ({ page }) => {
+test("chuyển trang: mạng nhanh không nhấp nháy; mạng chậm có thanh tiến trình rồi skeleton đúng hình trang, sidebar giữ nguyên", async ({ page }) => {
   await login(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
@@ -424,17 +424,22 @@ test("chuyển trang: không skeleton giữ 300ms; mạng nhanh không nhấp nh
   });
   const aside = page.locator("aside[data-chrome]");
 
-  // Mạng chậm: thanh tiến trình hiện, trang cũ vẫn giữ (không có skeleton), xong thì thanh biến mất
+  // Mạng chậm: thanh tiến trình hiện trước; quá 400ms thì skeleton dạng lưới (trang Phần thưởng) phủ vùng <main>,
+  // sidebar vẫn hiển thị và bấm được. Trang mới về thì skeleton và thanh đều biến mất.
   await aside.getByRole("link", { name: /^Phần thưởng/ }).click();
   await expect(page.locator('[data-nav-progress="loading"]')).toBeVisible();
-  await expect(page.locator("[data-loading]")).toHaveCount(0);
+  const skeleton = page.locator("main [data-loading]");
+  await expect(skeleton).toHaveAttribute("data-loading", "grid");
+  await expect(skeleton).toHaveAttribute("role", "status");
+  await expect(aside).toBeVisible();
   await expect(page).toHaveURL(/\/rewards$/);
+  await expect(page.locator("[data-loading]")).toHaveCount(0);
   await expect(page.locator("[data-nav-progress]")).toHaveCount(0);
 
   // Không nhấp nháy: thanh chỉ được hiện khi điều hướng kéo dài quá 150ms (SHOW_AFTER_MS), và không hiện sau khi
   // trang mới đã xong. Đo mốc thời gian ngay trong trình duyệt nên không phụ thuộc máy nhanh hay chậm
   // (chạy song song, máy chủ bận thì điều hướng có thể quá 150ms và thanh hiện là đúng thiết kế).
-  type Marks = { clickAt?: number; barAt?: number; doneAt?: number };
+  type Marks = { clickAt?: number; barAt?: number; skelAt?: number; doneAt?: number };
   await page.evaluate(() => {
     const m: Marks = {};
     (window as unknown as { __marks: Marks }).__marks = m;
@@ -443,6 +448,7 @@ test("chuyển trang: không skeleton giữ 300ms; mạng nhanh không nhấp nh
       const now = performance.now();
       if (m.clickAt === undefined) return;
       if (m.barAt === undefined && document.querySelector('[data-nav-progress="loading"]')) m.barAt = now;
+      if (m.skelAt === undefined && document.querySelector("[data-loading]")) m.skelAt = now;
       if (m.doneAt === undefined && location.pathname === "/settings" && document.querySelector("main h1")) m.doneAt = now;
     }).observe(document.body, { subtree: true, childList: true, characterData: true });
   });
@@ -460,5 +466,10 @@ test("chuyển trang: không skeleton giữ 300ms; mạng nhanh không nhấp nh
   } else {
     // Không hiện thanh → điều hướng phải xong trong khoảng chờ (nếu chậm hơn mà không hiện thanh là lỗi)
     expect(m.doneAt! - m.clickAt!, "điều hướng chậm nhưng không có thanh tiến trình").toBeLessThan(150 + 200);
+  }
+  // Skeleton: chỉ được hiện khi quá 400ms (SKELETON_AFTER_MS) và trước khi trang mới xong
+  if (m.skelAt !== undefined) {
+    expect(m.skelAt - m.clickAt!, "skeleton hiện quá sớm").toBeGreaterThanOrEqual(395);
+    expect(m.skelAt, "skeleton hiện sau khi trang đã xong").toBeLessThanOrEqual(m.doneAt!);
   }
 });

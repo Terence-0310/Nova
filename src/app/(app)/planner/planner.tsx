@@ -14,6 +14,7 @@ import {
   type LessonChoice, type PlannerProjectDto, type PlannerTaskDto, type Status, type TaskQuery,
 } from "@/lib/planner";
 import type { Suggestion } from "@/lib/smart-planner";
+import { FREE_WINDOW_KEY, parseFreeWindow, planVsActual } from "@/lib/planner-today";
 import { usePlanner, call } from "./use-planner";
 import { Timeline } from "./timeline";
 import { Board, List, Month, Stats } from "./views";
@@ -25,15 +26,15 @@ const VIEWS: { id: View; label: string }[] = [
   { id: "day", label: "Ngày" }, { id: "week", label: "Tuần" }, { id: "month", label: "Tháng" },
   { id: "board", label: "Kanban" }, { id: "list", label: "Danh sách" }, { id: "stats", label: "Thống kê" },
 ];
-const WINDOW_KEY = "nova_planner_window";
 
-export function Planner({ initial, today, initialDay, initialView, openTaskId, newLessonId, lessons, studied }: {
+export function Planner({ initial, today, initialDay, initialView, openTaskId, newLessonId, openNew, lessons, studied }: {
   initial: { tasks: PlannerTaskDto[]; projects: PlannerProjectDto[] };
   today: string;
   initialDay: string;
   initialView: View;
   openTaskId: number | null;
   newLessonId: number | null;
+  openNew: boolean;
   lessons: LessonChoice[];
   studied: Record<string, number>;
 }) {
@@ -55,8 +56,7 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000);
     try {
-      const saved = JSON.parse(localStorage.getItem(WINDOW_KEY) ?? "null");
-      if (saved && /^\d\d:\d\d$/.test(saved.from) && /^\d\d:\d\d$/.test(saved.to)) setWin(saved);
+      setWin(parseFreeWindow(JSON.parse(localStorage.getItem(FREE_WINDOW_KEY) ?? "null")));
     } catch {}
     return () => clearInterval(t);
   }, []);
@@ -69,7 +69,7 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
     } else if (newLessonId) {
       const l = lessons.find((x) => x.id === newLessonId);
       if (l) setEditor({ task: null, draft: { ...blankDraft(day, 19 * 60, l.minutes || 30), kind: "STUDY", studyType: "LESSON", lessonId: l.id, title: l.title, estimateMinutes: String(l.minutes || "") } });
-    }
+    } else if (openNew) newTask();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -79,6 +79,7 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
     u.searchParams.set("day", day);
     u.searchParams.delete("task");
     u.searchParams.delete("lesson");
+    u.searchParams.delete("new");
     history.replaceState(history.state, "", u);
   }, [view, day]);
 
@@ -142,7 +143,7 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
   }
 
   const weekStats = useMemo(() => plannerStats(p.tasks, now, week[0], week[6]), [p.tasks, now, week]);
-  const studiedWeek = week.reduce((m, d) => m + (studied[d] ?? 0), 0);
+  const weekPlan = useMemo(() => planVsActual(p.tasks, studied, week), [p.tasks, studied, week]);
   const unscheduled = scoped.filter((t) => !t.scheduledStart && t.status !== "DONE");
   const dated = view === "day" || view === "week" || view === "month";
 
@@ -203,9 +204,9 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
               </div>
               <p className="mt-2 text-xs text-muted">Khung giờ rảnh</p>
               <div className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-                <TimeInput aria-label="Rảnh từ" value={win.from} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, from: v }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
+                <TimeInput aria-label="Rảnh từ" value={win.from} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, from: v }; setWin(w); localStorage.setItem(FREE_WINDOW_KEY, JSON.stringify(w)); }} />
                 –
-                <TimeInput aria-label="Rảnh đến" value={win.to} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, to: v }; setWin(w); localStorage.setItem(WINDOW_KEY, JSON.stringify(w)); }} />
+                <TimeInput aria-label="Rảnh đến" value={win.to} className="h-8 min-w-0 flex-1 px-2 tabular-nums" onChange={(v) => { const w = { ...win, to: v }; setWin(w); localStorage.setItem(FREE_WINDOW_KEY, JSON.stringify(w)); }} />
               </div>
               {suggestions === null ? (
                 <p className="mt-3 text-sm text-muted">Đang tính…</p>
@@ -250,9 +251,10 @@ export function Planner({ initial, today, initialDay, initialView, openTaskId, n
       )}
       {view === "week" && <Timeline days={week} today={today} now={now} tasks={scoped} suggestions={[]} conflicts={conflicts} onOpen={open} onCreateAt={newTask} onMove={onMove} onResize={onResize} onConfirm={confirm} />}
       {view === "month" && <Month day={day} today={today} tasks={scoped} onPick={(d) => { setDay(d); setView("day"); }} onMoveDay={(t, n) => onMove(t, n * 1440)} />}
-      {view === "board" && <Board tasks={scoped} now={now} onOpen={open} onStatus={onStatus} />}
+      {view === "board" && <Board tasks={scoped} now={now} onOpen={open} onStatus={onStatus} onNew={() => newTask()}
+        onQuickAdd={async (title) => (await p.create({ title, description: "", kind: "PERSONAL", priority: "MEDIUM", status: "TODO", projectId: typeof project === "number" ? project : null, lessonId: null, studyType: null, scheduledStart: "", scheduledEnd: "", dueAt: "", estimateMinutes: null, reminderMinutes: null, checklist: [] })).ok} />}
       {view === "list" && <List tasks={queryTasks(p.tasks, { ...query, project })} query={query} setQuery={setQuery} projects={p.projects} now={now} onOpen={open} onToggle={(t) => onStatus(t, t.status === "DONE" ? "TODO" : "DONE")} />}
-      {view === "stats" && <Stats stats={weekStats} studied={studiedWeek} activity={activity} />}
+      {view === "stats" && <Stats stats={weekStats} plan={weekPlan} activity={activity} />}
 
       {editor && (
         <TaskEditor

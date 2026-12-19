@@ -9,6 +9,7 @@ import { api } from "@/lib/api-client";
 import { useToast } from "@/components/toast";
 import { QUEST_XP, TEACH_BACK_MIN_CHARS, teachBackLength, type RewardGrant } from "@/lib/rewards";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/dates";
 
 export function ReflectionForm({ existing }: { existing: { id: number; content: string } | null }) {
   const [text, setText] = useState(existing?.content ?? "");
@@ -27,7 +28,7 @@ export function ReflectionForm({ existing }: { existing: { id: number; content: 
         ? await api<{ rewards?: RewardGrant[] }>(`/api/notes/${existing.id}`, "PATCH", { content: text })
         : await api<{ rewards?: RewardGrant[] }>("/api/notes", "POST", {
             type: "REFLECTION",
-            title: `Nhìn lại ngày ${new Date().toLocaleDateString("vi-VN")}`,
+            title: `Nhìn lại ngày ${formatDate(new Date())}`,
             content: text,
           });
       // Chỉ báo XP mà server thực sự vừa ghi vào sổ cái (không tự cộng ở client)

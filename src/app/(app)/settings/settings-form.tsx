@@ -13,6 +13,7 @@ import { useToast } from "@/components/toast";
 import { cn } from "@/lib/utils";
 import { ACTIVE_TRACKS } from "@/lib/tracks";
 import { EmailText } from "@/components/email-text";
+import { formatDate } from "@/lib/dates";
 
 interface S { theme: string; dailyGoalMinutes: number; dailyGoalCards: number; weeklyGoalLessons: number; weeklyGoalDays: number; pomodoroMinutes: number; breakMinutes: number; readingFontSize: string; passScore: number; activeTrack: string }
 interface Account { email: string; role: string; createdAt: string; sessions: number; mfa: boolean; emailVerified: boolean }
@@ -151,7 +152,7 @@ export function SettingsForm({ user, settings, account }: { user: { name: string
             <div>
               <p className="font-semibold text-headline"><EmailText email={account.email} /></p>
               <p className="text-xs text-muted">
-                {ROLE_INFO[toRole(account.role)].label} · Tham gia {new Date(account.createdAt).toLocaleDateString("vi-VN")} · {account.sessions} thiết bị đang đăng nhập
+                {ROLE_INFO[toRole(account.role)].label} · Tham gia {formatDate(account.createdAt)} · {account.sessions} thiết bị đang đăng nhập
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

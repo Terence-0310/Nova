@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { isMature, schedule, type SrsState } from "@/lib/srs";
+import { dayKey, hhmm } from "@/lib/dates";
 
 const fresh: SrsState = { ease: 2.5, intervalDays: 0, repetitions: 0, lapses: 0 };
-const now = new Date(2026, 11, 3, 10, 0, 0);
+const now = new Date("2026-12-03T10:00:00+07:00"); // giờ Việt Nam
 
 describe("SRS schedule", () => {
   it("GOOD trên thẻ mới → 1 ngày, rồi 3 ngày, rồi nhân ease", () => {
@@ -42,8 +43,8 @@ describe("SRS schedule", () => {
 
   it("dueAt rơi vào 4h sáng của ngày đến hạn", () => {
     const s = schedule(fresh, "GOOD", now);
-    expect(s.dueAt.getDate()).toBe(4);
-    expect(s.dueAt.getHours()).toBe(4);
+    expect(dayKey(s.dueAt)).toBe("2026-12-04");
+    expect(hhmm(s.dueAt)).toBe("04:00");
   });
 
   it("interval không vượt quá 365 ngày", () => {

@@ -5,7 +5,8 @@
  * không có giờ mùa hè). Chuỗi giờ tường dạng "YYYY-MM-DDTHH:mm" — chính xác tới phút, không làm tròn.
  * Khoảng thời gian là nửa mở [start, end): hai việc nối tiếp (08:00–09:00 và 09:00–10:00) KHÔNG trùng.
  */
-export const PLANNER_TZ = "Asia/Ho_Chi_Minh";
+import { APP_TZ, APP_TZ_OFFSET_MIN } from "./dates";
+export const PLANNER_TZ = APP_TZ;
 export const STATUSES = ["TODO", "DOING", "DONE"] as const;
 export const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
 export const KINDS = ["STUDY", "WORK", "PERSONAL"] as const;
@@ -29,7 +30,7 @@ export const LIMITS = { title: 200, description: 2000, checklist: 50, checklistT
 
 const MINUTE = 60_000;
 const DAY_MIN = 1440;
-const VN_OFFSET = 7 * 60 * MINUTE;
+const VN_OFFSET = APP_TZ_OFFSET_MIN * MINUTE;
 
 // ───────────────────────────── giờ Việt Nam ─────────────────────────────
 
@@ -222,7 +223,8 @@ export interface PlannerTaskDto {
   updatedAt: string;
 }
 export interface PlannerProjectDto { id: number; name: string }
-export interface LessonChoice { id: number; title: string; slug: string; minutes: number }
+/** Bài học để gắn vào việc học. `ready` = đã đủ điều kiện tiên quyết (khóa mềm); `done` = đã qua bài. */
+export interface LessonChoice { id: number; title: string; slug: string; minutes: number; ready?: boolean; done?: boolean }
 
 /** Dạng "thô" mà API nhận (giờ tường Việt Nam). Chuỗi rỗng = không có. */
 export interface TaskInput {

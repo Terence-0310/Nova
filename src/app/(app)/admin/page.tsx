@@ -1,4 +1,5 @@
 import { requirePermission } from "@/features/user";
+import { LISTED_MODULE } from "@/lib/tracks";
 import { PERMISSIONS, ROLES, ROLE_INFO, can, permissionsOf, type Permission } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/db";
 import { addDays, dayKey } from "@/lib/dates";
@@ -28,7 +29,7 @@ export default async function AdminPage() {
         streakRecords: { orderBy: { date: "desc" }, take: 1, select: { date: true } },
       },
     }),
-    prisma.lesson.count(),
+    prisma.lesson.count({ where: { chapter: { module: LISTED_MODULE } } }),
     prisma.streakRecord.groupBy({ by: ["userId"], where: { date: { gte: since7 } } }),
     prisma.authSession.count({ where: { expiresAt: { gt: new Date() } } }),
     prisma.quizAttempt.count(),

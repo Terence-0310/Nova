@@ -1,14 +1,11 @@
 import { prisma } from "@/lib/db";
-import { dayKey } from "@/lib/dates";
+import { dayKey, startOfDay } from "@/lib/dates";
 import { DONE_STATUSES } from "@/lib/progress-logic";
 import { dailyQuests, earnedRewards, isTeachBack, levelFromXp, type RewardGrant } from "@/lib/rewards";
 import { findPathItem } from "./path";
 import { getStreakView, shieldedDays } from "./streak-shield";
 
-const startOfToday = () => {
-  const n = new Date();
-  return new Date(n.getFullYear(), n.getMonth(), n.getDate());
-};
+const startOfToday = () => startOfDay();
 
 /** Dữ liệu nhiệm vụ hôm nay, đọc từ hoạt động thật. */
 async function questInput(userId: number) {

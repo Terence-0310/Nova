@@ -2,14 +2,19 @@
 export type TrackId = "FOUNDATION" | "NOVA";
 export type ActiveTrack = TrackId | "ALL";
 
+/** Track của module đã gỡ khỏi lộ trình (dữ liệu cũ vẫn giữ trong DB, không hiển thị). */
+export const ARCHIVED_TRACK = "ARCHIVED";
+/** Điều kiện Prisma: chỉ module còn trong lộ trình. */
+export const LISTED_MODULE = { track: { not: ARCHIVED_TRACK } };
+
 export const TRACKS: Record<TrackId, { title: string; short: string; icon: string; audience: string; outcome: string; description: string }> = {
   FOUNDATION: {
     title: "Nền tảng lập trình",
     short: "Nền tảng",
     icon: "Sprout",
     audience: "Mất gốc, mới bắt đầu, hoặc muốn hệ thống lại kiến thức.",
-    outcome: "Tư duy lập trình, JavaScript/TypeScript, web, React/Next.js, backend, SQL, Git, OOP và giải quyết vấn đề.",
-    description: "12 module đi từ cách học lập trình đến tự làm được một ứng dụng web nhỏ.",
+    outcome: "Lập trình căn bản, JavaScript/TypeScript, web, React/Next.js, backend, SQL, Git, OOP và giải quyết vấn đề.",
+    description: "11 module đi từ chương trình đầu tiên đến tự làm được một ứng dụng web nhỏ.",
   },
   NOVA: {
     title: "Đồ án Nova",

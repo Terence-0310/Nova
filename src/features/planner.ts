@@ -5,9 +5,10 @@ import {
   LIMITS, PlannerValidationError, durationMinutes, expandRecurrence, isDay, isHHmm, mergeInput, plannerDay, shiftDay, toInput,
   validateRecurrence, validateTask, type PlannerTaskDto, type ValidTask,
 } from "@/lib/planner";
-import { suggestDay } from "@/lib/smart-planner";
-import { isDone } from "@/lib/progress-logic";
+import { nextLessonCandidates, suggestDay } from "@/lib/smart-planner";
+import { dayRange } from "@/lib/planner-today";
 import { getRoadmap } from "./progress";
+import { hhmm } from "@/lib/dates";
 
 export class PlannerError extends Error {
   constructor(message: string, public status = 400, public extra: Record<string, unknown> = {}) {
@@ -48,6 +49,57 @@ export async function getPlanner(userId: number) {
     prisma.plannerProject.findMany({ where: { userId }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
   ]);
   return { tasks: tasks.map(taskDto), projects };
+}
+
+/**
+ * Dữ liệu lịch cho Tổng quan — cùng nguồn PlannerTask với trang Lịch & công việc, chỉ lấy phần cần:
+ * - việc có giờ trong khoảng [from, to) (lịch tháng + lịch hôm nay, gồm việc qua nửa đêm),
+ * - việc chưa xong có hạn chót tới `to` hoặc ưu tiên cao (khối "Cần chú ý").
+ */
+export async function getPlannerOverview(userId: number, fromDay: string, toDay: string) {
+  const from = new Date(`${fromDay}T00:00:00+07:00`);
+  const to = new Date(`${shiftDay(toDay, 1)}T00:00:00+07:00`);
+  const rows = await prisma.plannerTask.findMany({
+    where: {
+      userId,
+      OR: [
+        { scheduledStart: { lt: to }, scheduledEnd: { gt: from } },
+        { status: { not: "DONE" }, dueAt: { lt: to } },
+        { status: { not: "DONE" }, priority: "HIGH" },
+      ],
+    },
+    include,
+    orderBy: [{ scheduledStart: "asc" }, { id: "asc" }],
+    take: 1000,
+  });
+  return rows.map(taskDto);
+}
+
+/**
+ * Báo cáo kế hoạch ↔ thực tế cho các ngày [fromDay, toDay]: việc có giờ trong khoảng, việc xong trong khoảng
+ * (để tính tỉ lệ đúng hạn) và việc chưa xong đã quá hạn; kèm phút học thật từng ngày.
+ */
+export async function getPlanReport(userId: number, fromDay: string, toDay: string, now = new Date()) {
+  const from = new Date(`${fromDay}T00:00:00+07:00`);
+  const to = new Date(`${shiftDay(toDay, 1)}T00:00:00+07:00`);
+  const days = dayRange(fromDay, toDay);
+  const [rows, studied] = await Promise.all([
+    prisma.plannerTask.findMany({
+      where: {
+        userId,
+        OR: [
+          { scheduledStart: { lt: to }, scheduledEnd: { gt: from } },
+          { completedAt: { gte: from, lt: to } },
+          { status: { not: "DONE" }, dueAt: { lt: now } },
+          { status: { not: "DONE" }, scheduledStart: null },
+        ],
+      },
+      include,
+      take: MAX_TASKS,
+    }),
+    studiedMinutes(userId, days),
+  ]);
+  return { tasks: rows.map(taskDto), studied, days };
 }
 
 /**
@@ -267,7 +319,7 @@ export async function getSuggestions(userId: number, day: string, windowStart = 
     dueCards,
     openMistakes,
     lessons: scope.map((l) => ({ id: l.id, slug: l.slug, title: l.title, minutes: l.estMinutes, status: l.status })),
-    nextLessonIds: scope.filter((l) => !isDone(l.status) && l.status === "NOT_STARTED").slice(0, 3).map((l) => l.id),
+    nextLessonIds: nextLessonCandidates(scope),
   });
 }
 
@@ -287,7 +339,7 @@ export async function fireTaskReminders(userId: number, now = new Date()) {
     // Đánh dấu có điều kiện: hai tab cùng gọi thì chỉ một tab "thắng".
     const claimed = await prisma.plannerTask.updateMany({ where: { id: t.id, reminderSentAt: null }, data: { reminderSentAt: now } });
     if (!claimed.count) continue;
-    const at = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }).format(t.scheduledStart!);
+    const at = hhmm(t.scheduledStart!);
     const n = await prisma.notification
       .create({ data: { userId, type: "REMINDER", title: t.title, body: `Bắt đầu lúc ${at}`, link: `/planner?day=${plannerDay(t.scheduledStart!)}&task=${t.id}`, dedupeKey: `task-${t.id}-${t.scheduledStart!.getTime()}` } })
       .catch(() => null);

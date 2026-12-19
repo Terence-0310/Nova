@@ -14,7 +14,7 @@ import { Icon } from "@/components/ui/icon";
 import { EmptyState } from "@/components/ui/empty-state";
 import { api } from "@/lib/api-client";
 import { useToast } from "@/components/toast";
-import { formatRelative } from "@/lib/dates";
+import { dayKey, formatRelative } from "@/lib/dates";
 import { REMINDER_TYPE_META, type ReminderType } from "@/lib/reminder-logic";
 import { cn } from "@/lib/utils";
 
@@ -213,7 +213,7 @@ export function NotificationCenter({ items, reminders: initR, settings: initS, c
                         </button>
                       );
                     })}
-                    <Badge tone="outline" className="ml-auto">{r.lastFiredDate === new Date().toLocaleDateString("sv-SE") ? "Đã xử lý hôm nay" : "Chờ tới giờ"}</Badge>
+                    <Badge tone="outline" className="ml-auto">{r.lastFiredDate === dayKey() ? "Đã xử lý hôm nay" : "Chờ tới giờ"}</Badge>
                     <button onClick={async () => { await api(`/api/reminders/${r.id}`, "DELETE"); setReminders((rs) => rs.filter((x) => x.id !== r.id)); }} className="ml-1 text-muted hover:text-danger" aria-label="Xóa lịch nhắc"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </div>

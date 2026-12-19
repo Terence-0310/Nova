@@ -13,6 +13,8 @@ for (const sql of ["DROP DATABASE IF EXISTS nova_e2e WITH (FORCE)", "CREATE DATA
   execFileSync(pgTool("psql"), [admin.toString(), "-v", "ON_ERROR_STOP=1", "-qc", sql], { stdio: "inherit" });
 }
 const env = { ...process.env, DATABASE_URL: e2e.toString(), NEXT_DIST_DIR: ".next-e2e", ADMIN_EMAIL: "", ADMIN_PASSWORD: "", SCHEDULER: "off", SMTP_USER: "", SMTP_PASS: "", PUBLIC_URL: "",
+  // Server thử nghiệm chạy giờ UTC để chứng minh ngày/giờ của app không phụ thuộc TZ của máy (src/lib/dates.ts cố định Asia/Ho_Chi_Minh)
+  TZ: "UTC",
   // Biên bản kiểm chứng AI dành riêng cho E2E (tests/e2e/knowledge-bulk.spec.ts tự ghi), không dùng file thật trong knowledge/reports
   KB_AI_VERIFICATION_FILE: path.join(os.tmpdir(), "nova-e2e-ai-verification.json"),
   // Đăng nhập Google qua máy chủ OIDC giả (scripts/e2e-google-mock.mjs) – không dùng client thật trong .env

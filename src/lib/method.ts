@@ -48,7 +48,7 @@ export const METHOD_STEPS = [
     icon: "Layers",
     what: "Flashcards xuất hiện lại đúng lúc bạn sắp quên (SM-2). Mỗi ngày chỉ cần vài phút.",
     why: "Ôn giãn cách giữ kiến thức lâu gấp nhiều lần so với học dồn.",
-    where: "Ôn flashcards, kế hoạch 7 ngày luôn chừa thời gian ôn thẻ đến hạn.",
+    where: "Ôn flashcards; Smart Planner gợi ý giờ ôn thẻ đến hạn vào khoảng rảnh.",
   },
   {
     key: "mistakes",
@@ -64,7 +64,7 @@ export const METHOD_STEPS = [
     icon: "Flame",
     what: "Mục tiêu nhỏ mỗi ngày, số ngày học cố định mỗi tuần, nhắc nhở đúng giờ bạn chọn.",
     why: "15 phút mỗi ngày trong 8 tuần hiệu quả hơn 3 buổi học dồn trước kỳ thi.",
-    where: "Mục tiêu ngày, chuỗi ngày học, kế hoạch 7 ngày, nhắc nhở.",
+    where: "Mục tiêu ngày, chuỗi ngày học, lịch & công việc, nhắc nhở.",
   },
 ] as const;
 
