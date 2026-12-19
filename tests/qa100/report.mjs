@@ -24,6 +24,7 @@ const count = (m) => {
 };
 const cb = count(before);
 const ca = count(after);
+const exists = (dir, f) => fs.existsSync(path.join(dir, f));
 const rel = (dir, f) => path.relative(root, path.join(dir, f)).replace(/\\/g, "/");
 
 let md = `# Kết quả 100 ca kiểm thử như sinh viên dùng thật\n\n`;
@@ -57,14 +58,15 @@ md += `\n## Điều kiện không đạt (số ca)\n\n| Điều kiện | Trướ
 for (const k of keys) md += `| ${strip(k)} | ${tb[k] ?? 0} | ${ta[k] ?? 0} |\n`;
 
 // Chi tiết 100 ca
-md += `\n## Chi tiết từng ca\n\nẢnh chụp nằm trong \`before/shots\` và \`after/shots\` (tên tệp bắt đầu bằng mã ca). JSON đầy đủ (thao tác, dữ liệu vào, từng điều kiện, lỗi console): \`before/results/NNN.json\`, \`after/results/NNN.json\`.\n\n`;
-md += `| Mã | Luồng | Màn hình | Trước | Sau | Thực tế (sau) | Ảnh sau |\n|---|---|---|---|---|---|---|\n`;
+const hasShots = fs.existsSync(path.join(afterDir, "shots"));
+md += `\n## Chi tiết từng ca\n\n${hasShots ? "Ảnh chụp nằm trong \`before/shots\` và \`after/shots\` (tên tệp bắt đầu bằng mã ca). " : ""}JSON đầy đủ (thao tác, dữ liệu vào, từng điều kiện, lỗi console): \`before/results/NNN.json\`, \`after/results/NNN.json\`.\n\n`;
+md += hasShots ? `| Mã | Luồng | Màn hình | Trước | Sau | Thực tế (sau) | Ảnh sau |\n|---|---|---|---|---|---|---|\n` : `| Mã | Luồng | Màn hình | Trước | Sau | Thực tế (sau) |\n|---|---|---|---|---|---|\n`;
 for (const id of ids) {
   const b = before.get(id);
   const a = after.get(id);
   const r = a ?? b;
-  const shot = a?.shots?.[a.shots.length - 1];
-  md += `| ${id} | ${r?.flow ?? ""} | ${r?.viewport ?? ""} | ${b?.status ?? "CHƯA CHẠY"} | ${a?.status ?? "CHƯA CHẠY"} | ${strip(a?.actual ?? "")} | ${shot ? `[ảnh](${rel(afterDir, shot)})` : ""} |\n`;
+  const shot = [...(a?.shots ?? [])].reverse().find((f) => exists(afterDir, f)); // ảnh không commit: chỉ link khi tệp còn
+  md += `| ${id} | ${r?.flow ?? ""} | ${r?.viewport ?? ""} | ${b?.status ?? "CHƯA CHẠY"} | ${a?.status ?? "CHƯA CHẠY"} | ${strip(a?.actual ?? "")} |${hasShots ? ` ${shot ? `[ảnh](${rel(afterDir, shot)})` : ""} |` : ""}\n`;
 }
 
 // Taskbar
@@ -83,11 +85,11 @@ if (fb && fa) {
   }
   md += diffs.length ? `**Có ${diffs.length} khác biệt:**\n\n${diffs.slice(0, 60).map((d) => `- ${strip(d)}`).join("\n")}\n` : `**Không khác biệt:** vị trí, kích thước, màu nền, gradient, màu chữ, viền, bo góc, cỡ chữ, bóng đổ và thời lượng chuyển động của mọi phần tử trong taskbar giống hệt trước khi sửa (${Object.values(fa).reduce((n, l) => n + (l?.length ?? 0), 0)} phần tử được đo).\n`;
 } else md += `Chưa có đủ dữ liệu trước/sau.\n`;
-md += `\nẢnh: [trước 1440](${rel(beforeDir, "screens/taskbar-1440.png")}) · [sau 1440](${rel(afterDir, "screens/taskbar-1440.png")}) · [trước 390](${rel(beforeDir, "screens/taskbar-390.png")}) · [sau 390](${rel(afterDir, "screens/taskbar-390.png")})\n`;
+if (["before", "after"].every((d) => exists(d === "before" ? beforeDir : afterDir, "screens/taskbar-1440.png"))) md += `\nẢnh: [trước 1440](${rel(beforeDir, "screens/taskbar-1440.png")}) · [sau 1440](${rel(afterDir, "screens/taskbar-1440.png")}) · [trước 390](${rel(beforeDir, "screens/taskbar-390.png")}) · [sau 390](${rel(afterDir, "screens/taskbar-390.png")})\n`;
 
 // Ảnh màn hình chính
 const screens = fs.existsSync(path.join(afterDir, "screens")) ? fs.readdirSync(path.join(afterDir, "screens")).filter((f) => !f.startsWith("taskbar")).sort() : [];
-md += `\n## Ảnh trước/sau các màn hình chính (tài khoản demo)\n\n| Màn hình | Trước | Sau |\n|---|---|---|\n`;
+if (screens.length) md += `\n## Ảnh trước/sau các màn hình chính (tài khoản demo)\n\n| Màn hình | Trước | Sau |\n|---|---|---|\n`;
 for (const f of screens) md += `| ${f.replace(".png", "")} | [trước](${rel(beforeDir, "screens/" + f)}) | [sau](${rel(afterDir, "screens/" + f)}) |\n`;
 
 // Kiểm tra bàn giao bổ sung (tests/qa100/handover.spec.ts)
