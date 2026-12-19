@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gộp kết quả 100 ca trước/sau thành docs/qa/qa100/KET-QUA-100-CA.md (+ results.json) và so dấu vân tay taskbar.
+ * Gộp kết quả 100 ca trước/sau thành docs/qa/qa100/KET-QUA-100-CA.md và so dấu vân tay taskbar.
  *   node tests/qa100/report.mjs docs/qa/qa100/before docs/qa/qa100/after
  */
 import fs from "node:fs";
@@ -100,5 +100,5 @@ if (hand.length) {
 }
 
 fs.writeFileSync(path.join(root, "KET-QUA-100-CA.md"), md);
-fs.writeFileSync(path.join(root, "results.json"), JSON.stringify({ before: Object.fromEntries(before), after: Object.fromEntries(after) }, null, 1));
+// Không ghi results.json gộp: trùng với JSON từng ca trong before/results và after/results.
 console.log(`Trước: ${JSON.stringify(cb)}  Sau: ${JSON.stringify(ca)}  → ${path.join(root, "KET-QUA-100-CA.md")}`);

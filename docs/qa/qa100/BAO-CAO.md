@@ -20,7 +20,7 @@
 | Bài mẫu đợt 1 (SQL, Git, Dart) | `npx tsx scripts/verify-sample-lessons.mjs` | **3 PASS**: chạy thật trên PostgreSQL 18, git, `dart run` |
 | Tương phản màu (WCAG) | tính theo công thức WCAG 2.x | Chữ #192F46/nền #F5F8FC 12.8:1 · chữ trắng/nút #244D76 8.8:1 · #244D76 trên #D6EAFB 7.1:1 · chữ phụ #586C81/nền 5.1:1. Tất cả ≥ 4.5:1 (AA) |
 
-Chi tiết từng ca (dữ liệu vào, thao tác, từng điều kiện, lỗi console, ảnh): [KET-QUA-100-CA.md](KET-QUA-100-CA.md). JSON gốc nằm ở `before/results`, `after/results` và `results.json`.
+Chi tiết từng ca (dữ liệu vào, thao tác, từng điều kiện, lỗi console, ảnh): [KET-QUA-100-CA.md](KET-QUA-100-CA.md). JSON gốc của từng ca nằm ở `before/results` và `after/results`.
 
 ## 2. Lỗi nghiệp vụ đã sửa (phát hiện bằng chạy thật, có ca kiểm chứng)
 
