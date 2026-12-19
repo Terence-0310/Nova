@@ -20,7 +20,7 @@
 | Bài mẫu đợt 1 (SQL, Git, Dart) | `npx tsx scripts/verify-sample-lessons.mjs` | **3 PASS**: chạy thật trên PostgreSQL 18, git, `dart run` |
 | Tương phản màu (WCAG) | tính theo công thức WCAG 2.x | Chữ #192F46/nền #F5F8FC 12.8:1 · chữ trắng/nút #244D76 8.8:1 · #244D76 trên #D6EAFB 7.1:1 · chữ phụ #586C81/nền 5.1:1. Tất cả ≥ 4.5:1 (AA) |
 
-Chi tiết từng ca (dữ liệu vào, thao tác, từng điều kiện, lỗi console, ảnh): [KET-QUA-100-CA.md](KET-QUA-100-CA.md). JSON gốc của từng ca nằm ở `before/results` và `after/results`.
+Chi tiết từng ca (dữ liệu vào, thao tác, từng điều kiện, lỗi console): [KET-QUA-100-CA.md](KET-QUA-100-CA.md). JSON gốc của từng ca nằm ở `before/results` và `after/results`.
 
 ## 2. Lỗi nghiệp vụ đã sửa (phát hiện bằng chạy thật, có ca kiểm chứng)
 
@@ -97,4 +97,4 @@ npx tsx scripts/verify-sample-lessons.mjs     # kiểm chứng 3 bài mẫu (c�
 
 - **Cập nhật nội dung vào DB thật** (khi chủ dự án quyết định): `npm run backup` rồi `npm run db:seed`. Seed idempotent, giữ tài khoản và tiến độ. Không có migration mới.
 - **Khôi phục:** `git stash -u` hoặc `git checkout main` để quay về `06ed685`. Lưu ý: nếu đã chạy seed với nội dung mới, các module/bài mới vẫn còn trong DB vì seed không xóa. Gỡ chúng khỏi `prisma/content/index.ts` chỉ làm chúng không được seed lại.
-- **Commit:** theo quy định repo public, không commit `.env`, `data/`, chứng chỉ và không kèm dòng co-author của công cụ AI. `docs/qa/qa100/before` và `after` nặng khoảng 25 MB mỗi thư mục (ảnh). Cân nhắc chỉ commit báo cáo và JSON.
+- **Commit:** theo quy định repo public, không commit `.env`, `data/`, chứng chỉ và không kèm dòng co-author của công cụ AI. Ảnh chụp của các lần chạy QA (`docs/qa/qa100/*/shots`, `screens`, `handover`) không được commit: repo chỉ giữ báo cáo và JSON. Muốn có ảnh thì chạy lại 100 ca theo hướng dẫn ở trên.
