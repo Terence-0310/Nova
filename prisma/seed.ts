@@ -105,14 +105,20 @@ async function seedContent() {
   // Module đã gỡ khỏi lộ trình: không xóa (giữ tiến độ, ghi chú, thẻ của người đã học), chỉ ẩn khỏi mọi danh sách
   await prisma.module.updateMany({ where: { slug: { in: ARCHIVED_MODULE_SLUGS } }, data: { track: ARCHIVED_TRACK, order: 1000 } });
 
+  // Xóa + tạo lại trong MỘT transaction cho mỗi bài: người đọc đồng thời (seed chạy lại khi app đang phục vụ, hoặc
+  // test E2E chạy seed song song) luôn thấy bộ điều kiện cũ hoặc mới, không bao giờ thấy bài "không có điều kiện"
+  // → bài khóa không bị coi là sẵn sàng (Smart Planner sẽ gợi ý nhầm).
   for (const [slug, prereqs] of pendingPrereqs) {
     const lessonId = slugToId.get(slug)!;
-    await prisma.lessonPrerequisite.deleteMany({ where: { lessonId } });
-    for (const p of prereqs) {
+    const data = prereqs.map((p) => {
       const pid = slugToId.get(p);
       if (!pid) throw new Error(`Bài tiên quyết không tồn tại: ${p} (trong ${slug})`);
-      await prisma.lessonPrerequisite.create({ data: { lessonId, prerequisiteId: pid } });
-    }
+      return { lessonId, prerequisiteId: pid };
+    });
+    await prisma.$transaction([
+      prisma.lessonPrerequisite.deleteMany({ where: { lessonId } }),
+      prisma.lessonPrerequisite.createMany({ data }),
+    ]);
   }
 
   // Lộ trình đồ án Nova: 11 chặng (bước học, lab, boss, vấn đáp)

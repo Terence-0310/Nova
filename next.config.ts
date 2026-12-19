@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client"],
   poweredByHeader: false,
   // Chỉ báo dev của Next nằm góc trái-dưới, đè lên nút thu gọn sidebar → tắt khi chạy E2E (không ảnh hưởng production)
-  ...(process.env.NEXT_DIST_DIR === ".next-e2e" ? { devIndicators: false as const } : {}),
+  ...(process.env.NEXT_DIST_DIR?.startsWith(".next-e2e") ? { devIndicators: false as const } : {}),
   async headers() {
     const security = [
       { key: "X-Content-Type-Options", value: "nosniff" },
