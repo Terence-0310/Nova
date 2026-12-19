@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addMonths, monthCells, monthOf, WEEK_HEAD, type YearMonth } from "@/lib/calendar";
 import { shiftDayKey, weekdayOf } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -28,7 +28,6 @@ interface Props {
   days: Record<string, CalendarDay>;
   /** Việc đã xếp giờ theo ngày (lịch thật của người dùng). */
   scheduled: Record<string, CalendarItem[]>;
-  goalMinutes: number;
   /** Ngày lỡ học có Khiên chuỗi: "used" = đã được che, "pending" = sẽ được che nếu học hôm nay. */
   shielded?: Record<string, "used" | "pending">;
 }
@@ -40,7 +39,7 @@ const dm = (key: string) => `${Number(key.slice(8))}/${Number(key.slice(5, 7))}`
  * Chọn ngày: ô highlight dùng chung trượt bằng transform (vị trí tính từ chỉ số ô, không đo DOM).
  * Bàn phím: ←/→ ±1 ngày, ↑/↓ ±1 tuần, Home/End đầu/cuối tuần, PageUp/PageDown đổi tháng.
  */
-export function LearningCalendar({ today, days, scheduled, goalMinutes, shielded = {} }: Props) {
+export function LearningCalendar({ today, days, scheduled, shielded = {} }: Props) {
   const [view, setView] = useState<YearMonth>(() => monthOf(today));
   const [selected, setSelected] = useState(today);
   const [dir, setDir] = useState<-1 | 0 | 1>(0);
@@ -83,7 +82,8 @@ export function LearningCalendar({ today, days, scheduled, goalMinutes, shielded
 
   const info = days[selected];
   const items = scheduled[selected] ?? [];
-  const isPast = selected < today;
+  // Ngày chỉ ôn thẻ thì không ghi "0 phút"
+  const studiedText = info ? (info.minutes ? `Đã học ${info.minutes} phút` : info.cards ? `Ôn ${info.cards} thẻ` : `Học ${info.sections} phần bài`) : "";
 
   return (
     <div>
@@ -149,54 +149,47 @@ export function LearningCalendar({ today, days, scheduled, goalMinutes, shielded
         })}
       </div>
 
-      {/* Chi tiết ngày đang chọn — đổi nội dung có fade nhẹ */}
+      {/* Chi tiết ngày đang chọn: ngày · việc đã xếp giờ · phút học thật (nếu có) */}
       <div key={selected} aria-live="polite" className="mt-3 animate-fade-up border-t border-line pt-3 text-xs text-paragraph">
-        <p className="flex items-center gap-1.5 font-semibold text-headline">
-          <CalendarDays className="h-3.5 w-3.5 text-brand-ink" aria-hidden />
-          {dm(selected)}
-          {selected === today ? " · Hôm nay" : ""}
+        <p className="flex items-center gap-2">
+          <span className="font-semibold text-headline">
+            {dm(selected)}
+            {selected === today ? " · Hôm nay" : ""}
+          </span>
+          {studiedText && <span className="text-mint-ink">· {studiedText}</span>}
+          {!info && shielded[selected] && <span className="text-reward-text">· Khiên chuỗi giữ chuỗi</span>}
           {selected !== today && (
             <button type="button" onClick={() => select(today, true)} className="ml-auto font-semibold text-brand-ink hover:underline">
               Về hôm nay
             </button>
           )}
         </p>
-        {!info && shielded[selected] ? (
-          <p className="mt-1">
-            {shielded[selected] === "used" ? "Lỡ học — Khiên chuỗi đã giữ chuỗi cho ngày này." : "Lỡ học — Khiên chuỗi sẽ giữ chuỗi nếu bạn học hôm nay."}
-          </p>
-        ) : info ? (
-          <p className="mt-1">
-            {/* Chỉ liệt kê phần có số liệu (ngày chỉ ôn thẻ thì không ghi "0 phút") */}
-            Đã học: {[info.minutes && `${info.minutes} phút`, info.sections && `${info.sections} phần bài`, info.cards && `${info.cards} thẻ đã ôn`].filter(Boolean).join(" · ") || "có hoạt động học"}
-            {selected === today && info.minutes < goalMinutes ? ` · mục tiêu ${goalMinutes} phút` : ""}
-          </p>
-        ) : isPast ? (
-          <p className="mt-1">Không có hoạt động học</p>
-        ) : (
-          <p className="mt-1">{selected === today ? `Chưa học hôm nay · mục tiêu ${goalMinutes} phút` : "Chưa có hoạt động học"}</p>
-        )}
         {items.length > 0 ? (
-          <ul className="mt-2 space-y-1" aria-label="Việc trên lịch">
-            {items.slice(0, 4).map((it) => (
+          <ul className="mt-2 space-y-1.5" aria-label="Việc trên lịch">
+            {items.slice(0, 3).map((it) => (
               <li key={it.id} className="flex items-center gap-2">
                 <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", it.study ? "bg-brand-ink" : "bg-muted")} />
                 <span className="shrink-0 tabular-nums text-muted">{it.time}</span>
                 <span className={cn("min-w-0 flex-1 truncate font-medium text-headline", it.done && "text-muted line-through")}>{it.title}</span>
               </li>
             ))}
-            <li>
-              <Link href={`/planner?view=day&day=${selected}`} className="font-semibold text-brand-ink hover:underline">
-                {items.length > 4 ? `Xem cả ${items.length} việc` : "Mở ngày này trên lịch"}
-              </Link>
-            </li>
+            {items.length > 3 && (
+              <li>
+                <Link href={`/planner?view=day&day=${selected}`} className="font-semibold text-brand-ink hover:underline">
+                  +{items.length - 3} việc nữa
+                </Link>
+              </li>
+            )}
           </ul>
         ) : (
-          selected >= today && (
-            <Link href={`/planner?view=day&day=${selected}`} className="mt-1 inline-block font-semibold text-brand-ink hover:underline">
-              Lên lịch một bước nhỏ
-            </Link>
-          )
+          <p className="mt-1 flex items-center justify-between gap-2 text-muted">
+            Trống
+            {selected >= today && (
+              <Link href={`/planner?view=day&day=${selected}&new=1`} className="font-semibold text-brand-ink hover:underline">
+                Thêm việc
+              </Link>
+            )}
+          </p>
         )}
       </div>
     </div>

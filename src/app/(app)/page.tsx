@@ -15,7 +15,7 @@ import { LearningCalendar, type CalendarItem } from "./learning-calendar";
 import { TodayPanel } from "./today-panel";
 import { HeroIllustration } from "./hero-illustration";
 import { cn } from "@/lib/utils";
-import { dayKey, formatRelative } from "@/lib/dates";
+import { dayKey } from "@/lib/dates";
 import { ACTIVE_TRACKS } from "@/lib/tracks";
 import { CATEGORY_META, courseCategory } from "@/lib/course-category";
 import { intervalOnDay, shiftDay } from "@/lib/planner";
@@ -158,36 +158,15 @@ export default async function DashboardPage() {
             </ul>
           </section>
 
-          <div className="rise grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0" style={order(3)}>
-            {/* Tự giải thích (nhiệm vụ teach) */}
-            <Card id="teach-back" className="scroll-mt-24">
-              <CardHeader>
-                <CardTitle>Hôm nay học được gì?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ReflectionForm existing={d.reflection ? { id: d.reflection.id, content: d.reflection.content } : null} />
-              </CardContent>
-            </Card>
-
-            {/* Hoạt động gần đây */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Gần đây</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ol className="relative space-y-3 border-l-2 border-brand-soft pl-4">
-                  {d.activity.slice(0, 4).map((a) => (
-                    <li key={a.id} className="relative">
-                      <span aria-hidden className="absolute -left-[23px] top-1 h-3 w-3 rounded-full border-2 border-surface bg-brand-ink" />
-                      <p className="text-sm text-headline">{a.message}</p>
-                      <p className="text-[11px] text-muted">{formatRelative(a.createdAt)}</p>
-                    </li>
-                  ))}
-                  {d.activity.length === 0 && <li className="text-sm text-muted">Chưa có hoạt động.</li>}
-                </ol>
-              </CardContent>
-            </Card>
-          </div>
+          {/* Tự giải thích (nhiệm vụ teach) */}
+          <Card id="teach-back" className="rise scroll-mt-24" style={order(3)}>
+            <CardHeader>
+              <CardTitle>Hôm nay học được gì?</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ReflectionForm existing={d.reflection ? { id: d.reflection.id, content: d.reflection.content } : null} />
+            </CardContent>
+          </Card>
         </div>
 
         {/* ===== CỘT PHẢI ===== */}
@@ -239,7 +218,6 @@ export default async function DashboardPage() {
                 today={dayKey()}
                 days={d.days}
                 scheduled={scheduled}
-                goalMinutes={goalMin}
                 shielded={Object.fromEntries([...d.shields.used.map((x) => [x, "used"] as const), ...d.shields.pending.map((x) => [x, "pending"] as const)])}
               />
             </CardContent>
