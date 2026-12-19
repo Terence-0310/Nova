@@ -60,63 +60,73 @@ export function FocusRoom({ lesson, pomodoro, breakMin, todayMinutes, goal }: { 
     setRunning(false);
     setLeft((phase === "focus" ? pomodoro : breakMin) * 60);
   };
+  /** Chuyển tay giữa Tập trung và Nghỉ (vd. bỏ qua giờ nghỉ): dừng đồng hồ, đặt lại thời lượng của pha mới. */
+  const switchTo = (p: "focus" | "break") => {
+    if (p === phase) return;
+    setRunning(false);
+    setPhase(p);
+    setLeft((p === "focus" ? pomodoro : breakMin) * 60);
+  };
 
   const mm = String(Math.floor(left / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
   const todayTotal = todayMinutes + Math.floor(studied / 60);
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="text-center">
-        <p className="text-sm font-semibold uppercase tracking-wider text-muted">Phòng tập trung</p>
-        <h1 className="mt-1 font-display text-2xl font-bold sm:text-3xl">{phase === "focus" ? "Một việc. Một lúc. Không vội." : "Nghỉ ngắn — mắt rời màn hình nhé"}</h1>
-      </div>
+    <div className="mx-auto max-w-xl space-y-4">
+      <h1 className="font-display text-2xl font-bold text-headline sm:text-3xl">Phòng tập trung</h1>
 
-      <Card className={cn("flex flex-col items-center p-8", phase === "break" && "bg-secondary")}>
-        <ProgressRing value={((total - left) / total) * 100} size={240} stroke={14}>
-          <div className="text-center">
-            <p className="font-display text-6xl font-bold tabular-nums text-headline">{mm}:{ss}</p>
-            <p className="mt-1 flex items-center justify-center gap-1 text-sm text-muted">{phase === "focus" ? <><Target className="h-4 w-4" /> Tập trung</> : <><Coffee className="h-4 w-4" /> Nghỉ</>}</p>
-          </div>
+      <Card className={cn("flex flex-col items-center p-6 transition-colors sm:p-8", phase === "break" && "bg-secondary")}>
+        {/* Pha hiện tại — bấm để chuyển (bỏ qua giờ nghỉ hoặc nghỉ sớm) */}
+        <div role="tablist" aria-label="Pha" className="inline-flex rounded-xl bg-surface-2 p-1">
+          {(["focus", "break"] as const).map((p) => (
+            <button key={p} type="button" role="tab" aria-selected={phase === p} onClick={() => switchTo(p)}
+              className={cn("flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors sm:px-4", phase === p ? "bg-surface text-headline shadow-sm" : "text-muted hover:text-headline")}>
+              {p === "focus" ? <Target className="h-4 w-4" aria-hidden /> : <Coffee className="h-4 w-4" aria-hidden />}
+              {p === "focus" ? "Tập trung" : "Nghỉ"} <span className="font-normal tabular-nums text-muted">{p === "focus" ? pomodoro : breakMin} phút</span>
+            </button>
+          ))}
+        </div>
+
+        <ProgressRing value={((total - left) / total) * 100} size={220} stroke={12} className="mt-6" color={phase === "break" ? "var(--state-completed)" : undefined}>
+          <p className="font-display text-6xl font-bold tabular-nums text-headline" aria-live="off" data-testid="focus-timer">{mm}:{ss}</p>
         </ProgressRing>
-        <div className="mt-6 flex gap-3">
+
+        <div className="mt-6 flex items-center gap-3">
           <Button size="lg" onClick={() => setRunning((r) => !r)} className="min-w-36">
             {running ? <><Pause /> Tạm dừng</> : <><Play /> {left === total ? "Bắt đầu" : "Tiếp tục"}</>}
           </Button>
-          <Button size="lg" variant="outline" onClick={reset} aria-label="Đặt lại"><RotateCcw /></Button>
+          <Button size="lg" variant="outline" onClick={reset} aria-label="Đặt lại" title="Đặt lại"><RotateCcw /></Button>
         </div>
-        <p className="mt-4 text-sm text-muted">
-          Hôm nay: {rounds} phiên hoàn thành · {todayTotal}/{goal} phút học
-        </p>
-        <Progress value={(todayTotal / goal) * 100} size="sm" className="mt-2 max-w-xs" />
+
+        {/* Hôm nay: một dòng + thanh tiến độ */}
+        <div className="mt-6 w-full max-w-xs">
+          <div className="flex items-baseline justify-between text-xs text-paragraph tabular-nums">
+            <span>Hôm nay · {rounds} phiên</span>
+            <span><b className="font-semibold text-headline">{todayTotal}</b>/{goal} phút</span>
+          </div>
+          <Progress value={(todayTotal / goal) * 100} size="sm" className="mt-1.5" label="Phút học hôm nay so với mục tiêu" />
+        </div>
       </Card>
 
       {lesson ? (
-        <Card className="border border-line p-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted">Bài bạn đang học</p>
-          <div className="mt-2 flex flex-wrap items-center gap-4">
-            <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
-              <p className="text-sm text-muted">{lesson.module}</p>
-              <p className="font-display text-lg font-bold text-headline">{lesson.title}</p>
-              <p className="text-sm text-paragraph">
-                Đang ở bước <b>{lesson.sectionLabel}</b> · đã xong {lesson.progress}%
-              </p>
-              <Progress value={lesson.progress} size="sm" className="mt-2 max-w-sm" label="Tiến độ bài đang học" />
-            </div>
-            <Link href={`/lessons/${lesson.slug}`} className={buttonVariants({})} onClick={() => localStorage.setItem("nova:focus", "1")}>
-              Học trong chế độ tập trung <ArrowRight />
-            </Link>
+        <Card className="flex flex-wrap items-center gap-3 p-4">
+          <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
+            <p className="truncate text-xs text-muted">{lesson.module}</p>
+            <p className="truncate font-display text-base font-bold text-headline">{lesson.title}</p>
+            <p className="mt-0.5 text-xs text-paragraph">
+              Bước <b className="font-semibold text-headline">{lesson.sectionLabel}</b> · {lesson.progress}%
+            </p>
           </div>
+          <Link href={`/lessons/${lesson.slug}`} className={buttonVariants({ variant: "secondary" })} onClick={() => localStorage.setItem("nova:focus", "1")}>
+            Mở bài <ArrowRight />
+          </Link>
         </Card>
       ) : (
-        <Card className="p-5 text-center text-paragraph">Bạn đã hoàn thành lộ trình hiện có. Hãy dùng phiên này để <Link href="/review" className="underline">ôn flashcards</Link>.</Card>
+        <Card className="p-4 text-center text-sm text-paragraph">
+          Bạn đã học hết lộ trình. Dùng phiên này để <Link href="/review" className="font-semibold text-brand-ink hover:underline">ôn flashcards</Link>.
+        </Card>
       )}
-
-      <div className="grid gap-3 text-sm sm:grid-cols-3">
-        {["Úp điện thoại xuống hoặc để sang phòng khác", "Chỉ mở đúng 1 tab: bài đang học", "Hết giờ thì nghỉ thật — không lướt mạng xã hội"].map((t, i) => (
-          <div key={t} className="rounded-xl bg-secondary p-3 text-paragraph"><b className="text-headline">{i + 1}.</b> {t}</div>
-        ))}
-      </div>
     </div>
   );
 }

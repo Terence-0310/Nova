@@ -473,3 +473,37 @@ test("chuyển trang: mạng nhanh không nhấp nháy; mạng chậm có thanh 
     expect(m.skelAt, "skeleton hiện sau khi trang đã xong").toBeLessThanOrEqual(m.doneAt!);
   }
 });
+
+test("phòng tập trung: chuyển Tập trung ↔ Nghỉ, bắt đầu/tạm dừng/đặt lại, bài đang học", async ({ page }) => {
+  await login(page);
+  await page.goto("/focus");
+  const timer = page.getByTestId("focus-timer");
+  const focusTab = page.getByRole("tab", { name: /^Tập trung/ });
+  const breakTab = page.getByRole("tab", { name: /^Nghỉ/ });
+  await expect(focusTab).toHaveAttribute("aria-selected", "true");
+  const focusMin = Number((await focusTab.textContent())!.match(/(\d+) phút/)![1]);
+  await expect(timer).toHaveText(`${String(focusMin).padStart(2, "0")}:00`);
+
+  // Chuyển sang Nghỉ: đồng hồ đặt lại theo thời lượng nghỉ
+  await breakTab.click();
+  await expect(breakTab).toHaveAttribute("aria-selected", "true");
+  const breakMin = Number((await breakTab.textContent())!.match(/(\d+) phút/)![1]);
+  const full = `${String(breakMin).padStart(2, "0")}:00`;
+  await expect(timer).toHaveText(full);
+
+  // Bắt đầu → chạy thật → Tạm dừng → Tiếp tục; Đặt lại về đủ giờ
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+  await expect(page.getByRole("button", { name: "Tạm dừng" })).toBeVisible();
+  await expect(timer).not.toHaveText(full, { timeout: 3000 });
+  await page.getByRole("button", { name: "Tạm dừng" }).click();
+  await expect(page.getByRole("button", { name: "Tiếp tục" })).toBeVisible();
+  await page.getByRole("button", { name: "Đặt lại" }).click();
+  await expect(timer).toHaveText(full);
+  await expect(page.getByRole("button", { name: "Bắt đầu" })).toBeVisible();
+
+  // Quay lại Tập trung; có lối vào bài đang học
+  await focusTab.click();
+  await expect(timer).toHaveText(`${String(focusMin).padStart(2, "0")}:00`);
+  await expect(page.getByRole("link", { name: /Mở bài/ })).toHaveAttribute("href", /^\/lessons\//);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+});
