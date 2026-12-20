@@ -178,6 +178,22 @@ test.describe("điều hướng", () => {
     expect(dur).toBeLessThanOrEqual(0.001);
   });
 
+  test("bấm liên tiếp: URL vừa đổi đã bấm mục khác, trang cuối cùng vẫn mở (router không kẹt)", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const nav = page.getByRole("navigation", { name: "Điều hướng chính" });
+    // Lỗi cũ (Suspense bọc {children} trong app layout): bấm mục khác khi trang vừa mở chưa nhận xong dữ liệu
+    // → trang kẹt mãi ở mục trước. Không chặn/giả lập mạng (page.route làm đổi thời điểm, che mất lỗi); lặp vài vòng
+    // vì cuộc đua chỉ xảy ra khi dữ liệu trang trước về ngay sau cú bấm.
+    for (let i = 0; i < 3; i++) {
+      await page.goto("/");
+      await nav.getByRole("link", { name: "Phần thưởng" }).click();
+      await expect(page).toHaveURL(/\/rewards$/);
+      await nav.getByRole("link", { name: "Thành tích" }).click();
+      await expect(page, `vòng ${i + 1}: kẹt ở trang trước`).toHaveURL(/\/analytics$/, { timeout: 10_000 });
+      await expect(nav.getByRole("link", { name: "Thành tích" })).toHaveAttribute("aria-current", "page");
+    }
+  });
+
   test("di động: drawer mở/đóng bằng Esc, đóng sau khi chọn route; bottom nav", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
