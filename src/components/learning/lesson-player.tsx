@@ -56,7 +56,7 @@ const DEFAULT_TITLES: Partial<Record<SectionKey, string>> = {
 
 const CHEERS = ["Tốt lắm! Một bước nữa thôi.", "Bạn đang làm rất ổn.", "Từng bước nhỏ — đúng nhịp rồi.", "Hiểu được phần này là tiến bộ thật sự.", "Cứ đều thế này nhé!"];
 
-export interface LessonData {
+interface LessonData {
   id: number;
   slug: string;
   title: string;

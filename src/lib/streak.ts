@@ -9,7 +9,7 @@ import { dayKey, shiftDayKey } from "./dates";
  *
  * Ngày được bảo vệ (Khiên chuỗi): không làm đứt chuỗi nhưng KHÔNG được đếm là ngày học.
  */
-export interface StreakInfo {
+interface StreakInfo {
   current: number;
   longest: number;
   studiedToday: boolean;

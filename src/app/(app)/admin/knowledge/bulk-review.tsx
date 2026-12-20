@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/dates";
 
 type Counts = { UNIT: number; ASSESSMENT: number; EXERCISE: number; total: number };
-export type BulkPreview = {
+type BulkPreview = {
   verification: { report: string; verifiedAt: string; datasetVersion: string; reviewerType: string } | null;
   toApprove: Counts;
   toPublish: Counts;

@@ -5,7 +5,7 @@ import { emailLayout, mailEnabled, sendMail } from "./mail";
 type Note = { id: number; userId: number; type: string; title: string; body: string; link: string | null };
 
 /** Địa chỉ công khai để chèn vào link trong email: PUBLIC_URL, hoặc địa chỉ HTTPS gần nhất người dùng đã truy cập. */
-export async function publicOrigin(): Promise<string | null> {
+async function publicOrigin(): Promise<string | null> {
   if (process.env.PUBLIC_URL) return process.env.PUBLIC_URL.replace(/\/$/, "");
   const row = await prisma.appConfig.findUnique({ where: { key: "origin" } });
   return row?.value ?? null;

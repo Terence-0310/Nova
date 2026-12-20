@@ -12,7 +12,7 @@ export const SCHEMA_VERSION = "1.0.0";
 
 // ───────────── Enums ─────────────
 
-export const SOURCE_TYPES = [
+const SOURCE_TYPES = [
   "CURRICULUM_FRAMEWORK", "STANDARD", "LANGUAGE_SPEC", "OFFICIAL_DOCS", "UNIVERSITY_COURSE",
   "OPEN_TEXTBOOK", "BOOK", "PEER_REVIEWED_PAPER", "CONFERENCE_PAPER", "PREPRINT", "TECHNICAL_REPORT",
   "COMMUNITY", "LEGAL_NOTICE",
@@ -20,30 +20,30 @@ export const SOURCE_TYPES = [
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
 /** Mức thẩm quyền theo master prompt §6. */
-export const SOURCE_AUTHORITY = ["A_PRIMARY", "B_ACADEMIC", "C_PUBLISHED_BOOK", "D_RESEARCH", "E_COMMUNITY"] as const;
+const SOURCE_AUTHORITY = ["A_PRIMARY", "B_ACADEMIC", "C_PUBLISHED_BOOK", "D_RESEARCH", "E_COMMUNITY"] as const;
 export type SourceAuthority = (typeof SOURCE_AUTHORITY)[number];
 
 /** Trạng thái truy cập nguồn (§7). Chỉ CONTENT_INSPECTED / EVIDENCE_EXTRACTED nghĩa là đã thực sự đọc. */
-export const ACCESS_STATUS = [
+const ACCESS_STATUS = [
   "DISCOVERED", "METADATA_VERIFIED", "ACCESSIBLE", "CONTENT_INSPECTED", "EVIDENCE_EXTRACTED",
   "BLOCKED", "LICENSE_RESTRICTED", "DEPRECATED", "REJECTED",
 ] as const;
 export type AccessStatus = (typeof ACCESS_STATUS)[number];
 
 /** Phân loại quyền sử dụng (§8) — độc lập với độ tin cậy chuyên môn. */
-export const LICENSE_CATEGORIES = [
+const LICENSE_CATEGORIES = [
   "COMMERCIAL_REUSE_ALLOWED", "ATTRIBUTION_REQUIRED", "SHARE_ALIKE_REQUIRED", "NON_COMMERCIAL_ONLY",
   "NO_DERIVATIVES", "REFERENCE_ONLY", "UNKNOWN_LICENSE", "RESTRICTED_CONTENT",
 ] as const;
-export type LicenseCategory = (typeof LICENSE_CATEGORIES)[number];
+type LicenseCategory = (typeof LICENSE_CATEGORIES)[number];
 
 /** Ba giá trị: true / false / null (= chưa xác định, KHÔNG được coi là cho phép). */
-export type TriState = boolean | null;
+type TriState = boolean | null;
 
-export const TAXONOMY_LEVELS = ["DOMAIN", "SUBJECT", "MODULE", "TOPIC", "SUBTOPIC"] as const;
-export type TaxonomyLevel = (typeof TAXONOMY_LEVELS)[number];
+const TAXONOMY_LEVELS = ["DOMAIN", "SUBJECT", "MODULE", "TOPIC", "SUBTOPIC"] as const;
+type TaxonomyLevel = (typeof TAXONOMY_LEVELS)[number];
 
-export const DIFFICULTY = ["FOUNDATION", "CORE", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"] as const;
+const DIFFICULTY = ["FOUNDATION", "CORE", "INTERMEDIATE", "ADVANCED", "PROFESSIONAL"] as const;
 export type Difficulty = (typeof DIFFICULTY)[number];
 
 /** Các chiều xác minh của một claim (§12). Nhiều giá trị có thể cùng tồn tại. */
@@ -60,7 +60,7 @@ export const REVIEW_STATUS = [
 ] as const;
 export type ReviewStatus = (typeof REVIEW_STATUS)[number];
 
-export const TECH_RESULT = ["PASS", "FAIL", "NOT_TESTED", "NOT_APPLICABLE", "ENVIRONMENT_UNAVAILABLE"] as const;
+const TECH_RESULT = ["PASS", "FAIL", "NOT_TESTED", "NOT_APPLICABLE", "ENVIRONMENT_UNAVAILABLE"] as const;
 export type TechResult = (typeof TECH_RESULT)[number];
 
 export const RELATION_TYPES = [
@@ -69,13 +69,13 @@ export const RELATION_TYPES = [
 ] as const;
 export type RelationType = (typeof RELATION_TYPES)[number];
 
-export const QUESTION_TYPES = [
+const QUESTION_TYPES = [
   "MULTIPLE_CHOICE", "MULTIPLE_SELECT", "TRUE_FALSE", "FILL_BLANK", "CODE_READING", "PREDICT_OUTPUT",
   "DEBUGGING", "CODE_COMPLETION", "SQL_QUERY", "CONCEPT_EXPLANATION", "PRACTICAL", "SCENARIO",
 ] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
-export const REVIEWER_TYPES = ["AI_AGENT", "AUTOMATED_CHECK", "HUMAN_EXPERT"] as const;
+const REVIEWER_TYPES = ["AI_AGENT", "AUTOMATED_CHECK", "HUMAN_EXPERT"] as const;
 export type ReviewerType = (typeof REVIEWER_TYPES)[number];
 
 export const SQL_ENGINES = ["postgresql", "sqlite"] as const;

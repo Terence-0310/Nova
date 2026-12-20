@@ -11,7 +11,7 @@ export const QUESTION_TYPE_LABEL: Record<QuestionType, string> = {
   SCENARIO: "Tình huống thực tế",
 };
 
-export interface GradableQuestion {
+interface GradableQuestion {
   type: string;
   answer: string;
 }

@@ -11,7 +11,7 @@
 
 const NULL_CELL = "\u0000NULL";
 
-export type ResultTable = string[][];
+type ResultTable = string[][];
 
 function normCell(cell: string): string {
   const c = cell.trim().replace(/\s+/g, " ");
@@ -49,7 +49,7 @@ export function sameTable(a: ResultTable, b: ResultTable): boolean {
   return a.length === b.length && a.every((row, i) => row.length === b[i].length && row.every((c, j) => c === b[i][j]));
 }
 
-export type AnswerKeyCheck =
+type AnswerKeyCheck =
   | { status: "OK" }
   | { status: "UNCHECKABLE" }                         // không lựa chọn nào biểu diễn được output → không kết luận
   | { status: "WRONG_KEY"; matching: number[] }       // output thật khớp lựa chọn khác, không khớp đáp án

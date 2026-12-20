@@ -14,7 +14,7 @@ function isActive(r: { minutes: number; sectionsDone: number; cardsReviewed: num
   return r.minutes > 0 || r.sectionsDone > 0 || r.cardsReviewed > 0 || r.quizzesTaken > 0;
 }
 
-export async function getWeekComparison(userId: number) {
+async function getWeekComparison(userId: number) {
   const thisWeekStart = dayKey(startOfWeek());
   const lastWeekStart = shiftDayKey(thisWeekStart, -7);
   const today = dayKey();

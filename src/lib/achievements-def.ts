@@ -11,7 +11,7 @@ export type AchievementMetric =
   | "totalMinutes"
   | "mistakesFixed";
 
-export interface AchievementDef {
+interface AchievementDef {
   code: string;
   title: string;
   description: string;

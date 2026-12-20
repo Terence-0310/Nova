@@ -68,8 +68,8 @@ const NA_RANGES: [number, number, number][] = [
 ];
 for (const [mod, from, to] of NA_RANGES) for (let i = from; i <= to; i++) NA_MODULE_OF[i] = mod;
 
-export const naSlug = (n: number | string) => `nova-${String(n).padStart(2, "0")}-${slugify(data.na[String(n)].t)}`;
-export const daSlug = (k: string) => `nova-db-${k}`;
+const naSlug = (n: number | string) => `nova-${String(n).padStart(2, "0")}-${slugify(data.na[String(n)].t)}`;
+const daSlug = (k: string) => `nova-db-${k}`;
 
 /** Chặng + ghi chú trọng tâm của một bài trong lộ trình. */
 function stageOf(kind: "na" | "da", n: number | string) {
@@ -229,11 +229,11 @@ export const NOVA_MODULES: ModuleContent[] = [
 
 // ─────────────── lộ trình 11 chặng ───────────────
 
-export type PathStep =
+type PathStep =
   | { key: string; type: "lesson"; kind: "na" | "da"; slug: string; label: string; minutes: number; note: string; skim: boolean }
   | { key: string; type: "lab"; title: string; minutes: number; goal: string; how: string[]; code: string; check: string };
 
-export interface PathStageContent {
+interface PathStageContent {
   code: string;
   title: string;
   short: string;

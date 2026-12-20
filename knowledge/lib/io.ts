@@ -83,7 +83,7 @@ export function normalizeText(s: string): string {
 }
 
 /** Chuẩn hóa tiêu đề để phát hiện trùng (bỏ dấu tiếng Việt, ký tự đặc biệt). */
-export function normalizeTitle(s: string): string {
+function normalizeTitle(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 

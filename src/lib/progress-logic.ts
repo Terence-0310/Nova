@@ -14,7 +14,7 @@ export const STATUS_META: Record<LessonStatus, { label: string; tone: string }> 
 export const DONE_STATUSES: LessonStatus[] = ["PASSED", "MASTERED"];
 export const isDone = (s: string) => DONE_STATUSES.includes(s as LessonStatus);
 
-export interface StatusInput {
+interface StatusInput {
   hasVisited: boolean;
   bestScore: number | null;
   lastScore: number | null;
@@ -47,7 +47,7 @@ export function percent(part: number, total: number) {
 }
 
 /** Bài tiếp theo nên học: bài đang dở → bài cần ôn → bài chưa học đầu tiên đã đủ tiên quyết. */
-export interface NextLessonCandidate {
+interface NextLessonCandidate {
   id: number;
   status: LessonStatus;
   prerequisiteIds: number[];

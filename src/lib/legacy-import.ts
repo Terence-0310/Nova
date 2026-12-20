@@ -38,7 +38,7 @@ const int = (v: unknown, min: number, max: number) => (typeof v === "number" && 
 const str = (v: unknown, max = MAX_NOTE) => (typeof v === "string" ? v.slice(0, max) : "");
 const ITEM_ID = /^V\d{2}-(\d{1,2}|boss)$/;
 /** Mã 15 bài của nova-database-academy.html (cố định – trang cũ không còn thay đổi). */
-export const DA_KEYS = ["ban-do", "git", "docker", "postgres", "mo-hinh", "rang-buoc", "trigger", "giao-dich", "flyway", "bao-mat", "hieu-nang", "kiem-thu", "van-hanh", "phase-02", "thi-cuoi"];
+const DA_KEYS = ["ban-do", "git", "docker", "postgres", "mo-hinh", "rang-buoc", "trigger", "giao-dich", "flyway", "bao-mat", "hieu-nang", "kiem-thu", "van-hanh", "phase-02", "thi-cuoi"];
 const isDaKey = (k: string) => DA_KEYS.includes(k);
 
 function maybeJson(v: unknown): unknown {

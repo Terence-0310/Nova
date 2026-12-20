@@ -42,7 +42,7 @@ function mergeBusy(busy: Interval[], from: number, to: number): [number, number]
   return out;
 }
 
-export interface FreeTime {
+interface FreeTime {
   /** Tổng phút của khung giờ rảnh còn lại (đã bỏ phần đã qua nếu là hôm nay). */
   windowMinutes: number;
   /** Phút trống thật sự (khung giờ rảnh trừ việc đã xếp). */
@@ -79,7 +79,7 @@ export function freeTime(day: string, win: FreeWindow, busy: Interval[], now: Da
 
 // ───────────────────────────── lịch trong ngày ─────────────────────────────
 
-export interface AgendaItem {
+interface AgendaItem {
   task: PlannerTaskDto;
   /** Phút trong ngày (0–1440) của phần nằm trong ngày. */
   startMinute: number;
@@ -111,7 +111,7 @@ export function nextUp(tasks: PlannerTaskDto[], now: Date): PlannerTaskDto | nul
 
 // ───────────────────────────── ưu tiên ─────────────────────────────
 
-export type PriorityReason = "OVERDUE" | "DUE_TODAY" | "DUE_SOON" | "HIGH";
+type PriorityReason = "OVERDUE" | "DUE_TODAY" | "DUE_SOON" | "HIGH";
 export const priorityReasonLabel: Record<PriorityReason, string> = { OVERDUE: "Quá hạn", DUE_TODAY: "Hạn hôm nay", DUE_SOON: "Sắp tới hạn", HIGH: "Ưu tiên cao" };
 const REASON_RANK: Record<PriorityReason, number> = { OVERDUE: 0, DUE_TODAY: 1, DUE_SOON: 2, HIGH: 3 };
 const PRI_RANK = { HIGH: 0, MEDIUM: 1, LOW: 2 } as const;

@@ -1,6 +1,6 @@
 /** Heatmap 12 tuần – thang tuần tự một tông xanh (token --heat-1..4, có bản tối riêng). */
 const HEAT = ["var(--line)", "var(--heat-1)", "var(--heat-2)", "var(--heat-3)", "var(--heat-4)"];
-export function heatLevel(min: number) {
+function heatLevel(min: number) {
   if (min <= 0) return 0;
   if (min < 10) return 1;
   if (min < 20) return 2;

@@ -11,7 +11,7 @@ export const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
 export const KINDS = ["STUDY", "WORK", "PERSONAL"] as const;
 export const STUDY_TYPES = ["LESSON", "FLASHCARDS", "MISTAKES", "FOCUS"] as const;
 export const RECURRENCES = ["NONE", "DAILY", "WEEKDAYS", "WEEKLY"] as const;
-export const ORIGINS = ["MANUAL", "SMART"] as const;
+const ORIGINS = ["MANUAL", "SMART"] as const;
 export type Status = (typeof STATUSES)[number];
 export type Priority = (typeof PRIORITIES)[number];
 export type Kind = (typeof KINDS)[number];
@@ -70,7 +70,7 @@ export function shiftDay(day: string, amount: number): string {
 }
 
 /** 0 = Thứ Hai … 6 = Chủ nhật. */
-export function weekdayIndex(day: string): number {
+function weekdayIndex(day: string): number {
   return (new Date(day + "T00:00:00Z").getUTCDay() + 6) % 7;
 }
 
@@ -226,7 +226,7 @@ export interface PlannerProjectDto { id: number; name: string }
 export interface LessonChoice { id: number; title: string; slug: string; minutes: number; ready?: boolean; done?: boolean }
 
 /** Dạng "thô" mà API nhận (giờ tường Việt Nam). Chuỗi rỗng = không có. */
-export interface TaskInput {
+interface TaskInput {
   title: string;
   description: string;
   kind: Kind;

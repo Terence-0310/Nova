@@ -10,7 +10,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 
-export const ITER = 600_000;
+const ITER = 600_000;
 
 export function backupPassphrase() {
   const p = process.env.BACKUP_PASSPHRASE;
@@ -23,7 +23,7 @@ const derive = (pass, salt) => {
   return { key: kiv.subarray(0, 32), iv: kiv.subarray(32, 48) };
 };
 
-export const hmacOf = (pass, buf) => crypto.createHmac("sha256", pass).update(buf).digest("hex");
+const hmacOf = (pass, buf) => crypto.createHmac("sha256", pass).update(buf).digest("hex");
 
 /** Mã hóa file plain → out (.enc) và ghi out.hmac. */
 export function encryptFile(plainPath, outPath, pass = backupPassphrase()) {

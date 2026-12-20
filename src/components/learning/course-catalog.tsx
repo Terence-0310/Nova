@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/lib/dates";
 import { CATEGORY_META, courseCategory, type CourseCategory } from "@/lib/course-category";
 
-export interface CatalogModule {
+interface CatalogModule {
   slug: string;
   title: string;
   description: string;

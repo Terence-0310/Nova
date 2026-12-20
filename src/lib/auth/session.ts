@@ -5,7 +5,7 @@ import { isHttpsRequest } from "@/lib/request-origin";
 import { encryptField } from "@/lib/crypto/field";
 
 export const SESSION_COOKIE = "nova_session";
-export const SESSION_DAYS = 30;
+const SESSION_DAYS = 30;
 const RENEW_AFTER_MS = 24 * 3600 * 1000; // gia hạn trượt tối đa 1 lần/ngày
 
 export const hashToken = (token: string) => crypto.createHash("sha256").update(token).digest("hex");

@@ -11,13 +11,13 @@ import crypto from "node:crypto";
  *    nhưng vẫn kiểm iss, aud, exp, nonce và email_verified.
  */
 
-export const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
-export const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 export const OAUTH_COOKIE = "nova_oauth";
 export const OAUTH_AAD = "oauth.state";
 const ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 
-export interface GoogleConfig { clientId: string; clientSecret: string; authUrl: string; tokenUrl: string }
+interface GoogleConfig { clientId: string; clientSecret: string; authUrl: string; tokenUrl: string }
 
 /** Cấu hình từ biến môi trường, hoặc null nếu chưa bật. Endpoint đổi được (GOOGLE_OAUTH_*_URL) để E2E dùng máy chủ giả. */
 export function googleConfig(env: Record<string, string | undefined> = process.env): GoogleConfig | null {
@@ -52,7 +52,7 @@ export function authorizationUrl(cfg: GoogleConfig, s: OAuthState, redirectUri: 
   return `${cfg.authUrl}?${q.toString()}`;
 }
 
-export interface GoogleIdentity { sub: string; email: string; name: string }
+interface GoogleIdentity { sub: string; email: string; name: string }
 
 /** Giải mã phần payload của JWT (không kiểm chữ ký – xem chú thích đầu file). */
 export function decodeJwtPayload(jwt: string): Record<string, unknown> | null {

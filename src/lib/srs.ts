@@ -20,7 +20,7 @@ export interface SrsState {
   lapses: number;
 }
 
-export interface SrsResult extends SrsState {
+interface SrsResult extends SrsState {
   dueAt: Date;
 }
 

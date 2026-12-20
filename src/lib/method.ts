@@ -70,7 +70,7 @@ export const METHOD_STEPS = [
 
 export type HabitLevel = "good" | "ok" | "low";
 
-export interface HabitInput {
+interface HabitInput {
   activeDays28: number;
   weeklyGoalDays: number;
   minutes28: number;
@@ -83,7 +83,7 @@ export interface HabitInput {
   teachNotes14: number;
 }
 
-export interface Habit {
+interface Habit {
   key: (typeof METHOD_STEPS)[number]["key"];
   label: string;
   value: string;

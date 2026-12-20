@@ -178,7 +178,7 @@ export async function planImport(data: LegacyData) {
   };
 }
 
-export type ImportPlan = Awaited<ReturnType<typeof planImport>>;
+type ImportPlan = Awaited<ReturnType<typeof planImport>>;
 
 /** Ghi kế hoạch vào DB của người dùng. Chỉ gộp thêm: không hạ điểm, không xóa gì, không tạo ghi chú trùng. */
 export async function applyImport(userId: number, plan: ImportPlan) {

@@ -4,10 +4,10 @@
  */
 import type { Relationship } from "./schema";
 
-export type GraphIssue = { rel_id: string | null; message: string };
+type GraphIssue = { rel_id: string | null; message: string };
 
 /** Cạnh tiên quyết: from REQUIRES to  ⇒  "to" phải học trước "from". */
-export function prerequisiteEdges(rels: Relationship[]) {
+function prerequisiteEdges(rels: Relationship[]) {
   return rels.filter((r) => r.type === "REQUIRES");
 }
 
