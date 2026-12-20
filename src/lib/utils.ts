@@ -45,7 +45,3 @@ export function snippetAround(text: string, query: string, radius = 60): string 
   const start = Math.max(0, idx - radius);
   return (start > 0 ? "…" : "") + plain.slice(start, idx + query.length + radius) + "…";
 }
-
-export function plural(n: number, word: string) {
-  return `${n} ${word}`;
-}

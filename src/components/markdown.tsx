@@ -3,7 +3,6 @@ import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import { cn } from "@/lib/utils";
 import { CodeBlock } from "./code-copy";
-export { RichHtml } from "./rich-html";
 
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (

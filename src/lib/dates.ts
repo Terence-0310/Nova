@@ -11,7 +11,6 @@
  */
 
 export const APP_TZ = "Asia/Ho_Chi_Minh";
-export const APP_TZ_LABEL = "Giờ Việt Nam (UTC+7)";
 /** Độ lệch so với UTC, phút. Việt Nam không đổi giờ theo mùa nên cố định. */
 export const APP_TZ_OFFSET_MIN = 7 * 60;
 

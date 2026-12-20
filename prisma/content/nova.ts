@@ -280,8 +280,3 @@ export const NOVA_STAGES: PathStageContent[] = data.stages.map((st) => ({
   boss: { key: `${st.v}-boss`, title: st.boss.t, description: st.boss.d, criteria: st.boss.crit, badge: st.boss.badge, minutes: data.boss.minutes, xp: data.boss.xp },
   oral: st.oral,
 }));
-
-/** Cấp độ theo XP (giữ nguyên thang của trang lộ trình cũ). */
-export const NOVA_LEVELS = data.levels;
-/** Tỉ lệ tiêu chí boss cần tick để qua (0.8 = 80%). */
-export const BOSS_PASS = data.boss.pass;
