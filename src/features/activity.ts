@@ -19,7 +19,7 @@ async function upsertOnce<T>(upsert: () => Promise<T>, find: () => Promise<T | n
   }
 }
 
-export interface ActivityDelta {
+interface ActivityDelta {
   seconds?: number;
   lessonsCompleted?: number;
   sectionsDone?: number;

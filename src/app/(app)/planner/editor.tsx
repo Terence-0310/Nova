@@ -99,7 +99,7 @@ export function payloadOf(d: Draft, creating: boolean): { body: Record<string, u
 const REMINDERS = [["", "Không nhắc"], ["0", "Đúng giờ"], ["5", "Trước 5 phút"], ["10", "Trước 10 phút"], ["15", "Trước 15 phút"], ["30", "Trước 30 phút"], ["60", "Trước 1 giờ"], ["1440", "Trước 1 ngày"]] as const;
 
 /** Có giá trị nào ở phần nâng cao khác mặc định không (để mở sẵn khi sửa). */
-export function hasAdvanced(d: Draft): boolean {
+function hasAdvanced(d: Draft): boolean {
   return d.priority !== "MEDIUM" || d.status !== "TODO" || d.projectId !== null || !!d.dueAt || !!d.estimateMinutes || !!d.reminderMinutes || d.checklist.length > 0 || !!d.description.trim() || d.recurrence !== "NONE";
 }
 

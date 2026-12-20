@@ -5,8 +5,8 @@ import crypto from "node:crypto";
  * Microsoft Authenticator, 1Password, Bitwarden… Logic thuần, có unit test với bộ vector chuẩn của RFC.
  */
 
-export const TOTP_PERIOD = 30;
-export const TOTP_DIGITS = 6;
+const TOTP_PERIOD = 30;
+const TOTP_DIGITS = 6;
 /** Chấp nhận lệch ±1 bước (±30 giây) vì đồng hồ điện thoại và máy chủ không khớp tuyệt đối. */
 const WINDOW = 1;
 const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";

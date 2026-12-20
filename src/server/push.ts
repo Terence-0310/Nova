@@ -35,7 +35,7 @@ function subject() {
   return process.env.PUBLIC_URL?.startsWith("https://") ? process.env.PUBLIC_URL : "mailto:nova-academy@localhost.localdomain";
 }
 
-export interface PushPayload {
+interface PushPayload {
   title: string;
   body: string;
   link?: string | null;

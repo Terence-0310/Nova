@@ -56,7 +56,7 @@ export async function applyShields(userId: number): Promise<string[]> {
   });
 }
 
-export type BuyResult = { ok: true; created: boolean; owned: number; stars: number } | { ok: false; reason: "max" | "stars"; message: string };
+type BuyResult = { ok: true; created: boolean; owned: number; stars: number } | { ok: false; reason: "max" | "stars"; message: string };
 
 /**
  * Mua một khiên bằng Nova Stars. `requestId` do client tạo cho MỖI lần bấm mua:

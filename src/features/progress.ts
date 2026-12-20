@@ -147,8 +147,6 @@ export async function getRoadmap(userId: number) {
   };
 }
 
-export type Roadmap = Awaited<ReturnType<typeof getRoadmap>>;
-
 /** Tính lại trạng thái bài học từ dữ liệu thật (điểm, checklist, lỗi sai). */
 export async function recomputeLessonStatus(userId: number, lessonId: number) {
   const [p, lesson, settings, unresolved] = await Promise.all([

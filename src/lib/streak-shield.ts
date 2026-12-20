@@ -13,7 +13,7 @@ import { shiftDayKey } from "./dates";
 export const SHIELD_PRICE_STARS = 5;
 export const SHIELD_MAX_OWNED = 2;
 
-export interface ShieldState {
+interface ShieldState {
   /** Ngày có hoạt động học thật. */
   activeDays: Iterable<string>;
   /** Ngày đã được khiên che (đã ghi). */
@@ -60,7 +60,7 @@ export function shieldsOwned(purchased: number, used: number): number {
   return Math.max(0, purchased - used);
 }
 
-export type BuyCheck = { ok: true } | { ok: false; reason: "max" | "stars"; message: string };
+type BuyCheck = { ok: true } | { ok: false; reason: "max" | "stars"; message: string };
 
 /** Kiểm tra mua một khiên (server gọi lại trong transaction có khóa). */
 export function canBuyShield(stars: number, owned: number): BuyCheck {

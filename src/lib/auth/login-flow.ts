@@ -11,12 +11,12 @@ import { looksLikeTotp, recoveryCodeHash, verifyTotp } from "@/lib/auth/totp";
  * Không route nào được gọi createSession() trực tiếp cho người dùng đã có tài khoản – nếu không 2FA bị vượt qua.
  */
 
-export const MFA_COOKIE = "nova_mfa";
+const MFA_COOKIE = "nova_mfa";
 const CHALLENGE_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
 export const TOTP_AAD = "User.totpSecret";
 
-export type LoginResult = { mfa: true; next: string } | { mfa: false; next: string };
+type LoginResult = { mfa: true; next: string } | { mfa: false; next: string };
 
 export async function beginLogin(user: { id: number; onboarded: boolean; totpEnabledAt: Date | null }): Promise<LoginResult> {
   const next = user.onboarded ? "/" : "/onboarding";
@@ -42,7 +42,7 @@ export async function pendingChallenge() {
   return ch;
 }
 
-export type CodeCheck = { ok: true; step?: number; recoveryId?: string } | { ok: false };
+type CodeCheck = { ok: true; step?: number; recoveryId?: string } | { ok: false };
 
 /** Kiểm mã 6 số (TOTP, không cho dùng lại) hoặc mã khôi phục (dùng một lần). Không ghi gì – người gọi tự đánh dấu đã dùng. */
 export async function checkSecondFactor(

@@ -11,7 +11,7 @@ import { prisma } from "@/lib/db";
 import { syncKnowledgeQuiz } from "../../knowledge/lib/quiz-sync";
 import type { ReviewRecordType } from "./knowledge";
 
-export type AiVerification = {
+type AiVerification = {
   reviewer_type: string;
   report: string;
   verified_at: string;
@@ -19,7 +19,7 @@ export type AiVerification = {
   records: { type: ReviewRecordType; id: string; content_hash: string }[];
 };
 
-export function loadAiVerification(): AiVerification | null {
+function loadAiVerification(): AiVerification | null {
   try {
     // KB_AI_VERIFICATION_FILE: chỉ dùng cho kiểm thử E2E (biên bản giả lập phạm vi nhỏ, không đụng file thật)
     const file = process.env.KB_AI_VERIFICATION_FILE || path.join(process.cwd(), "knowledge", "reports", "ai-verification.json");

@@ -7,9 +7,9 @@
  *  - "zigzag": một nút mỗi hàng, lệch trái/phải quanh trục giữa (màn hình hẹp).
  */
 
-export type JourneyLayoutMode = "serpentine" | "zigzag";
+type JourneyLayoutMode = "serpentine" | "zigzag";
 
-export interface JourneyLayoutOptions {
+interface JourneyLayoutOptions {
   /** Số nút. */
   count: number;
   /** Bề rộng khả dụng (px). */
@@ -26,14 +26,14 @@ export interface JourneyLayoutOptions {
   mode?: JourneyLayoutMode;
 }
 
-export interface JourneyPoint {
+interface JourneyPoint {
   x: number;
   y: number;
   row: number;
   col: number;
 }
 
-export interface JourneyLayout {
+interface JourneyLayout {
   mode: JourneyLayoutMode;
   columns: number;
   nodeSize: number;

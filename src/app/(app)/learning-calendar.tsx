@@ -7,7 +7,7 @@ import { addMonths, monthCells, monthOf, WEEK_HEAD, type YearMonth } from "@/lib
 import { shiftDayKey, weekdayOf } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
-export interface CalendarDay {
+interface CalendarDay {
   minutes: number;
   cards: number;
   sections: number;

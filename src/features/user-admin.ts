@@ -5,7 +5,7 @@ import { decideUserAction, type Decision, type UserAction } from "@/lib/auth/per
 /** Khóa chung cho mọi thao tác đổi vai trò / xóa: hai quản trị viên thao tác cùng lúc không làm hệ thống mất quản trị viên cuối cùng. */
 const LOCK = 7203;
 
-export type AdminActor = { id: number; role: string; email: string };
+type AdminActor = { id: number; role: string; email: string };
 
 /**
  * Chạy một thao tác quản trị lên tài khoản `targetId` sau khi chính sách (decideUserAction) cho phép.

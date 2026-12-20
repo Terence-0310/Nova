@@ -8,9 +8,9 @@ import { cn } from "@/lib/utils";
  * theo giao diện sáng/tối; id gradient lấy từ useId để nhiều logo trên cùng trang
  * không đè nhau.
  */
-export const LOGO_VIEWBOX = "28 7 456 456";
+const LOGO_VIEWBOX = "28 7 456 456";
 
-export function LogoMark({ className, title }: { className?: string; title?: string }) {
+function LogoMark({ className, title }: { className?: string; title?: string }) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const g = (n: number) => `nova-logo-${id}-${n}`;
   return (

@@ -20,7 +20,7 @@ const include = { lesson: { select: { slug: true, title: true } }, checklist: { 
 type Row = Prisma.PlannerTaskGetPayload<{ include: typeof include }>;
 const iso = (d: Date | null) => d?.toISOString() ?? null;
 
-export function taskDto(t: Row): PlannerTaskDto {
+function taskDto(t: Row): PlannerTaskDto {
   return {
     id: t.id, title: t.title, description: t.description, kind: t.kind, priority: t.priority, status: t.status, studyType: t.studyType, origin: t.origin,
     projectId: t.projectId, lessonId: t.lessonId, lesson: t.lesson,
@@ -176,7 +176,7 @@ export async function createTask(userId: number, raw: unknown) {
   });
 }
 
-export type Scope = "one" | "future";
+type Scope = "one" | "future";
 export const scopeOf = (v: unknown): Scope => (v === "future" ? "future" : "one");
 
 export async function updateTask(userId: number, id: number, raw: unknown, scope: Scope = "one") {

@@ -13,7 +13,7 @@ export const DEFAULT_REMINDERS = [
 ];
 
 type SessionUser = NonNullable<Awaited<ReturnType<typeof readSessionUser>>>;
-export type AppUser = SessionUser & { settings: NonNullable<SessionUser["settings"]> };
+type AppUser = SessionUser & { settings: NonNullable<SessionUser["settings"]> };
 
 async function withSettings(user: SessionUser | null): Promise<AppUser | null> {
   if (!user) return null;
@@ -49,7 +49,7 @@ export async function requirePermission(permission: Permission) {
   return user;
 }
 
-export const MFA_REQUIRED_PATH = "/settings/security?required=admin";
+const MFA_REQUIRED_PATH = "/settings/security?required=admin";
 
 
 /** Khu vực Quản trị. */

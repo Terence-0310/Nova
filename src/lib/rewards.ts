@@ -39,7 +39,7 @@ export const STREAK_MILESTONES: readonly { days: number; stars: number }[] = [
 
 // ───────────────────────── Nhiệm vụ hôm nay ─────────────────────────
 
-export type QuestId = "section" | "card" | "teach";
+type QuestId = "section" | "card" | "teach";
 
 /** XP của từng nhiệm vụ ngày (mỗi ngày nhận một lần). */
 export const QUEST_XP: Readonly<Record<QuestId, number>> = { section: 30, card: 5, teach: 10 };

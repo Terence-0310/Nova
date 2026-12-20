@@ -10,7 +10,7 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 
 /** Kiểu câu của bộ chấm NOVA (src/lib/grading.ts). */
-export type NovaQuestionType = "MCQ" | "TRUE_FALSE" | "FILL_BLANK" | "PREDICT_OUTPUT" | "CODE_READING" | "SCENARIO";
+type NovaQuestionType = "MCQ" | "TRUE_FALSE" | "FILL_BLANK" | "PREDICT_OUTPUT" | "CODE_READING" | "SCENARIO";
 
 const TYPE_MAP: Record<string, NovaQuestionType> = {
   MULTIPLE_CHOICE: "MCQ",
@@ -33,7 +33,7 @@ export interface AssessmentData {
   explanation_vi: string;
 }
 
-export type MappedQuestion =
+type MappedQuestion =
   | { ok: true; type: NovaQuestionType; prompt: string; code: string | null; options: string; answer: string; explanation: string }
   | { ok: false; reason: string };
 
@@ -65,7 +65,7 @@ export function pickLessonSlug(kuIds: string[], linksByKu: Map<string, string[]>
 
 export const kbKey = (questionId: string) => `kb:${questionId}`;
 
-export interface SyncReport { published: number; retired: number; skipped: { questionId: string; reason: string }[] }
+interface SyncReport { published: number; retired: number; skipped: { questionId: string; reason: string }[] }
 
 /** Khóa advisory riêng cho đồng bộ quiz tri thức (7201–7203 đã dùng ở streak-shield, đăng ký, quản trị người dùng). */
 const SYNC_LOCK = 7204;

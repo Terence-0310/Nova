@@ -15,7 +15,7 @@ import { NAV_GROUPS, isTopActive, type NavBadge, type NavItem } from "@/lib/nav"
 export type ShowTip = (label: string | null, el?: HTMLElement, items?: NavItem[]) => void;
 
 /** Chọn mục đầu tiên trong flyout đang mở (phím → trên icon nhóm). */
-export const FLYOUT_SELECTOR = "[data-nav-flyout]";
+const FLYOUT_SELECTOR = "[data-nav-flyout]";
 
 interface Props {
   items: NavItem[];

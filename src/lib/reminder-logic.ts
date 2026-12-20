@@ -44,9 +44,9 @@ export function isDue(r: ReminderRow, now: Date, today: string): boolean {
 }
 
 /** Quá giờ nhắc lâu hơn khoảng này thì bỏ lượt hôm nay thay vì gửi muộn (ví dụ máy chủ vừa khởi động lại lúc tối). */
-export const STALE_AFTER_MIN = 180;
+const STALE_AFTER_MIN = 180;
 
-export function isStale(r: ReminderRow, now: Date): boolean {
+function isStale(r: ReminderRow, now: Date): boolean {
   const [h, m] = r.time.split(":").map(Number);
   return minuteOfDayVN(now) - (h * 60 + m) > STALE_AFTER_MIN;
 }
@@ -67,7 +67,7 @@ export function conditionMet(type: string, ctx: ReminderContext): boolean {
   }
 }
 
-export interface ReminderDecision {
+interface ReminderDecision {
   reminderId: number;
   fire: boolean; // tạo notification
   consume: boolean; // đánh dấu lastFiredDate = today (kể cả khi không cần nhắc)

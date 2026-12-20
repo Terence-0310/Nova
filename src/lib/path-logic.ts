@@ -1,6 +1,6 @@
 /** Logic thuần của lộ trình đồ án Nova (XP, cấp độ, lịch học) – giữ đúng quy tắc của trang lo-trinh-hoc-nova.html cũ. */
 
-export const PATH_LEVELS: [number, string][] = [
+const PATH_LEVELS: [number, string][] = [
   [0, "Thực tập sinh"],
   [600, "Junior"],
   [1400, "Middle"],
@@ -18,7 +18,7 @@ export interface PathItemLike {
   done: boolean;
 }
 
-export function levelOf(xp: number) {
+function levelOf(xp: number) {
   const current = [...PATH_LEVELS].reverse().find(([min]) => xp >= min) ?? PATH_LEVELS[0];
   const next = PATH_LEVELS.find(([min]) => min > xp) ?? null;
   return { name: current[1], min: current[0], next: next ? { name: next[1], min: next[0] } : null };

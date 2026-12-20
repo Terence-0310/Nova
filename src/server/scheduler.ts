@@ -10,7 +10,7 @@ import { deliver } from "./delivery";
  */
 const g = globalThis as unknown as { __novaSchedulerStarted?: boolean; __novaMaintDay?: string };
 
-export async function sweepReminders(now = new Date()) {
+async function sweepReminders(now = new Date()) {
   const users = await prisma.user.findMany({
     where: { onboarded: true, settings: { remindersEnabled: true } },
     select: { id: true },
