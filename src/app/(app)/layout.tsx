@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { getUser } from "@/features/user";
@@ -41,12 +40,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       }}
     >
       {/*
-        Nội dung trang stream thành một khối Suspense riêng: React chỉ hydrate khối này sau khi toàn bộ HTML của nó
-        đã tới (script $RC đứng sau phần HTML đó). Không có ranh giới này, khi máy chủ bận và HTML bị cắt thành nhiều
-        mảnh, dữ liệu RSC có thể tới trước phần HTML còn lại → React hydrate vào DOM còn thiếu → lỗi #418.
-        Chuyển trang phía client vẫn giữ trang cũ tới khi trang mới sẵn sàng (không hiện fallback).
+        KHÔNG bọc {children} trong <Suspense> ở đây. Một ranh giới Suspense nằm trên trang khiến router của Next
+        commit URL trước khi có dữ liệu trang rồi mới tải dữ liệu; nếu người học bấm sang trang khác lúc đó thì lượt
+        điều hướng mới không bao giờ hoàn tất (kẹt ở trang cũ). Kiểm thử: tests/e2e/ui-shell.spec.ts, "bấm liên tiếp".
+        Lỗi hydration #418 trên production do Cloudflare Email Obfuscation (xem components/email-text.tsx), không do
+        thiếu ranh giới này.
       */}
-      <Suspense fallback={null}>{children}</Suspense>
+      {children}
     </AppShell>
   );
 }

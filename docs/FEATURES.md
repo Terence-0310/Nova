@@ -13,7 +13,7 @@ Ký hiệu trạng thái: ✅ hoàn thành, dùng với dữ liệu thật · �
 | 5 | **Resume / Quick win**: mở đúng bài và đúng bước; hoặc ôn nhanh 5 thẻ | `/resume`, `/quick-win` | ✅ |
 | 6 | **Quiz 6 dạng** (trắc nghiệm, đúng/sai, điền khuyết, dự đoán output, đọc code, tình huống). Chấm ở server, có giải thích từng câu, lịch sử, làm lại, điểm cao nhất và gần nhất | `/quiz/[slug]` | ✅ |
 | 7 | **Sổ lỗi sai**: tự ghi câu sai kèm câu trả lời sai và đáp án đúng, đếm số lần sai, xem riêng lỗi đã khắc phục, mini test riêng, đánh dấu đã hiểu | `/mistakes`, `/quiz/mistakes` | ✅ |
-| 8 | **Flashcards SRS** (Again/Hard/Good/Easy) với dự đoán khoảng ôn trên nút; mục "thẻ hay quên"; tự thêm, sửa, xóa thẻ của mình | `/review` | ✅ |
+| 8 | **Ôn tập 3 bước**: (1) Nhớ lại – flashcards SRS (Quên/Khó/Nhớ/Dễ), có ô tự gõ câu trả lời trước khi lật; (2) Làm bài – 10 câu trộn từ quiz các bài đã làm kiểm tra, ưu tiên bài “Cần ôn” và câu lâu chưa gặp, không đổi điểm bài (`REVIEW_PRACTICE`); (3) Sửa sai – mini test từ Sổ lỗi sai. Tự mở bước nên làm, hướng dẫn cách ôn cho từng bước | `/review?tab=cards\|practice\|mistakes` | ✅ |
 | 9 | **Kho kiến thức**: ghi chú, snippet code, tóm tắt, phản tư, cheatsheet (markdown, có xem trước), tài nguyên (link, video, tài liệu, file), ghim, lọc | `/vault` | ⚠️ file chỉ lưu đường dẫn |
 | 10 | **Tìm kiếm** bài học, ghi chú, flashcard, tài nguyên; **gõ không dấu vẫn tìm được**; có lịch sử tìm kiếm | `/search` | ✅ |
 | 11 | **Tiến độ và thành tích**: heatmap 12 tuần, phút theo ngày (30 ngày), điểm theo lượt, độ vững của thẻ, 17 huy hiệu tính từ dữ liệu thật, streak dài nhất, thời gian theo loại hoạt động | `/analytics` | ✅ |

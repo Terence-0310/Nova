@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, Sparkles, X, XCircle, Trophy } from "lucide-react";
@@ -22,6 +22,8 @@ export interface ClientQuestion {
   options: string[];
   topic: string;
   lessonTitle?: string;
+  /** Có thì câu làm sai hiện liên kết "Xem lại bài" (trang Ôn tập, Sổ lỗi sai). */
+  lessonSlug?: string;
   /** Câu hỏi kiểm chứng: tài liệu gốc làm bằng chứng (hiện sau khi chấm). */
   sources?: { url: string; title: string }[];
 }
@@ -36,8 +38,10 @@ interface Result {
   results: { questionId: number; correct: boolean; given: string; correctAnswer: string; correctDisplay: string; explanation: string }[];
 }
 
+type QuizMode = "LESSON" | "MISTAKE_REVIEW" | "KNOWLEDGE_PRACTICE" | "REVIEW_PRACTICE";
+
 export function QuizRunner({
-  questions,
+  questions: initialQuestions,
   quizId,
   mode = "LESSON",
   lessonId,
@@ -45,17 +49,25 @@ export function QuizRunner({
   nextLessonSlug,
   onFinished,
   reviewStepLabel = "Cách làm",
+  refreshOnFinish = true,
+  finishActions,
 }: {
   questions: ClientQuestion[];
   quizId?: number;
-  mode?: "LESSON" | "MISTAKE_REVIEW" | "KNOWLEDGE_PRACTICE";
+  mode?: QuizMode;
   lessonId?: number;
   passScore?: number;
   nextLessonSlug?: string | null;
   onFinished?: (r: Result) => void;
   /** Tên bước giải thích cơ chế của bài (bài đồ án gọi là “Đọc code”) — lời nhắn khi điểm thấp dẫn về đúng bước đó. */
   reviewStepLabel?: string;
+  /** Tắt khi trang tự chọn bộ câu mới mỗi lần render (Ôn tập): làm mới sẽ đổi đề ngay trên màn kết quả. */
+  refreshOnFinish?: boolean;
+  /** Nút thêm ở màn kết quả (vd. "Lượt mới", "Bước tiếp"). */
+  finishActions?: ReactNode;
 }) {
+  // Giữ nguyên bộ câu đã làm: trang cha làm mới (lỗi sai vừa khắc phục biến mất) không được làm lệch màn kết quả.
+  const [questions] = useState(initialQuestions);
   const [idx, setIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [result, setResult] = useState<Result | null>(null);
@@ -81,7 +93,7 @@ export function QuizRunner({
       onFinished?.(r);
       if (r.lesson?.becameDone) toast({ title: "Hoàn thành bài học! 🎉", body: "Flashcards của bài đã được thêm vào lịch ôn tập.", tone: "celebrate" });
       r.unlocked.forEach((t) => toast({ title: `Huy hiệu mới: ${t}`, body: "Đã lưu vào thành tích của bạn.", tone: "celebrate" }));
-      router.refresh();
+      if (refreshOnFinish) router.refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       toast({ title: "Chưa nộp được bài", body: (e as Error).message, tone: "error" });
@@ -115,6 +127,7 @@ export function QuizRunner({
           <p className="mx-auto mt-1 max-w-md text-sm">{msg.body}</p>
           {mode === "MISTAKE_REVIEW" && result.fixed > 0 && <p className="mt-2 text-sm font-semibold">Đã khắc phục {result.fixed} lỗi sai</p>}
           {mode === "KNOWLEDGE_PRACTICE" && <p className="mt-2 text-xs">Luyện tập thêm — không tính vào điểm bài và trạng thái “Đã vững”.</p>}
+          {mode === "REVIEW_PRACTICE" && <p className="mt-2 text-xs">Lượt ôn không đổi điểm bài. Câu sai đã vào Sổ lỗi sai — bước “Sửa sai” sẽ hỏi lại.</p>}
         </div>
 
         <div className="space-y-3">
@@ -143,6 +156,14 @@ export function QuizRunner({
                       Đáp án đúng: <b className="text-headline">{r.correctDisplay}</b>
                     </p>
                     <p className="mt-2 rounded-xl bg-surface/80 p-2.5 text-sm text-paragraph">💡 {r.explanation}</p>
+                    {!r.correct && x.lessonSlug && (
+                      <p className="mt-2 text-xs text-muted">
+                        Chưa rõ vì sao?{" "}
+                        <Link href={`/lessons/${x.lessonSlug}`} className="font-semibold text-brand-ink hover:underline">
+                          Xem lại bài “{x.lessonTitle}”
+                        </Link>
+                      </p>
+                    )}
                     {!!x.sources?.length && (
                       <p className="mt-2 text-xs text-muted">
                         Nguồn:{" "}
@@ -180,11 +201,12 @@ export function QuizRunner({
               Về lộ trình <ArrowRight />
             </Link>
           )}
-          {mode === "MISTAKE_REVIEW" && (
+          {mode === "MISTAKE_REVIEW" && !finishActions && (
             <Link href="/mistakes" className={buttonVariants({})}>
               Về Sổ lỗi sai
             </Link>
           )}
+          {finishActions}
         </div>
       </div>
     );

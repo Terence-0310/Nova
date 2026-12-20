@@ -168,7 +168,7 @@ export async function getAnalytics(userId: number) {
     quizScores: attempts.map((a, i) => ({
       n: i + 1,
       score: a.score,
-      label: a.kind === "MISTAKE_REVIEW" ? "Ôn lỗi sai" : a.kind === "KNOWLEDGE_PRACTICE" ? `Kiểm chứng · ${a.quiz?.lesson.title ?? ""}` : a.quiz?.lesson.title ?? "Quiz",
+      label: a.kind === "MISTAKE_REVIEW" ? "Ôn lỗi sai" : a.kind === "REVIEW_PRACTICE" ? "Ôn tập luyện câu hỏi" : a.kind === "KNOWLEDGE_PRACTICE" ? `Kiểm chứng · ${a.quiz?.lesson.title ?? ""}` : a.quiz?.lesson.title ?? "Quiz",
       date: formatDate(a.createdAt),
     })),
     avgScore: attempts.length ? Math.round(attempts.reduce((s, a) => s + a.score, 0) / attempts.length) : null,
