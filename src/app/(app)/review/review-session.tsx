@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, PartyPopper } from "lucide-react";
+import { ArrowRight, BookOpen, Eye, PartyPopper } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -31,7 +31,7 @@ const BUTTONS: { rating: Rating; label: string; hint: string; key: string; cls: 
 ];
 
 /** Số liệu thật để chọn đúng lời nhắn khi không có thẻ để ôn (mỗi tài khoản một tình huống). */
-export interface ReviewContext {
+interface ReviewContext {
   /** Tổng số thẻ đã vào lịch ôn của tài khoản. */
   totalCards: number;
   /** Lượt ôn đã làm hôm nay (một thẻ có thể ôn nhiều lượt). */
@@ -60,9 +60,25 @@ function emptyCopy(mode: string, ctx: ReviewContext): { icon: string; title: str
   return { icon: "CalendarCheck", title: "Chưa có thẻ nào đến hạn", description: `Bạn có ${ctx.totalCards} thẻ.${next ? ` Thẻ kế tiếp đến hạn lúc ${next}.` : ""}` };
 }
 
-export function ReviewSession({ cards: initial, dueTotal, mode, context }: { cards: Card[]; dueTotal: number; mode: string; context: ReviewContext }) {
+export function ReviewSession({
+  cards: initial,
+  dueTotal,
+  mode,
+  context,
+  next,
+}: {
+  cards: Card[];
+  dueTotal: number;
+  mode: string;
+  context: ReviewContext;
+  /** Bước ôn kế tiếp, gợi ý ở màn kết thúc phiên. */
+  next?: { href: string; label: string } | null;
+}) {
   const [queue, setQueue] = useState<Card[]>(initial);
   const [flipped, setFlipped] = useState(false);
+  /** Câu tự trả lời trước khi lật (không bắt buộc): biến "lật xem" thành "làm bài rồi tự chấm". */
+  const [attempt, setAttempt] = useState("");
+  const [lastForgot, setLastForgot] = useState<Card | null>(null);
   const [done, setDone] = useState(0);
   const [tally, setTally] = useState<Record<Rating, number>>({ AGAIN: 0, HARD: 0, GOOD: 0, EASY: 0 });
   const [busy, setBusy] = useState(false);
@@ -81,6 +97,8 @@ export function ReviewSession({ cards: initial, dueTotal, mode, context }: { car
       r.unlocked.forEach((t) => toast({ title: `Huy hiệu mới: ${t}`, tone: "celebrate" }));
       setTally((t) => ({ ...t, [rating]: t[rating] + 1 }));
       setFlipped(false);
+      setAttempt("");
+      setLastForgot(rating === "AGAIN" ? card : null);
       setQueue((q) => {
         const [first, ...rest] = q;
         // Thẻ "Again" quay lại cuối phiên để thử lại ngay hôm nay
@@ -109,7 +127,16 @@ export function ReviewSession({ cards: initial, dueTotal, mode, context }: { car
   });
 
   useEffect(() => {
-    if (total > 0 && queue.length === 0) router.refresh();
+    if (total > 0 && queue.length === 0) {
+      // Ghim bước "thẻ nhớ" vào URL rồi mới tải lại số liệu: /review không kèm tab sẽ tự mở bước khác khi hết thẻ đến hạn,
+      // làm mất màn "Xong phiên". replace() là điều hướng mềm nên state của phiên vẫn giữ nguyên.
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("tab")) router.refresh();
+      else {
+        params.set("tab", "cards");
+        router.replace(`/review?${params}`, { scroll: false });
+      }
+    }
   }, [queue.length, total, router]);
 
   if (total === 0) {
@@ -133,10 +160,16 @@ export function ReviewSession({ cards: initial, dueTotal, mode, context }: { car
           ))}
         </div>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
-          {dueTotal - done > 0 && (
-            <Link href="/review" className={buttonVariants({ variant: "dark" })}>
+          {dueTotal - done > 0 ? (
+            <Link href="/review?tab=cards" className={buttonVariants({ variant: "dark" })}>
               Ôn tiếp {dueTotal - done} thẻ còn lại
             </Link>
+          ) : (
+            next && (
+              <Link href={next.href} className={buttonVariants({ variant: "dark" })}>
+                {next.label} <ArrowRight />
+              </Link>
+            )
           )}
           <Link href="/" className={buttonVariants({ variant: "outline" })}>
             Về tổng quan
@@ -161,15 +194,55 @@ export function ReviewSession({ cards: initial, dueTotal, mode, context }: { car
           </Link>
         </p>
       )}
-      <FlipCard key={card.id + "-" + queue.length} front={card.front} back={card.back} flipped={flipped} onFlip={() => setFlipped((f) => !f)} minH="min-h-64" />
+      <FlipCard
+        key={card.id + "-" + queue.length}
+        front={card.front}
+        back={card.back}
+        flipped={flipped}
+        onFlip={() => setFlipped((f) => !f)}
+        minH="min-h-64"
+        hint="Trả lời trước (trong đầu hoặc gõ bên dưới), rồi mới lật"
+      />
+
+      {lastForgot?.lesson && !flipped && (
+        <p className="mt-2 text-center text-xs text-muted">
+          Thẻ vừa quên sẽ hỏi lại cuối phiên.{" "}
+          <Link href={`/lessons/${lastForgot.lesson.slug}`} className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline">
+            <BookOpen className="h-3 w-3" aria-hidden /> Đọc lại bài “{lastForgot.lesson.title}”
+          </Link>
+        </p>
+      )}
 
       <div className="mt-4">
         {!flipped ? (
-          <Button size="lg" className="w-full" onClick={() => setFlipped(true)}>
-            <Eye /> Hiện đáp án <span className="hidden text-xs opacity-70 sm:inline">(Space)</span>
-          </Button>
+          <div className="space-y-2">
+            <textarea
+              value={attempt}
+              onChange={(e) => setAttempt(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  setFlipped(true);
+                }
+              }}
+              rows={2}
+              aria-label="Câu trả lời của bạn (không bắt buộc)"
+              placeholder="Gõ câu trả lời của bạn (không bắt buộc) — Enter để xem đáp án"
+              className="w-full resize-none rounded-xl border border-line bg-surface px-3 py-2.5 text-sm text-headline placeholder:text-muted focus:border-brand-ink focus:outline-none"
+            />
+            <Button size="lg" className="w-full" onClick={() => setFlipped(true)}>
+              <Eye /> Hiện đáp án <span className="hidden text-xs opacity-70 sm:inline">(Space)</span>
+            </Button>
+          </div>
         ) : (
           <>
+            {attempt.trim() && (
+              <div className="mb-3 rounded-xl border border-line bg-surface-2 p-3 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">Bạn đã trả lời</p>
+                <p className="mt-1 whitespace-pre-line text-headline">{attempt}</p>
+                <p className="mt-1 text-xs text-muted">So với đáp án trên thẻ rồi tự chấm thật lòng: chấm đúng mức thì lịch ôn mới hợp với bạn.</p>
+              </div>
+            )}
             <p className="mb-2 text-center text-sm font-semibold text-headline">Bạn nhớ thẻ này thế nào?</p>
             <div className="animate-slide-up grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Chấm mức nhớ">
               {BUTTONS.map((b) => (
@@ -188,7 +261,7 @@ export function ReviewSession({ cards: initial, dueTotal, mode, context }: { car
             </div>
           </>
         )}
-        <p className="mt-3 hidden text-center text-xs text-muted sm:block">Phím tắt: Space lật thẻ · 1 Quên · 2 Khó · 3 Nhớ · 4 Dễ</p>
+        <p className="mt-3 hidden text-center text-xs text-muted sm:block">Phím tắt: Space lật thẻ (khi không gõ) · 1 Quên · 2 Khó · 3 Nhớ · 4 Dễ</p>
       </div>
     </div>
   );

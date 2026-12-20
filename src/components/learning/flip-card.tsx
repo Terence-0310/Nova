@@ -5,7 +5,23 @@ import { RotateCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Thẻ lật: mặt trước câu hỏi → bấm để xem đáp án (Active Recall). */
-export function FlipCard({ front, back, flipped: controlled, onFlip, className, minH = "min-h-56" }: { front: string; back: string; flipped?: boolean; onFlip?: () => void; className?: string; minH?: string }) {
+export function FlipCard({
+  front,
+  back,
+  flipped: controlled,
+  onFlip,
+  className,
+  minH = "min-h-56",
+  hint = "Tự nhớ trước, rồi bấm để lật",
+}: {
+  front: string;
+  back: string;
+  flipped?: boolean;
+  onFlip?: () => void;
+  className?: string;
+  minH?: string;
+  hint?: string;
+}) {
   const [own, setOwn] = useState(false);
   const flipped = controlled ?? own;
   const toggle = () => (onFlip ? onFlip() : setOwn((x) => !x));
@@ -22,7 +38,7 @@ export function FlipCard({ front, back, flipped: controlled, onFlip, className, 
           <span className="text-xs font-bold uppercase tracking-wider text-muted">Câu hỏi</span>
           <p className="my-auto py-4 text-center font-display text-xl font-semibold leading-snug text-headline">{front}</p>
           <span className="flex items-center justify-center gap-1 text-xs text-muted">
-            <RotateCw className="h-3 w-3" aria-hidden /> Tự nhớ trước, rồi bấm để lật
+            <RotateCw className="h-3 w-3" aria-hidden /> {hint}
           </span>
         </div>
         <div aria-hidden={!flipped} className="flip-face flip-back absolute inset-0 flex flex-col rounded-2xl border border-line bg-secondary p-6 shadow-[var(--shadow-pop)]">

@@ -87,6 +87,33 @@ test("ôn flashcard: lật thẻ, chấm \"Nhớ\" (nhãn tiếng Việt kèm th
   await expect(page.getByText(/^1\/\d+$/)).toBeVisible();
 });
 
+test("ôn tập 3 bước: tự mở bước nên làm, luyện câu hỏi bài đã học không đổi điểm bài, câu sai sang bước Sửa sai", async ({ page }) => {
+  await page.goto("/review");
+  const steps = page.getByRole("navigation", { name: "Các bước ôn tập" });
+  await expect(steps.getByRole("link")).toHaveCount(3);
+  await expect(steps.locator('[aria-current="step"]')).toHaveCount(1); // tự mở đúng một bước, không chuyển hướng
+  await expect(page).toHaveURL(/\/review$/);
+
+  await page.goto("/review?tab=practice");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("heading", { name: "Làm bài ôn thế nào?" })).toBeVisible();
+  // Trả lời câu đầu rồi nộp (các câu còn lại bỏ trống → chắc chắn có câu sai)
+  const firstOption = page.locator("main button[aria-pressed]").first();
+  if (await firstOption.count()) await firstOption.click();
+  else await page.getByLabel("Câu trả lời").fill("x");
+  for (let i = 0; i < 12 && !(await page.getByRole("button", { name: /Nộp bài/ }).isVisible()); i++) await page.getByRole("button", { name: /Bỏ qua|Câu tiếp/ }).click();
+  const submit = page.waitForResponse((r) => r.url().includes("/api/quiz/submit"));
+  await page.getByRole("button", { name: /Nộp bài/ }).click();
+  const body = await (await submit).json();
+  expect(body.lesson).toBeNull(); // không đụng điểm/trạng thái bài
+  await expect(page.getByText(/Lượt ôn không đổi điểm bài/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lượt mới" })).toBeVisible();
+
+  await page.goto("/review?tab=mistakes");
+  await expect(page.getByRole("heading", { name: "Sửa lỗi sai thế nào?" })).toBeVisible();
+  await expect(page.getByText(/câu bạn từng làm sai/)).toBeVisible();
+});
+
 test("ghi chú lưu vào kho và tìm được bằng từ khóa không dấu", async ({ page }) => {
   await page.goto("/vault");
   await page.waitForLoadState("networkidle"); // chờ hydrate trên dev server

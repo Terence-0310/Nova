@@ -11,7 +11,8 @@ import { fail, handle, ok, readJson } from "@/lib/api-server";
 interface Body {
   quizId?: number;
   /** KNOWLEDGE_PRACTICE: câu hỏi kiểm chứng (tri thức đã xuất bản) — không tính vào điểm/trạng thái bài. */
-  mode?: "LESSON" | "MISTAKE_REVIEW" | "KNOWLEDGE_PRACTICE";
+  /** REVIEW_PRACTICE: luyện lại câu của các bài đã làm kiểm tra (trang Ôn tập) — ghi Sổ lỗi sai, không đổi điểm bài. */
+  mode?: "LESSON" | "MISTAKE_REVIEW" | "KNOWLEDGE_PRACTICE" | "REVIEW_PRACTICE";
   answers: { questionId: number; given: string }[];
   durationSec?: number;
 }
@@ -24,7 +25,7 @@ function correctDisplay(q: { type: string; answer: string; options: string }) {
 export const POST = handle(async (req: Request) => {
   const b = await readJson<Body>(req);
   const user = await getUser();
-  const mode = b.mode === "MISTAKE_REVIEW" || b.mode === "KNOWLEDGE_PRACTICE" ? b.mode : "LESSON";
+  const mode = b.mode === "MISTAKE_REVIEW" || b.mode === "KNOWLEDGE_PRACTICE" || b.mode === "REVIEW_PRACTICE" ? b.mode : "LESSON";
   if (!Array.isArray(b.answers) || b.answers.length === 0) return fail("Chưa có câu trả lời nào.");
   if (b.answers.length > 200) return fail("Quá nhiều câu trả lời.");
   const answers = b.answers
@@ -40,6 +41,13 @@ export const POST = handle(async (req: Request) => {
     const source = mode === "LESSON" ? "LESSON" : "KNOWLEDGE";
     questions = await prisma.quizQuestion.findMany({ where: { quizId, source, retiredAt: null }, include: { quiz: true }, orderBy: { order: "asc" } });
     if (!questions.length) return fail(mode === "LESSON" ? "Không tìm thấy bài kiểm tra" : "Bài này chưa có câu hỏi kiểm chứng nào", 404);
+  } else if (mode === "REVIEW_PRACTICE") {
+    // Chỉ câu quiz bài học của những bài người học ĐÃ làm kiểm tra
+    questions = await prisma.quizQuestion.findMany({
+      where: { id: { in: answers.map((a) => a.questionId) }, source: "LESSON", retiredAt: null, quiz: { lesson: { progress: { some: { userId: user.id, attempts: { gt: 0 } } } } } },
+      include: { quiz: true },
+    });
+    if (!questions.length) return fail("Không có câu nào thuộc bài bạn đã học để chấm.", 404);
   } else {
     // Chỉ chấm những câu nằm trong sổ lỗi sai của CHÍNH người học
     questions = await prisma.quizQuestion.findMany({
@@ -60,7 +68,7 @@ export const POST = handle(async (req: Request) => {
   const attempt = await prisma.quizAttempt.create({
     data: {
       userId: user.id,
-      quizId: mode === "MISTAKE_REVIEW" ? null : quizId,
+      quizId: mode === "MISTAKE_REVIEW" || mode === "REVIEW_PRACTICE" ? null : quizId,
       kind: mode,
       score,
       correctCount,
@@ -111,6 +119,10 @@ export const POST = handle(async (req: Request) => {
     // Không cập nhật lastScore/bestScore/trạng thái bài: câu kiểm chứng không tính vào "Đã vững".
     const lesson = await prisma.lesson.findUnique({ where: { id: questions[0].quiz.lessonId }, select: { title: true } });
     await logActivity(user.id, "QUIZ", `Câu hỏi kiểm chứng “${lesson?.title}”: ${correctCount}/${results.length} câu đúng`, { lessonId: questions[0].quiz.lessonId, score });
+  } else if (mode === "REVIEW_PRACTICE") {
+    // Không đụng lastScore/bestScore; chỉ cập nhật trạng thái vì lỗi sai mới/đã sửa có thể đổi "Cần ôn".
+    for (const id of lessonIds) await recomputeLessonStatus(user.id, id);
+    await logActivity(user.id, "QUIZ", `Ôn tập luyện câu hỏi: ${correctCount}/${results.length} câu đúng`, { score });
   } else {
     for (const id of lessonIds) await recomputeLessonStatus(user.id, id);
     await logActivity(user.id, "QUIZ", `Mini test lỗi sai: ${correctCount}/${results.length} câu đúng, khắc phục ${fixed} lỗi`);
