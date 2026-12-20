@@ -23,16 +23,4 @@ export function StatusBadge({ status }: { status: LessonStatus }) {
   return <Badge tone={STATUS_META[status].tone as never}>{STATUS_META[status].label}</Badge>;
 }
 
-export function StatusLegend() {
-  return (
-    <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-paragraph">
-      {(Object.keys(STATUS_META) as LessonStatus[]).map((s) => (
-        <span key={s} className="flex items-center gap-1.5">
-          <StatusIcon status={s} className="h-5 w-5 border [&_svg]:h-3 [&_svg]:w-3" /> {STATUS_META[s].label}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 export const DIFFICULTY_LABEL: Record<string, string> = { EASY: "Dễ", MEDIUM: "Vừa", HARD: "Thử thách" };

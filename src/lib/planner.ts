@@ -5,8 +5,7 @@
  * không có giờ mùa hè). Chuỗi giờ tường dạng "YYYY-MM-DDTHH:mm" — chính xác tới phút, không làm tròn.
  * Khoảng thời gian là nửa mở [start, end): hai việc nối tiếp (08:00–09:00 và 09:00–10:00) KHÔNG trùng.
  */
-import { APP_TZ, APP_TZ_OFFSET_MIN } from "./dates";
-export const PLANNER_TZ = APP_TZ;
+import { APP_TZ_OFFSET_MIN } from "./dates";
 export const STATUSES = ["TODO", "DOING", "DONE"] as const;
 export const PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
 export const KINDS = ["STUDY", "WORK", "PERSONAL"] as const;

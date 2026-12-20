@@ -4,8 +4,7 @@ import { LISTED_MODULE, TRACKS, inTrack, normalizeTrack, type ActiveTrack, type 
 import { deriveStatus, isDone, percent, pickNextLesson, type LessonStatus } from "@/lib/progress-logic";
 import { syncRewards } from "./rewards";
 
-export { LESSON_SECTIONS, SECTION_COUNT } from "@/lib/lesson-steps";
-import { SECTION_COUNT } from "@/lib/lesson-steps";
+export { SECTION_COUNT } from "@/lib/lesson-steps";
 
 export interface RoadmapLesson {
   id: number;

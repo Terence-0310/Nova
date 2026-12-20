@@ -7,7 +7,7 @@ import { Flame, Focus, LogOut, Menu, Moon, Search, Settings, ShieldCheck, Sun, X
 import { cn } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 import { ADMIN_ACTION, MOBILE_NAV, PRIMARY_NAV, RAIL_ACTIONS, SETTINGS_NAV, activeHref, leaves, type NavBadge, type NavItem } from "@/lib/nav";
-import { FLYOUT_SELECTOR, Sidebar, type ShowTip } from "./sidebar";
+import { Sidebar, type ShowTip } from "./sidebar";
 import { NotificationBell } from "./notification-bell";
 import { ReminderEngine } from "./reminder-engine";
 import { NavigationProgress } from "./navigation-progress";
