@@ -56,7 +56,8 @@ services:
   # Sao lưu database mỗi ngày (và mỗi lần khởi động) vào ./data/backups — ĐÃ MÃ HÓA bằng BACKUP_PASSPHRASE:
   # nova-docker-*.dump.enc (AES-256-CBC, PBKDF2-SHA256 600k vòng) + .hmac (HMAC-SHA256, phát hiện file bị sửa).
   # Giải mã: npm run restore -- <file> (máy dev) hoặc lệnh openssl trong docs/SECURITY.md.
-  # Không tự xóa bản cũ (mỗi bản ~vài trăm KB) – dọn thủ công khi cần. Bản lỗi giữ đuôi .partial để kiểm tra.
+  # Tự dọn bản cũ sau mỗi lần sao lưu: mỗi ngày giữ 1 bản (mới nhất) trong BACKUP_KEEP_DAYS ngày (mặc định 30),
+  # luôn giữ 7 bản mới nhất. Bản lỗi giữ đuôi .partial để kiểm tra, xóa sau 1 ngày. Chi tiết: scripts/docker-backup.sh
   backup:
     image: postgres:18
     restart: unless-stopped
@@ -67,31 +68,11 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD}
       TZ: ${TZ:-Asia/Ho_Chi_Minh}
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:?Đặt BACKUP_PASSPHRASE trong .env (npm run security:keygen -- --write)}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
     volumes:
       - ./data/backups:/backups
-    entrypoint:
-      - bash
-      - -c
-      - |
-        set -o pipefail
-        umask 077
-        # Khi Docker khởi động lại (restart: unless-stopped), container này có thể chạy trước khi db nhận kết nối
-        # (depends_on chỉ áp dụng lúc `compose up`). Nên luôn chờ db sẵn sàng, và nếu lỗi thì thử lại sau 5 phút
-        # thay vì đợi tới chu kỳ 24 giờ sau.
-        while true; do
-          until pg_isready -h db -U nova -d nova_academy -q; do sleep 5; done
-          f=/backups/nova-docker-$$(date +%Y%m%d-%H%M%S).dump.enc
-          if pg_dump -h db -U nova -d nova_academy -Fc \
-              | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -md sha256 -salt -pass env:BACKUP_PASSPHRASE -out "$$f.partial" \
-            && mac=$$(openssl dgst -sha256 -hmac "$$BACKUP_PASSPHRASE" -r "$$f.partial" | cut -d' ' -f1) \
-            && echo "$$mac" > "$$f.hmac" && mv "$$f.partial" "$$f"; then
-            echo "backup ok (mã hóa): $$f"
-            sleep 86400
-          else
-            echo "backup LỖI, thử lại sau 5 phút"
-            sleep 300
-          fi
-        done
+      - ./scripts/docker-backup.sh:/docker-backup.sh:ro
+    entrypoint: ["bash", "/docker-backup.sh"]
 
   # Địa chỉ HTTPS công khai tạm thời qua Cloudflare (không cần tài khoản). Xem địa chỉ: npm run tunnel:url
   tunnel:

@@ -73,7 +73,7 @@ cp .env.example .env     # đặt POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD
 docker compose up -d --build
 ```
 
-Mỗi lần khởi động, container app tự chạy `prisma migrate deploy`, seed nội dung và nạp dataset tri thức (`knowledge/scripts/import-db.ts`; giữ các quyết định duyệt còn hiệu lực). Duyệt tri thức ở `/admin/knowledge`. Dữ liệu nằm trong volume `nova_pgdata`. Dịch vụ `backup` tự `pg_dump` mỗi ngày (và mỗi lần khởi động) vào `data/backups/nova-docker-*.dump`; bản cũ không tự xóa.
+Mỗi lần khởi động, container app tự chạy `prisma migrate deploy`, seed nội dung và nạp dataset tri thức (`knowledge/scripts/import-db.ts`; giữ các quyết định duyệt còn hiệu lực). Duyệt tri thức ở `/admin/knowledge`. Dữ liệu nằm trong volume `nova_pgdata`. Dịch vụ `backup` tự `pg_dump` mỗi ngày (và mỗi lần khởi động) vào `data/backups/nova-docker-*.dump.enc` (`scripts/docker-backup.sh`). Sau mỗi lần sao lưu, nó tự dọn bản cũ của chính nó: mỗi ngày giữ 1 bản (mới nhất) trong `BACKUP_KEEP_DAYS` ngày gần nhất (mặc định 30), luôn giữ 7 bản mới nhất; file `.partial` của lần sao lưu lỗi bị xóa sau 1 ngày. Bản của `npm run backup` (`nova-<ngày>…`) không bị đụng tới.
 
 Bản sao lưu được **mã hóa** (`.dump.enc` + `.hmac`, xem `docs/SECURITY.md`). Khôi phục một bản sao lưu Docker (ghi đè dữ liệu hiện tại; cần `BACKUP_PASSPHRASE` trong môi trường):
 

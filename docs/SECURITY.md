@@ -92,7 +92,7 @@ Bật trong **Cài đặt → Bảo mật đăng nhập** (`/settings/security`)
 | Lệnh / nơi | Kết quả |
 |---|---|
 | `npm run backup` | `data/backups/nova-*.dump.enc` + `.hmac`. Kiểm tra giải mã được trước khi xóa bản rõ tạm |
-| Dịch vụ `backup` trong Docker | `data/backups/nova-docker-*.dump.enc` + `.hmac`, chạy mỗi ngày và mỗi lần khởi động |
+| Dịch vụ `backup` trong Docker | `data/backups/nova-docker-*.dump.enc` + `.hmac`, chạy mỗi ngày và mỗi lần khởi động; giữ mỗi ngày 1 bản trong `BACKUP_KEEP_DAYS` ngày (mặc định 30), luôn giữ 7 bản mới nhất |
 | `npm run restore -- latest` | Kiểm tra HMAC, giải mã ra file tạm, `pg_restore`, rồi xóa file tạm |
 | `npm run backup:encrypt-old` | Mã hóa các bản `.dump` cũ còn ở dạng rõ |
 
